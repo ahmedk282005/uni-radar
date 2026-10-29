@@ -37,6 +37,8 @@ npx expo start                       # start the dev server (scan QR code with E
 npx expo run:android                 # build & run a dev build on Android (device/emulator)
 npx expo run:ios                     # build & run a dev build on iOS (macOS only)
 npx eas-cli@latest build --profile development   # cloud development build
+npx eas-cli@latest build --platform android --profile preview   # cloud release APK (JS inside, no Metro; env vars from EAS "preview")
+npx expo export:embed --platform android --dev false --bundle-output <tmp>/index.android.bundle --assets-dest <tmp>/assets   # check locally that a release bundle builds
 npx tsc --noEmit                     # type-check
 npx expo lint                        # lint (not set up yet — first run installs ESLint, ask first)
 npm test                             # run unit tests once (Jest + jest-expo; files named *.test.ts)
@@ -126,3 +128,5 @@ Add a line whenever we decide something important.
 - 2026-10 — `presence.status_since` (when the status began → "at uni since") is separate from `updated_at` (last refresh → 12 h rule); a trigger stamps both. Resolves the SPEC open question.
 - 2026-10 — Live updates use Realtime Postgres Changes on `presence`, UPDATE events only (Postgres can't apply RLS to DELETEs). The list reloads on each event and when the app returns to the foreground.
 - 2026-10 — `setMyStatus` never touches a `hidden` row, so the toggle and (later) the background geofence can't undo ghost mode; leaving ghost mode gets its own function in milestone 6.
+- 2026-10 — `preview` EAS profile = release APK for testing with the app closed (a dev build loads its JS from Metro). Cloud builds don't get `.env`, so `EXPO_PUBLIC_SUPABASE_*` live in the EAS "preview" environment as sensitive variables.
+- 2026-10 — `web.output` is `single`, not the template's `server`: `server` turns on API routes, which makes every native release build also bundle a server and run our screens in Node (no `localStorage` there → build fails). Web isn't a target.
