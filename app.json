@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "uni-radar",
+    "name": "Uni Radar",
     "slug": "uni-radar",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,9 +8,11 @@
     "scheme": "uniradar",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "io.github.ahmedk282005.uniradar"
     },
     "android": {
+      "package": "io.github.ahmedk282005.uniradar",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -33,7 +35,17 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Uni Radar uses your location on your phone only, to notice when you are on the TUHH campus. Your position is never sent anywhere — friends only see \"at uni\" or \"not at uni\".",
+          "locationAlwaysAndWhenInUsePermission": "To update your status when you arrive at or leave the TUHH campus while the app is closed, Uni Radar needs \"Always\" access. Your position stays on your phone — friends only see \"at uni\" or \"not at uni\".",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": false,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
