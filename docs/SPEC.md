@@ -61,7 +61,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 ### Campus geofence
 - One or a few circular geofences covering the TUHH buildings in Harburg (main campus around Am Schwarzenberg-Campus, plus outlying buildings if needed)
-- **TODO:** pick exact centre coordinates and radii from a map; start with one circle of ~300–400 m and adjust after test walks
+- **Chosen:** one pair of circles over the main campus, centre 53.4613, 9.9692, radii 300 m and 450 m, based on OpenStreetMap building positions. Adjust after test walks. The buildings on Harburger Schloßstraße (~1 km east) are not covered
 - Platform limits: iOS allows max **20** monitored regions per app, Android max **100** geofences — plenty for this
 
 ### Avoiding flicker

@@ -67,6 +67,8 @@ describe("a walk to campus and back", () => {
 });
 
 // Registering the circles makes the phone report straight away where you are relative to each.
+// CAMPUS_CIRCLES already filters out the events the rule ignores; these tests show the rule
+// would still be right if a phone reported them anyway.
 describe("the immediate report when the circles are registered", () => {
   test("inside the inner circle: at uni", () => {
     expect(statusAfter("not_at_uni", [ENTER_INNER, ENTER_OUTER])).toBe("at_uni");
