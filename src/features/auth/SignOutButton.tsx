@@ -1,10 +1,19 @@
 import { Alert, Pressable, StyleSheet, Text } from "react-native";
 
+import { stopCampusDetection } from "@/features/geofence/campus-detection";
+
 import { signOut } from "./auth-api";
 
 // Shown in the header of the main screen.
 export function SignOutButton() {
   async function handlePress() {
+    try {
+      // A signed-out phone shouldn't be watching for the campus at all.
+      await stopCampusDetection();
+    } catch {
+      // Signing out matters more, and without a session the task saves nothing anyway.
+    }
+
     try {
       await signOut();
     } catch (e) {
