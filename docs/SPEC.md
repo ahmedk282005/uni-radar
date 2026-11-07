@@ -136,7 +136,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | 2 | "Who's at uni" list with **fake** data | React components, lists, state |
 | 3 | Supabase login + groups + invite codes | Auth, database, RLS |
 | 4 | **Manual** at-uni toggle that updates friends live | Realtime — proves the backend before location work |
-| 5 | Automatic geofencing (replaces manual toggle) | Permissions, background tasks, development builds |
+| 5 | Automatic geofencing (the manual switch stays as a fallback) | Permissions, background tasks, development builds |
 | 6 | Building estimate + ghost mode | Geometry, privacy features |
 | 7 | Beta with friends (TestFlight + Android) | Distribution, real-world bugs |
 

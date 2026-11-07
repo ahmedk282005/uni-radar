@@ -55,6 +55,7 @@ src/
     index.tsx           # "Who's at uni" main screen (signed in + in a group)
     group-setup.tsx     # create or join a group (signed in, no group yet)
     sign-in.tsx         # sign in / create account (signed out only)
+    location-permission.tsx  # explains the location permission before the system dialogs
     settings.tsx
   lib/supabase.ts       # Supabase client (one place only)
   features/
@@ -137,3 +138,5 @@ Add a line whenever we decide something important.
 - 2026-11 — Flicker at the campus edge is handled with two circles (spatial hysteresis), not a 10-minute exit timer: a background task only runs briefly after an event, so it can't wait.
 - 2026-11 — No foreground service (and no permanent notification) for geofencing. A throwaway test on the maintainer's Android phone (branch `spike-geofence`, not merged) got events with the app open, in the background and swiped away, and after a reboot; events after a reboot without opening the app are likely but not fully proven, so re-check that on campus. Re-check on friends' phones in the beta, since some brands close background apps more aggressively.
 - 2026-11 — One pair of circles over the main campus (300 m and 450 m), with the buildings on Harburger Schloßstraße left out. Known limits to check in the campus test: homes inside the circles count as at uni, someone going straight home to a place in the ring stays at uni, and passing through can briefly show at uni.
+- 2026-11 — Automatic detection is off until someone turns it on, with its row on the main screen until a settings screen exists (milestone 6). The registered task is what remembers the choice, so there's no separate setting. Signing out stops it. The manual switch stays as a fallback, and the next arrival or departure overrides it.
+- 2026-11 — The explanation screen and the permission checks only cover Android for now; the iPhone wording ("Always") and its reduced-accuracy check come with iOS testing in milestone 7.
