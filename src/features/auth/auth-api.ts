@@ -47,3 +47,10 @@ export async function signOut(): Promise<void> {
     throw new Error(getAuthErrorMessage(error.code));
   }
 }
+
+// For code that runs outside React, like the background task, where useSession isn't
+// available. Reads the session stored on the phone; null when no one is signed in.
+export async function getSignedInUserId(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? null;
+}
