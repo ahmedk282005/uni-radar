@@ -1,7 +1,7 @@
 {
   "name": "uni-radar",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
     "@expo/ui": "~58.0.22",
     "@supabase/supabase-js": "^2.118.0",

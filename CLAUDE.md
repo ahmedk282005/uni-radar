@@ -48,6 +48,7 @@ npm test -- --watch                  # re-run tests on every save
 ## Project structure (planned)
 
 ```
+index.ts                # app entry file: defines background tasks, then starts Expo Router
 src/
   app/                  # screens only (Expo Router) — every file here is a route
     _layout.tsx         # root navigator: SessionProvider + Stack.Protected (signed in vs. signed out)
