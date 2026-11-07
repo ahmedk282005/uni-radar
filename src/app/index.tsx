@@ -3,6 +3,7 @@ import { ActivityIndicator, Button, FlatList, StyleSheet, Text, View } from "rea
 
 import { MemberRow } from "@/components/MemberRow";
 import { useSession } from "@/features/auth/SessionProvider";
+import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { GroupBar } from "@/features/groups/GroupBar";
 import { useMyGroup } from "@/features/groups/MyGroupProvider";
 import { fetchMembers } from "@/features/presence/fetch-members";
@@ -100,6 +101,7 @@ export default function Index() {
           {userId !== null && me !== undefined && (
             <MyStatusBar userId={userId} status={me.status} onChanged={loadMembers} />
           )}
+          <AutoDetectBar />
           {error !== null && <Text style={styles.banner}>{error}</Text>}
         </>
       }

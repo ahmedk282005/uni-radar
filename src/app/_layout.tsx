@@ -55,6 +55,7 @@ function RootNavigator() {
           name="index"
           options={{ title: "Who's at uni", headerRight: () => <SignOutButton /> }}
         />
+        <Stack.Screen name="location-permission" options={{ title: "Automatic detection" }} />
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn && !hasGroup}>
         <Stack.Screen
