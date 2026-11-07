@@ -65,7 +65,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Platform limits: iOS allows max **20** monitored regions per app, Android max **100** geofences — plenty for this
 
 ### Avoiding flicker
-- GPS near the campus edge can trigger enter/exit repeatedly. Use **hysteresis**: only treat an exit as real after it has lasted ~10 minutes (or no re-entry event arrives)
+- GPS near the campus edge can trigger enter/exit repeatedly. Use **hysteresis with two circles**: entering the inner circle means "at uni", and only leaving the outer circle (~150 m larger) means "not at uni". Crossings in the ring between them change nothing
+- A ~10-minute exit timer was rejected: a background task only runs briefly after an event, so nothing would be awake to finish the wait
 - **Stale status rule:** if a user's status hasn't been refreshed for 12 hours, show "Unknown" instead of "At uni" (e.g. phone died on campus)
 - Optional: reset everyone to "Not at uni" at 3:00 at night
 

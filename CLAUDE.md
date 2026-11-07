@@ -94,7 +94,10 @@ docs/SPEC.md
 
 - iOS: max 20 monitored regions per app; Android: max 100 geofences.
 - Background location requires: iOS "Always" permission + `UIBackgroundModes: location`; Android `ACCESS_BACKGROUND_LOCATION` requested separately after foreground permission.
-- Use hysteresis for exits (~10 min) to avoid flicker at the campus edge.
+- Use two circles to avoid flicker at the campus edge: entering the inner one means at uni, leaving the outer one (~150 m larger) means not at uni.
+- Define background tasks in a file imported from the app's entry file, not from a screen: with the app closed, Android starts the JS without rendering any screen.
+- Android: start, stop and "has started" geofencing calls all throw without "Allow all the time", which can be taken back at any time. Check the permission first.
+- Registering a geofence immediately reports enter or exit for the current position, so only start it if it isn't running (otherwise every app start overwrites the status). expo-task-manager registers it again after a reboot.
 - Status older than 12 h is shown as "Unknown".
 - Test with simulated locations first, then always confirm on **real devices on campus with the app closed**.
 
@@ -130,3 +133,5 @@ Add a line whenever we decide something important.
 - 2026-10 — `setMyStatus` never touches a `hidden` row, so the toggle and (later) the background geofence can't undo ghost mode; leaving ghost mode gets its own function in milestone 6.
 - 2026-10 — `preview` EAS profile = release APK for testing with the app closed (a dev build loads its JS from Metro). Cloud builds don't get `.env`, so `EXPO_PUBLIC_SUPABASE_*` live in the EAS "preview" environment as sensitive variables.
 - 2026-10 — `web.output` is `single`, not the template's `server`: `server` turns on API routes, which makes every native release build also bundle a server and run our screens in Node (no `localStorage` there → build fails). Web isn't a target.
+- 2026-11 — Flicker at the campus edge is handled with two circles (spatial hysteresis), not a 10-minute exit timer: a background task only runs briefly after an event, so it can't wait.
+- 2026-11 — No foreground service (and no permanent notification) for geofencing. A throwaway test on the maintainer's Android phone (branch `spike-geofence`, not merged) got events with the app open, in the background and swiped away, and after a reboot; events after a reboot without opening the app are likely but not fully proven, so re-check that on campus. Re-check on friends' phones in the beta, since some brands close background apps more aggressively.
