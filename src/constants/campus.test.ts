@@ -30,19 +30,18 @@ describe("CAMPUS_CIRCLES", () => {
     expect(outer.radius - inner.radius).toBeGreaterThanOrEqual(100);
   });
 
-  test("the inner circle reports arriving, and only that", () => {
-    expect(inner.notifyOnEnter).toBe(true);
-    expect(statusFromGeofenceEvent("enter", inner.identifier)).toBe("at_uni");
-
-    expect(inner.notifyOnExit).toBe(false);
-    expect(statusFromGeofenceEvent("exit", inner.identifier)).toBeNull();
+  // See the comment on CAMPUS_CIRCLES: switching either event off broke "leaving" on campus.
+  test("both circles report entering and leaving", () => {
+    for (const circle of [inner, outer]) {
+      expect(circle.notifyOnEnter).toBe(true);
+      expect(circle.notifyOnExit).toBe(true);
+    }
   });
 
-  test("the outer circle reports leaving, and only that", () => {
-    expect(outer.notifyOnExit).toBe(true);
+  test("the status rule acts on arriving at the inner circle and leaving the outer one", () => {
+    expect(statusFromGeofenceEvent("enter", inner.identifier)).toBe("at_uni");
     expect(statusFromGeofenceEvent("exit", outer.identifier)).toBe("not_at_uni");
-
-    expect(outer.notifyOnEnter).toBe(false);
+    expect(statusFromGeofenceEvent("exit", inner.identifier)).toBeNull();
     expect(statusFromGeofenceEvent("enter", outer.identifier)).toBeNull();
   });
 });

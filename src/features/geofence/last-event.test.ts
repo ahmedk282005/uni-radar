@@ -11,7 +11,7 @@ describe("describeGeofenceEvent", () => {
     expect(describeGeofenceEvent("exit", OUTER_CIRCLE_ID)).toBe("Left campus");
   });
 
-  test("the two events the circles shouldn't report, named so they stand out", () => {
+  test("the two events that change nothing", () => {
     expect(describeGeofenceEvent("exit", INNER_CIRCLE_ID)).toBe("Left the inner circle");
     expect(describeGeofenceEvent("enter", OUTER_CIRCLE_ID)).toBe("Entered the outer circle");
   });

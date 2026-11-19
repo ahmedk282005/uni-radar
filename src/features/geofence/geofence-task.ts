@@ -7,6 +7,7 @@ import { setMyStatus } from "@/features/presence/my-status";
 import { applyGeofenceEvent, type GeofenceOutcome } from "./apply-geofence-event";
 import { describeGeofenceEvent } from "./last-event";
 import { saveLastEvent } from "./last-event-storage";
+import { statusFromGeofenceEvent } from "./status-from-geofence-event";
 
 export const GEOFENCE_TASK = "campus-geofence";
 
@@ -33,6 +34,13 @@ TaskManager.defineTask<GeofenceEventData>(GEOFENCE_TASK, async ({ data, error })
   }
 
   const transition = data.eventType === Location.GeofencingEventType.Enter ? "enter" : "exit";
+  // Every trip also brings two events that change nothing (see CAMPUS_CIRCLES). Android can
+  // deliver them right after the one that mattered, so they're skipped instead of recorded,
+  // where they would hide it.
+  if (statusFromGeofenceEvent(transition, data.region.identifier) === null) {
+    return;
+  }
+
   const what = describeGeofenceEvent(transition, data.region.identifier);
   // Written before the network call: if it stays at "saving…", the task ran but the request
   // never finished (for example, because Android stopped the app).

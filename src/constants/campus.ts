@@ -14,21 +14,22 @@ const CAMPUS_CENTER = { latitude: 53.4613, longitude: 9.9692 };
 const INNER_RADIUS_M = 300;
 const OUTER_RADIUS_M = 450;
 
-// Each circle only reports the event that statusFromGeofenceEvent acts on, so the phone
-// doesn't wake the app for events that would change nothing.
+// Both circles report entering and leaving, although statusFromGeofenceEvent only acts on one
+// event of each. When the outer circle only reported leaving, Android never reported it on
+// the campus tests, as if it hadn't noticed the person enter in the first place.
 export const CAMPUS_CIRCLES: LocationRegion[] = [
   {
     identifier: INNER_CIRCLE_ID,
     ...CAMPUS_CENTER,
     radius: INNER_RADIUS_M,
     notifyOnEnter: true,
-    notifyOnExit: false,
+    notifyOnExit: true,
   },
   {
     identifier: OUTER_CIRCLE_ID,
     ...CAMPUS_CENTER,
     radius: OUTER_RADIUS_M,
-    notifyOnEnter: false,
+    notifyOnEnter: true,
     notifyOnExit: true,
   },
 ];
