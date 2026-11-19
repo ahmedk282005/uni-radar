@@ -1,6 +1,7 @@
 import { Alert, Pressable, StyleSheet, Text } from "react-native";
 
 import { stopCampusDetection } from "@/features/geofence/campus-detection";
+import { clearLastEvent } from "@/features/geofence/last-event-storage";
 
 import { signOut } from "./auth-api";
 
@@ -8,8 +9,10 @@ import { signOut } from "./auth-api";
 export function SignOutButton() {
   async function handlePress() {
     try {
-      // A signed-out phone shouldn't be watching for the campus at all.
+      // A signed-out phone shouldn't be watching for the campus at all, and the next person to
+      // sign in shouldn't see this user's last event.
       await stopCampusDetection();
+      clearLastEvent();
     } catch {
       // Signing out matters more, and without a session the task saves nothing anyway.
     }

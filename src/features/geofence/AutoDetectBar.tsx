@@ -18,6 +18,8 @@ import {
   stopCampusDetection,
 } from "./campus-detection";
 import { needsRestart, type DetectionState } from "./detection-state";
+import { formatLastEvent, type LastEvent } from "./last-event";
+import { getLastEvent } from "./last-event-storage";
 
 const HINTS: Record<DetectionState, string> = {
   off: "Updates your status when you arrive at or leave campus.",
@@ -36,6 +38,7 @@ export function AutoDetectBar() {
   const [state, setState] = useState<DetectionState | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastEvent, setLastEvent] = useState<LastEvent | null>(null);
   // A ref as well as state because `refresh` below is taken from the first render, where
   // `state` would stay null forever. A ref always holds the current value.
   const lastState = useRef<DetectionState | null>(null);
@@ -47,6 +50,8 @@ export function AutoDetectBar() {
 
   // Never throws: it's called without `await`, where an error would go uncaught.
   async function refresh() {
+    // The background task may have written a newer event while the app was closed.
+    setLastEvent(getLastEvent());
     try {
       const next = await checkDetection();
       if (needsRestart(lastState.current, next)) {
@@ -100,6 +105,9 @@ export function AutoDetectBar() {
         <View style={styles.text}>
           <Text style={styles.label}>Automatic detection</Text>
           {state !== null && <Text style={styles.hint}>{HINTS[state]}</Text>}
+          {lastEvent !== null && (
+            <Text style={styles.hint}>Last event: {formatLastEvent(lastEvent, new Date())}</Text>
+          )}
         </View>
         {(state === null || isBusy) && <ActivityIndicator style={styles.spinner} />}
         <Switch

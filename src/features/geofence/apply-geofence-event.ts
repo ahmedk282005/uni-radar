@@ -8,23 +8,26 @@ export type GeofenceEventActions = {
   saveStatus: (userId: string, status: SharedStatus) => Promise<void>;
 };
 
+export type GeofenceOutcome = "saved" | "no-change" | "signed-out";
+
 // Everything the background task does with an event. Errors from saveStatus are passed on
 // to the caller.
 export async function applyGeofenceEvent(
   transition: GeofenceTransition,
   circleId: string | undefined,
   { getSignedInUserId, saveStatus }: GeofenceEventActions,
-): Promise<void> {
+): Promise<GeofenceOutcome> {
   const status = statusFromGeofenceEvent(transition, circleId);
   if (status === null) {
-    return;
+    return "no-change";
   }
 
   // An event can still arrive after signing out, and then there's no one to update.
   const userId = await getSignedInUserId();
   if (userId === null) {
-    return;
+    return "signed-out";
   }
 
   await saveStatus(userId, status);
+  return "saved";
 }
