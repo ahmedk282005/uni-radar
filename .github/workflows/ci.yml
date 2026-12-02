@@ -26,3 +26,23 @@ jobs:
 
       - name: Unit tests
         run: npm test -- --ci
+
+  # Applies every migration to a fresh Postgres and runs the row-level security tests in
+  # supabase/tests, so a policy that leaks data fails CI instead of reaching the live project.
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Start Postgres with all migrations
+        run: npx supabase db start
+
+      - name: Row-level security tests
+        run: npx supabase test db

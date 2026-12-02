@@ -42,6 +42,11 @@ npx tsc --noEmit                     # type-check
 npx expo lint                        # lint (not set up yet — first run installs ESLint, ask first)
 npm test                             # run unit tests once (Jest + jest-expo; files named *.test.ts)
 npm test -- --watch                  # re-run tests on every save
+npm run db:start                     # local Supabase in Docker (colima start first); applies all migrations
+npm run test:db                      # row-level security tests (pgTAP, supabase/tests/*.test.sql) on the local database
+npx supabase db query "<sql>"        # run SQL on the local database
+npx supabase db query --remote=<ref> --read-only "<sql>"   # read the live database (ref = subdomain of EXPO_PUBLIC_SUPABASE_URL)
+npx supabase db push --remote=<ref> --dry-run              # show which migrations the live project is missing; drop --dry-run to apply
 ```
 
 ## Project structure (planned)
@@ -128,9 +133,10 @@ Add a line whenever we decide something important.
 - 2026-10 — "Confirm email" off during development (built-in mailer's low rate limit); turn on + custom SMTP before the beta (milestone 7).
 - 2026-10 — Auth session stored via `expo-sqlite` localStorage (Expo's guide), not encrypted; revisit encrypted storage later if needed.
 - 2026-10 — Data model allows several groups per user; the app shows only the first group for now.
-- 2026-10 — Migrations are applied by hand in the Supabase SQL editor (no Supabase CLI yet); `supabase/migrations/` is the record of what's live. If the CLI is adopted later, mark these as applied (`supabase migration repair`) instead of re-running them.
+- 2026-10 — Migrations were applied by hand in the Supabase SQL editor at first.
+- 2026-12 — Supabase CLI adopted (pinned dev dependency, `supabase/config.jsonc`, local stack in Docker). The three hand-applied migrations were checked against the live schema (identical) and marked applied with `migration repair`. New migrations: `npx supabase migration new <name>`, test locally (`npm run test:db`), then `db push --remote`. The CLI login works without the database password. `supabase/migrations/` stays the record of what's live.
 - 2026-10 — New Supabase projects don't expose tables/functions to the Data API automatically: every migration grants access explicitly (nothing for `anon`).
-- 2026-10 — RLS is tested by impersonating users in the SQL editor (`set_config('request.jwt.claims', …)` + `set local role authenticated`), plus a stranger account that must see nothing.
+- 2026-10 — RLS is tested by impersonating users (`set_config('request.jwt.claims', …)` + `set local role authenticated`), plus a stranger account that must see nothing. Since 2026-12 these are automated pgTAP tests in `supabase/tests/`, run in CI on a fresh database.
 - 2026-10 — `presence.status_since` (when the status began → "at uni since") is separate from `updated_at` (last refresh → 12 h rule); a trigger stamps both. Resolves the SPEC open question.
 - 2026-10 — Live updates use Realtime Postgres Changes on `presence`, UPDATE events only (Postgres can't apply RLS to DELETEs). The list reloads on each event and when the app returns to the foreground.
 - 2026-10 — `setMyStatus` never touches a `hidden` row, so the toggle and (later) the background geofence can't undo ghost mode; leaving ghost mode gets its own function in milestone 6.

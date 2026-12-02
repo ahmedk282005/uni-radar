@@ -37,6 +37,7 @@
     "@types/react": "~19.3.0",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.12",
+    "supabase": "3.5.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -45,7 +46,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest"
+    "test": "jest",
+    "test:db": "supabase test db",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop"
   },
   "jest": {
     "preset": "jest-expo"
