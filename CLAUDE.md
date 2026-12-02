@@ -8,15 +8,14 @@ A mobile app (iOS + Android) for a private friend group at TUHH (Technische Univ
 
 ## How to work in this repo
 
-The maintainer's background is C/C++/Python; this project is also how they're learning TypeScript and mobile development.
+The goal is to finish and ship the app (since 2026-12 this is no longer a learning project).
 
-- **Explain as you go.** After each change, explain what was done and why, in plain language. When introducing a new concept (hooks, Promises, async/await, RLS, background tasks…), explain it in 2–4 sentences, ideally comparing it to Java or Python.
-- **Plan before coding.** For anything bigger than a small fix, present a short plan first and wait for the maintainer's OK.
-- **Small steps.** One feature or fix per task. Each step should leave the app in a working state.
-- **Don't add dependencies without asking.** Explain what the package does and why it's needed.
+- **Build, don't teach.** Keep summaries short: what changed, test results, and how to test it on the phone when that's needed. No concept explanations or learning exercises.
+- **Small steps.** One feature or fix per commit. Each step should leave the app in a working state.
+- **Ask before adding dependencies**, and before anything that deletes or overwrites real data.
 - **Prefer simple over clever.** Readable, easy-to-follow code beats a shorter or more "advanced" solution.
-- **Offer learning exercises.** When a task is a good exercise, offer to let the maintainer write it first and then review the code.
-- If something is unclear or the spec doesn't cover it, ask instead of guessing.
+- If a product decision is unclear or the spec doesn't cover it, ask instead of guessing.
+- The app is meant to grow into a full TUHH campus app (student ID, calendar, exams, news, committees). The social radar is the main feature for now; keep features in self-contained folders so new ones slot in.
 
 ## Tech stack
 
