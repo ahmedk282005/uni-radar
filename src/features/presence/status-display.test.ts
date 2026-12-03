@@ -1,5 +1,4 @@
 import {
-  formatTime,
   getDisplayStatus,
   getStatusLabel,
   sortMembers,
@@ -48,14 +47,6 @@ describe("getDisplayStatus", () => {
   test("ghost mode wins even when the row is old", () => {
     const member = makeMember({ status: "hidden", updatedAt: hoursBefore(48) });
     expect(getDisplayStatus(member, NOW)).toBe("hidden");
-  });
-});
-
-describe("formatTime", () => {
-  test("pads hours and minutes to two digits", () => {
-    expect(formatTime(new Date(2026, 9, 23, 9, 5))).toBe("09:05");
-    expect(formatTime(new Date(2026, 9, 23, 0, 0))).toBe("00:00");
-    expect(formatTime(new Date(2026, 9, 23, 23, 59))).toBe("23:59");
   });
 });
 

@@ -1,3 +1,5 @@
+import { formatDayTime } from "@/lib/time";
+
 import type { Member, PresenceStatus } from "./types";
 
 // After this long without a refresh, "at uni" can't be trusted any more
@@ -23,19 +25,12 @@ export function getDisplayStatus(member: Member, now: Date): DisplayStatus {
   return member.status;
 }
 
-// "09:05" in the phone's local time zone. Written by hand instead of
-// toLocaleTimeString() so the output is identical on every device and in tests.
-export function formatTime(date: Date): string {
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  return `${hours}:${minutes}`;
-}
-
 export function getStatusLabel(member: Member, now: Date): string {
   switch (getDisplayStatus(member, now)) {
     case "at_uni": {
       // `since`, not `updatedAt`: a refresh without a status change mustn't move this time.
-      const since = `At uni since ${formatTime(member.since)}`;
+      // The date is added when it wasn't today, so a status left over from yesterday is obvious.
+      const since = `At uni since ${formatDayTime(member.since, now)}`;
       return member.building === null ? since : `${since} · near building ${member.building}`;
     }
     case "not_at_uni":
