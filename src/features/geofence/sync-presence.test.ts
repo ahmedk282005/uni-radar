@@ -11,6 +11,7 @@ function makeWorld(options: { userId?: string | null; offline?: boolean; serverS
   const log: string[] = [];
   let serverStatus = options.serverStatus ?? "not_at_uni";
   let offline = options.offline ?? false;
+  let ghost = false;
   const userId = options.userId === undefined ? "me" : options.userId;
 
   const deps: SyncDeps = {
@@ -34,6 +35,7 @@ function makeWorld(options: { userId?: string | null; offline?: boolean; serverS
       if (offline) throw new Error("network");
       return serverStatus === "at_uni" ? "ok" : "unchanged";
     },
+    isGhostModeOn: () => ghost,
     log: (text) => log.push(text),
     now: () => now,
   };
@@ -50,6 +52,7 @@ function makeWorld(options: { userId?: string | null; offline?: boolean; serverS
     },
     setServerStatus: (s: string) => (serverStatus = s),
     setOffline: (v: boolean) => (offline = v),
+    setGhost: (v: boolean) => (ghost = v),
     advance: (ms: number) => (now = new Date(now.getTime() + ms)),
   };
 }
@@ -147,5 +150,16 @@ describe("syncPresence", () => {
     other.deps.loadRecord = w.deps.loadRecord;
     await syncPresence(other.deps, null);
     expect(other.calls).toEqual([]);
+  });
+
+  it("sends nothing while ghost mode is on, but keeps the report for later", async () => {
+    const w = makeWorld();
+    await syncPresence(w.deps, "at_uni");
+    w.setGhost(true);
+    await syncPresence(w.deps, "not_at_uni");
+    await syncPresence(w.deps, null);
+    expect(w.calls).toEqual(["save at_uni"]);
+    expect(w.log[w.log.length - 1]).toBe("Not sent: ghost mode is on");
+    expect(w.stored?.campus).toBe("not_at_uni");
   });
 });

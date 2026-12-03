@@ -98,3 +98,9 @@ function isOlderThan(iso: string | null, ms: number, now: Date): boolean {
   }
   return now.getTime() - new Date(iso).getTime() >= ms;
 }
+
+// The status just shown to friends by some other path (leaving ghost mode), so the sync
+// doesn't send it again.
+export function withSavedStatus(record: DetectionRecord, status: SharedStatus, now: Date): DetectionRecord {
+  return { ...record, saved: status, savedAt: now.toISOString() };
+}

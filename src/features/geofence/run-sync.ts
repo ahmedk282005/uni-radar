@@ -1,4 +1,5 @@
 import { getSignedInUserId } from "@/features/auth/auth-api";
+import { isGhostModeOnHere } from "@/features/presence/ghost-mode";
 import { refreshAtUni, saveCampusStatus } from "@/features/presence/my-status";
 import type { SharedStatus } from "@/features/presence/types";
 import { withTimeout } from "@/lib/with-timeout";
@@ -27,6 +28,7 @@ export function runSync(campusStatus: SharedStatus | null): Promise<void> {
         saveCampusStatus: (userId, status) =>
           withTimeout(saveCampusStatus(userId, status), SAVE_TIMEOUT_MS, OFFLINE),
         refreshAtUni: (userId) => withTimeout(refreshAtUni(userId), SAVE_TIMEOUT_MS, OFFLINE),
+        isGhostModeOn: isGhostModeOnHere,
         log: (text) => addLogEntry(text),
         now: () => new Date(),
       },

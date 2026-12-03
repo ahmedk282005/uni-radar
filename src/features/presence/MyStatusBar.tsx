@@ -24,7 +24,7 @@ export function MyStatusBar({ userId, status, onChanged }: MyStatusBarProps) {
   if (status === "hidden") {
     return (
       <View style={styles.bar}>
-        <Text style={styles.hidden}>You're hidden (ghost mode). Friends see "Hidden".</Text>
+        <Text style={styles.hidden}>You're hidden (ghost mode). Friends see "Hidden". Turn it off in Settings.</Text>
       </View>
     );
   }

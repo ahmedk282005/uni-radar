@@ -18,6 +18,7 @@ export type SyncDeps = {
   storeRecord: (record: DetectionRecord) => void;
   saveCampusStatus: (userId: string, status: SharedStatus) => Promise<StatusWriteResult>;
   refreshAtUni: (userId: string) => Promise<StatusWriteResult>;
+  isGhostModeOn: () => boolean;
   log: (text: string) => void;
   now: () => Date;
 };
@@ -52,6 +53,15 @@ export async function syncPresence(deps: SyncDeps, campusStatus: SharedStatus | 
   if (campusStatus !== null) {
     record = withCampusStatus(record, campusStatus, deps.now());
     deps.storeRecord(record);
+  }
+
+  // Ghost mode wins (CLAUDE.md privacy rule 4): nothing is sent. The report above is still
+  // kept on the phone, so leaving ghost mode can show the right status straight away.
+  if (deps.isGhostModeOn()) {
+    if (campusStatus !== null) {
+      deps.log("Not sent: ghost mode is on");
+    }
+    return;
   }
 
   const action = decideSync(record, deps.now());
