@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase";
 
-import { getGroupErrorMessage, normalizeInviteCode } from "./invite-code";
+import { getGroupErrorMessage, NO_GROUP_WITH_CODE, normalizeInviteCode } from "./invite-code";
 import type { Group } from "./types";
 
 // The columns we read from public.groups, named as in the database.
@@ -52,11 +52,15 @@ export async function createGroup(name: string): Promise<Group> {
 export async function joinGroup(code: string): Promise<Group> {
   const { data, error } = await supabase
     .rpc("join_group", { code: normalizeInviteCode(code) })
-    .single()
-    .overrideTypes<GroupRow, { merge: false }>();
+    // No row means no group has this code (it's counted towards the wrong-code limit).
+    .maybeSingle()
+    .overrideTypes<GroupRow | null, { merge: false }>();
 
-  if (error || data === null) {
-    throw new Error(getGroupErrorMessage(error?.code));
+  if (error) {
+    throw new Error(getGroupErrorMessage(error.code));
+  }
+  if (data === null) {
+    throw new Error(NO_GROUP_WITH_CODE);
   }
   return toGroup(data);
 }

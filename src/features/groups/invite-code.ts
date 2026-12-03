@@ -36,12 +36,18 @@ export function validateGroupName(name: string): string | null {
   return null;
 }
 
+export const NO_GROUP_WITH_CODE = "No group with this invite code.";
+
 // Turns Postgres error codes from create_group/join_group into messages a user can act on.
 export function getGroupErrorMessage(code: string | undefined): string {
   switch (code) {
-    // Raised by join_group for an unknown code.
+    // Raised by the first version of join_group for an unknown code (the current one returns
+    // no row instead, see joinGroup).
     case "P0002":
-      return "No group with this invite code.";
+      return NO_GROUP_WITH_CODE;
+    // join_group after 10 wrong codes within an hour.
+    case "UR429":
+      return "Too many wrong invite codes. Please try again in an hour.";
     // Check constraint on groups.name.
     case "23514":
       return `Group names must be 1–${MAX_GROUP_NAME_LENGTH} characters.`;

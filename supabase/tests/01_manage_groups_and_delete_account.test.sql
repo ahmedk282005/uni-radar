@@ -47,7 +47,7 @@ select is((select public.join_group((select invite_code from t_shared))), null, 
 
 -- Wrong-code limit: carol has 1 failure now; 9 more are allowed, then she's refused,
 -- even with a correct code.
-select is((select count(*)::int from (select public.join_group('ZZZZZ' || n) from generate_series(1, 9) n) x), 9,
+select is((select count(*)::int from generate_series(1, 9) n cross join lateral (select (select public.join_group('ZZZZZ' || n)) as g) x where x.g is null), 9,
   'nine more wrong codes are answered normally');
 select throws_ok(format('select public.join_group(%L)', (select invite_code from t_new)),
   'UR429', null, 'after 10 wrong codes in an hour joining is refused');

@@ -28,13 +28,15 @@ alter table private.invite_code_failures enable row level security;
 revoke all on table private.invite_code_failures from public, anon, authenticated;
 
 -- Replaces join_group from the groups migration. Differences:
---   - a wrong code returns NULL instead of raising an error. A raised error would roll back
---     the recorded failure, and the limit would never count anything.
+--   - a wrong code returns no row instead of raising an error. A raised error would roll back
+--     the recorded failure, and the limit would never count anything. No row rather than NULL:
+--     through the Data API a NULL group arrives as a group with every field null, which older
+--     app versions would take for a joined group; no row makes their .single() fail instead.
 --   - refuses with UR429 after too many wrong codes.
 drop function public.join_group(text);
 
 create function public.join_group(code text)
-returns public.groups
+returns setof public.groups
 language plpgsql
 security definer
 set search_path = ''
@@ -63,7 +65,7 @@ begin
 
   if not found then
     insert into private.invite_code_failures (user_id) values (caller);
-    return null;
+    return;
   end if;
 
   -- Joining a group you're already in is harmless.
@@ -71,7 +73,7 @@ begin
   values (found_group.id, caller)
   on conflict do nothing;
 
-  return found_group;
+  return next found_group;
 end;
 $$;
 
