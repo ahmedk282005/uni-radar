@@ -48,9 +48,15 @@ export async function signOut(): Promise<void> {
   }
 }
 
-// For code that runs outside React, like the background task, where useSession isn't
+// For code that runs outside React, like the background tasks, where useSession isn't
 // available. Reads the session stored on the phone; null when no one is signed in.
+//
+// Throws when the stored session couldn't be refreshed (typically no network): that is not
+// "signed out", and the caller should try again later instead of giving up.
 export async function getSignedInUserId(): Promise<string | null> {
-  const { data } = await supabase.auth.getSession();
+  const { data, error } = await supabase.auth.getSession();
+  if (error) {
+    throw new Error("Couldn't check the sign-in (offline?)");
+  }
   return data.session?.user.id ?? null;
 }

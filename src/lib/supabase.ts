@@ -2,7 +2,7 @@
 // session survives app restarts. Must run before createClient below.
 import "expo-sqlite/localStorage/install";
 
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type Session } from "@supabase/supabase-js";
 import { AppState } from "react-native";
 
 // Expo copies EXPO_PUBLIC_ variables from .env into the app at build time. They must be
@@ -16,10 +16,15 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
+// supabase-js's own default name for the stored login (sb-<project ref>-auth-token), spelled
+// out so readStoredSession below reads the same entry. Changing it would sign everyone out.
+const AUTH_STORAGE_KEY = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+
 // The only Supabase client in the app — import it from here, never create a second one.
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
     storage: localStorage,
+    storageKey: AUTH_STORAGE_KEY,
     autoRefreshToken: true,
     persistSession: true,
     // Only websites receive a session through the URL after a login redirect.
@@ -36,3 +41,20 @@ AppState.addEventListener("change", (state) => {
     supabase.auth.stopAutoRefresh();
   }
 });
+
+// The login stored on the phone, even if its access token has expired. When the app starts
+// offline with an expired token, supabase-js reports "no session" but keeps it stored and
+// restores it as soon as the server is reachable again; this lets the app keep the person
+// signed in meanwhile instead of showing the sign-in screen.
+export function readStoredSession(): Session | null {
+  const stored = localStorage.getItem(AUTH_STORAGE_KEY);
+  if (stored === null) {
+    return null;
+  }
+  try {
+    const session = JSON.parse(stored) as Partial<Session>;
+    return session.refresh_token && session.user ? (session as Session) : null;
+  } catch {
+    return null;
+  }
+}
