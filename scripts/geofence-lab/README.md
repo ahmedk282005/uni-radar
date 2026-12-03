@@ -21,6 +21,11 @@ positions while some app asks for GPS. Start Google Maps navigation once and lea
 adb -s emulator-5554 shell am start -a android.intent.action.VIEW -d "google.navigation:q=53.5530,10.0069&mode=w"
 ```
 
+**Allow local network access.** On API 37 a dev build asks for "nearby devices" when it opens. Declining it
+blocks every request to the Mac without an error (sign-in just spins). Fix:
+`adb -s emulator-5554 shell pm grant io.github.ahmedk282005.uniradar android.permission.ACCESS_LOCAL_NETWORK`.
+`pm clear` resets it.
+
 ## Builds
 
 - **Dev build** (`npx expo run:android` with `source scripts/geofence-lab/env.sh` first): fine

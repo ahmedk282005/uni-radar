@@ -65,7 +65,8 @@ src/
       settings.tsx      # ghost mode, detection, name, sign out, delete account
     group/[id].tsx      # one group: invite code, rename, leave
     group-setup.tsx     # create or join a first group (signed in, no group yet)
-    sign-in.tsx         # sign in / create account (signed out only)
+    welcome.tsx         # three intro pages on first start (signed out, intro not seen yet)
+    sign-in.tsx         # sign in / create account (signed out, after the intro)
     location-permission.tsx  # explains the location permission before the system dialogs
     detection-log.tsx   # automatic detection's diagnostics log
   lib/supabase.ts       # Supabase client (one place only)
@@ -74,6 +75,7 @@ src/
     presence/           # status types, fetching, realtime subscription
     geofence/           # geofence setup, background task, building matching
     groups/             # create/join group, invite codes
+    onboarding/         # first-start intro: pages + "intro seen" flag
     account/            # display name, sign out, delete account
     settings/           # settings-screen pieces that combine features (ghost mode switch)
   constants/campus.ts   # geofence regions + building coordinates
@@ -168,3 +170,4 @@ Add a line whenever we decide something important.
 - 2026-12 — Settings (header link on the main screen) holds ghost mode, automatic detection, name, sign out, delete account. Only for group members: when a guard turns false, Expo Router falls back to the allowed screen with the *shortest name*, so a group-less "settings" would beat "group-setup". The group setup screen has its own sign out and delete account.
 - 2026-12 — `join_group` returns no row for a wrong code (not NULL: the Data API turns NULL into an all-null group) and refuses after 10 wrong codes in an hour.
 - 2026-12 — Several groups: tabs Radar / Groups / Settings (expo-router `Tabs`, icons from expo-symbols). The radar shows one group at a time with a switcher; the choice is remembered on the phone per user. Any member may rename a group or renew its code; the last member to leave deletes it. New campus features get their own tab.
+- 2026-12 — Tutorial: three intro pages on first start (what it does, privacy, automatic detection), then account and group code (existing screens). The "intro seen" flag stays on the phone after sign-out. The radar shows a card to turn on detection ("Not now" hides it for good, Settings still has it) and a "paused" card when the permission or location is gone. Welcome and sign-in have mutually exclusive guards, so the router's shortest-name fallback never has to choose between them.
