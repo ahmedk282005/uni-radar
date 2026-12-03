@@ -58,12 +58,16 @@ Emulator test builds: add `-PreactNativeArchitectures=arm64-v8a` to gradle (the 
 index.ts                # app entry file: defines background tasks, then starts Expo Router
 src/
   app/                  # screens only (Expo Router) — every file here is a route
-    _layout.tsx         # root navigator: SessionProvider + Stack.Protected (signed in vs. signed out)
-    index.tsx           # "Who's at uni" main screen (signed in + in a group)
-    group-setup.tsx     # create or join a group (signed in, no group yet)
+    _layout.tsx         # root stack: SessionProvider + MyGroupsProvider + Stack.Protected
+    (tabs)/             # signed in + in a group: one tab per main feature
+      index.tsx         # Radar: who's at uni in the selected group
+      groups.tsx        # your groups, join/create more
+      settings.tsx      # ghost mode, detection, name, sign out, delete account
+    group/[id].tsx      # one group: invite code, rename, leave
+    group-setup.tsx     # create or join a first group (signed in, no group yet)
     sign-in.tsx         # sign in / create account (signed out only)
     location-permission.tsx  # explains the location permission before the system dialogs
-    settings.tsx        # ghost mode, detection, name, sign out, delete account (group members)
+    detection-log.tsx   # automatic detection's diagnostics log
   lib/supabase.ts       # Supabase client (one place only)
   features/
     auth/               # sign-up/in/out, session context, input validation
@@ -139,7 +143,7 @@ Add a line whenever we decide something important.
 - 2026-10 — Sign-in with email + password (magic links need deep links, fiddly in Expo Go).
 - 2026-10 — "Confirm email" off during development (built-in mailer's low rate limit); turn on + custom SMTP before the beta (milestone 7).
 - 2026-10 — Auth session stored via `expo-sqlite` localStorage (Expo's guide), not encrypted; revisit encrypted storage later if needed.
-- 2026-10 — Data model allows several groups per user; the app shows only the first group for now.
+- 2026-10 — Data model allows several groups per user; the app shows only the first group for now. (2026-12: the app now uses all of them.)
 - 2026-10 — Migrations were applied by hand in the Supabase SQL editor at first.
 - 2026-12 — Supabase CLI adopted (pinned dev dependency, `supabase/config.jsonc`, local stack in Docker). The three hand-applied migrations were checked against the live schema (identical) and marked applied with `migration repair`. New migrations: `npx supabase migration new <name>`, test locally (`npm run test:db`), then `db push --remote`. The CLI login works without the database password. `supabase/migrations/` stays the record of what's live.
 - 2026-10 — New Supabase projects don't expose tables/functions to the Data API automatically: every migration grants access explicitly (nothing for `anon`).
@@ -163,3 +167,4 @@ Add a line whenever we decide something important.
 - 2026-12 — Ghost mode = `presence.status = 'hidden'` on the server plus a flag on the phone that the background sync checks, so nothing is sent while hidden. Campus reports are still recorded on the phone; turning ghost mode off shows the last detected status at once (or "not at uni" without detection). The flag follows the server whenever the app loads the group or settings.
 - 2026-12 — Settings (header link on the main screen) holds ghost mode, automatic detection, name, sign out, delete account. Only for group members: when a guard turns false, Expo Router falls back to the allowed screen with the *shortest name*, so a group-less "settings" would beat "group-setup". The group setup screen has its own sign out and delete account.
 - 2026-12 — `join_group` returns no row for a wrong code (not NULL: the Data API turns NULL into an all-null group) and refuses after 10 wrong codes in an hour.
+- 2026-12 — Several groups: tabs Radar / Groups / Settings (expo-router `Tabs`, icons from expo-symbols). The radar shows one group at a time with a switcher; the choice is remembered on the phone per user. Any member may rename a group or renew its code; the last member to leave deletes it. New campus features get their own tab.
