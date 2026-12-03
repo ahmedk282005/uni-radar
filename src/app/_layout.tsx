@@ -3,6 +3,7 @@ import { ActivityIndicator, Button, StyleSheet, Text, View } from "react-native"
 
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/auth/SignOutButton";
+import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
 import { MyGroupProvider, useMyGroup } from "@/features/groups/MyGroupProvider";
 
 export default function RootLayout() {
@@ -23,6 +24,8 @@ function RootNavigator() {
 
   const isSignedIn = session !== null;
   const hasGroup = group !== null;
+
+  useDetectionUpkeep(isSignedIn);
 
   // Until we know who is signed in and whether they have a group, we don't know which
   // screens to allow — so show a spinner instead of guessing.
@@ -56,6 +59,7 @@ function RootNavigator() {
           options={{ title: "Who's at uni", headerRight: () => <SignOutButton /> }}
         />
         <Stack.Screen name="location-permission" options={{ title: "Automatic detection" }} />
+        <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn && !hasGroup}>
         <Stack.Screen

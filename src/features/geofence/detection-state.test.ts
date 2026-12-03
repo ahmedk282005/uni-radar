@@ -2,7 +2,6 @@ import {
   getBackgroundProblem,
   getDetectionState,
   getForegroundProblem,
-  needsRestart,
 } from "./detection-state";
 
 describe("getDetectionState", () => {
@@ -29,30 +28,6 @@ describe("getDetectionState", () => {
   test("a missing permission is reported before location being off", () => {
     const check = { isRegistered: true, hasPermissions: false, isLocationOn: false };
     expect(getDetectionState(check)).toBe("needs-permission");
-  });
-});
-
-describe("needsRestart", () => {
-  test("after a missing permission or location setting comes back", () => {
-    expect(needsRestart("needs-permission", "on")).toBe(true);
-    expect(needsRestart("location-off", "on")).toBe(true);
-  });
-
-  test("not when detection simply stays on", () => {
-    expect(needsRestart("on", "on")).toBe(false);
-  });
-
-  test("not on the first check after the app starts", () => {
-    expect(needsRestart(null, "on")).toBe(false);
-  });
-
-  test("not when detection was just turned on by the user", () => {
-    expect(needsRestart("off", "on")).toBe(false);
-  });
-
-  test("not while something is still missing", () => {
-    expect(needsRestart("needs-permission", "location-off")).toBe(false);
-    expect(needsRestart("location-off", "needs-permission")).toBe(false);
   });
 });
 

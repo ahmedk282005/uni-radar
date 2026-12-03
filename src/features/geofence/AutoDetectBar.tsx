@@ -1,10 +1,11 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   AppState,
   Button,
   Linking,
+  Pressable,
   StyleSheet,
   Switch,
   Text,
@@ -17,9 +18,9 @@ import {
   startCampusDetection,
   stopCampusDetection,
 } from "./campus-detection";
-import { needsRestart, type DetectionState } from "./detection-state";
-import { formatLastEvent, type LastEvent } from "./last-event";
-import { getLastEvent } from "./last-event-storage";
+import { formatEntry, type LogEntry } from "./detection-log";
+import type { DetectionState } from "./detection-state";
+import { getLog } from "./detection-storage";
 
 const HINTS: Record<DetectionState, string> = {
   off: "Updates your status when you arrive at or leave campus.",
@@ -31,41 +32,29 @@ const HINTS: Record<DetectionState, string> = {
 const CHECK_ERROR = "Couldn't check automatic detection.";
 const CHANGE_ERROR = "Couldn't change automatic detection. Please try again.";
 
-// The "Automatic detection" row at the top of the list (milestone 5).
+// The "Automatic detection" row at the top of the list.
 export function AutoDetectBar() {
   const router = useRouter();
   // null until the first check has finished.
   const [state, setState] = useState<DetectionState | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lastEvent, setLastEvent] = useState<LastEvent | null>(null);
-  // A ref as well as state because `refresh` below is taken from the first render, where
-  // `state` would stay null forever. A ref always holds the current value.
-  const lastState = useRef<DetectionState | null>(null);
-
-  function showState(next: DetectionState) {
-    lastState.current = next;
-    setState(next);
-  }
+  const [lastEntry, setLastEntry] = useState<LogEntry | null>(null);
 
   // Never throws: it's called without `await`, where an error would go uncaught.
   async function refresh() {
-    // The background task may have written a newer event while the app was closed.
-    setLastEvent(getLastEvent());
+    // The background tasks may have written newer entries while the app was closed.
+    setLastEntry(getLog()[0] ?? null);
     try {
-      const next = await checkDetection();
-      if (needsRestart(lastState.current, next)) {
-        await startCampusDetection();
-      }
-      showState(next);
+      setState(await checkDetection());
       setError(null);
     } catch {
       setError(CHECK_ERROR);
     }
   }
 
-  // Runs when this screen appears, including on the way back from the explanation screen, and
-  // while it's visible also when the app returns from the settings.
+  // Runs when this screen appears (also on the way back from the explanation screen or the
+  // log), and while it's visible also when the app returns from the settings.
   useFocusEffect(
     useCallback(() => {
       refresh();
@@ -91,7 +80,7 @@ export function AutoDetectBar() {
         router.push("/location-permission");
         return;
       }
-      showState(await checkDetection());
+      await refresh();
     } catch {
       setError(CHANGE_ERROR);
     } finally {
@@ -105,8 +94,12 @@ export function AutoDetectBar() {
         <View style={styles.text}>
           <Text style={styles.label}>Automatic detection</Text>
           {state !== null && <Text style={styles.hint}>{HINTS[state]}</Text>}
-          {lastEvent !== null && (
-            <Text style={styles.hint}>Last event: {formatLastEvent(lastEvent, new Date())}</Text>
+          {lastEntry !== null && (
+            <Pressable onPress={() => router.push("/detection-log")} hitSlop={6}>
+              <Text style={styles.hint}>
+                Last: {formatEntry(lastEntry, new Date())} <Text style={styles.link}>· Log</Text>
+              </Text>
+            </Pressable>
           )}
         </View>
         {(state === null || isBusy) && <ActivityIndicator style={styles.spinner} />}
@@ -149,6 +142,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontSize: 13,
     color: "#666666",
+  },
+  link: {
+    color: "#1a73e8",
   },
   spinner: {
     marginRight: 8,

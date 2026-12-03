@@ -6,26 +6,49 @@ const SAVE_ERROR = "Couldn't save your status. Check your connection and try aga
 const NOT_SAVED =
   "Your status wasn't changed: ghost mode is on, or you're no longer signed in.";
 
-// Sets the signed-in user's own status. The database stamps status_since/updated_at.
-export async function setMyStatus(userId: string, status: SharedStatus): Promise<void> {
-  const { data, error } = await supabase
-    .from("presence")
-    // No building: the manual toggle has no location. Milestone 6 adds buildings.
-    .update({ status, building: null })
-    .eq("user_id", userId)
-    // Ghost mode wins (CLAUDE.md privacy rule 4): this function never touches a hidden
-    // row. It will also be the one the background geofence uses, so that code path can't
-    // un-hide anyone either.
-    .neq("status", "hidden")
-    // Return the changed rows. A forbidden update doesn't raise an error under RLS — it
-    // just changes nothing — so counting rows is the only way to notice.
+// "unchanged": the request reached the server but no row matched (ghost mode is on, or for a
+// refresh the status isn't "at uni" any more). Network and server errors throw.
+export type StatusWriteResult = "ok" | "unchanged";
+
+// Ghost mode wins (CLAUDE.md privacy rule 4): none of these functions ever touches a hidden
+// row, so neither the switch nor automatic detection can un-hide anyone.
+async function updateOwnPresence(
+  userId: string,
+  changes: { status: SharedStatus; building?: null },
+  onlyIfStatus: SharedStatus | null,
+): Promise<StatusWriteResult> {
+  let query = supabase.from("presence").update(changes).eq("user_id", userId).neq("status", "hidden");
+  if (onlyIfStatus !== null) {
+    query = query.eq("status", onlyIfStatus);
+  }
+  const { data, error } = await query
+    // Return the changed rows. A forbidden update doesn't raise an error under RLS — it just
+    // changes nothing — so counting rows is the only way to notice.
     .select("user_id")
     .overrideTypes<{ user_id: string }[], { merge: false }>();
 
   if (error || data === null) {
     throw new Error(SAVE_ERROR);
   }
-  if (data.length !== 1) {
+  return data.length === 1 ? "ok" : "unchanged";
+}
+
+// The manual "I'm at uni" switch. Throws when nothing changed, so the switch can say why.
+export async function setMyStatus(userId: string, status: SharedStatus): Promise<void> {
+  // No building: the manual switch has no location.
+  if ((await updateOwnPresence(userId, { status, building: null }, null)) !== "ok") {
     throw new Error(NOT_SAVED);
   }
+}
+
+// Automatic detection: an arrival or departure.
+export function saveCampusStatus(userId: string, status: SharedStatus): Promise<StatusWriteResult> {
+  return updateOwnPresence(userId, { status, building: null }, null);
+}
+
+// Automatic detection, still on campus: the database trigger moves updated_at (the 12 h rule)
+// but not status_since, because the status doesn't change. Leaves any other status alone, so
+// it can't override the manual switch.
+export function refreshAtUni(userId: string): Promise<StatusWriteResult> {
+  return updateOwnPresence(userId, { status: "at_uni" }, "at_uni");
 }

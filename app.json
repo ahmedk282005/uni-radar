@@ -51,7 +51,9 @@
           "isAndroidForegroundServiceEnabled": false,
           "isIosBackgroundLocationEnabled": true
         }
-      ]
+      ],
+      "expo-background-task",
+      "./plugins/with-work-manager-keep-rules"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -29,12 +29,6 @@ export function getDetectionState({
   return "on";
 }
 
-// When a missing permission or the location setting comes back, the task is still registered
-// but the phone may no longer be watching the circles, so they have to be registered again.
-export function needsRestart(previous: DetectionState | null, next: DetectionState): boolean {
-  return next === "on" && (previous === "needs-permission" || previous === "location-off");
-}
-
 // Returns what's missing as a message for the user, or null when all is well (the same style
 // as the validation functions in features/auth).
 export function getForegroundProblem(
