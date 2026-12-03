@@ -17,11 +17,12 @@ import {
   validateEmail,
   validatePassword,
 } from "@/features/auth/validation";
-
-type Mode = "sign-in" | "sign-up";
+import { useOnboarding, type AuthMode } from "@/features/onboarding/OnboardingProvider";
 
 export default function SignIn() {
-  const [mode, setMode] = useState<Mode>("sign-in");
+  // Opens with the form picked on the last welcome page.
+  const { startMode } = useOnboarding();
+  const [mode, setMode] = useState<AuthMode>(startMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");

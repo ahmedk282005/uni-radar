@@ -3,6 +3,7 @@ import { ActivityIndicator, Button, FlatList, StyleSheet, Text, View } from "rea
 
 import { MemberRow } from "@/components/MemberRow";
 import { useSession } from "@/features/auth/SessionProvider";
+import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { GroupBar } from "@/features/groups/GroupBar";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { fetchMembers } from "@/features/presence/fetch-members";
@@ -13,7 +14,6 @@ import { useLivePresence } from "@/features/presence/use-live-presence";
 import type { Member } from "@/features/presence/types";
 
 const LOAD_ERROR = "Couldn't load your group. Check your connection and try again.";
-
 
 export default function Index() {
   // Hooks must run in the same order on every render, so they all sit at the top,
@@ -122,6 +122,7 @@ export default function Index() {
       ListHeaderComponent={
         <>
           <GroupBar />
+          <DetectionCard />
           {userId !== null && me !== undefined && (
             <MyStatusBar userId={userId} status={me.status} onChanged={loadMembers} />
           )}

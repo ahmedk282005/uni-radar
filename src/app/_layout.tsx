@@ -5,21 +5,25 @@ import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
+import { OnboardingProvider, useOnboarding } from "@/features/onboarding/OnboardingProvider";
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      {/* Inside SessionProvider because it needs to know who is signed in. */}
-      <MyGroupsProvider>
-        <RootNavigator />
-      </MyGroupsProvider>
-    </SessionProvider>
+    <OnboardingProvider>
+      <SessionProvider>
+        {/* Inside SessionProvider because it needs to know who is signed in. */}
+        <MyGroupsProvider>
+          <RootNavigator />
+        </MyGroupsProvider>
+      </SessionProvider>
+    </OnboardingProvider>
   );
 }
 
 // A separate component because the hooks below only work *inside* the providers.
 function RootNavigator() {
   const { session, isLoading: isSessionLoading } = useSession();
+  const { introSeen } = useOnboarding();
   const { groups, isLoading: isGroupLoading, error: groupError, reload } = useMyGroups();
 
   const isSignedIn = session !== null;
@@ -69,7 +73,10 @@ function RootNavigator() {
         />
       </Stack.Protected>
 
-      <Stack.Protected guard={!isSignedIn}>
+      <Stack.Protected guard={!isSignedIn && !introSeen}>
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!isSignedIn && introSeen}>
         <Stack.Screen name="sign-in" options={{ title: "Uni Radar" }} />
       </Stack.Protected>
     </Stack>
