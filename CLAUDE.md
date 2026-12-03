@@ -47,7 +47,10 @@ npm run test:db                      # row-level security tests (pgTAP, supabase
 npx supabase db query "<sql>"        # run SQL on the local database
 npx supabase db query --remote=<ref> --read-only "<sql>"   # read the live database (ref = subdomain of EXPO_PUBLIC_SUPABASE_URL)
 npx supabase db push --remote=<ref> --dry-run              # show which migrations the live project is missing; drop --dry-run to apply
+bash scripts/geofence-lab/walk.sh out|in|at <m>            # simulated campus walks on the emulator (see scripts/geofence-lab/README.md)
 ```
+
+Emulator test builds: add `-PreactNativeArchitectures=arm64-v8a` to gradle (the emulator is ARM64; all four architectures take ~4× as long). Builds for phones keep the default.
 
 ## Project structure (planned)
 
@@ -107,6 +110,8 @@ docs/SPEC.md
 - Android: start, stop and "has started" geofencing calls all throw without "Allow all the time", which can be taken back at any time. Check the permission first.
 - Registering a geofence immediately reports enter or exit for the current position, so only start it if it isn't running (otherwise every app start overwrites the status). expo-task-manager registers it again after a reboot.
 - Status older than 12 h is shown as "Unknown".
+- Android keeps registered circles (with their old settings) until the app registers them again; "Force stop" removes them until the app is opened. The app re-registers on open and in the background re-check, so a changed `campus.ts` reaches phones without turning detection off and on.
+- Release builds shrink Java code (R8): check a release build starts after adding a native library (`plugins/with-work-manager-keep-rules.js` exists because of this).
 - Test with simulated locations first, then always confirm on **real devices on campus with the app closed**.
 
 ## Testing
@@ -149,3 +154,6 @@ Add a line whenever we decide something important.
 - 2026-11 — The Automatic detection row shows the last geofence event ("Left campus at 17:42 · saved"), stored on the phone only: one event, overwritten each time, no position, cleared on sign-out. Added after a failed "leaving" test on campus to see whether Android reported the event and what happened to it.
 - 2026-11 — Both campus circles report entering and leaving again. With "leaving" only on the outer circle, two campus walks never produced it, while re-registering the circles reported "outside" at once; the circles that reported both events (the throwaway test) did report leaving. Likely cause, not proven: Android only noticing someone leave a circle it watched them enter. The two extra events per trip change nothing and aren't shown as the last event.
 - 2026-11 — The explanation screen and the permission checks only cover Android for now; the iPhone wording ("Always") and its reduced-accuracy check come with iOS testing in milestone 7.
+- 2026-12 — Detection redesign after the failed "leaving" tests. The phone keeps a record of the last campus report and the last saved status and syncs them, retrying until saved (offline, timeouts, ghost mode). The circles are registered again on app open (at most every 2 min) and by a background re-check (expo-background-task, every 15 min or later): registering reports the current position, which catches missed events without the app ever reading a position. "At uni" is refreshed at most hourly while still on campus. A diagnostics log (no positions, phone only) replaces the single last event; remove or hide it before the beta.
+- 2026-12 — Emulator geofence lab (`scripts/geofence-lab`, results in `docs/geofence-lab.md`) reproduced the old bug (exit-only circle never reports leaving) and confirmed arrival/departure with the app killed, in Doze, offline and after a reboot. Lab-only release builds use `UNI_RADAR_LAB=1` (cleartext HTTP to the local Supabase, `app.config.ts`).
+- 2026-12 — Offline with an expired login the app stays signed in (`readStoredSession`) instead of showing the sign-in screen; supabase-js restores the session once online.
