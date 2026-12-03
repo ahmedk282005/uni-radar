@@ -63,13 +63,15 @@ src/
     group-setup.tsx     # create or join a group (signed in, no group yet)
     sign-in.tsx         # sign in / create account (signed out only)
     location-permission.tsx  # explains the location permission before the system dialogs
-    settings.tsx
+    settings.tsx        # ghost mode, detection, name, sign out, delete account (group members)
   lib/supabase.ts       # Supabase client (one place only)
   features/
     auth/               # sign-up/in/out, session context, input validation
     presence/           # status types, fetching, realtime subscription
     geofence/           # geofence setup, background task, building matching
     groups/             # create/join group, invite codes
+    account/            # display name, sign out, delete account
+    settings/           # settings-screen pieces that combine features (ghost mode switch)
   constants/campus.ts   # geofence regions + building coordinates
   components/           # shared UI components
 supabase/migrations/    # SQL migrations incl. RLS policies
@@ -158,3 +160,6 @@ Add a line whenever we decide something important.
 - 2026-12 — Emulator geofence lab (`scripts/geofence-lab`, results in `docs/geofence-lab.md`) reproduced the old bug (exit-only circle never reports leaving) and confirmed arrival/departure with the app killed, in Doze, offline and after a reboot. Lab-only release builds use `UNI_RADAR_LAB=1` (cleartext HTTP to the local Supabase, `app.config.ts`).
 - 2026-12 — Offline with an expired login the app stays signed in (`readStoredSession`) instead of showing the sign-in screen; supabase-js restores the session once online.
 - 2026-12 — First testers: Android friends, invited with an NFC sticker that opens a download page (APK, e.g. GitHub Releases "latest" link, so the sticker never needs rewriting). iPhone friends (the majority) follow with TestFlight in milestone 7. The sticker only installs the app; the group invite code is entered in a short tutorial (a lost sticker can't add strangers to a group).
+- 2026-12 — Ghost mode = `presence.status = 'hidden'` on the server plus a flag on the phone that the background sync checks, so nothing is sent while hidden. Campus reports are still recorded on the phone; turning ghost mode off shows the last detected status at once (or "not at uni" without detection). The flag follows the server whenever the app loads the group or settings.
+- 2026-12 — Settings (header link on the main screen) holds ghost mode, automatic detection, name, sign out, delete account. Only for group members: when a guard turns false, Expo Router falls back to the allowed screen with the *shortest name*, so a group-less "settings" would beat "group-setup". The group setup screen has its own sign out and delete account.
+- 2026-12 — `join_group` returns no row for a wrong code (not NULL: the Data API turns NULL into an all-null group) and refuses after 10 wrong codes in an hour.
