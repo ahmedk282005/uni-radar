@@ -41,7 +41,7 @@ export async function syncPresence(deps: SyncDeps, campusStatus: SharedStatus | 
     if (stored !== null && campusStatus !== null) {
       deps.storeRecord(withCampusStatus(stored, campusStatus, deps.now()));
     }
-    deps.log(`Not saved: ${messageOf(e)}. Will retry.`);
+    deps.log(notSaved(messageOf(e)));
     return;
   }
   if (userId === null) {
@@ -100,8 +100,13 @@ function describeOutcome(action: SyncAction, outcome: ActionOutcome): string {
         ? "Not saved: ghost mode is on"
         : "Not refreshed: status isn't \"at uni\" (switched by hand?)";
     case "failed":
-      return `Not saved: ${outcome.error ?? "unknown error"}. Will retry.`;
+      return notSaved(outcome.error ?? "unknown error");
   }
+}
+
+// Some error messages already end with a full stop ("…try again."), which gave "again.. Will retry".
+function notSaved(reason: string): string {
+  return `Not saved: ${reason.replace(/\.$/, "")}. Will retry.`;
 }
 
 function messageOf(e: unknown): string {
