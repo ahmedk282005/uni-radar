@@ -1,8 +1,8 @@
-import { Stack } from "expo-router";
-import { ActivityIndicator, Button, StyleSheet, Text, View } from "react-native";
+import { Link, Stack } from "expo-router";
+import { ActivityIndicator, Button, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
-import { SignOutButton } from "@/features/auth/SignOutButton";
+import { SignOutButton } from "@/features/account/SignOutButton";
 import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
 import { MyGroupProvider, useMyGroup } from "@/features/groups/MyGroupProvider";
 
@@ -56,10 +56,14 @@ function RootNavigator() {
       <Stack.Protected guard={isSignedIn && hasGroup}>
         <Stack.Screen
           name="index"
-          options={{ title: "Who's at uni", headerRight: () => <SignOutButton /> }}
+          options={{ title: "Who's at uni", headerRight: () => <SettingsLink /> }}
         />
         <Stack.Screen name="location-permission" options={{ title: "Automatic detection" }} />
         <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
+        {/* Only with a group. When a screen's guard turns false, Expo Router falls back to the
+            allowed screen with the shortest name, so "settings" here would beat "group-setup"
+            after signing up. group-setup has its own sign-out and delete-account instead. */}
+        <Stack.Screen name="settings" options={{ title: "Settings" }} />
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn && !hasGroup}>
         <Stack.Screen
@@ -67,6 +71,7 @@ function RootNavigator() {
           options={{ title: "Your group", headerRight: () => <SignOutButton /> }}
         />
       </Stack.Protected>
+
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="sign-in" options={{ title: "Uni Radar" }} />
       </Stack.Protected>
@@ -74,7 +79,21 @@ function RootNavigator() {
   );
 }
 
+function SettingsLink() {
+  return (
+    <Link href="/settings" asChild>
+      <Pressable hitSlop={8} accessibilityRole="button">
+        <Text style={styles.headerLink}>Settings</Text>
+      </Pressable>
+    </Link>
+  );
+}
+
 const styles = StyleSheet.create({
+  headerLink: {
+    color: "#1a73e8",
+    fontSize: 16,
+  },
   centered: {
     flex: 1,
     alignItems: "center",

@@ -26,8 +26,7 @@ export default function DetectionLogScreen() {
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       ListHeaderComponent={
         <Text style={styles.intro}>
-          Stays on this phone, never includes your position. Pull down the list on the main screen
-          to refresh it.
+          Stays on this phone, never includes your position. Open it again to see newer entries.
         </Text>
       }
       ListEmptyComponent={<Text style={styles.empty}>Nothing yet.</Text>}

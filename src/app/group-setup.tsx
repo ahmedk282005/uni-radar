@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { DeleteAccountButton } from "@/features/account/DeleteAccountButton";
 import { createGroup, joinGroup } from "@/features/groups/groups-api";
 import {
   INVITE_CODE_LENGTH,
@@ -125,6 +126,12 @@ export default function GroupSetup() {
       </View>
 
       {isSubmitting && <ActivityIndicator style={styles.spinner} />}
+
+      {/* Settings is only reachable with a group (see the root layout), so this is the place
+          to delete an account that never joined one. */}
+      <View style={styles.deleteAccount}>
+        <DeleteAccountButton />
+      </View>
     </ScrollView>
   );
 }
@@ -175,6 +182,10 @@ const styles = StyleSheet.create({
   },
   spinner: {
     marginTop: 8,
+  },
+  deleteAccount: {
+    marginTop: 32,
+    marginHorizontal: -16,
   },
   title: {
     fontSize: 22,

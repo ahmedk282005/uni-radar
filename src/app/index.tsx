@@ -3,10 +3,10 @@ import { ActivityIndicator, Button, FlatList, StyleSheet, Text, View } from "rea
 
 import { MemberRow } from "@/components/MemberRow";
 import { useSession } from "@/features/auth/SessionProvider";
-import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { GroupBar } from "@/features/groups/GroupBar";
 import { useMyGroup } from "@/features/groups/MyGroupProvider";
 import { fetchMembers } from "@/features/presence/fetch-members";
+import { rememberGhostMode } from "@/features/presence/ghost-mode";
 import { MyStatusBar } from "@/features/presence/MyStatusBar";
 import { sortMembers } from "@/features/presence/status-display";
 import { useLivePresence } from "@/features/presence/use-live-presence";
@@ -33,6 +33,11 @@ export default function Index() {
     try {
       const result = await fetchMembers(group.id);
       setMembers(result);
+      // Ghost mode may have been changed on another phone: the background tasks go by this flag.
+      const me = result.find((member) => member.id === userId);
+      if (me !== undefined) {
+        rememberGhostMode(me.status === "hidden");
+      }
       setError(null);
     } catch {
       // Members are left untouched so a failed refresh doesn't wipe a list we already have.
@@ -101,7 +106,6 @@ export default function Index() {
           {userId !== null && me !== undefined && (
             <MyStatusBar userId={userId} status={me.status} onChanged={loadMembers} />
           )}
-          <AutoDetectBar />
           {error !== null && <Text style={styles.banner}>{error}</Text>}
         </>
       }
