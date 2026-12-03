@@ -38,9 +38,21 @@ with `scripts/geofence-lab` (how to run them: its README). Detection on, user "A
   run always has time to record "Will retry".
 - **Retry when back online (9):** a refreshed login triggers the retry.
 
+## Real phone: campus walk (2026-12-03, Samsung S26 Ultra, preview build)
+
+Left campus with friends at 20:47 (their watch), app closed, phone locked.
+
+- 20:33: save failed twice (no answer from the server), kept for retry.
+- 20:37: background run: both circles "inside", saved "still at uni" (the retry worked).
+- 20:38: background re-check: both circles "inside".
+- **20:47: both circles reported "outside" together, saved "not at uni" at 20:47:12.** No
+  separate earlier event for the inner circle: Android delivered both at once.
+
+First real "leaving" detected on the phone, within seconds of the actual departure.
+
 ## Not covered here (check on real phones)
 
-- Samsung's own battery management (the emulator is stock Android). Earlier checks on the
-  maintainer's S26 Ultra showed no app restrictions, but confirm in the campus walk.
+- Samsung's own battery management: fine on the maintainer's S26 Ultra (walk above); check
+  friends' phones of other brands in the beta.
 - Real GPS/Wi-Fi positioning at the campus edge: the emulator's positions are exact.
 - iPhone (milestone 7).
