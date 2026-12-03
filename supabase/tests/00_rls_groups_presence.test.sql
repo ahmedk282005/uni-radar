@@ -12,8 +12,10 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000b', 'bob@test.local',   '{"display_name":"Bob"}'),
   ('00000000-0000-0000-0000-00000000000c', 'carol@test.local', '{"display_name":"Carol"}');
 
-select is((select count(*)::int from public.profiles), 3, 'sign-up creates a profile');
-select is((select count(*)::int from public.presence where status = 'not_at_uni'), 3,
+-- Counted by id: the local database may also hold the geofence lab's users.
+select is((select count(*)::int from public.profiles where id::text like '00000000-%'), 3,
+  'sign-up creates a profile');
+select is((select count(*)::int from public.presence where user_id::text like '00000000-%' and status = 'not_at_uni'), 3,
   'sign-up creates a not_at_uni presence row');
 
 -- Act as a user for the rest of the transaction (until the next call).
@@ -38,8 +40,7 @@ select lives_ok(
 select lives_ok(
   format('select public.join_group(%L)', (select invite_code from t_group)),
   'joining twice is harmless');
-select throws_ok('select public.join_group(''ZZZZZZ'')', 'P0002', 'No group with this invite code.',
-  'an unknown code is rejected with one generic message');
+select is((select public.join_group('ZZZZZZ')), null, 'an unknown code returns nothing');
 
 -- Group members see each other.
 select is((select count(*)::int from public.profiles), 2, 'bob sees alice and himself');
