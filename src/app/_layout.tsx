@@ -1,18 +1,18 @@
-import { Link, Stack } from "expo-router";
-import { ActivityIndicator, Button, Pressable, StyleSheet, Text, View } from "react-native";
+import { Stack } from "expo-router";
+import { ActivityIndicator, Button, StyleSheet, Text, View } from "react-native";
 
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
-import { MyGroupProvider, useMyGroup } from "@/features/groups/MyGroupProvider";
+import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
 
 export default function RootLayout() {
   return (
     <SessionProvider>
       {/* Inside SessionProvider because it needs to know who is signed in. */}
-      <MyGroupProvider>
+      <MyGroupsProvider>
         <RootNavigator />
-      </MyGroupProvider>
+      </MyGroupsProvider>
     </SessionProvider>
   );
 }
@@ -20,10 +20,10 @@ export default function RootLayout() {
 // A separate component because the hooks below only work *inside* the providers.
 function RootNavigator() {
   const { session, isLoading: isSessionLoading } = useSession();
-  const { group, isLoading: isGroupLoading, error: groupError, reload } = useMyGroup();
+  const { groups, isLoading: isGroupLoading, error: groupError, reload } = useMyGroups();
 
   const isSignedIn = session !== null;
-  const hasGroup = group !== null;
+  const hasGroup = groups.length > 0;
 
   useDetectionUpkeep(isSignedIn);
 
@@ -54,16 +54,13 @@ function RootNavigator() {
   return (
     <Stack>
       <Stack.Protected guard={isSignedIn && hasGroup}>
-        <Stack.Screen
-          name="index"
-          options={{ title: "Who's at uni", headerRight: () => <SettingsLink /> }}
-        />
+        {/* The tabs bring their own headers. When a guard turns false, Expo Router falls back to
+            the allowed screen with the shortest name, but a group like "(tabs)" always comes
+            first, so signing in lands on the radar. */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="group/[id]" options={{ title: "Group" }} />
         <Stack.Screen name="location-permission" options={{ title: "Automatic detection" }} />
         <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
-        {/* Only with a group. When a screen's guard turns false, Expo Router falls back to the
-            allowed screen with the shortest name, so "settings" here would beat "group-setup"
-            after signing up. group-setup has its own sign-out and delete-account instead. */}
-        <Stack.Screen name="settings" options={{ title: "Settings" }} />
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn && !hasGroup}>
         <Stack.Screen
@@ -79,21 +76,7 @@ function RootNavigator() {
   );
 }
 
-function SettingsLink() {
-  return (
-    <Link href="/settings" asChild>
-      <Pressable hitSlop={8} accessibilityRole="button">
-        <Text style={styles.headerLink}>Settings</Text>
-      </Pressable>
-    </Link>
-  );
-}
-
 const styles = StyleSheet.create({
-  headerLink: {
-    color: "#1a73e8",
-    fontSize: 16,
-  },
   centered: {
     flex: 1,
     alignItems: "center",

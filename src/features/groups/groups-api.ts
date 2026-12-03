@@ -15,21 +15,20 @@ function toGroup(row: GroupRow): Group {
   return { id: row.id, name: row.name, inviteCode: row.invite_code };
 }
 
-// The user's group, or null if they haven't joined one yet. RLS only returns groups
-// the user is a member of; the app shows the oldest one (one group in the UI for now).
-export async function fetchMyGroup(): Promise<Group | null> {
+const LOAD_ERROR = "Couldn't load your groups. Check your connection and try again.";
+
+// All groups the user is in, oldest first. RLS only returns groups the user is a member of.
+export async function fetchMyGroups(): Promise<Group[]> {
   const { data, error } = await supabase
     .from("groups")
     .select("id, name, invite_code")
     .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle()
-    .overrideTypes<GroupRow, { merge: false }>();
+    .overrideTypes<GroupRow[], { merge: false }>();
 
-  if (error) {
-    throw new Error("Couldn't load your group. Check your connection and try again.");
+  if (error || data === null) {
+    throw new Error(LOAD_ERROR);
   }
-  return data === null ? null : toGroup(data);
+  return data.map(toGroup);
 }
 
 // Calls the create_group database function: creates the group with a fresh invite
@@ -63,4 +62,43 @@ export async function joinGroup(code: string): Promise<Group> {
     throw new Error(NO_GROUP_WITH_CODE);
   }
   return toGroup(data);
+}
+
+// rename_group, new_invite_code and leave_group raise P0002 for a group the caller isn't in.
+// The app only offers them for the user's own groups, so it was left on another phone.
+function manageErrorMessage(code: string | undefined): string {
+  return code === "P0002" ? "You're no longer in this group." : getGroupErrorMessage(code);
+}
+
+export async function renameGroup(groupId: number, name: string): Promise<Group> {
+  const { data, error } = await supabase
+    .rpc("rename_group", { target_group_id: groupId, new_name: name.trim() })
+    .single()
+    .overrideTypes<GroupRow, { merge: false }>();
+
+  if (error || data === null) {
+    throw new Error(manageErrorMessage(error?.code));
+  }
+  return toGroup(data);
+}
+
+// A fresh invite code; the old one stops working at once.
+export async function newInviteCode(groupId: number): Promise<Group> {
+  const { data, error } = await supabase
+    .rpc("new_invite_code", { target_group_id: groupId })
+    .single()
+    .overrideTypes<GroupRow, { merge: false }>();
+
+  if (error || data === null) {
+    throw new Error(manageErrorMessage(error?.code));
+  }
+  return toGroup(data);
+}
+
+// Leaves the group; the last one to leave deletes it.
+export async function leaveGroup(groupId: number): Promise<void> {
+  const { error } = await supabase.rpc("leave_group", { target_group_id: groupId });
+  if (error) {
+    throw new Error(manageErrorMessage(error.code));
+  }
 }

@@ -38,7 +38,7 @@ export function validateGroupName(name: string): string | null {
 
 export const NO_GROUP_WITH_CODE = "No group with this invite code.";
 
-// Turns Postgres error codes from create_group/join_group into messages a user can act on.
+// Turns Postgres error codes from the group functions into messages a user can act on.
 export function getGroupErrorMessage(code: string | undefined): string {
   switch (code) {
     // Raised by the first version of join_group for an unknown code (the current one returns

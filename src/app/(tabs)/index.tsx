@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Button, FlatList, StyleSheet, Text, View } from "react-native";
 
 import { MemberRow } from "@/components/MemberRow";
 import { useSession } from "@/features/auth/SessionProvider";
 import { GroupBar } from "@/features/groups/GroupBar";
-import { useMyGroup } from "@/features/groups/MyGroupProvider";
+import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { fetchMembers } from "@/features/presence/fetch-members";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
 import { MyStatusBar } from "@/features/presence/MyStatusBar";
@@ -14,24 +14,32 @@ import type { Member } from "@/features/presence/types";
 
 const LOAD_ERROR = "Couldn't load your group. Check your connection and try again.";
 
+
 export default function Index() {
   // Hooks must run in the same order on every render, so they all sit at the top,
   // before any early `return`.
-  const { group } = useMyGroup();
+  const { selectedGroup: group } = useMyGroups();
   const { session } = useSession();
   const userId = session?.user.id ?? null;
   const [members, setMembers] = useState<Member[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The group currently on screen. An answer for another group (after switching while it was
+  // loading) is thrown away.
+  const shownGroupId = useRef<number | null>(null);
 
   async function loadMembers() {
     // The root layout only shows this screen to group members, so this is just for TypeScript.
     if (group === null) {
       return;
     }
+    const requestedId = group.id;
     try {
-      const result = await fetchMembers(group.id);
+      const result = await fetchMembers(requestedId);
+      if (shownGroupId.current !== requestedId) {
+        return;
+      }
       setMembers(result);
       // Ghost mode may have been changed on another phone: the background tasks go by this flag.
       const me = result.find((member) => member.id === userId);
@@ -40,6 +48,9 @@ export default function Index() {
       }
       setError(null);
     } catch {
+      if (shownGroupId.current !== requestedId) {
+        return;
+      }
       // Members are left untouched so a failed refresh doesn't wipe a list we already have.
       setError(LOAD_ERROR);
     }
@@ -57,14 +68,23 @@ export default function Index() {
     setIsRefreshing(false);
   }
 
-  // Empty dependency list: run once when the screen first appears, not on every render.
-  useEffect(() => {
-    handleInitialLoad();
-  }, []);
+  const groupId = group?.id ?? null;
 
-  // Friends' status changes appear without pulling to refresh.
+  // Loads when the screen first appears and again when another group is picked.
+  useEffect(() => {
+    shownGroupId.current = groupId;
+    setMembers([]);
+    handleInitialLoad();
+  }, [groupId]);
+
+  // Friends' status changes appear without pulling to refresh. Through a ref, because the
+  // live subscription keeps the first function it gets, and that one would load the first group.
+  const loadMembersRef = useRef(loadMembers);
+  useEffect(() => {
+    loadMembersRef.current = loadMembers;
+  });
   useLivePresence(() => {
-    loadMembers();
+    loadMembersRef.current();
   });
 
   if (isLoading) {
@@ -101,8 +121,7 @@ export default function Index() {
       ListEmptyComponent={EmptyList}
       ListHeaderComponent={
         <>
-          {/* Always set here: the root layout only shows this screen to group members. */}
-          {group !== null && <GroupBar group={group} />}
+          <GroupBar />
           {userId !== null && me !== undefined && (
             <MyStatusBar userId={userId} status={me.status} onChanged={loadMembers} />
           )}
