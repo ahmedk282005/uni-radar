@@ -1,6 +1,6 @@
 import type { SymbolViewProps } from "expo-symbols";
 
-import { IS_WEB } from "@/lib/platform";
+import { ALWAYS_ALLOW, IS_WEB } from "@/lib/platform";
 
 export type IntroPage = {
   icon: SymbolViewProps["name"];
@@ -25,6 +25,6 @@ export const INTRO_PAGES: IntroPage[] = [
     title: "Automatic, if you want",
     text: IS_WEB
       ? "On iPhone, the Shortcuts app can change your status when you arrive and leave. Uni Radar shows you how after signing in. You can also switch your status by hand."
-      : 'Turn on automatic detection and your status changes when you arrive and leave, even with the app closed. It needs location access "Allow all the time". You can also switch your status by hand.',
+      : `Turn on automatic detection and your status changes when you arrive and leave, even with the app closed. It needs location access "${ALWAYS_ALLOW}". You can also switch your status by hand.`,
   },
 ];
