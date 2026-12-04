@@ -1,0 +1,99 @@
+# How Uni Radar works
+
+What runs where, who hosts it, and what happens when someone arrives at campus.
+For the reasons behind each choice, see the decisions log in `CLAUDE.md`.
+
+## The pieces
+
+```
+ ┌──────────── your friends' phones ───────────┐
+ │  Android app (APK)        iPhone: web app   │
+ │  - screens                 + Shortcuts      │
+ │  - geofencing (Android     automations      │
+ │    watches 2 circles)                       │
+ │  - stores login, log,                       │
+ │    unsent status                            │
+ └────────┬───────────────────────┬────────────┘
+          │ HTTPS (status only,   │
+          │ never a position)     │
+ ┌────────▼───────────────────────▼────────────┐
+ │  Supabase  (company hosting the backend,    │
+ │  servers in Frankfurt, AWS eu-central-1)    │
+ │  - Auth: accounts, passwords, login tokens  │
+ │  - Postgres database: profiles, presence,   │
+ │    groups, group_members                    │
+ │  - Row-level security: who may read/write   │
+ │  - Data API: the app's requests become SQL  │
+ │  - Realtime: pushes status changes live     │
+ │  - Edge Function: status links (iPhone)     │
+ └─────────────────────────────────────────────┘
+
+ Behind the scenes (not involved while people use the app):
+ - GitHub: the code, automatic tests (CI), the download page (Pages), APK files (Releases)
+ - Expo (EAS): builds the APK in the cloud, hosts over-the-air updates
+```
+
+There is no server of our own. **Supabase is the server**: a hosted Postgres database with
+login, an automatic API and live updates around it. Everything a "backend" would do is either
+a table rule (row-level security) or a small SQL function in `supabase/migrations/`.
+
+## Who owns what
+
+| Service | Account | Holds | Cost now |
+|---|---|---|---|
+| Supabase | yours (project "uni-radar") | all user data | free plan |
+| Expo | yours (`ahmeddkhamiss`) | build machines, update hosting | free plan |
+| GitHub | yours (`ahmedk282005`) | code, tests, download page, APKs | free (public repo) |
+
+Keys: the **publishable key** is inside the app and the web page. It's public by design: by
+itself it can't read anything, every request is checked against the row-level security rules.
+The **secret key** bypasses those rules; it only exists inside Supabase (the Edge Function
+uses it) and never in the app or in Git.
+
+## What happens when…
+
+**Someone signs up.** The app sends email + password to Supabase Auth. Supabase stores the
+password hashed and returns a login token (valid 1 hour, renewed automatically). A database
+trigger creates their `profiles` row (name) and their one `presence` row (status).
+
+**Someone joins a group.** The app calls `join_group(code)`, a SQL function that checks the
+code (and the 10-wrong-codes-per-hour limit) and adds a `group_members` row.
+
+**An Android user arrives at campus (app closed).**
+1. Android itself (Google Play services) watches two circles around the campus: 300 m and 450 m.
+   The app doesn't run and reads no positions while waiting.
+2. Crossing into the inner circle wakes the app's background task for a few seconds.
+3. It notes the event on the phone, decides "at uni", and sends just that to the `presence`
+   row. If the phone is offline, it keeps the status and retries later.
+4. The database stamps the time; Realtime pushes the change to every friend whose app is
+   open, and their list updates.
+5. Leaving the outer circle does the same with "not at uni". Two circles instead of one stop
+   the status flickering at the edge.
+
+**An iPhone user arrives (web version).** iOS's Shortcuts app watches the campus itself and
+runs the automation, which opens the person's secret status link. The `status-link` Edge
+Function checks the link and sets their status. Same result, no app needed.
+
+**Someone opens the radar.** The app asks the Data API for the members of the selected group
+and their statuses. Row-level security only returns people who share a group with them.
+A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on campus).
+
+**Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
+code path that sends a status skips hidden rows, so nothing can switch it back by accident.
+
+## What's stored
+
+| Where | What | Not stored |
+|---|---|---|
+| Supabase | email, hashed password, name, groups, current status (+ when it started) | positions, location history |
+| Phone | login token, detection log (times + events, no positions), unsent status | positions |
+| Expo / GitHub | app code and builds | user data |
+
+## Shipping changes
+
+- **JS-only change** (screens, texts, logic): `eas update` → phones load it on the next start.
+- **Native change** (new library, permission): new EAS build → `release-android.sh` → friends
+  download again from the page.
+- **Database change**: new migration → tested locally (`npm run test:db`) → `db push` to the
+  live project.
+- **Download page** (and the iPhone web app, once finished): push to `master` → GitHub Pages publishes it.

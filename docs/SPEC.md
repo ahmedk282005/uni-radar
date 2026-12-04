@@ -138,6 +138,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | 4 | **Manual** at-uni toggle that updates friends live | Realtime — proves the backend before location work |
 | 5 | Automatic geofencing (the manual switch stays as a fallback) | Permissions, background tasks, development builds |
 | 6 | Building estimate + ghost mode | Geometry, privacy features |
+| 6b | UI redesign + in-app tutorial on how to use the app (see "UI direction" in the chat of 2026-12-04; to be written up once chosen) | Design system, onboarding |
 | 7 | Beta with friends (TestFlight + Android) | Distribution, real-world bugs |
 
 ## 13. Open questions
