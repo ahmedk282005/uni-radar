@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/ui/AppText";
@@ -13,16 +13,15 @@ import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { GroupFilter } from "@/features/groups/GroupFilter";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { CoachTip } from "@/features/onboarding/CoachTip";
-import type { TipId } from "@/features/onboarding/coach-tips";
+import { currentTip, type TipId } from "@/features/onboarding/coach-tips";
+import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { shareInvite } from "@/features/groups/share-invite";
-import { PlanButton } from "@/features/plans/PlanButton";
 import { fetchPlans } from "@/features/plans/plans-api";
 import { PlansSection } from "@/features/plans/PlansSection";
 import type { Plan } from "@/features/plans/types";
 import { fetchRadarMembers } from "@/features/presence/fetch-members";
 import { FriendRow } from "@/features/presence/FriendRow";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
-import { MyStatusLine } from "@/features/presence/MyStatusLine";
 import {
   buildRadarView,
   radarHeadline,
@@ -30,7 +29,7 @@ import {
   type RadarFilter,
   type RadarMember,
 } from "@/features/presence/radar";
-import { RadarHeader } from "@/features/presence/RadarHeader";
+import { RadarCircle } from "@/features/presence/RadarCircle";
 import { StatusSheet } from "@/features/presence/StatusSheet";
 import { useLivePresence } from "@/features/presence/use-live-presence";
 import { IphoneSetupCard } from "@/features/status-link/IphoneSetupCard";
@@ -49,6 +48,7 @@ export default function Radar() {
   const { colors } = useTheme();
   const { groups } = useMyGroups();
   const { session } = useSession();
+  const { tipsSeen } = useOnboarding();
   const userId = session?.user.id ?? null;
 
   const [members, setMembers] = useState<RadarMember[]>([]);
@@ -63,6 +63,15 @@ export default function Radar() {
   const [now, setNow] = useState(() => new Date());
   // Only the newest request may update the screen (an older, slower one is thrown away).
   const latestRequest = useRef(0);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  // Where the Plans section starts in the scroll content, for the "New plan" tip.
+  const plansY = useRef(0);
+
+  const hasNoFriends = members.length <= 1;
+  // Which tips have their target on screen (#16): the Plans section only exists with friends.
+  const tipTargets = new Set<TipId>(hasNoFriends ? ["you", "here"] : ["you", "here", "plan"]);
+  const shownTip = currentTip(tipsSeen, tipTargets)?.id ?? null;
+  const previousTip = useRef(shownTip);
 
   const groupIds = groups.map((group) => group.id);
   const groupKey = groupIds.join(",");
@@ -107,6 +116,21 @@ export default function Radar() {
     const timer = setInterval(() => setNow(new Date()), 60 * 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // The "New plan" tip sits with the plans, below the friends: after "Got it" on the tip before
+  // it, scroll there so the next tip doesn't appear off screen. Waits a moment for the old tip
+  // to disappear, which moves the plans up.
+  useEffect(() => {
+    const cameFromAnotherTip = previousTip.current !== null && previousTip.current !== "plan";
+    previousTip.current = shownTip;
+    if (shownTip !== "plan" || !cameFromAnotherTip) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      scrollRef.current?.scrollTo({ y: Math.max(0, plansY.current - 160), animated: true });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [shownTip]);
 
   // Live updates: the subscription keeps the first function it gets, so it calls the latest
   // `load` through a ref (which knows the current groups).
@@ -153,19 +177,11 @@ export default function Radar() {
       : null;
 
   const headline = filteredGroup === undefined ? radarHeadline(view.here.length) : `${view.here.length} at uni`;
-  const subline =
-    filteredGroup !== undefined
-      ? `in ${filteredGroup.name}`
-      : groups.length > 1
-        ? "from all your groups · live"
-        : `${groups[0]?.name ?? ""} · live`;
-  const hasNoFriends = members.length <= 1;
-  // Which tips have their target on screen (#16): the Plan button only exists with friends.
-  const tipTargets = new Set<TipId>(hasNoFriends ? ["you", "here"] : ["you", "here", "plan"]);
 
   return (
     <>
       <ScrollView
+        ref={scrollRef}
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
         refreshControl={
@@ -177,11 +193,15 @@ export default function Radar() {
           />
         }
       >
-        <AppText variant="label" tone="primary">
-          Uni Radar
-        </AppText>
-
-        <RadarHeader headline={headline} subline={subline} isLive={view.here.length > 0} />
+        {/* You in the middle, friends at uni on the rings, the answer underneath (#74). */}
+        <RadarCircle
+          me={view.me}
+          friends={view.here}
+          headline={headline}
+          now={now}
+          onPressMe={() => setIsStatusOpen(true)}
+        />
+        <CoachTip id="you" visible={tipTargets} pointTo="center" />
 
         <GroupFilter
           groups={groups}
@@ -192,13 +212,6 @@ export default function Radar() {
         />
 
         <CoachTip id="here" visible={tipTargets} />
-
-        {view.me !== undefined && <MyStatusLine me={view.me} now={now} onPress={() => setIsStatusOpen(true)} />}
-        <CoachTip id="you" visible={tipTargets} />
-
-        {/* Near the top so it's found without scrolling (#13). Plans need someone to see them. */}
-        {!hasNoFriends && <PlanButton groups={groups} filter={shownFilter} onPosted={load} />}
-        <CoachTip id="plan" visible={tipTargets} />
 
         {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
         {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
@@ -244,9 +257,9 @@ export default function Radar() {
           </View>
         )}
 
+        {/* Right below the friends, "+ New plan" in its heading (#73). Plans need someone to see them. */}
         {!hasNoFriends && (
-          <View>
-            <SectionTitle title="Plans" />
+          <View onLayout={(event) => (plansY.current = event.nativeEvent.layout.y)}>
             <PlansSection
               plans={plans}
               groups={groups}
@@ -256,6 +269,7 @@ export default function Radar() {
               names={names}
               error={plansError}
               onChanged={load}
+              tip={<CoachTip id="plan" visible={tipTargets} pointTo="right" />}
             />
           </View>
         )}

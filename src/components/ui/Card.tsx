@@ -31,12 +31,22 @@ export function Card({
   );
 }
 
-// The small caps title above a card.
-export function SectionTitle({ title }: { title: string }) {
+// The small caps title above a card, with an optional small action on its right ("+ New plan").
+export function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
+  if (action === undefined) {
+    return (
+      <AppText variant="label" style={styles.sectionTitle} accessibilityRole="header">
+        {title}
+      </AppText>
+    );
+  }
   return (
-    <AppText variant="label" style={styles.sectionTitle} accessibilityRole="header">
-      {title}
-    </AppText>
+    <View style={styles.sectionRow}>
+      <AppText variant="label" style={styles.flex} accessibilityRole="header">
+        {title}
+      </AppText>
+      {action}
+    </View>
   );
 }
 
@@ -50,5 +60,9 @@ const styles = StyleSheet.create({
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   padded: { padding: 16 },
   sectionTitle: { marginTop: 24, marginBottom: 8, marginHorizontal: 4 },
+  // The action is a 44 pt touch target, taller than the title: less margin keeps the title where
+  // a plain one sits.
+  sectionRow: { flexDirection: "row", alignItems: "center", marginTop: 12, marginLeft: 4 },
+  flex: { flex: 1 },
   divider: { height: StyleSheet.hairlineWidth },
 });

@@ -65,13 +65,14 @@ function RootNavigator() {
   const hasGroup = groups.length > 0;
 
   useDetectionUpkeep(isSignedIn);
-  useAppUpdates();
+  const isLookingForUpdate = useAppUpdates(isUsingLink);
   usePushUpkeep(session?.user.id ?? null);
 
   // Until we know who is signed in and whether they have a group, we don't know which
   // screens to allow — so show a spinner instead of guessing.
   // While a reset link is being used, only the reset screen counts (groups don't matter yet).
-  if (isSessionLoading || (isSignedIn && isGroupLoading && !isUsingLink)) {
+  // At start, a new version that's on its way is used before anything shows (a few seconds at most).
+  if (isLookingForUpdate || isSessionLoading || (isSignedIn && isGroupLoading && !isUsingLink)) {
     return (
       <View style={[styles.centered, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />

@@ -7,13 +7,13 @@ export type HowItWorksSection = { title: string; text: string };
 export const HOW_IT_WORKS: HowItWorksSection[] = [
   {
     title: "Who's at uni",
-    text: "The radar shows who from all your groups is at uni right now, latest arrival first. Friends who aren't there don't show up; the Groups tab shows who is in each group. A status that hasn't been refreshed for 12 hours counts as “Unknown” rather than at uni (for example when a phone died on campus).",
+    text: "The radar shows who from all your groups is at uni right now: on the rings around you, and listed below, latest arrival first. Friends who aren't there don't show up; the Groups tab shows who is in each group. A status that hasn't been refreshed for 12 hours counts as “Unknown” rather than at uni (for example when a phone died on campus).",
   },
   {
     title: "Your status",
     text: IS_WEB
-      ? "On iPhone, the Shortcuts app can set your status when you arrive and leave (Settings → Location). You can always tap your own line on the radar to change it by hand."
-      : "With automatic detection on, your status changes when you arrive at and leave the TUHH campus, even with the app closed. You can always tap your own line on the radar to change it by hand.",
+      ? "On iPhone, the Shortcuts app can set your status when you arrive and leave (Settings → Location). You can always tap your circle in the middle of the radar to change it by hand."
+      : "With automatic detection on, your status changes when you arrive at and leave the TUHH campus, even with the app closed. You can always tap your circle in the middle of the radar to change it by hand.",
   },
   {
     title: "Notes",
@@ -21,7 +21,7 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
   },
   {
     title: "Plans",
-    text: "“Plan something” asks one group who's up for Mensa, coffee or studying, now or a bit later. Friends answer “I'm in” or “Not today”. A plan disappears an hour after its time.",
+    text: "“New plan” (next to Plans on the radar) asks one group who's up for Mensa, coffee or studying, now or a bit later. Friends answer “I'm in” or “Not today”. A plan disappears an hour after its time.",
   },
   {
     title: "Groups",

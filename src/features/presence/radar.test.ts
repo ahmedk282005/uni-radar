@@ -1,4 +1,12 @@
-import { buildRadarView, mergeMemberships, radarHeadline, validFilter, type MembershipRow } from "./radar";
+import {
+  buildRadarView,
+  mergeMemberships,
+  myRadarLine,
+  radarHeadline,
+  validFilter,
+  type MembershipRow,
+  type RadarMember,
+} from "./radar";
 
 const NOW = new Date("2026-12-04T11:42:00Z");
 
@@ -86,5 +94,34 @@ describe("validFilter", () => {
     expect(validFilter(2, [lern, mathe])).toBe(2);
     expect(validFilter(2, [lern])).toBe("all");
     expect(validFilter("all", [])).toBe("all");
+  });
+});
+
+describe("myRadarLine", () => {
+  const me: RadarMember = {
+    id: "me",
+    displayName: "Ahmed",
+    status: "at_uni",
+    building: null,
+    // The clock time depends on the test machine's time zone, so the test checks the shape.
+    since: new Date("2026-12-04T09:12:00Z"),
+    updatedAt: new Date("2026-12-04T11:00:00Z"),
+    note: null,
+    noteSetAt: null,
+    groupIds: [1],
+  };
+
+  it("says since when you're at uni", () => {
+    expect(myRadarLine(me, NOW)).toMatch(/^You: at uni since \d\d:\d\d$/);
+  });
+
+  it("shows your note instead, if you set one today", () => {
+    expect(myRadarLine({ ...me, note: "library, 2nd floor", noteSetAt: NOW }, NOW)).toBe("You: “library, 2nd floor”");
+  });
+
+  it("covers the other states", () => {
+    expect(myRadarLine({ ...me, status: "not_at_uni" }, NOW)).toBe("You: not at uni");
+    expect(myRadarLine({ ...me, status: "hidden" }, NOW)).toBe("Ghost mode: nobody sees you");
+    expect(myRadarLine({ ...me, updatedAt: new Date("2026-12-03T20:00:00Z") }, NOW)).toBe("You: no update for 12 hours");
   });
 });

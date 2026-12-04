@@ -7,13 +7,16 @@ export type Tip = { id: TipId; text: string };
 
 // In the order they're shown. Plain data so the wording is easy to find and change.
 export const TIPS: Tip[] = [
-  { id: "you", text: "This is you. Tap it to change your status by hand or add a note like “library, 2nd floor”." },
+  {
+    id: "you",
+    text: "You're in the middle of the radar. Tap your circle to change your status by hand or add a note like “library, 2nd floor”.",
+  },
   { id: "here", text: "Green means at uni right now. Only friends who are here show up on the radar." },
-  { id: "plan", text: "Want company? Plan something, like “Mensa in 20 min”, and your friends answer “I'm in”." },
+  { id: "plan", text: "Want company? Tap “New plan”, like “Mensa in 20 min”, and your friends answer “I'm in”." },
 ];
 
-// The tip to show now: the first one not seen yet. If its target isn't on screen (the Plan
-// button only appears once a friend has joined), nothing is shown until it is, so the tips never
+// The tip to show now: the first one not seen yet. If its target isn't on screen (the Plans
+// section only appears once a friend has joined), nothing is shown until it is, so the tips never
 // skip ahead out of order.
 export function currentTip(seen: readonly TipId[], visible: ReadonlySet<TipId>): Tip | null {
   const next = TIPS.find((tip) => !seen.includes(tip.id));
