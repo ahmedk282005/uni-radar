@@ -5,6 +5,24 @@ Nothing here is being built until it's picked; move done items to the bottom wit
 
 ## Open
 
+### Priority 1: feedback button for beta testers (2026-12-04)
+
+A clearly visible button for friends using the app now, saying something like: "Uni Radar is in
+beta. Any and all feedback or features you'd like are greatly appreciated."
+- Where: visible without searching (e.g. on the radar and in Settings), not on the download page.
+- Open questions before building: where the feedback goes (email, WhatsApp/Telegram chat,
+  a form, or saved in the app's own database); whether it should say who sent it or can be
+  anonymous; whether the radar card can be dismissed.
+
+### Tasks
+
+- **PayPal donations:** add a way to donate via PayPal (link in Settings / About).
+  - Needs: the PayPal.me link (it ends up in the public repo and app; fine for a PayPal.me
+    link, never other account details).
+  - Check before the iOS app: Apple doesn't allow donation links in apps unless the developer
+    is a registered nonprofit, so the iPhone *app* may need to leave it out (the web version
+    and Android APK are fine).
+
 ### From the first friends test (2026-12-04)
 
 **General lesson: nobody reads the download page.** People download and start. Everything they
