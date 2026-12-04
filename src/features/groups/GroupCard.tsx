@@ -5,6 +5,7 @@ import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { getDisplayStatus } from "@/features/presence/status-display";
+import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { groupHereLabel, type GroupSummary } from "./group-summary";
@@ -32,7 +33,10 @@ export function GroupCard({ group, summary, now, onOpen }: GroupCardProps) {
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Pressable
-        onPress={onOpen}
+        onPress={() => {
+          haptic("tap");
+          onOpen();
+        }}
         style={({ pressed }) => [styles.top, pressed && { backgroundColor: colors.surfaceMuted }]}
         accessibilityRole="button"
         accessibilityLabel={label === null ? group.name : `${group.name}, ${label}`}

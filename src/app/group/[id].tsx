@@ -9,6 +9,7 @@ import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { TextField } from "@/components/ui/TextField";
 
 import { leaveGroup, newInviteCode, renameGroup } from "@/features/groups/groups-api";
+import { InviteQrButton } from "@/features/groups/InviteQrButton";
 import { MAX_GROUP_NAME_LENGTH, validateGroupName } from "@/features/groups/invite-code";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
@@ -131,7 +132,7 @@ export default function GroupDetail() {
           {current.inviteCode}
         </AppText>
         <AppText variant="caption" style={styles.center}>
-          Friends enter this code in the app to join.
+          Friends enter this code in the app, or scan the QR code.
         </AppText>
         <View style={styles.actions}>
           <Button title="Share code" onPress={() => shareInvite(current)} style={styles.flex} />
@@ -144,6 +145,7 @@ export default function GroupDetail() {
             style={styles.flex}
           />
         </View>
+        <InviteQrButton group={current} />
       </Card>
 
       <SectionTitle title="Name" />

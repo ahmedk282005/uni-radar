@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, type ViewStyle } from "react-native";
 
+import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { AppText } from "./AppText";
@@ -38,7 +39,10 @@ export function Button({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        haptic("tap");
+        onPress();
+      }}
       disabled={isInactive}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}

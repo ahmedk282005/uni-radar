@@ -67,6 +67,14 @@
           "mode": "production"
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Uni Radar uses the camera only to scan a friend's group invite QR code. The picture stays on your phone.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "./plugins/with-work-manager-keep-rules",
       "./plugins/with-phone-architectures"
     ],

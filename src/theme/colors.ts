@@ -35,6 +35,12 @@ export type ThemeColors = {
   danger: string;
   // Dims the screen behind a sheet.
   overlay: string;
+  // QR codes stay dark on white in dark mode too: many scanners can't read inverted codes.
+  qrDark: string;
+  qrLight: string;
+  // Text and buttons drawn over the live camera picture, which is dark-ish in either mode.
+  onCamera: string;
+  cameraShade: string;
 };
 
 export const lightColors: ThemeColors = {
@@ -57,6 +63,10 @@ export const lightColors: ThemeColors = {
   hidden: "#6650C0",
   danger: "#B3261E",
   overlay: "rgba(8, 20, 24, 0.5)",
+  qrDark: "#00262E",
+  qrLight: "#FFFFFF",
+  onCamera: "#FFFFFF",
+  cameraShade: "rgba(0, 0, 0, 0.55)",
 };
 
 export const darkColors: ThemeColors = {
@@ -79,6 +89,10 @@ export const darkColors: ThemeColors = {
   hidden: "#B6A8F7",
   danger: "#FF8A80",
   overlay: "rgba(0, 0, 0, 0.6)",
+  qrDark: "#00262E",
+  qrLight: "#FFFFFF",
+  onCamera: "#FFFFFF",
+  cameraShade: "rgba(0, 0, 0, 0.55)",
 };
 
 // Avatar backgrounds: mid tones that carry white initials in both modes (contrast ≥ 4.5:1).
