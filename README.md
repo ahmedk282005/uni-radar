@@ -22,7 +22,7 @@ You need an invite code from a group to see anyone.
 > [roadmap](#roadmap).
 
 <p align="center">
-  <img src="docs/screenshots/radar-light.png" width="250" alt="The radar: 3 friends at uni across two groups, with notes like 'library, 2nd floor'">
+  <img src="docs/screenshots/radar-light.png" width="250" alt="The radar: you in the middle of a round radar, 3 friends at uni on the rings, with notes like 'library, 2nd floor'">
   &nbsp;
   <img src="docs/screenshots/plans-dark.png" width="250" alt="Plans in dark mode: 'Mensa in 22 min', with I'm in and Not today buttons">
   &nbsp;
@@ -47,7 +47,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🎨 | Branded confirm / reset emails and in-app "Password changed" / "Email confirmed" screens | ✅ |
 | 🛡️ | Leaked-password check on sign-up and new passwords ([Pwned Passwords](https://haveibeenpwned.com/Passwords), only 5 hash characters leave the phone) | ✅ |
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`), shown as cards with faces and "2 at uni now", and a ready-made invite message with the download link | ✅ |
-| 📡 | **Radar** across all your groups: "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
+| 📡 | **Radar** across all your groups: you in the middle of a round radar with friends at uni on its rings, "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
 | 🍽️ | **Plans** for one group ("Mensa in 20 min · I'm in / Not today"), gone an hour after their time | ✅ |
 | 🌗 | Light and dark mode (follows the phone, or pick one in Settings), TUHH-inspired turquoise | ✅ |
