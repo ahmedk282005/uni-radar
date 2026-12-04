@@ -3,18 +3,31 @@ import type { SymbolViewProps } from "expo-symbols";
 import type { ColorValue } from "react-native";
 
 import { Icon } from "@/components/Icon";
+import { RaisedTabIcon, raisedTabIconSlotStyle } from "@/components/ui/RaisedTabIcon";
 import { useTheme } from "@/theme/ThemeProvider";
 
-// The main part of the app, for people in at least one group. New campus features (student
-// ID, calendar, …) get their own tab here.
+// The radar is the home screen even though it's the middle tab: without this, opening the app
+// (or the router's fallback to "(tabs)" after signing in) would land on the first tab, Groups.
+export const unstable_settings = {
+  anchor: "index",
+};
+
+// The main part of the app, for people in at least one group: Groups · Radar · Settings, with
+// the radar as a raised round button in the middle. New campus features (student ID,
+// calendar, …) get their own tab here.
 export default function TabsLayout() {
   const { colors } = useTheme();
   return (
     <Tabs
+      // Android's back button goes from Groups or Settings to the radar, and from the radar
+      // out of the app (the default would go to the first tab).
+      backBehavior="initialRoute"
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        // Always label under the icon (also on a wide screen), so the raised circle fits.
+        tabBarLabelPosition: "below-icon",
         headerShadowVisible: false,
         headerStyle: { backgroundColor: colors.background },
         headerTitleStyle: { color: colors.text, fontWeight: "800" },
@@ -22,23 +35,27 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
+        name="groups"
+        options={{
+          title: "Groups",
+          tabBarIcon: ({ color }) => (
+            <TabIcon name={{ ios: "person.3", android: "groups" }} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="index"
         options={{
           // The radar draws its own headline.
           headerShown: false,
           title: "Radar",
           tabBarLabel: "Radar",
-          tabBarIcon: ({ color }) => (
-            <TabIcon name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="groups"
-        options={{
-          title: "Groups",
-          tabBarIcon: ({ color }) => (
-            <TabIcon name={{ ios: "person.3", android: "groups" }} color={color} />
+          tabBarIconStyle: raisedTabIconSlotStyle,
+          tabBarIcon: ({ focused }) => (
+            <RaisedTabIcon
+              name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }}
+              focused={focused}
+            />
           ),
         }}
       />

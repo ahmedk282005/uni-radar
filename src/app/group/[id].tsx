@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
@@ -12,12 +12,13 @@ import { leaveGroup, newInviteCode, renameGroup } from "@/features/groups/groups
 import { MAX_GROUP_NAME_LENGTH, validateGroupName } from "@/features/groups/invite-code";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
-import { fetchMembers } from "@/features/presence/fetch-members";
+import { GroupMembers } from "@/features/groups/GroupMembers";
+import { useGroupMembers } from "@/features/groups/use-group-members";
 import { confirmAction } from "@/lib/dialogs";
 import { useTheme } from "@/theme/ThemeProvider";
 
-// One group: its name, its invite code, and leaving it. Any member may rename it or make a new
-// code (small groups of friends; see the manage-groups migration).
+// One group: who is in it, its invite code, its name, and leaving it. Any member may rename it or
+// make a new code (small groups of friends; see the manage-groups migration).
 export default function GroupDetail() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -26,20 +27,12 @@ export default function GroupDetail() {
   const group = groups.find((g) => g.id === Number(id)) ?? null;
 
   const [name, setName] = useState(group?.name ?? "");
-  const [memberCount, setMemberCount] = useState<number | null>(null);
   const [busy, setBusy] = useState<"rename" | "code" | "leave" | null>(null);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
-  const groupId = group?.id ?? null;
-  useEffect(() => {
-    if (groupId === null) {
-      return;
-    }
-    // Only for the warning when leaving; the screen works without it.
-    fetchMembers(groupId)
-      .then((members) => setMemberCount(members.length))
-      .catch(() => setMemberCount(null));
-  }, [groupId]);
+  const memberList = useGroupMembers(group?.id ?? null);
+  // Also for the warning when leaving: unknown (null) until the list has loaded.
+  const memberCount = memberList.members?.length ?? null;
 
   // E.g. right after leaving it.
   if (group === null) {
@@ -130,6 +123,8 @@ export default function GroupDetail() {
     >
       <Stack.Screen options={{ title: current.name }} />
 
+      <GroupMembers {...memberList} />
+
       <SectionTitle title="Invite code" />
       <Card>
         <AppText style={[styles.code, { color: colors.primary }]} selectable accessibilityLabel={`Invite code ${current.inviteCode.split("").join(" ")}`}>
@@ -155,7 +150,7 @@ export default function GroupDetail() {
       <Card>
         <View style={styles.nameRow}>
           <TextField
-            style={styles.flex}
+            style={styles.nameField}
             value={name}
             onChangeText={(text) => {
               setName(text);
@@ -205,6 +200,9 @@ const styles = StyleSheet.create({
   actions: { marginTop: 16, flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  // minWidth 0: in the web version a text input keeps its built-in width and pushed "Save" out of
+  // the card; this lets it shrink to the space next to the button.
+  nameField: { flex: 1, minWidth: 0 },
   message: { marginTop: 12 },
   leave: { marginTop: 32 },
 });

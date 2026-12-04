@@ -59,16 +59,15 @@ describe("buildRadarView", () => {
     expect(view.me?.displayName).toBe("Ahmed");
   });
 
-  it("puts the latest arrival first and everyone else alphabetically", () => {
+  it("shows only friends at uni, the latest arrival first", () => {
     const view = buildRadarView(members, [lern, mathe], "all", "me", NOW);
+    // Tom (not at uni), Emma (ghost mode) and Finn (no signal for 12 h) aren't on the radar.
     expect(view.here.map((m) => m.displayName)).toEqual(["Mia", "Ali", "Lena"]);
-    expect(view.away.map((m) => m.displayName)).toEqual(["Emma", "Finn", "Tom"]);
   });
 
   it("shows only one group's people when filtered", () => {
     const view = buildRadarView(members, [lern, mathe], 2, "me", NOW);
     expect(view.here.map((m) => m.displayName)).toEqual(["Mia", "Ali"]);
-    expect(view.away.map((m) => m.displayName)).toEqual(["Emma", "Finn"]);
     // The counts on the chips don't change with the filter.
     expect(view.hereCount.all).toBe(3);
   });

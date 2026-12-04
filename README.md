@@ -55,7 +55,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from all groups; nothing is sent while it's on, from any code path | ✅ |
-| 🧑‍🤝‍🧑 | Several groups, rename, new invite code, leave; delete account | ✅ |
+| 🧑‍🤝‍🧑 | Several groups, each with a page listing everyone in it and their status; rename, new invite code, leave; delete account | ✅ |
 | 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime) | ✅ |
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
@@ -148,7 +148,7 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 src/
   app/                 # screens (Expo Router — every file is a route)
     _layout.tsx        # theme + auth + group gate: decides which screens are reachable
-    (tabs)/            # Radar · Groups · Settings
+    (tabs)/            # Groups · Radar (round button in the middle, home screen) · Settings
     welcome.tsx        # first-start intro
     iphone-setup.tsx   # web version: Shortcuts automations
   features/
