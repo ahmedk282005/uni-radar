@@ -193,6 +193,7 @@ Android phone or emulator. Background geofencing needs a development build
 
 ```bash
 npx tsc --noEmit   # type-check
+npm run lint       # ESLint (Expo's rules)
 npm test           # unit tests
 ```
 
