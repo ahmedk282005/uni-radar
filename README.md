@@ -17,8 +17,8 @@ Android APK, or the web version for iPhone (with automatic status via Apple Shor
 You need an invite code from a group to see anyone.
 
 > 🚧 **In beta with friends** since December 2026. Automatic detection, ghost mode, several
-> groups, a radar with notes and plans, dark mode and over-the-air updates are done. Next:
-> making the beta smooth (feedback box, password reset), then the iPhone app. See the
+> groups, a radar with notes and plans, dark mode and over-the-air updates, a feedback box and password reset are done. Next:
+> making the beta smooth, then the iPhone app. See the
 > [roadmap](#roadmap).
 
 <p align="center">
@@ -42,6 +42,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | | Feature | Status |
 |---|---|---|
 | 👤 | Email sign-up / sign-in, session kept across app restarts | ✅ |
+| 🔑 | Forgot password: an emailed link opens the app (or the web version) to choose a new one | ✅ |
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`) and native sharing | ✅ |
 | 📡 | **Radar** across all your groups: "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |

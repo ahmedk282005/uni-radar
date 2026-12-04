@@ -1,3 +1,6 @@
+import * as Linking from "expo-linking";
+
+import { IS_WEB } from "@/lib/platform";
 import { supabase } from "@/lib/supabase";
 
 import { getAuthErrorMessage } from "./auth-errors";
@@ -59,4 +62,41 @@ export async function getSignedInUserId(): Promise<string | null> {
     throw new Error("Couldn't check the sign-in (offline?)");
   }
   return data.session?.user.id ?? null;
+}
+
+// Where the password-reset email's link leads: the app itself on Android
+// (uniradar://reset-password), the web version's page on iPhones. Both must be in the
+// Supabase project's Redirect URLs list, or Supabase sends people to the Site URL instead.
+export function passwordResetRedirectUrl(): string {
+  if (IS_WEB) {
+    // The web build lives under a base path (/uni-radar/app); empty in development.
+    return `${window.location.origin}${process.env.EXPO_BASE_URL ?? ""}/reset-password`;
+  }
+  return Linking.createURL("reset-password");
+}
+
+// Sends the reset email. Says nothing about whether the account exists (Supabase answers the
+// same either way), so nobody can use this to find out who has an account.
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: passwordResetRedirectUrl(),
+  });
+  if (error) {
+    throw new Error(getAuthErrorMessage(error.code));
+  }
+}
+
+// Signs in with the tokens from the reset link, so the new password can be saved.
+export async function startRecoverySession(accessToken: string, refreshToken: string): Promise<void> {
+  const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+  if (error) {
+    throw new Error(getAuthErrorMessage(error.code));
+  }
+}
+
+export async function setNewPassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    throw new Error(getAuthErrorMessage(error.code));
+  }
 }

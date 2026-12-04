@@ -13,6 +13,14 @@ export function getAuthErrorMessage(code: string | undefined): string {
       return "That email address isn't accepted. Please use a different one.";
     case "over_request_rate_limit":
       return "Too many attempts. Please wait a minute and try again.";
+    case "over_email_send_rate_limit":
+      return "Too many emails sent. Please wait a few minutes and try again.";
+    case "same_password":
+      return "That's your current password. Choose a new one.";
+    case "otp_expired":
+    case "session_expired":
+    case "session_not_found":
+      return "This link has expired or was already used. Ask for a new one.";
     case "signup_disabled":
       return "Creating new accounts is currently turned off.";
     default:

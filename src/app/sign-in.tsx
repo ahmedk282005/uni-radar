@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 
 import { signIn, signUp } from "@/features/auth/auth-api";
+import { handOverEmail } from "@/features/auth/email-handoff";
 import {
   MAX_DISPLAY_NAME_LENGTH,
   MIN_PASSWORD_LENGTH,
@@ -18,6 +20,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 
 export default function SignIn() {
   const { colors } = useTheme();
+  const router = useRouter();
   // Opens with the form picked on the last welcome page.
   const { startMode } = useOnboarding();
   const [mode, setMode] = useState<AuthMode>(startMode);
@@ -108,6 +111,18 @@ export default function SignIn() {
           autoComplete={isSignUp ? "new-password" : "current-password"}
           onSubmitEditing={handleSubmit}
         />
+        {!isSignUp && (
+          <Button
+            title="Forgot password?"
+            variant="plain"
+            onPress={() => {
+              handOverEmail(email);
+              router.push("/forgot-password");
+            }}
+            disabled={isSubmitting}
+            style={styles.forgot}
+          />
+        )}
       </View>
 
       {error !== null && (
@@ -136,4 +151,5 @@ const styles = StyleSheet.create({
   fields: { gap: 12, marginBottom: 16 },
   error: { marginBottom: 12 },
   switchMode: { marginTop: 12 },
+  forgot: { alignSelf: "flex-end", minHeight: 44 },
 });
