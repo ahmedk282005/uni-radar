@@ -1,9 +1,11 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, StyleSheet } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
 import { Divider } from "@/components/ui/Card";
+import { checkBuildingHere } from "@/features/building/update-building";
 import { formatEntry, type LogEntry } from "@/features/geofence/detection-log";
 import { getLog } from "@/features/geofence/detection-storage";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -13,6 +15,15 @@ import { useTheme } from "@/theme/ThemeProvider";
 export default function DetectionLogScreen() {
   const { colors } = useTheme();
   const [entries, setEntries] = useState<LogEntry[]>([]);
+  const [isChecking, setIsChecking] = useState(false);
+
+  // For the campus test walk: which building the phone thinks it's in right now. Nothing is sent.
+  async function handleCheckBuilding() {
+    setIsChecking(true);
+    await checkBuildingHere();
+    setEntries(getLog());
+    setIsChecking(false);
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -33,9 +44,17 @@ export default function DetectionLogScreen() {
       )}
       ItemSeparatorComponent={() => <Divider />}
       ListHeaderComponent={
-        <AppText variant="caption" style={styles.intro}>
-          Stays on this phone, never includes your position. Open it again to see newer entries.
-        </AppText>
+        <View style={styles.intro}>
+          <AppText variant="caption">
+            Stays on this phone, never includes your position. Open it again to see newer entries.
+          </AppText>
+          <Button
+            title="Which building am I in?"
+            variant="secondary"
+            onPress={handleCheckBuilding}
+            loading={isChecking}
+          />
+        </View>
       }
       ListEmptyComponent={
         <AppText tone="muted" style={styles.empty}>
@@ -47,7 +66,7 @@ export default function DetectionLogScreen() {
 }
 
 const styles = StyleSheet.create({
-  intro: { padding: 16 },
+  intro: { padding: 16, gap: 12 },
   entry: { paddingHorizontal: 16, paddingVertical: 10, fontVariant: ["tabular-nums"] },
   empty: { padding: 24, textAlign: "center" },
 });

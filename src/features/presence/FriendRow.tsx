@@ -6,7 +6,7 @@ import { formatDayTime } from "@/lib/time";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import type { RadarMember } from "./radar";
-import { visibleNote } from "./status-display";
+import { nearBuilding, visibleNote } from "./status-display";
 
 // Arrivals this recent get a "just arrived" tag: the radar should feel alive.
 const JUST_ARRIVED_MS = 15 * 60 * 1000;
@@ -23,7 +23,13 @@ export function FriendRow({ member, now, groupNames }: FriendRowProps) {
   const { colors } = useTheme();
   const note = visibleNote(member, now);
   const justArrived = now.getTime() - member.since.getTime() < JUST_ARRIVED_MS;
-  const details = [`since ${formatDayTime(member.since, now)}`, groupNames].filter(Boolean).join(" · ");
+  const details = [
+    `since ${formatDayTime(member.since, now)}`,
+    member.building === null ? null : nearBuilding(member.building),
+    groupNames,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <View

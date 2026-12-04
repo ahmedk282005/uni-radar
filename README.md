@@ -61,7 +61,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Uni Radar works" page in Settings | ✅ |
 | ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
-| 🏛️ | Approximate building ("near building H") | ⏳ |
+| 🏛️ | **Which building** (opt-in, Android): "near the Mensa (I)", worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | 🚧 needs new APK |
 | 🔔 | Notifications for plans, "tell me when X arrives", "Coffee?" pings | ⏳ Milestone 4 |
 
@@ -155,6 +155,7 @@ src/
     auth/ groups/ presence/ account/ settings/
     plans/             # group plans: posting, answers, cards
     geofence/          # circles, background task, sync with retries, diagnostics log
+    building/          # which campus building the phone is in (on the phone only)
     status-link/       # iPhone Shortcuts links
     notifications/     # push opt-in, token registration
     onboarding/ updates/
@@ -247,5 +248,7 @@ each; issues labelled `ready` can be done alone, `needs-owner` wait on me (a pho
 account or a decision). [`CLAUDE.md`](CLAUDE.md) contains the project rules the assistant works by.
 
 ## License
+
+Campus building outlines in `src/constants/campus-buildings.ts`: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL).
 
 [MIT](LICENSE)

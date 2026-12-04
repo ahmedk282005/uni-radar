@@ -1,3 +1,4 @@
+import { buildingLabel } from "@/features/building/nearest-building";
 import { formatDayTime, isSameDay } from "@/lib/time";
 
 import type { Member, PresenceStatus } from "./types";
@@ -31,7 +32,7 @@ export function getStatusLabel(member: Member, now: Date): string {
       // `since`, not `updatedAt`: a refresh without a status change mustn't move this time.
       // The date is added when it wasn't today, so a status left over from yesterday is obvious.
       const since = `At uni since ${formatDayTime(member.since, now)}`;
-      return member.building === null ? since : `${since} · near building ${member.building}`;
+      return member.building === null ? since : `${since} · ${nearBuilding(member.building)}`;
     }
     case "not_at_uni":
       return "Not at uni";
@@ -40,6 +41,11 @@ export function getStatusLabel(member: Member, now: Date): string {
     case "unknown":
       return "Unknown";
   }
+}
+
+// "near the Mensa (I)". Only set while at uni, and only for people who turned it on.
+export function nearBuilding(building: string): string {
+  return `near ${buildingLabel(building)}`;
 }
 
 // The note to show, if any: only while the person counts as at uni, and only from today (notes

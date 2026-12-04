@@ -1,6 +1,8 @@
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 
+import { updateBuilding } from "@/features/building/update-building";
+
 import { describeGeofenceEvent } from "./detection-log";
 import { addLogEntry } from "./detection-storage";
 import { runSync } from "./run-sync";
@@ -28,4 +30,6 @@ TaskManager.defineTask<GeofenceEventData>(GEOFENCE_TASK, async ({ data, error })
   // Most events change nothing (see CAMPUS_CIRCLES); the sync still runs, to retry anything
   // that couldn't be saved earlier.
   await runSync(statusFromGeofenceEvent(transition, circleId));
+  // After the status, so a slow position fix never delays the arrival itself.
+  await updateBuilding();
 });

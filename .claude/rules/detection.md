@@ -34,3 +34,7 @@ Lab results: `docs/geofence-lab.md`. Background in `docs/DECISIONS.md` (2026-11 
   unless asked.
 - The detection log (times + events, no positions) is hidden from testers: long-press
   Settings → About → Version on Android to open it.
+- Building (#27, `src/features/building/`): opt-in, one reading after each detection sync while
+  the circles say "on campus"; the position stays in memory, only the letter is sent or logged.
+  Outlines in `src/constants/campus-buildings.ts` (OpenStreetMap, ODbL: keep the credit).
+  Test on campus with the "Which building am I in?" button on the detection log screen.

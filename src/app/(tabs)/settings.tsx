@@ -7,6 +7,7 @@ import { DeleteAccountButton } from "@/features/account/DeleteAccountButton";
 import { DisplayNameRow } from "@/features/account/DisplayNameRow";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useSession } from "@/features/auth/SessionProvider";
+import { BuildingSharingRow } from "@/features/building/BuildingSharingRow";
 import { FeedbackRow } from "@/features/feedback/FeedbackRow";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { NotificationsRow } from "@/features/notifications/NotificationsRow";
@@ -43,7 +44,15 @@ export default function Settings() {
       </Section>
       <Section title="Location">
         {/* The web version (iPhones for now) has no geofencing; Shortcuts links instead. */}
-        {IS_WEB ? <StatusLinkRow /> : <AutoDetectBar />}
+        {IS_WEB ? (
+          <StatusLinkRow />
+        ) : (
+          <>
+            <AutoDetectBar />
+            <Divider />
+            <BuildingSharingRow userId={userId} />
+          </>
+        )}
       </Section>
       <Section title="Look">
         <AppearanceRow />
