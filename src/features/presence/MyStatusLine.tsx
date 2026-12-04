@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
+import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { getDisplayStatus, getStatusLabel, visibleNote } from "./status-display";
@@ -17,7 +18,10 @@ export function MyStatusLine({ me, now, onPress }: { me: Member; now: Date; onPr
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        haptic("tap");
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityLabel={`Your status: ${label}. Change`}
       style={({ pressed }) => [
