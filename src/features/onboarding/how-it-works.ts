@@ -17,7 +17,7 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
   },
   {
     title: "Notes",
-    text: "While you're at uni you can add a short note, like “library, 2nd floor”. It disappears when you leave campus and isn't shown the next day.",
+    text: "While you're at uni, tap your circle on the radar to add a short note, like “library, 2nd floor”. It disappears when you leave campus and isn't shown the next day.",
   },
   {
     title: "Plans",
