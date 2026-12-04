@@ -7,6 +7,7 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
+import { VersionRow } from "@/features/updates/VersionRow";
 
 export default function Settings() {
   const { session } = useSession();
@@ -38,6 +39,9 @@ export default function Settings() {
         </View>
         <Separator />
         <DeleteAccountButton />
+      </Section>
+      <Section title="About">
+        <VersionRow />
       </Section>
     </ScrollView>
   );

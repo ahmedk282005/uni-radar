@@ -69,6 +69,12 @@
         "projectId": "61af818c-0f14-4aba-a9b8-d2b09bf75011"
       }
     },
-    "owner": "ahmeddkhamiss"
+    "owner": "ahmeddkhamiss",
+    "updates": {
+      "url": "https://u.expo.dev/61af818c-0f14-4aba-a9b8-d2b09bf75011"
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    }
   }
 }

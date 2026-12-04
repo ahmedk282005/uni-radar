@@ -15,5 +15,9 @@ const withLabCleartext: ConfigPlugin = (config) =>
 // Everything else lives in app.json; this file only adds the lab switch.
 export default ({ config }: ConfigContext): ExpoConfig => {
   const base = config as ExpoConfig;
-  return process.env.UNI_RADAR_LAB === "1" ? withLabCleartext(base) : base;
+  if (process.env.UNI_RADAR_LAB !== "1") {
+    return base;
+  }
+  // Lab builds run the JS they were built with, never an update meant for friends' phones.
+  return { ...withLabCleartext(base), updates: { ...base.updates, enabled: false } };
 };
