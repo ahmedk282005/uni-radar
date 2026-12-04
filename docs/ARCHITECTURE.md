@@ -110,13 +110,15 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 - **Two update channels**: the maintainer's phone runs a `preview` APK, friends run the
   `production` APK from the download page. Every change reaches the maintainer's phone first.
 - **JS-only change** (screens, texts, logic): `eas update` to `preview` → checked on the
-  maintainer's phone → `eas update:republish` to `production` → friends load it on the next start.
+  maintainer's phone → `eas update:republish` to `production` → friends get it the next time they
+  open the app (the loading screen waits a few seconds for it) or come back to it after a break.
 - **Native change** (new library, permission): new EAS builds (`preview` for the maintainer,
   `production` for friends) → `release-android.sh` with the `production` APK → friends download
   again from the page.
-- **Fresh APK when updates pile up**: a new install starts with the JS inside its APK and only
-  shows the latest update on its second start, so the APK is rebuilt whenever it lags far
-  behind the latest update.
+- **Fresh APK when updates pile up**: a new install starts with the JS inside its APK. APKs with
+  the update check from #81 switch to the latest update during their first start if it arrives
+  within a few seconds (older APKs only on their second start), so the APK is still rebuilt
+  whenever it lags far behind the latest update.
 - **Database change**: new migration → tested locally (`npm run test:db`) → `db push` to the
   live project.
 - **Download page** (and the iPhone web app, once finished): push to `master` → GitHub Pages publishes it.
