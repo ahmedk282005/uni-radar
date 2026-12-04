@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uni Radar – download</title>
+  <meta name="description" content="See which of your friends are at TUHH right now.">
+  <!-- The page is only reached through the sticker or a shared link; keep it out of search results. -->
+  <meta name="robots" content="noindex">
+  <style>
+    :root {
+      --blue: #1a73e8;
+      --text: #1f1f1f;
+      --muted: #5f6368;
+      --line: #e3e5e8;
+      --card: #f4f6f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: #ffffff;
+      line-height: 1.5;
+    }
+    main { max-width: 480px; margin: 0 auto; padding: 40px 24px 56px; }
+    header { text-align: center; }
+    .logo { width: 88px; height: 88px; }
+    h1 { margin: 16px 0 4px; font-size: 30px; }
+    .tagline { margin: 0; font-size: 18px; color: var(--muted); }
+    section { margin-top: 32px; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    .button {
+      display: block;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+    }
+    .button:active { opacity: 0.85; }
+    .small { margin-top: 8px; font-size: 14px; color: var(--muted); text-align: center; }
+    ol { margin: 16px 0 0; padding-left: 22px; }
+    li { margin-bottom: 10px; }
+    .card { padding: 16px 18px; border-radius: 12px; background: var(--card); }
+    .card p { margin: 0; }
+    .privacy { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+    .privacy p { margin: 0 0 8px; }
+    /* Shown first on the visitor's own platform; the other one moves below. */
+    .platforms { display: flex; flex-direction: column; }
+    .ios-first #ios { order: -1; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <svg class="logo" viewBox="0 0 88 88" aria-hidden="true">
+        <rect width="88" height="88" rx="20" fill="#1a73e8" />
+        <circle cx="44" cy="44" r="28" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3" />
+        <circle cx="44" cy="44" r="16" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="3" />
+        <circle cx="44" cy="44" r="5" fill="#ffffff" />
+        <circle cx="62" cy="30" r="5" fill="#34c759" stroke="#ffffff" stroke-width="2" />
+      </svg>
+      <h1>Uni Radar</h1>
+      <p class="tagline">See which of your friends are at TUHH right now.</p>
+    </header>
+
+    <div class="platforms" id="platforms">
+      <section id="android">
+        <h2>Android</h2>
+        <a class="button" href="https://github.com/ahmedk282005/uni-radar/releases/latest/download/uni-radar.apk">
+          Download for Android
+        </a>
+        <p class="small">Test version · not in the Play Store yet</p>
+        <ol>
+          <li>Tap the button and open the downloaded file.</li>
+          <li>If your phone asks, allow your browser to <strong>install unknown apps</strong>, then go back.</li>
+          <li>If Play Protect warns that the app is unknown, tap <strong>More details → Install anyway</strong>. That's because it doesn't come from the Play Store.</li>
+          <li>Open Uni Radar, create an account and enter the <strong>group code</strong> your friend gives you.</li>
+        </ol>
+      </section>
+
+      <section id="ios">
+        <h2>iPhone</h2>
+        <div class="card">
+          <p>The iPhone version is on its way (TestFlight). Ask the friend who gave you the sticker to add you when it's ready.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="privacy">
+      <p><strong>Your position stays on your phone.</strong> Friends only see "At uni", "Not at uni" or "Hidden". No location history, and ghost mode hides you whenever you like.</p>
+      <p>Open source: <a href="https://github.com/ahmedk282005/uni-radar">github.com/ahmedk282005/uni-radar</a></p>
+    </div>
+  </main>
+
+  <script>
+    // iPhones and iPads (iPadOS reports itself as a Mac with touch) see their section first.
+    var ua = navigator.userAgent;
+    var isApple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (isApple) {
+      document.getElementById("platforms").classList.add("ios-first");
+    }
+  </script>
+</body>
+</html>
