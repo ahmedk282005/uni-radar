@@ -1,10 +1,15 @@
-import { StyleSheet, View } from "react-native";
+import { useState, type ReactNode } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
-import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Card, SectionTitle } from "@/components/ui/Card";
 import type { Group } from "@/features/groups/types";
 import type { RadarFilter } from "@/features/presence/radar";
+import { useTheme } from "@/theme/ThemeProvider";
 
+import { NewPlanSheet } from "./NewPlanSheet";
 import { isPlanCurrent, sortPlans } from "./plan-display";
 import { PlanCard } from "./PlanCard";
 import type { Plan } from "./types";
@@ -18,45 +23,101 @@ type PlansSectionProps = {
   names: Map<string, string>;
   error: string | null;
   onChanged: () => Promise<void>;
+  // The coach tip that explains "+ New plan", drawn right under the heading.
+  tip?: ReactNode;
 };
 
 // Current plans of the shown groups: the step from "who's here" to actually meeting up. New
-// plans start from the "Plan something" button at the top of the radar (PlanButton).
-export function PlansSection({ plans, groups, filter, now, myId, names, error, onChanged }: PlansSectionProps) {
+// plans start from "+ New plan" next to the heading (#73): friends come first on the radar, so
+// the button sits with the plans instead of above everyone. With no plans, the empty card has
+// a big button too, so it's found without looking for a small one.
+export function PlansSection({ plans, groups, filter, now, myId, names, error, onChanged, tip }: PlansSectionProps) {
+  const [isComposing, setIsComposing] = useState(false);
   const shown = sortPlans(
     plans.filter((plan) => isPlanCurrent(plan, now) && (filter === "all" || plan.groupId === filter)),
   );
   const groupName = (id: number) => groups.find((group) => group.id === id)?.name ?? null;
+  const canPlan = groups.length > 0;
+  const startPlan = () => setIsComposing(true);
 
   return (
-    <View style={styles.section}>
-      {shown.length === 0 && error === null && (
-        <Card>
-          <AppText variant="body" tone="muted">
-            No plans right now. Tap "Plan something" at the top to ask who's up for Mensa or a coffee.
+    <View>
+      <SectionTitle title="Plans" action={canPlan ? <NewPlanAction onPress={startPlan} /> : undefined} />
+      <View style={styles.list}>
+        {tip}
+        {shown.length === 0 && error === null && (
+          <Card>
+            <AppText variant="body" tone="muted">
+              No plans right now. Ask who's up for Mensa, a coffee or studying together.
+            </AppText>
+            {canPlan && <Button title="Plan something" onPress={startPlan} style={styles.emptyButton} />}
+          </Card>
+        )}
+        {shown.map((plan) => (
+          <PlanCard
+            key={plan.id}
+            plan={plan}
+            now={now}
+            myId={myId}
+            names={names}
+            groupName={filter === "all" && groups.length > 1 ? groupName(plan.groupId) : null}
+            onChanged={onChanged}
+          />
+        ))}
+        {error !== null && (
+          <AppText variant="caption" tone="danger">
+            {error}
           </AppText>
-        </Card>
-      )}
-      {shown.map((plan) => (
-        <PlanCard
-          key={plan.id}
-          plan={plan}
-          now={now}
-          myId={myId}
-          names={names}
-          groupName={filter === "all" && groups.length > 1 ? groupName(plan.groupId) : null}
-          onChanged={onChanged}
+        )}
+      </View>
+      {/* Created when opened, so it starts empty and on the filtered group every time. */}
+      {isComposing && (
+        <NewPlanSheet
+          isOpen
+          onClose={() => setIsComposing(false)}
+          groups={groups}
+          initialGroupId={filter === "all" ? groups[0].id : filter}
+          initialTitle=""
+          onPosted={onChanged}
         />
-      ))}
-      {error !== null && (
-        <AppText variant="caption" tone="danger">
-          {error}
-        </AppText>
       )}
     </View>
   );
 }
 
+// "+ New plan": a small pill, but a full 44 pt touch target around it.
+function NewPlanAction({ onPress }: { onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="New plan"
+      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+    >
+      <View style={[styles.pill, { backgroundColor: colors.accentSoft }]}>
+        <Icon name={{ ios: "plus", android: "add" }} size={18} color={colors.primary} />
+        <AppText variant="caption" tone="primary" style={styles.pillText}>
+          New plan
+        </AppText>
+      </View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  section: { gap: 12 },
+  list: { gap: 12 },
+  emptyButton: { marginTop: 14 },
+  action: { minHeight: 44, justifyContent: "center" },
+  pressed: { opacity: 0.7 },
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingLeft: 10,
+    paddingRight: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  pillText: { fontWeight: "700" },
 });
