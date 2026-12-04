@@ -43,6 +43,8 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 |---|---|---|
 | 👤 | Email sign-up / sign-in, session kept across app restarts | ✅ |
 | 🔑 | Forgot password: an emailed link opens the app (or the web version) to choose a new one | ✅ |
+| ✉️ | Email confirmation: the link in the email opens the app signed in; "check your inbox" screen with resend | ✅ |
+| 🛡️ | Leaked-password check on sign-up and new passwords ([Pwned Passwords](https://haveibeenpwned.com/Passwords), only 5 hash characters leave the phone) | ✅ |
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`) and native sharing | ✅ |
 | 📡 | **Radar** across all your groups: "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
@@ -179,8 +181,10 @@ Android phone or emulator. Background geofencing needs a development build
    ```
 2. **Database** — with the Supabase CLI: `npm run db:start` for a local stack (Docker), or
    `npx supabase db push` to your own project. Row-level security tests: `npm run test:db`.
-3. **Auth** — for local development, turn off *Authentication → Sign In / Providers → Email →
-   Confirm email*.
+3. **Auth** — the local stack has *Confirm email* off (`supabase/config.jsonc`). On a hosted
+   project, either turn it off (*Authentication → Sign In / Providers → Email → Confirm email*)
+   or keep it on and add `uniradar://confirm-email` and `uniradar://reset-password` (plus your
+   web URLs) under *Authentication → URL Configuration → Redirect URLs*.
 4. **Environment** — copy `.env.example` to `.env` and fill in your project URL and
    **publishable** key (never the secret key).
 5. **Run**

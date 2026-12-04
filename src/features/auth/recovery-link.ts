@@ -1,23 +1,67 @@
-// The password-reset link from the email ends up in the app as
+// Links from Supabase's emails end up in the app as
 //   uniradar://reset-password#access_token=…&refresh_token=…&type=recovery   (Android)
 //   https://…/uni-radar/app/reset-password#access_token=…                     (web)
-// or, when Supabase refused it (expired, already used), with error parameters instead.
+// (the same with confirm-email and type=signup for the "confirm your email" link),
+// or, when Supabase refused the link (expired, already used), with error parameters instead.
 // Parsed by hand: React Native's URL and URLSearchParams don't support everything needed here.
 
-export type RecoveryLink =
+export type EmailLink =
   | { kind: "tokens"; accessToken: string; refreshToken: string }
   | { kind: "problem"; message: string };
 
-// Everything before ? or # ends in "/reset-password" (in "uniradar://reset-password" it's the
-// host part, on the web the last path segment).
-export function isRecoveryUrl(url: string): boolean {
+// Kept for the reset code, which predates the confirmation link.
+export type RecoveryLink = EmailLink;
+
+type LinkSpec = {
+  // The last path segment the link must end in, e.g. "reset-password".
+  path: string;
+  // Supabase's `type` parameter that the tokens must carry.
+  types: readonly string[];
+  // What to tell the person when the link is unusable.
+  expiredMessage: string;
+  brokenMessage: string;
+};
+
+const RECOVERY: LinkSpec = {
+  path: "reset-password",
+  types: ["recovery"],
+  expiredMessage:
+    "This link has expired or was already used. Ask for a new one on the sign-in screen (Forgot password?).",
+  brokenMessage: "This link didn't work. Ask for a new one on the sign-in screen (Forgot password?).",
+};
+
+const CONFIRMATION: LinkSpec = {
+  path: "confirm-email",
+  // "signup" for a new account; "email" is what newer Supabase versions send for the same email.
+  types: ["signup", "email"],
+  expiredMessage:
+    "This link has expired or was already used. If you already confirmed, just sign in. Otherwise sign in to get a new link.",
+  brokenMessage: "This link didn't work. Sign in to get a new confirmation link.",
+};
+
+function isLinkTo(url: string, path: string): boolean {
+  // Everything before ? or # ends in "/<path>" (in "uniradar://reset-password" it's the host
+  // part, on the web the last path segment).
   const beforeParams = url.split(/[?#]/)[0];
-  return /\/reset-password\/?$/.test(beforeParams);
+  return new RegExp(`/${path}/?$`).test(beforeParams);
+}
+
+export function isRecoveryUrl(url: string): boolean {
+  return isLinkTo(url, RECOVERY.path);
 }
 
 // null when the URL isn't a reset link at all (e.g. the app was just opened normally).
-export function parseRecoveryLink(url: string): RecoveryLink | null {
-  if (!isRecoveryUrl(url)) {
+export function parseRecoveryLink(url: string): EmailLink | null {
+  return parseLink(url, RECOVERY);
+}
+
+// null when the URL isn't a "confirm your email" link.
+export function parseConfirmationLink(url: string): EmailLink | null {
+  return parseLink(url, CONFIRMATION);
+}
+
+function parseLink(url: string, spec: LinkSpec): EmailLink | null {
+  if (!isLinkTo(url, spec.path)) {
     return null;
   }
   const [beforeHash, hash = ""] = splitOnce(url, "#");
@@ -26,20 +70,14 @@ export function parseRecoveryLink(url: string): RecoveryLink | null {
   const params = { ...parseParams(query), ...parseParams(hash) };
 
   if (params.error !== undefined || params.error_code !== undefined) {
-    return { kind: "problem", message: problemMessage(params.error_code ?? params.error) };
+    const code = params.error_code ?? params.error;
+    return { kind: "problem", message: code === "otp_expired" ? spec.expiredMessage : spec.brokenMessage };
   }
-  if (params.access_token && params.refresh_token && params.type === "recovery") {
+  if (params.access_token && params.refresh_token && spec.types.includes(params.type ?? "")) {
     return { kind: "tokens", accessToken: params.access_token, refreshToken: params.refresh_token };
   }
   // Opened the path without a usable link (e.g. typed by hand, or a cut-off link).
-  return { kind: "problem", message: problemMessage(undefined) };
-}
-
-function problemMessage(code: string | undefined): string {
-  if (code === "otp_expired") {
-    return "This link has expired or was already used. Ask for a new one on the sign-in screen (Forgot password?).";
-  }
-  return "This link didn't work. Ask for a new one on the sign-in screen (Forgot password?).";
+  return { kind: "problem", message: spec.brokenMessage };
 }
 
 function splitOnce(text: string, separator: string): [string, string | undefined] {

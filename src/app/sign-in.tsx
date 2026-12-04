@@ -6,7 +6,7 @@ import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 
-import { signIn, signUp } from "@/features/auth/auth-api";
+import { EmailNotConfirmedError, signIn, signUp } from "@/features/auth/auth-api";
 import { handOverEmail } from "@/features/auth/email-handoff";
 import {
   MAX_DISPLAY_NAME_LENGTH,
@@ -32,6 +32,11 @@ export default function SignIn() {
 
   const isSignUp = mode === "sign-up";
 
+  function openCheckInbox(from: "sign-up" | "sign-in") {
+    handOverEmail(email, from);
+    router.push("/check-inbox");
+  }
+
   function switchMode() {
     setMode(isSignUp ? "sign-in" : "sign-up");
     setError(null);
@@ -52,12 +57,22 @@ export default function SignIn() {
     setIsSubmitting(true);
     try {
       if (isSignUp) {
-        await signUp(email, password, displayName);
+        const result = await signUp(email, password, displayName);
+        if (result === "confirm-email") {
+          openCheckInbox("sign-up");
+          // Coming back from there means signing in (after confirming), not signing up again.
+          setMode("sign-in");
+        }
       } else {
         await signIn(email, password);
       }
-      // No navigation needed: the root layout switches screens once the session exists.
+      // Otherwise no navigation needed: the root layout switches screens once the session exists.
     } catch (e) {
+      if (e instanceof EmailNotConfirmedError) {
+        // Right password, email not confirmed yet: the next screen can send a new link.
+        openCheckInbox("sign-in");
+        return;
+      }
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
       setIsSubmitting(false);

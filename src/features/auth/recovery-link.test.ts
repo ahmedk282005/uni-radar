@@ -1,4 +1,4 @@
-import { isRecoveryUrl, parseRecoveryLink } from "./recovery-link";
+import { isRecoveryUrl, parseConfirmationLink, parseRecoveryLink } from "./recovery-link";
 
 const TOKENS = "access_token=abc.def&expires_in=3600&refresh_token=r3fr3sh&token_type=bearer&type=recovery";
 
@@ -50,5 +50,31 @@ describe("parseRecoveryLink", () => {
 
   it("treats the bare path as a broken link", () => {
     expect(parseRecoveryLink("uniradar://reset-password")).toMatchObject({ kind: "problem" });
+  });
+});
+
+describe("parseConfirmationLink", () => {
+  const SIGNUP = "access_token=abc.def&expires_in=3600&refresh_token=r3fr3sh&token_type=bearer&type=signup";
+
+  it("reads the tokens from the app and web links", () => {
+    const expected = { kind: "tokens", accessToken: "abc.def", refreshToken: "r3fr3sh" };
+    expect(parseConfirmationLink(`uniradar://confirm-email#${SIGNUP}`)).toEqual(expected);
+    expect(parseConfirmationLink(`https://example.github.io/uni-radar/app/confirm-email#${SIGNUP}`)).toEqual(expected);
+  });
+
+  it("ignores reset links and other links", () => {
+    expect(parseConfirmationLink(`uniradar://reset-password#${TOKENS}`)).toBeNull();
+    expect(parseConfirmationLink("uniradar://")).toBeNull();
+  });
+
+  it("refuses a recovery token on the confirmation path, and vice versa", () => {
+    expect(parseConfirmationLink(`uniradar://confirm-email#${TOKENS}`)).toMatchObject({ kind: "problem" });
+    expect(parseRecoveryLink(`uniradar://reset-password#${SIGNUP}`)).toMatchObject({ kind: "problem" });
+  });
+
+  it("explains an expired link without mentioning Forgot password", () => {
+    const link = parseConfirmationLink("uniradar://confirm-email#error=access_denied&error_code=otp_expired");
+    expect(link).toEqual({ kind: "problem", message: expect.stringContaining("sign in") });
+    expect(link).not.toEqual({ kind: "problem", message: expect.stringContaining("Forgot") });
   });
 });
