@@ -54,6 +54,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🧑‍🤝‍🧑 | Several groups, rename, new invite code, leave; delete account | ✅ |
 | 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime) | ✅ |
+| 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
 | 🏛️ | Approximate building ("near building H") | ⏳ |
 | 🔔 | Push notifications: "Coffee?" pings, "tell me when X arrives" | ⏳ Milestone 8 |
@@ -107,6 +108,7 @@ allowed to.
 | `profiles` | own row + people who share a group | own `display_name` / `avatar_url` only |
 | `presence` | own row + people who share a group | own `status` / `building` / `note` only; timestamps are stamped by a trigger, which also deletes the note outside "at uni" |
 | `plans` / `plan_answers` | current plans of your groups (hidden an hour after their time, then deleted by `pg_cron`) | only via `create_plan()` / `answer_plan()` / `delete_plan()` |
+| `feedback` | nobody (the maintainer reads it in the dashboard) | only via `send_feedback()`, with your name or anonymously |
 | `groups` | groups you're a member of | only via `create_group()` |
 | `group_members` | memberships of your groups | only via `create_group()` / `join_group()` |
 
