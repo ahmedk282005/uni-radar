@@ -7,6 +7,7 @@ import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { useSession } from "@/features/auth/SessionProvider";
+import { FeedbackCard } from "@/features/feedback/FeedbackCard";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { GroupFilter } from "@/features/groups/GroupFilter";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
@@ -243,6 +244,9 @@ export default function Radar() {
             />
           </View>
         )}
+
+        {/* After the answer and the plans, so it never pushes friends down the screen. */}
+        <FeedbackCard />
 
         {view.away.length > 0 && (
           <View>
