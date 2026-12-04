@@ -54,6 +54,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🧑‍🤝‍🧑 | Several groups, rename, new invite code, leave; delete account | ✅ |
 | 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime) | ✅ |
+| ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
 | 🏛️ | Approximate building ("near building H") | ⏳ |
 | 🔔 | Push notifications: "Coffee?" pings, "tell me when X arrives" | ⏳ Milestone 8 |
 

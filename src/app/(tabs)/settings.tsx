@@ -9,6 +9,7 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { AppearanceRow } from "@/features/settings/AppearanceRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
+import { CAN_ASK_FOR_SUPPORT, SupportRow } from "@/features/settings/SupportRow";
 import { StatusLinkRow } from "@/features/status-link/StatusLinkRow";
 import { VersionRow } from "@/features/updates/VersionRow";
 import { IS_WEB } from "@/lib/platform";
@@ -49,6 +50,12 @@ export default function Settings() {
         <DeleteAccountButton />
       </Section>
       <Section title="About">
+        {CAN_ASK_FOR_SUPPORT && (
+          <>
+            <SupportRow />
+            <Divider />
+          </>
+        )}
         <VersionRow />
       </Section>
     </ScrollView>
