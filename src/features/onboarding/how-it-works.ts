@@ -29,6 +29,8 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
   },
   {
     title: "Privacy",
-    text: "Your position never leaves your phone: it only works out “on campus or not”. There is no history. Ghost mode (Settings → Privacy) hides you from everyone and sends nothing while it's on.",
+    text: IS_WEB
+      ? "Your position never leaves your phone: it only works out “on campus or not”. There is no history. Ghost mode (Settings → Privacy) hides you from everyone and sends nothing while it's on."
+      : "Your position never leaves your phone: it only works out “on campus or not” and, if you turn on “Show my building”, which campus building you're in (building outlines © OpenStreetMap contributors). There is no history. Ghost mode (Settings → Privacy) hides you from everyone and sends nothing while it's on.",
   },
 ];

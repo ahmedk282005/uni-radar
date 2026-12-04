@@ -57,8 +57,8 @@ describe("getStatusLabel", () => {
   const arrived = new Date(2026, 9, 23, 9, 12);
 
   test("at uni with a building", () => {
-    const member = makeMember({ building: "H", since: arrived, updatedAt: arrived });
-    expect(getStatusLabel(member, NOW)).toBe("At uni since 09:12 · near building H");
+    const member = makeMember({ building: "K", since: arrived, updatedAt: arrived });
+    expect(getStatusLabel(member, NOW)).toBe("At uni since 09:12 · near building K");
   });
 
   test("at uni without a building (poor GPS accuracy)", () => {
