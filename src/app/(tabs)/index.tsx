@@ -241,7 +241,7 @@ export default function Radar() {
             {view.here.length === 0 ? (
               <Card>
                 <AppText variant="body" tone="muted">
-                  Nobody here yet. When a friend arrives, they show up here within minutes.
+                  Nobody here yet.
                 </AppText>
               </Card>
             ) : (

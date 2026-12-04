@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
-import { Button } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import type { Group } from "@/features/groups/types";
 import type { RadarFilter } from "@/features/presence/radar";
@@ -29,8 +28,8 @@ type PlansSectionProps = {
 
 // Current plans of the shown groups: the step from "who's here" to actually meeting up. New
 // plans start from "+ New plan" next to the heading (#73): friends come first on the radar, so
-// the button sits with the plans instead of above everyone. With no plans, the empty card has
-// a big button too, so it's found without looking for a small one.
+// the button sits with the plans instead of above everyone. It's the only plan button (#83):
+// a second one in the empty card was one too many.
 export function PlansSection({ plans, groups, filter, now, myId, names, error, onChanged, tip }: PlansSectionProps) {
   const [isComposing, setIsComposing] = useState(false);
   const shown = sortPlans(
@@ -48,9 +47,8 @@ export function PlansSection({ plans, groups, filter, now, myId, names, error, o
         {shown.length === 0 && error === null && (
           <Card>
             <AppText variant="body" tone="muted">
-              No plans right now. Ask who's up for Mensa, a coffee or studying together.
+              No plans right now.
             </AppText>
-            {canPlan && <Button title="Plan something" onPress={startPlan} style={styles.emptyButton} />}
           </Card>
         )}
         {shown.map((plan) => (
@@ -107,7 +105,6 @@ function NewPlanAction({ onPress }: { onPress: () => void }) {
 
 const styles = StyleSheet.create({
   list: { gap: 12 },
-  emptyButton: { marginTop: 14 },
   action: { minHeight: 44, justifyContent: "center" },
   pressed: { opacity: 0.7 },
   pill: {

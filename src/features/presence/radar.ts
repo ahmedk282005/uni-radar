@@ -85,7 +85,7 @@ export function validFilter(filter: RadarFilter, groups: Group[]): RadarFilter {
 }
 
 // The one small line about you under the radar's headline (#74): your note if you set one,
-// otherwise your status. "Tap your circle to change" is added by the screen.
+// otherwise your status. The hint after it comes from myRadarHint.
 export function myRadarLine(me: Member, now: Date): string {
   const status = getDisplayStatus(me, now);
   if (status === "hidden") {
@@ -100,4 +100,11 @@ export function myRadarLine(me: Member, now: Date): string {
   }
   const label = getStatusLabel(me, now);
   return `You: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+}
+
+// The tappable hint after that line. At uni without a note it invites one (#83), since notes are
+// only written from your status sheet; otherwise it says how to change your status.
+export function myRadarHint(me: Member, now: Date): string {
+  const canAddNote = getDisplayStatus(me, now) === "at_uni" && visibleNote(me, now) === null;
+  return canAddNote ? "tap to add a note" : "tap your circle to change";
 }

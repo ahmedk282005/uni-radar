@@ -141,12 +141,6 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
           {error}
         </AppText>
       )}
-
-      <View style={[styles.privacy, { backgroundColor: colors.surfaceMuted }]}>
-        <AppText variant="caption">
-          Friends see only “at uni” or “not at uni”, since when, and your note. Never where you are.
-        </AppText>
-      </View>
     </Sheet>
   );
 }
@@ -171,5 +165,4 @@ const styles = StyleSheet.create({
   ideas: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   noteActions: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
-  privacy: { marginTop: 8, padding: 14, borderRadius: 14 },
 });
