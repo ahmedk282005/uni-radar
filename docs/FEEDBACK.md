@@ -39,6 +39,8 @@ without explanations and adapt the app to that.
      built *before* the redesign. New installs start with the old screens; the over-the-air
      update only applies on the second start. The old fields are white and set no hint-text
      colour, so on a phone in dark mode the hint comes out pale and disappears on white.
+   - Update (2026-12-04): the field titles *are* there, but not readable in **light mode**.
+     Check the hint-text colour on the field background in light mode (new and old screens).
    - Ideas: (a) build and release a new APK so new installs start with the redesign;
      (b) give every field a visible label *above* it, not only hint text inside it (the hint
      disappears once you type).
