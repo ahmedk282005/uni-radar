@@ -4,6 +4,9 @@ name: CI
 
 on:
   push:
+    # Branches only: a release tag (android-v…) points at a commit master already tested,
+    # so running CI again on the tag only adds a second, redundant run (and failure emails).
+    branches: ['**']
   pull_request:
 
 jobs:
@@ -41,8 +44,22 @@ jobs:
 
       - run: npm ci
 
+      # Linux hands out ports 32768–60999 for outgoing connections (e.g. Docker pulling the
+      # Postgres image). If one of them happens to get 54322, Docker can't listen there and
+      # `db start` fails with "address already in use" (#49). Moving that range above all
+      # Supabase ports (54320–54329) removes the clash; the retry covers anything else.
+      - name: Keep outgoing connections off the Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="60000 65000"
+
       - name: Start Postgres with all migrations
-        run: npx supabase db start
+        run: |
+          for attempt in 1 2 3; do
+            npx supabase db start && exit 0
+            echo "Start failed (attempt $attempt), cleaning up and retrying…"
+            npx supabase stop --no-backup || true
+            sleep 5
+          done
+          exit 1
 
       - name: Row-level security tests
         run: npx supabase test db
