@@ -8,13 +8,16 @@
 
 **See at a glance which of your friends are on campus right now — without anyone having to type a thing.**
 
-Uni Radar is a privacy-first mobile app (iOS + Android) for a private friend group at
+Uni Radar is a privacy-first app for private friend groups at
 [TUHH](https://www.tuhh.de) (Hamburg University of Technology). It detects when a friend
-arrives on or leaves campus via geofencing and shows the group who's at uni and roughly
-which building they're near.
+arrives on or leaves campus and shows the group who's at uni right now.
 
-> 🚧 **Work in progress** — milestones 1–4 of 7 are done (accounts, groups, row-level
-> security, a manual "I'm at uni" switch with live updates). Automatic campus detection is next.
+**Try it:** [ahmedk282005.github.io/uni-radar](https://ahmedk282005.github.io/uni-radar/):
+Android APK, or the web version for iPhone (with automatic status via Apple Shortcuts).
+You need an invite code from a group to see anyone.
+
+> 🚧 **Testing with friends.** Automatic detection, ghost mode, several groups, settings, a
+> first-start tutorial and over-the-air updates are done. Next: a UI redesign, then the beta.
 > See the [roadmap](#roadmap).
 
 <p align="center">
@@ -42,8 +45,13 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 📋 | "Who's at uni" list: people on campus first, "at uni since 09:12 · near building H" | ✅ |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you | ✅ |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
-| 📍 | Automatic campus detection via background geofencing, even with the app closed | ⏳ Milestone 5 |
-| 🏛️ | Approximate building ("near building H") + one-tap **ghost mode** | ⏳ Milestone 6 |
+| 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
+| 👻 | **Ghost mode**: hide from all groups; nothing is sent while it's on, from any code path | ✅ |
+| 🧑‍🤝‍🧑 | Several groups, rename, new invite code, leave; delete account | ✅ |
+| 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
+| 🔄 | Over-the-air updates (EAS Update, fingerprint runtime) | ✅ |
+| 🏛️ | Approximate building ("near building H") | ⏳ |
+| 🔔 | Push notifications: "Coffee?" pings, "tell me when X arrives" | ⏳ Milestone 8 |
 
 ## Privacy by design
 
@@ -116,8 +124,9 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 |---|---|
 | App | [Expo](https://expo.dev) SDK 58 (React Native) · TypeScript (strict) · Expo Router |
 | Backend | [Supabase](https://supabase.com): Auth, Postgres with RLS, Realtime |
-| Location | `expo-location` + `expo-task-manager` (background geofencing) |
-| Testing | Jest (`jest-expo`) for pure logic · GitHub Actions CI |
+| Location | `expo-location` + `expo-task-manager` (background geofencing) + `expo-background-task` (re-check) |
+| Distribution | EAS Build (APK) · EAS Update · GitHub Releases + Pages (download page, web app) |
+| Testing | Jest (`jest-expo`) · pgTAP row-level security tests · GitHub Actions CI · emulator geofence lab |
 
 ## Project structure
 
@@ -125,23 +134,29 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 src/
   app/                 # screens (Expo Router — every file is a route)
     _layout.tsx        # auth + group gate: decides which screens are reachable
-    sign-in.tsx        # sign in / create account
-    group-setup.tsx    # create or join a group
-    index.tsx          # "Who's at uni"
+    (tabs)/            # Radar · Groups · Settings
+    welcome.tsx        # first-start intro
+    iphone-setup.tsx   # web version: Shortcuts automations
   features/
-    auth/              # session context, sign-up/in/out, validation
-    groups/            # invite codes, create/join, current group context
-    presence/          # status types, display rules (12 h rule, sorting), fetching
-  lib/supabase.ts      # the single Supabase client
-supabase/migrations/   # schema, RLS policies, triggers, RPC functions
-docs/SPEC.md           # product spec
+    auth/ groups/ presence/ account/ settings/
+    geofence/          # circles, background task, sync with retries, diagnostics log
+    status-link/       # iPhone Shortcuts links
+    onboarding/ updates/
+  lib/                 # Supabase client, platform helpers
+supabase/
+  migrations/          # schema, RLS policies, triggers, RPC functions
+  tests/               # pgTAP row-level security tests
+  functions/           # Edge Function for status links
+site/                  # download page (GitHub Pages)
+docs/                  # spec, architecture, geofence lab results
 ```
 
 ## Getting started
 
 **Prerequisites:** Node.js 24, a free [Supabase](https://supabase.com) project, and an
-iPhone or Android phone with [Expo Go](https://expo.dev/go). (Web is not supported — the core
-feature, background geofencing, needs a native app.)
+Android phone or emulator. Background geofencing needs a development build
+(`npx expo run:android`), not Expo Go. The web version runs with `npx expo start --web`
+(no geofencing there).
 
 1. **Install**
    ```bash
@@ -149,8 +164,8 @@ feature, background geofencing, needs a native app.)
    cd uni-radar
    npm install
    ```
-2. **Database** — in your Supabase project's SQL editor, run the files in
-   [`supabase/migrations/`](supabase/migrations) in order (oldest first).
+2. **Database** — with the Supabase CLI: `npm run db:start` for a local stack (Docker), or
+   `npx supabase db push` to your own project. Row-level security tests: `npm run test:db`.
 3. **Auth** — for local development, turn off *Authentication → Sign In / Providers → Email →
    Confirm email*.
 4. **Environment** — copy `.env.example` to `.env` and fill in your project URL and
@@ -159,7 +174,7 @@ feature, background geofencing, needs a native app.)
    ```bash
    npx expo start
    ```
-   Scan the QR code with Expo Go.
+   and open it in your development build.
 
 ## Testing
 
@@ -180,9 +195,15 @@ additionally checked by hand on a real Android phone before it's merged.
 | 2 | "Who's at uni" list with fake data — components, state, loading/error states | ✅ |
 | 3 | Supabase auth, groups, invite codes, row-level security | ✅ |
 | 4 | Manual at-uni toggle with live updates (Realtime) | ✅ |
-| 5 | Automatic background geofencing (development builds) | ⏳ next |
-| 6 | Building estimate + ghost mode | ⏳ |
-| 7 | Beta with friends (TestFlight + Android) | ⏳ |
+| 5 | Automatic background geofencing (development builds) | ✅ |
+| 6 | Ghost mode, settings, several groups, tutorial, download page, iPhone web version | ✅ |
+| 6b | UI redesign + in-app tutorial | ⏳ next |
+| 7 | Beta with friends (email confirmation, TestFlight) | ⏳ |
+| 8 | Push notifications | ⏳ |
+| — | Building estimate | ⏳ |
+
+How it all fits together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Emulator test
+results: [`docs/geofence-lab.md`](docs/geofence-lab.md).
 
 ## How this was built
 
