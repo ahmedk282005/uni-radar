@@ -1,8 +1,6 @@
 import * as Linking from "expo-linking";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-import { showMessage } from "@/lib/dialogs";
-
 import { startConfirmedSession } from "./auth-api";
 import { forgetLinkInAddressBar } from "./PasswordRecoveryProvider";
 import { parseConfirmationLink } from "./recovery-link";
@@ -14,6 +12,8 @@ type ConfirmationState = {
   isConfirming: boolean;
   // Signing in with the link's tokens is still running.
   isStarting: boolean;
+  // The link worked and the person is signed in; the screen says so until they tap on.
+  isConfirmed: boolean;
   // Why the link can't be used (expired, already used, offline).
   problem: string | null;
   finish: () => void;
@@ -26,6 +26,7 @@ export function EmailConfirmationProvider({ children }: { children: ReactNode })
   const url = Linking.useLinkingURL();
   const [isConfirming, setIsConfirming] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
+  const [isConfirmed, setIsConfirmed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [handledUrl, setHandledUrl] = useState<string | null>(null);
 
@@ -49,19 +50,20 @@ export function EmailConfirmationProvider({ children }: { children: ReactNode })
       return;
     }
     setProblem(null);
+    setIsConfirmed(false);
     setIsStarting(true);
     startConfirmedSession(link.accessToken, link.refreshToken)
-      .then(() => {
-        // Signed in now: hand over to the normal screens (group setup or the radar).
-        setIsConfirming(false);
-        showMessage("Email confirmed", "Welcome to Uni Radar! You're signed in.");
-      })
+      // Signed in now. The confirm-email screen shows "Email confirmed" in the app's own style
+      // (a system pop-up didn't match it); its button calls finish(), which hands over to the
+      // normal screens (group setup or the radar).
+      .then(() => setIsConfirmed(true))
       .catch((e: unknown) => setProblem(e instanceof Error ? e.message : "This link didn't work."))
       .finally(() => setIsStarting(false));
   }, [url, handledUrl]);
 
   function finish() {
     setIsConfirming(false);
+    setIsConfirmed(false);
     setProblem(null);
   }
 
@@ -70,6 +72,7 @@ export function EmailConfirmationProvider({ children }: { children: ReactNode })
       value={{
         isConfirming: isConfirming || pendingLink !== null,
         isStarting: isStarting || pendingLink?.kind === "tokens",
+        isConfirmed: isConfirmed && pendingLink === null,
         problem: pendingLink?.kind === "problem" ? pendingLink.message : problem,
         finish,
       }}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Confirm your email</title>
+<!-- Uni Radar email. Colours from src/theme/colors.ts (light: background #F3F6F7, card #FFFFFF,
+     text #10242A, muted #4F656C, button #005E73; dark: #0A1417 / #122025 / #E6F0F2 / #9BB0B6 /
+     #00C1D4). Tables and inline styles because many mail apps ignore modern CSS; the dark-mode
+     block below only works where mail apps support it (Apple Mail, iOS Mail). -->
+<style>
+  @media (prefers-color-scheme: dark) {
+    .bg { background-color: #0A1417 !important; }
+    .card { background-color: #122025 !important; border-color: #25393F !important; }
+    .text { color: #E6F0F2 !important; }
+    .muted { color: #9BB0B6 !important; }
+    .button { background-color: #00C1D4 !important; }
+    .button a { color: #00262E !important; }
+    .link { color: #00C1D4 !important; }
+  }
+</style>
+</head>
+<body class="bg" style="margin:0; padding:0; background-color:#F3F6F7;">
+<div style="display:none; max-height:0; overflow:hidden; opacity:0;">One tap and your Uni Radar account is ready.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background-color:#F3F6F7;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+        <tr>
+          <td align="center" style="padding-bottom:20px;">
+            <img src="https://ahmedk282005.github.io/uni-radar/app-icon.png" width="64" height="64" alt="" style="display:block; width:64px; height:64px; border-radius:16px; border:0;">
+            <div class="text" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:17px; font-weight:800; color:#10242A; padding-top:10px;">Uni Radar</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="card" style="background-color:#FFFFFF; border:1px solid #D9E2E5; border-radius:20px; padding:32px 28px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+            <h1 class="text" style="margin:0 0 12px; font-size:24px; line-height:30px; font-weight:800; letter-spacing:-0.3px; color:#10242A;">Confirm your email</h1>
+            <p class="muted" style="margin:0 0 24px; font-size:16px; line-height:24px; color:#4F656C;">Welcome to Uni Radar! Tap the button on your phone and you’ll land straight in the app, signed in.</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td class="button" align="center" style="background-color:#005E73; border-radius:14px;">
+                  <a href="{{ .ConfirmationURL }}" style="display:block; padding:15px 20px; font-size:16px; font-weight:700; color:#FFFFFF; text-decoration:none;">Confirm my email</a>
+                </td>
+              </tr>
+            </table>
+            <p class="muted" style="margin:24px 0 0; font-size:14px; line-height:20px; color:#4F656C;">Didn’t sign up for Uni Radar? Then you can ignore this email: nothing happens without the tap.</p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" class="muted" style="padding:20px 8px 0; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; line-height:18px; color:#4F656C;">
+            Uni Radar shows which friends are at uni right now. It never sends your location, only “at uni” or “not at uni”.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
