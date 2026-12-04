@@ -3,12 +3,12 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { StatusScreen } from "@/components/ui/StatusScreen";
 import { TextField } from "@/components/ui/TextField";
 
 import { setNewPassword } from "@/features/auth/auth-api";
 import { forgetLinkInAddressBar, usePasswordRecovery } from "@/features/auth/PasswordRecoveryProvider";
 import { MIN_PASSWORD_LENGTH, validatePassword } from "@/features/auth/validation";
-import { showMessage } from "@/lib/dialogs";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // Where the link from the reset email lands. The root layout allows only this screen until the
@@ -19,6 +19,7 @@ export default function ResetPassword() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
 
   // Web: the router writes the URL it was opened with (tokens included) back while it settles
   // on this screen, at a moment that isn't exposed. So clear it a few times during the first
@@ -38,9 +39,9 @@ export default function ResetPassword() {
     setIsSaving(true);
     try {
       await setNewPassword(password);
-      showMessage("Password changed", "You're signed in with your new password.");
-      // The root layout now shows the radar (or group setup).
-      finish();
+      // Say so on a screen in the app's style (a system pop-up didn't match it); its button
+      // calls finish(), and the root layout then shows the radar (or group setup).
+      setIsSaved(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setIsSaving(false);
@@ -64,6 +65,28 @@ export default function ResetPassword() {
     );
   }
 
+  if (isSaved) {
+    return (
+      <StatusScreen
+        tone="done"
+        title="Password changed"
+        text="You're signed in with your new password."
+        button={{ label: "Continue", onPress: finish }}
+      />
+    );
+  }
+
+  if (problem !== null) {
+    return (
+      <StatusScreen
+        tone="problem"
+        title="Link not working"
+        text={problem}
+        button={{ label: "Back to sign in", onPress: handleCancel }}
+      />
+    );
+  }
+
   return (
     <ScrollView
       style={{ backgroundColor: colors.background }}
@@ -71,37 +94,26 @@ export default function ResetPassword() {
       keyboardShouldPersistTaps="handled"
     >
       <AppText variant="title" accessibilityRole="header">
-        {problem === null ? "Choose a new password" : "Link not working"}
+        Choose a new password
       </AppText>
 
-      {problem !== null ? (
-        <>
-          <AppText variant="body" style={styles.text}>
-            {problem}
-          </AppText>
-          <Button title="Back to sign in" onPress={handleCancel} />
-        </>
-      ) : (
-        <>
-          <TextField
-            label="New password"
-            placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoCapitalize="none"
-            autoComplete="new-password"
-            onSubmitEditing={handleSave}
-          />
-          {error !== null && (
-            <AppText variant="caption" tone="danger">
-              {error}
-            </AppText>
-          )}
-          <Button title="Save new password" onPress={handleSave} loading={isSaving} style={styles.button} />
-          <Button title="Cancel" variant="plain" onPress={handleCancel} disabled={isSaving} />
-        </>
+      <TextField
+        label="New password"
+        placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+        onSubmitEditing={handleSave}
+      />
+      {error !== null && (
+        <AppText variant="caption" tone="danger">
+          {error}
+        </AppText>
       )}
+      <Button title="Save new password" onPress={handleSave} loading={isSaving} style={styles.button} />
+      <Button title="Cancel" variant="plain" onPress={handleCancel} disabled={isSaving} />
     </ScrollView>
   );
 }
@@ -109,6 +121,5 @@ export default function ResetPassword() {
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: 24, gap: 12 },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  text: { marginBottom: 4 },
   button: { marginTop: 8 },
 });
