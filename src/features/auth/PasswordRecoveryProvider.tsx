@@ -1,5 +1,5 @@
 import * as Linking from "expo-linking";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { IS_WEB } from "@/lib/platform";
 
@@ -28,17 +28,23 @@ export function PasswordRecoveryProvider({ children }: { children: ReactNode }) 
   const [isStarting, setIsStarting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   // Each link is used once, even if the hook reports it again.
-  const handledUrl = useRef<string | null>(null);
+  const [handledUrl, setHandledUrl] = useState<string | null>(null);
+
+  // A reset link that the effect below hasn't picked up yet already counts in this render, so
+  // the reset screen's guard is true from the first render that sees the link, not one render
+  // later. A guard that is still false when the router opens /reset-password shows "Unmatched
+  // Route" instead of the screen.
+  const pendingLink = url !== null && url !== handledUrl ? parseRecoveryLink(url) : null;
 
   useEffect(() => {
-    if (url === null || url === handledUrl.current) {
+    if (url === null || url === handledUrl) {
       return;
     }
     const link = parseRecoveryLink(url);
     if (link === null) {
       return;
     }
-    handledUrl.current = url;
+    setHandledUrl(url);
     forgetLinkInAddressBar();
     setIsRecovering(true);
     if (link.kind === "problem") {
@@ -50,7 +56,7 @@ export function PasswordRecoveryProvider({ children }: { children: ReactNode }) 
     startRecoverySession(link.accessToken, link.refreshToken)
       .catch((e: unknown) => setProblem(e instanceof Error ? e.message : "This link didn't work."))
       .finally(() => setIsStarting(false));
-  }, [url]);
+  }, [url, handledUrl]);
 
   function finish() {
     setIsRecovering(false);
@@ -67,7 +73,15 @@ export function PasswordRecoveryProvider({ children }: { children: ReactNode }) 
   }
 
   return (
-    <RecoveryContext.Provider value={{ isRecovering, isStarting, problem, finish, cancel }}>
+    <RecoveryContext.Provider
+      value={{
+        isRecovering: isRecovering || pendingLink !== null,
+        isStarting: isStarting || pendingLink?.kind === "tokens",
+        problem: pendingLink?.kind === "problem" ? pendingLink.message : problem,
+        finish,
+        cancel,
+      }}
+    >
       {children}
     </RecoveryContext.Provider>
   );
