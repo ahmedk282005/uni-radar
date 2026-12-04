@@ -53,7 +53,9 @@ select throws_ok(format('select public.join_group(%L)', (select invite_code from
   'UR429', null, 'after 10 wrong codes in an hour joining is refused');
 select is((select count(*)::int from public.groups), 0, 'the refused join did not add carol');
 reset role;
-select is((select count(*)::int from private.invite_code_failures), 10, 'only failures are recorded');
+-- Only carol's rows: a local database may hold failures from manual testing.
+select is((select count(*)::int from private.invite_code_failures
+           where user_id = '00000000-0000-0000-0000-00000000000c'), 10, 'only failures are recorded');
 
 -- Ghost mode: the app can hide its own row, and a hidden row can't be set back by the
 -- detection functions' filter (.neq status hidden) — tested here as plain SQL.
