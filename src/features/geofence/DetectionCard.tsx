@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { AppState } from "react-native";
 
 import { InfoCard } from "@/components/ui/InfoCard";
+import { ALWAYS_ALLOW } from "@/lib/platform";
 
 import { checkDetection } from "./campus-detection";
 import type { DetectionState } from "./detection-state";
@@ -66,7 +67,7 @@ export function DetectionCard() {
         text={
           state === "location-off"
             ? "Your phone's location is off, so your status isn't updated."
-            : 'Location access is no longer "Allow all the time", so your status isn\'t updated.'
+            : `Location access is no longer "${ALWAYS_ALLOW}", so your status isn't updated.`
         }
         primary={{ label: "Fix in Settings", onPress: () => router.navigate("/settings") }}
       />

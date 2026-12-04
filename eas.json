@@ -18,6 +18,9 @@
       "android": {
         "buildType": "apk"
       },
+      "ios": {
+        "distribution": "store"
+      },
       "autoIncrement": true,
       "channel": "preview"
     },
@@ -27,8 +30,26 @@
       "android": {
         "buildType": "apk"
       },
+      "ios": {
+        "distribution": "store"
+      },
       "autoIncrement": true,
       "channel": "production"
+    },
+    "ios-simulator": {
+      "extends": "preview",
+      "ios": {
+        "simulator": true
+      },
+      "autoIncrement": false
+    }
+  },
+  "submit": {
+    "preview": {
+      "ios": {}
+    },
+    "production": {
+      "ios": {}
     }
   }
 }

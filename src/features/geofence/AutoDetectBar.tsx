@@ -5,6 +5,7 @@ import { ActivityIndicator, AppState, Linking, StyleSheet, View } from "react-na
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
+import { ALWAYS_ALLOW } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import {
@@ -18,7 +19,7 @@ import type { DetectionState } from "./detection-state";
 const HINTS: Record<DetectionState, string> = {
   off: "Updates your status when you arrive at or leave campus.",
   on: "On. Your status updates when you arrive at or leave campus.",
-  "needs-permission": 'Paused: Uni Radar needs location access set to "Allow all the time".',
+  "needs-permission": `Paused: Uni Radar needs location access set to "${ALWAYS_ALLOW}".`,
   "location-off": "Paused: your phone's location is off.",
 };
 

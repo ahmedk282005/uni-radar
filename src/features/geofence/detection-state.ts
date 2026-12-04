@@ -1,5 +1,7 @@
 import type { LocationPermissionResponse } from "expo-location";
 
+import { alwaysAllowLabel, type PhoneOs } from "@/lib/platform";
+
 // "needs-permission" and "location-off" mean detection is turned on, but the phone can't
 // watch the circles right now.
 export type DetectionState = "off" | "on" | "needs-permission" | "location-off";
@@ -32,7 +34,7 @@ export function getDetectionState({
 // Returns what's missing as a message for the user, or null when all is well (the same style
 // as the validation functions in features/auth).
 export function getForegroundProblem(
-  foreground: Pick<LocationPermissionResponse, "granted" | "android">,
+  foreground: Pick<LocationPermissionResponse, "granted" | "android" | "ios">,
 ): string | null {
   if (!foreground.granted) {
     return "Uni Radar needs location access for this. Allow it in the settings, then try again.";
@@ -41,14 +43,20 @@ export function getForegroundProblem(
   if (foreground.android?.accuracy === "coarse") {
     return 'Turn on "Use precise location" for Uni Radar in the settings, then try again.';
   }
+  // iPhones have the same choice ("Precise Location" off). With it off, iOS doesn't watch
+  // circles at all, so detection would silently never fire.
+  if (foreground.ios?.accuracy === "reduced") {
+    return 'Turn on "Precise Location" for Uni Radar in the settings, then try again.';
+  }
   return null;
 }
 
 export function getBackgroundProblem(
   background: Pick<LocationPermissionResponse, "granted">,
+  os: PhoneOs,
 ): string | null {
   if (!background.granted) {
-    return 'Choose "Allow all the time" for Uni Radar in the settings, then try again.';
+    return `Choose "${alwaysAllowLabel(os)}" for Uni Radar in the settings, then try again.`;
   }
   return null;
 }

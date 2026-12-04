@@ -197,6 +197,9 @@ Android phone or emulator. Background geofencing needs a development build
    npx expo start
    ```
    and open it in your development build.
+6. **iPhone (optional)** — without an Apple Developer account you can still try the app in the
+   iOS Simulator on a Mac with Xcode: `eas build -p ios --profile ios-simulator`, then let EAS
+   install it. The `preview` and `production` iOS builds are for TestFlight and need the account.
 
 ## Testing
 
