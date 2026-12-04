@@ -8,10 +8,7 @@ export type Tip = { id: TipId; text: string };
 // In the order they're shown. Plain data so the wording is easy to find and change.
 export const TIPS: Tip[] = [
   { id: "you", text: "This is you. Tap it to change your status by hand or add a note like “library, 2nd floor”." },
-  {
-    id: "here",
-    text: "Green means at uni right now. Friends who are here show up under “At uni now”, everyone else further down.",
-  },
+  { id: "here", text: "Green means at uni right now. Only friends who are here show up on the radar." },
   { id: "plan", text: "Want company? Plan something, like “Mensa in 20 min”, and your friends answer “I'm in”." },
 ];
 
