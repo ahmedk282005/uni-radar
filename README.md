@@ -22,13 +22,13 @@ You need an invite code from a group to see anyone.
 > [roadmap](#roadmap).
 
 <p align="center">
-  <img src="docs/screenshots/sign-in.jpg" width="250" alt="Sign-in screen">
+  <img src="docs/screenshots/radar-light.png" width="250" alt="The radar: 3 friends at uni across two groups, with notes like 'library, 2nd floor'">
   &nbsp;
-  <img src="docs/screenshots/group-setup.jpg" width="250" alt="Join or create a private group">
+  <img src="docs/screenshots/plans-dark.png" width="250" alt="Plans in dark mode: 'Mensa in 22 min', with I'm in and Not today buttons">
   &nbsp;
-  <img src="docs/screenshots/whos-at-uni.png" width="250" alt="Who's at uni: friends on campus first, with approximate building">
+  <img src="docs/screenshots/status-light.png" width="250" alt="Your status sheet: at uni, not at uni or ghost mode, plus a note for your friends">
 </p>
-<p align="center"><sub>Sign in · Join or create a private group · Who's at uni (invite code hidden)</sub></p>
+<p align="center"><sub>The radar across all your groups · Plans (dark mode) · Your status and a note<br>Made-up people on a local test database</sub></p>
 
 ---
 
@@ -54,6 +54,8 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🧑‍🤝‍🧑 | Several groups, rename, new invite code, leave; delete account | ✅ |
 | 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime) | ✅ |
+| 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
+| ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
 | 🏛️ | Approximate building ("near building H") | ⏳ |
 | 🔔 | Push notifications: "Coffee?" pings, "tell me when X arrives" | ⏳ Milestone 8 |
 
@@ -106,6 +108,7 @@ allowed to.
 | `profiles` | own row + people who share a group | own `display_name` / `avatar_url` only |
 | `presence` | own row + people who share a group | own `status` / `building` / `note` only; timestamps are stamped by a trigger, which also deletes the note outside "at uni" |
 | `plans` / `plan_answers` | current plans of your groups (hidden an hour after their time, then deleted by `pg_cron`) | only via `create_plan()` / `answer_plan()` / `delete_plan()` |
+| `feedback` | nobody (the maintainer reads it in the dashboard) | only via `send_feedback()`, with your name or anonymously |
 | `groups` | groups you're a member of | only via `create_group()` |
 | `group_members` | memberships of your groups | only via `create_group()` / `join_group()` |
 
