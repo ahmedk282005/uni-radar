@@ -1,7 +1,7 @@
 import type { Group } from "@/features/groups/types";
 
 import { memberFromRow, type MemberQueryRow } from "./member-from-row";
-import { getDisplayStatus } from "./status-display";
+import { getDisplayStatus, getStatusLabel, visibleNote } from "./status-display";
 import type { Member } from "./types";
 
 // One person on the radar, with every group of yours they're in. Someone who shares two groups
@@ -82,4 +82,22 @@ export function radarHeadline(count: number): string {
 // A filter that points at a group you've left falls back to everyone.
 export function validFilter(filter: RadarFilter, groups: Group[]): RadarFilter {
   return filter === "all" || groups.some((group) => group.id === filter) ? filter : "all";
+}
+
+// The one small line about you under the radar's headline (#74): your note if you set one,
+// otherwise your status. "Tap your circle to change" is added by the screen.
+export function myRadarLine(me: Member, now: Date): string {
+  const status = getDisplayStatus(me, now);
+  if (status === "hidden") {
+    return "Ghost mode: nobody sees you";
+  }
+  const note = visibleNote(me, now);
+  if (note !== null) {
+    return `You: “${note}”`;
+  }
+  if (status === "unknown") {
+    return "You: no update for 12 hours";
+  }
+  const label = getStatusLabel(me, now);
+  return `You: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
 }

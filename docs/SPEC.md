@@ -46,8 +46,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   the app always opens on "All", and there are no chips with only one group.
 - "At uni now": latest arrival first, "since 09:12 · group", their note. Only friends at uni are
   on the radar (on "All" and every chip); who is in a group is on the Groups tab
-- Your own status in one line; tapping it opens a sheet with At uni / Not at uni / Ghost mode
-  and your note
+- At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
+  opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
+  current chip) sit on the rings, evenly spaced by order of arrival, never by where they are; more
+  than six → "+3". Under it the headline and one line about you ("You: at uni since 09:12 · tap
+  your circle to change"). A slow sweep while someone is here, none with Reduce Motion
 - **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and
   hidden after midnight
 - **Plans** ("Mensa in 20 min"): right below the friends, started from "+ New plan" in the Plans

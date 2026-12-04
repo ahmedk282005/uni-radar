@@ -25,6 +25,8 @@ export type ThemeColors = {
   // Decoration only (rings, highlights): too light for text on white.
   accent: string;
   accentSoft: string;
+  // The thin rings of the round radar (decoration).
+  radarRing: string;
   // "At uni": the one colour that means someone is here.
   here: string;
   hereSoft: string;
@@ -48,6 +50,7 @@ export const lightColors: ThemeColors = {
   onPrimary: "#FFFFFF",
   accent: "#00C1D4",
   accentSoft: "#DDF4F7",
+  radarRing: "#C4DDE2",
   here: "#087A54",
   hereSoft: "#DCF5EA",
   unknown: "#9A5800",
@@ -69,6 +72,7 @@ export const darkColors: ThemeColors = {
   onPrimary: "#00262E",
   accent: "#00C1D4",
   accentSoft: "#0D343B",
+  radarRing: "#21414A",
   here: "#5AFFC5",
   hereSoft: "#103A2E",
   unknown: "#F2B84B",
