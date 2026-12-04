@@ -147,6 +147,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Exact geofence centres and radii for TUHH (and do outlying buildings matter?)
 - Should "arrived at uni" trigger a push notification to friends? (v2 — could be annoying; maybe per-friend opt-in)
 - App name
+- **Where on campus? (discuss before building the building estimate)** Options raised 2026-12-04:
+  rough area only (north / south side of campus); nearest building computed on the phone (only
+  the building letter is sent); or opt-in precise sharing while on campus ("share my spot with
+  my group while I'm here", ends on leaving). Each needs a decision on accuracy vs. the
+  "no coordinates on the server" rule. Not decided — ask the maintainer.
 
 ## 14. Ideas for v2
 
