@@ -11,6 +11,7 @@ import { execSync, spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Buffer } from "node:buffer";
 
 const [outDir, email, password] = process.argv.slice(2);
 const APP = "http://localhost:8099";
