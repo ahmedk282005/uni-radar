@@ -7,23 +7,38 @@ Product: `docs/SPEC.md` · how it works: `docs/ARCHITECTURE.md` · why: `docs/DE
 
 ## How we work
 
+Several Claude threads work on this repo at the same time, each started by the project
+coordinator with its task. A thread starts work as soon as its instructions say so.
+
 - **All work lives in GitHub Issues**, grouped into milestones (1 Beta-ready, 2 Easy to use,
   3 iPhone app, 4 Notifications, 5 Campus app) and labelled `area: …`, type, `priority: …`.
-  New feedback or ideas → create an issue (`gh issue create`), never a loose list in a file.
+  New feedback or ideas → create an issue (`triage` skill), never a loose list in a file.
   Issues are public: no testers' names, quotes or contact details in them.
-- **Never start building until the user says "start building".** Until then: investigate
-  read-only, log issues, answer questions.
-- When building: one issue per branch (`<number>-short-name`), small commits that each leave
-  the app working, a pull request that says `Fixes #<n>`, CI green before merging.
-- Ship to the maintainer's phone first (update channel `preview`), then to friends (`production`)
-  (release skill: `/release`).
-- **Build, don't teach.** Summaries short: what changed, test results, how to test it on the phone.
-- Ask before adding dependencies, before deleting or overwriting real data, before any live
-  database or hosted change, and when a product decision isn't covered by an issue or the spec.
+- **Who's next** — every open issue has one of these labels:
+  - `ready`: a thread can do it alone, start to finish.
+  - `needs-owner`: waiting on the owner (device test, account, payment or product decision);
+    a comment on the issue says exactly what. Ask the owner only for things like these.
+  Move the label when that changes (decision made → `ready`; blocked on the owner → `needs-owner`).
+- **One issue, one thread, one small PR.** Branch `<number>-short-name` from fresh `master`,
+  small commits that each leave the app working, PR body says `Closes #<n>` so merging closes
+  the issue. Don't touch files outside the issue and no repo-wide reformatting, so parallel
+  PRs rarely conflict. Rebase on `master` before merging.
+- **Merge your own PR** once checks pass locally and CI is green; no permission needed.
+- **Phone tests are batched.** When a change needs a real device, add a `### Test on phone`
+  checklist to the issue (exact steps) and label it `needs-owner`; the owner does several in
+  one sitting instead of being pinged one by one.
+- **Shipping** (`release` skill): JS changes go as an OTA update to `preview` (owner's phone)
+  first, then to `production` (friends) only after the owner OKs it. A promotion copies a whole
+  update group, i.e. everything merged so far, so only one thread (or the coordinator)
+  promotes at a time, after the owner has OKed everything on `preview`. Native changes need a
+  new EAS build and a GitHub release. The web version deploys itself on push to `master`.
+- Ask the owner before adding dependencies, before deleting or overwriting real data, before
+  any live database or hosted change, and when a product decision isn't covered by an issue
+  or the spec.
 - Testers don't read the download page: guidance belongs in the app, where it's needed.
 - Add a line to `docs/DECISIONS.md` whenever something important is decided.
 - **Keep `README.md` current without being asked**: features, roadmap, setup commands,
-  structure or download link change → update it in the same commit or push. The repo is public
+  structure or download link change → update it in the same PR. The repo is public
   (CV showcase): check every push for keys, the Supabase project ref, real invite codes, emails.
 
 ## Privacy rules — never break these
@@ -52,7 +67,7 @@ Product: `docs/SPEC.md` · how it works: `docs/ARCHITECTURE.md` · why: `docs/DE
 - Every screen that fetches data handles loading and error states.
 - Unit-test pure logic (`*.test.ts`), never real GPS.
 - Before saying something is done: `npx tsc --noEmit`, `npm run lint`, `npm test` (and `npm run test:db` for
-  database changes) pass, plus exact steps to test it on the phone.
+  database changes) pass, plus exact steps to test it on the phone (in the issue's checklist).
 
 ## Commands (Expo SDK 58)
 
@@ -69,7 +84,8 @@ npm run test:db                # RLS tests (pgTAP) on the local database
 npx supabase migration new <name>   # new migration
 npx supabase db query "<sql>"  # SQL on the local database
 bash scripts/build-web.sh      # web version into site/app
-gh issue list --milestone "1 · Beta-ready"   # what's planned
+gh issue list --label ready     # what a thread can pick up
+gh issue list --label needs-owner   # what waits on the owner
 ```
 
 Shipping commands (OTA updates, APK releases, live database) are in the `release` skill.

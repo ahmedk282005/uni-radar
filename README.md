@@ -235,7 +235,9 @@ I built Uni Radar step by step with
 [Claude Code](https://claude.com/claude-code) as an AI pair programmer: each milestone was
 planned first, every new concept explained, and every step verified on a real phone before
 moving on. Commits written together are marked with `Co-Authored-By: Claude`.
-[`CLAUDE.md`](CLAUDE.md) contains the project rules the assistant works by.
+Since the beta, several Claude threads work in parallel, one issue and one small pull request
+each; issues labelled `ready` can be done alone, `needs-owner` wait on me (a phone test, an
+account or a decision). [`CLAUDE.md`](CLAUDE.md) contains the project rules the assistant works by.
 
 ## License
 
