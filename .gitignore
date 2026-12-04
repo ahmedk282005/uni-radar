@@ -45,7 +45,3 @@ example
 # generated native folders
 /ios
 /android
-
-# Web build output (scripts/build-web.sh), published by CI, not committed
-/site/app/
-/site/404.html

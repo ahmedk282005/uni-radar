@@ -1,0 +1,5 @@
+# Web build output (scripts/build-web.sh), published by CI, not committed.
+# Here rather than in the root .gitignore: that one is part of the native fingerprint,
+# so changing it would cut installed builds off from over-the-air updates.
+app/
+404.html
