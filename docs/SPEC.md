@@ -133,7 +133,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 3. **Join or create group** (invite code)
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
-6. **Groups** — your groups, invite code, rename, leave, join or create more
+6. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more
 
 ## 11. Platform notes
 
