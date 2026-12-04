@@ -50,11 +50,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
   current chip) sit on the rings, evenly spaced by order of arrival, never by where they are; more
   than six → "+3". Under it the headline and one line about you ("You: at uni since 09:12 · tap
-  your circle to change"). A slow sweep while someone is here, none with Reduce Motion
+  your circle to change", or "· tap to add a note" while at uni without a note). A slow sweep while someone is here, none with Reduce Motion
 - **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and
   hidden after midnight
 - **Plans** ("Mensa in 20 min"): right below the friends, started from "+ New plan" in the Plans
-  heading (or "Plan something" in the empty card when there are none),
+  heading (the only plan button),
   posted to one group (picked when posting from "All"), answered with "I'm in" / "Not today",
   gone an hour after their time
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
