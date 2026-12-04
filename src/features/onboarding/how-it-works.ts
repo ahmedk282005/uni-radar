@@ -1,0 +1,34 @@
+import { IS_WEB } from "@/lib/platform";
+
+export type HowItWorksSection = { title: string; text: string };
+
+// The "How Uni Radar works" page (Settings → About): everything the tips and the intro say, to
+// read again later. Plain data so the wording is easy to find and change.
+export const HOW_IT_WORKS: HowItWorksSection[] = [
+  {
+    title: "Who's at uni",
+    text: "The radar shows friends from all your groups. Green means at uni right now, latest arrival first. Everyone else is under “Not at uni”. A status that hasn't been refreshed for 12 hours shows as “Unknown” (for example when a phone died on campus).",
+  },
+  {
+    title: "Your status",
+    text: IS_WEB
+      ? "On iPhone, the Shortcuts app can set your status when you arrive and leave (Settings → Location). You can always tap your own line on the radar to change it by hand."
+      : "With automatic detection on, your status changes when you arrive at and leave the TUHH campus, even with the app closed. You can always tap your own line on the radar to change it by hand.",
+  },
+  {
+    title: "Notes",
+    text: "While you're at uni you can add a short note, like “library, 2nd floor”. It disappears when you leave campus and isn't shown the next day.",
+  },
+  {
+    title: "Plans",
+    text: "“Plan something” asks one group who's up for Mensa, coffee or studying, now or a bit later. Friends answer “I'm in” or “Not today”. A plan disappears an hour after its time.",
+  },
+  {
+    title: "Groups",
+    text: "You only see people who share a group with you. Share a group's invite code from the Groups tab; anyone in a group can rename it or make a new code.",
+  },
+  {
+    title: "Privacy",
+    text: "Your position never leaves your phone: it only works out “on campus or not”. There is no history. Ghost mode (Settings → Privacy) hides you from everyone and sends nothing while it's on.",
+  },
+];

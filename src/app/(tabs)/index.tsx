@@ -11,6 +11,8 @@ import { FeedbackCard } from "@/features/feedback/FeedbackCard";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { GroupFilter } from "@/features/groups/GroupFilter";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
+import { CoachTip } from "@/features/onboarding/CoachTip";
+import type { TipId } from "@/features/onboarding/coach-tips";
 import { shareInvite } from "@/features/groups/share-invite";
 import { PlanButton } from "@/features/plans/PlanButton";
 import { fetchPlans } from "@/features/plans/plans-api";
@@ -157,6 +159,8 @@ export default function Radar() {
         ? "from all your groups · live"
         : `${groups[0]?.name ?? ""} · live`;
   const hasNoFriends = members.length <= 1;
+  // Which tips have their target on screen (#16): the Plan button only exists with friends.
+  const tipTargets = new Set<TipId>(hasNoFriends ? ["you", "here"] : ["you", "here", "plan"]);
 
   return (
     <>
@@ -186,10 +190,14 @@ export default function Radar() {
           countByGroup={view.hereCount.byGroup}
         />
 
+        <CoachTip id="here" visible={tipTargets} />
+
         {view.me !== undefined && <MyStatusLine me={view.me} now={now} onPress={() => setIsStatusOpen(true)} />}
+        <CoachTip id="you" visible={tipTargets} />
 
         {/* Near the top so it's found without scrolling (#13). Plans need someone to see them. */}
         {!hasNoFriends && <PlanButton groups={groups} filter={shownFilter} onPosted={load} />}
+        <CoachTip id="plan" visible={tipTargets} />
 
         {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
 

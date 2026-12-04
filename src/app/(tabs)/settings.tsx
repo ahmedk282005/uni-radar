@@ -8,6 +8,7 @@ import { SignOutButton } from "@/features/account/SignOutButton";
 import { useSession } from "@/features/auth/SessionProvider";
 import { FeedbackRow } from "@/features/feedback/FeedbackRow";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
+import { HowItWorksRow } from "@/features/onboarding/HowItWorksRow";
 import { AppearanceRow } from "@/features/settings/AppearanceRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
 import { CAN_ASK_FOR_SUPPORT, SupportRow } from "@/features/settings/SupportRow";
@@ -54,6 +55,8 @@ export default function Settings() {
         <FeedbackRow />
       </Section>
       <Section title="About">
+        <HowItWorksRow />
+        <Divider />
         {CAN_ASK_FOR_SUPPORT && (
           <>
             <SupportRow />

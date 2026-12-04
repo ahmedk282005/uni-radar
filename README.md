@@ -58,6 +58,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime) | ✅ |
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
+| 💡 | Three short tips on the radar after joining, plus a "How Uni Radar works" page in Settings | ✅ |
 | ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
 | 🏛️ | Approximate building ("near building H") | ⏳ |
 | 🔔 | Push notifications: "Coffee?" pings, "tell me when X arrives" | ⏳ Milestone 4 |

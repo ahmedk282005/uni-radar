@@ -119,6 +119,7 @@ function RootNavigator() {
         <Stack.Screen name="location-permission" options={{ title: "Automatic detection" }} />
         <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
         <Stack.Screen name="iphone-setup" options={{ title: "Automatic on iPhone" }} />
+        <Stack.Screen name="how-it-works" options={{ title: "How Uni Radar works" }} />
       </Stack.Protected>
       <Stack.Protected guard={!isUsingLink && isSignedIn && !hasGroup}>
         <Stack.Screen
