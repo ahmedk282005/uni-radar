@@ -10,6 +10,7 @@ import {
   requestDetectionPermissions,
   startCampusDetection,
 } from "@/features/geofence/campus-detection";
+import { PHONE_OS } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 const START_ERROR = "Couldn't turn on automatic detection. Please try again.";
@@ -51,7 +52,9 @@ export default function LocationPermissionScreen() {
         you leave, even when the app is closed.
       </AppText>
       <AppText style={styles.paragraph}>
-        For this, Android needs location access set to "Allow all the time".
+        {PHONE_OS === "ios"
+          ? 'For this, your iPhone needs location access set to "Always", with "Precise Location" on.'
+          : 'For this, Android needs location access set to "Allow all the time".'}
       </AppText>
       <Card style={styles.privacy}>
         <AppText variant="bodyStrong">Your position stays on your phone</AppText>

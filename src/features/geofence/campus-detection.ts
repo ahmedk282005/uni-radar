@@ -3,6 +3,7 @@ import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 
 import { CAMPUS_CIRCLES } from "@/constants/campus";
+import { PHONE_OS } from "@/lib/platform";
 
 import {
   getBackgroundProblem,
@@ -27,7 +28,7 @@ const RECHECK_INTERVAL_MINUTES = 15;
 export async function hasDetectionPermissions(): Promise<boolean> {
   const foreground = await Location.getForegroundPermissionsAsync();
   const background = await Location.getBackgroundPermissionsAsync();
-  return getForegroundProblem(foreground) === null && getBackgroundProblem(background) === null;
+  return getForegroundProblem(foreground) === null && getBackgroundProblem(background, PHONE_OS) === null;
 }
 
 export async function checkDetection(): Promise<DetectionState> {
@@ -42,7 +43,8 @@ export async function checkDetection(): Promise<DetectionState> {
 
 // Shows the system dialogs. Returns null when everything is granted, otherwise what's missing.
 export async function requestDetectionPermissions(): Promise<string | null> {
-  // Android only offers background access once foreground access has been granted.
+  // Android only offers background access once foreground access has been granted; iOS
+  // likewise only offers "Always" after "While Using the App".
   const foreground = await Location.requestForegroundPermissionsAsync();
   const foregroundProblem = getForegroundProblem(foreground);
   if (foregroundProblem !== null) {
@@ -50,7 +52,7 @@ export async function requestDetectionPermissions(): Promise<string | null> {
   }
 
   const background = await Location.requestBackgroundPermissionsAsync();
-  return getBackgroundProblem(background);
+  return getBackgroundProblem(background, PHONE_OS);
 }
 
 // Registers the circles (again). The phone then reports straight away whether it's inside or

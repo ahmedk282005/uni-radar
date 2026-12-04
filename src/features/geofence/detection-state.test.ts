@@ -44,14 +44,26 @@ describe("getForegroundProblem", () => {
     const foreground = { granted: true, android: { accuracy: "coarse" as const } };
     expect(getForegroundProblem(foreground)).toContain("precise location");
   });
+
+  test("no problem on an iPhone with precise location", () => {
+    const foreground = { granted: true, ios: { scope: "whenInUse" as const, accuracy: "full" as const } };
+    expect(getForegroundProblem(foreground)).toBeNull();
+  });
+
+  test("an iPhone with Precise Location off is a problem", () => {
+    const foreground = { granted: true, ios: { scope: "whenInUse" as const, accuracy: "reduced" as const } };
+    expect(getForegroundProblem(foreground)).toContain("Precise Location");
+  });
 });
 
 describe("getBackgroundProblem", () => {
   test("no problem when granted", () => {
-    expect(getBackgroundProblem({ granted: true })).toBeNull();
+    expect(getBackgroundProblem({ granted: true }, "android")).toBeNull();
+    expect(getBackgroundProblem({ granted: true }, "ios")).toBeNull();
   });
 
-  test("not granted is a problem", () => {
-    expect(getBackgroundProblem({ granted: false })).toContain("Allow all the time");
+  test("not granted names the option the phone shows", () => {
+    expect(getBackgroundProblem({ granted: false }, "android")).toContain('"Allow all the time"');
+    expect(getBackgroundProblem({ granted: false }, "ios")).toContain('"Always"');
   });
 });
