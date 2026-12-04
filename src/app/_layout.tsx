@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 
+import { PasswordRecoveryProvider, usePasswordRecovery } from "@/features/auth/PasswordRecoveryProvider";
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
@@ -18,10 +19,12 @@ export default function RootLayout() {
     <ThemeProvider>
       <OnboardingProvider>
         <SessionProvider>
-          {/* Inside SessionProvider because it needs to know who is signed in. */}
-          <MyGroupsProvider>
-            <ThemedRoot />
-          </MyGroupsProvider>
+          <PasswordRecoveryProvider>
+            {/* Inside SessionProvider because it needs to know who is signed in. */}
+            <MyGroupsProvider>
+              <ThemedRoot />
+            </MyGroupsProvider>
+          </PasswordRecoveryProvider>
         </SessionProvider>
       </OnboardingProvider>
     </ThemeProvider>
@@ -45,6 +48,7 @@ function ThemedRoot() {
 function RootNavigator() {
   const { session, isLoading: isSessionLoading } = useSession();
   const { introSeen } = useOnboarding();
+  const { isRecovering } = usePasswordRecovery();
   const { groups, isLoading: isGroupLoading, error: groupError, reload } = useMyGroups();
   const { colors } = useTheme();
 
@@ -56,7 +60,8 @@ function RootNavigator() {
 
   // Until we know who is signed in and whether they have a group, we don't know which
   // screens to allow — so show a spinner instead of guessing.
-  if (isSessionLoading || (isSignedIn && isGroupLoading)) {
+  // While a reset link is being used, only the reset screen counts (groups don't matter yet).
+  if (isSessionLoading || (isSignedIn && isGroupLoading && !isRecovering)) {
     return (
       <View style={[styles.centered, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -64,7 +69,7 @@ function RootNavigator() {
     );
   }
 
-  if (isSignedIn && groupError !== null) {
+  if (isSignedIn && groupError !== null && !isRecovering) {
     return (
       <View style={[styles.centered, { backgroundColor: colors.background }]}>
         <AppText tone="muted" style={styles.errorText}>
@@ -79,7 +84,8 @@ function RootNavigator() {
   }
 
   // Stack.Protected hides screens whose guard is false; when the state changes,
-  // Expo Router moves the user to a screen that is allowed. Exactly one guard is true.
+  // Expo Router moves the user to a screen that is allowed. Exactly one guard is true; a
+  // password-reset link (isRecovering) wins over everything else.
   return (
     <Stack
       screenOptions={{
@@ -89,7 +95,11 @@ function RootNavigator() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
-      <Stack.Protected guard={isSignedIn && hasGroup}>
+      <Stack.Protected guard={isRecovering}>
+        <Stack.Screen name="reset-password" options={{ title: "New password" }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!isRecovering && isSignedIn && hasGroup}>
         {/* The tabs bring their own headers. When a guard turns false, Expo Router falls back to
             the allowed screen with the shortest name, but a group like "(tabs)" always comes
             first, so signing in lands on the radar. */}
@@ -99,18 +109,20 @@ function RootNavigator() {
         <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
         <Stack.Screen name="iphone-setup" options={{ title: "Automatic on iPhone" }} />
       </Stack.Protected>
-      <Stack.Protected guard={isSignedIn && !hasGroup}>
+      <Stack.Protected guard={!isRecovering && isSignedIn && !hasGroup}>
         <Stack.Screen
           name="group-setup"
           options={{ title: "Your group", headerRight: () => <SignOutButton /> }}
         />
       </Stack.Protected>
 
-      <Stack.Protected guard={!isSignedIn && !introSeen}>
+      <Stack.Protected guard={!isRecovering && !isSignedIn && !introSeen}>
         <Stack.Screen name="welcome" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={!isSignedIn && introSeen}>
+      <Stack.Protected guard={!isRecovering && !isSignedIn && introSeen}>
+        {/* "sign-in" is the shortest name here, so it's where the router falls back to. */}
         <Stack.Screen name="sign-in" options={{ title: "Uni Radar" }} />
+        <Stack.Screen name="forgot-password" options={{ title: "Reset password" }} />
       </Stack.Protected>
     </Stack>
   );
