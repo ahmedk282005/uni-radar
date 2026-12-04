@@ -32,3 +32,5 @@ Lab results: `docs/geofence-lab.md`. Background in `docs/DECISIONS.md` (2026-11 
   emulator, lab builds use `UNI_RADAR_LAB=1`), then always on real devices on campus with the
   app closed. Lab work only on the emulator and the local Supabase, never the maintainer's phone
   unless asked.
+- The detection log (times + events, no positions) is hidden from testers: long-press
+  Settings → About → Version on Android to open it.
