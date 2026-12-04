@@ -47,6 +47,7 @@ npm run test:db                      # row-level security tests (pgTAP, supabase
 npx supabase db query "<sql>"        # run SQL on the local database
 npx supabase db query --remote=<ref> --read-only "<sql>"   # read the live database (ref = subdomain of EXPO_PUBLIC_SUPABASE_URL)
 npx supabase db push --remote=<ref> --dry-run              # show which migrations the live project is missing; drop --dry-run to apply
+npx eas-cli@latest update --channel preview --environment preview --platform android -m "<what changed>"   # ship JS-only changes to installed preview builds (no reinstall)
 bash scripts/release-android.sh <apk> "<notes>"            # publish an APK as the newest GitHub release (the download page serves it; docs/nfc-sticker.md)
 bash scripts/geofence-lab/walk.sh out|in|at <m>            # simulated campus walks on the emulator (see scripts/geofence-lab/README.md)
 ```
@@ -77,6 +78,7 @@ src/
     geofence/           # geofence setup, background task, building matching
     groups/             # create/join group, invite codes
     onboarding/         # first-start intro: pages + "intro seen" flag
+    updates/            # over-the-air updates (expo-updates) + version row
     account/            # display name, sign out, delete account
     settings/           # settings-screen pieces that combine features (ghost mode switch)
   constants/campus.ts   # geofence regions + building coordinates
@@ -174,3 +176,4 @@ Add a line whenever we decide something important.
 - 2026-12 — Several groups: tabs Radar / Groups / Settings (expo-router `Tabs`, icons from expo-symbols). The radar shows one group at a time with a switcher; the choice is remembered on the phone per user. Any member may rename a group or renew its code; the last member to leave deletes it. New campus features get their own tab.
 - 2026-12 — Tutorial: three intro pages on first start (what it does, privacy, automatic detection), then account and group code (existing screens). The "intro seen" flag stays on the phone after sign-out. The radar shows a card to turn on detection ("Not now" hides it for good, Settings still has it) and a "paused" card when the permission or location is gone. Welcome and sign-in have mutually exclusive guards, so the router's shortest-name fallback never has to choose between them.
 - 2026-12 — Download page: static `site/index.html` on GitHub Pages (only `site/` is published, by `.github/workflows/pages.yml` on pushes to master). Its button links to `releases/latest/download/uni-radar.apk`, so a new release reaches every sticker without changes. The page uses its own radar mark: the app icon is still Expo's template icon and needs replacing before the beta.
+- 2026-12 — Over-the-air updates (expo-updates, EAS Update, channel `preview`). Runtime version policy `fingerprint`, not `appVersion`: any native change (new library, permission, plugin, `app.json` native setting) gives a new runtime, and old builds simply don't get updates meant for the new one. So: JS-only change → `eas update`; native change → new EAS build + `release-android.sh`. Besides expo-updates' check at app start, the app checks when it returns after ≥ 5 min away (at most every 30 min) and reloads at once; shorter trips (permission dialogs, phone settings) never restart it. Settings shows the running version. Lab builds have updates off.
