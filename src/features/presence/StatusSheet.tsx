@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
 import { TextField } from "@/components/ui/TextField";
+import { haptic } from "@/lib/haptics";
 import { chooseStatus, type StatusChoice } from "@/features/settings/choose-status";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -43,8 +44,11 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
     setError(null);
     try {
       await action();
+      // Felt as soon as the server has it, before the radar finishes reloading.
+      haptic("success");
       await onChanged();
     } catch (e) {
+      haptic("error");
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
       setBusy(null);

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { AppText } from "./AppText";
@@ -20,7 +21,10 @@ export function Chip({ label, onPress, isSelected = false, count }: ChipProps) {
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        haptic("tap");
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
       accessibilityLabel={count === undefined ? label : `${label}, ${count} at uni`}

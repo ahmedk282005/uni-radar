@@ -4,6 +4,7 @@ import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/TextField";
+import { haptic } from "@/lib/haptics";
 
 import { formStyles as styles } from "./form-styles";
 import { createGroup } from "./groups-api";
@@ -26,8 +27,10 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
     try {
       const group = await createGroup(groupName);
       setGroupName("");
+      haptic("success");
       onCreated(group);
     } catch (e) {
+      haptic("error");
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
       setIsCreating(false);
