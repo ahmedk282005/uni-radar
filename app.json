@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png",
-      "bundleIdentifier": "io.github.ahmedk282005.uniradar"
+      "bundleIdentifier": "io.github.ahmedk282005.uniradar",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "io.github.ahmedk282005.uniradar",
@@ -47,6 +51,7 @@
         {
           "locationWhenInUsePermission": "Uni Radar uses your location on your phone only, to notice when you are on the TUHH campus. Your position is never sent anywhere — friends only see \"at uni\" or \"not at uni\".",
           "locationAlwaysAndWhenInUsePermission": "To update your status when you arrive at or leave the TUHH campus while the app is closed, Uni Radar needs \"Always\" access. Your position stays on your phone — friends only see \"at uni\" or \"not at uni\".",
+          "locationAlwaysPermission": "To update your status when you arrive at or leave the TUHH campus while the app is closed, Uni Radar needs \"Always\" access. Your position stays on your phone — friends only see \"at uni\" or \"not at uni\".",
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": false,
           "isIosBackgroundLocationEnabled": true
