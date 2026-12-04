@@ -16,13 +16,21 @@ Every step that changes something live needs the user's OK in this conversation.
    `npx expo-updates fingerprint:generate --platform android` with the installed build's
    runtime. The fingerprint also hashes the root `.gitignore`, `app.json`/`app.config.ts`,
    `package.json` scripts, plugins and icons.
+   Two channels: the maintainer's phone is on `preview`, friends' APK on `production`.
    - Same → over-the-air update. Maintainer's phone first:
-     `npx eas-cli@latest update --channel preview --environment preview --platform android -m "<what changed>"`
-     (once friends are on their own channel, publish there after the maintainer has checked it).
-   - Different → new APK: `npx eas-cli@latest build --platform android --profile preview`,
-     then `bash scripts/release-android.sh <apk> "<notes>"` (newest GitHub release; the download
-     page and the NFC sticker link to it). Check a release build starts (R8).
-   - Also refresh the APK when new installs would start far behind the latest update.
+     `npx eas-cli@latest update --channel preview --environment preview --platform android -m "<what changed>"`.
+     Once the user has checked it on their phone (two app starts) and says OK, promote that
+     exact update to friends:
+     `npx eas-cli@latest update:republish --channel preview --destination-channel production --platform android -m "<what changed>"`.
+   - Different → new APKs, maintainer first:
+     `npx eas-cli@latest build --platform android --profile preview` (installed by hand on the
+     maintainer's phone), then after their OK
+     `npx eas-cli@latest build --platform android --profile production` and
+     `bash scripts/release-android.sh <apk> "<notes>"` (newest GitHub release; the download
+     page and the NFC sticker link to it). Check a release build starts (R8). Both builds come
+     from the same commit, so they share the runtime and the republish above reaches both.
+   - Refresh the friends' APK whenever the JS inside it lags far behind the latest update: new
+     installs start on the old screens until their second start.
 4. **Web version:** pushing `master` publishes the download page and `/app` via
    `.github/workflows/pages.yml`. Watch `gh run list --branch master` until green.
 5. **Wrap up:** README current, issues closed (`Fixes #n`), a `docs/DECISIONS.md` line if

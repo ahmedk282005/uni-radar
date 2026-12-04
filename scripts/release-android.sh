@@ -4,7 +4,9 @@
 #
 #   bash scripts/release-android.sh <path/to/app.apk> "<what's new, one line>"
 #
-# Build the APK first: npx eas-cli@latest build --platform android --profile preview
+# Only the friends' APK goes here (channel `production`):
+#   npx eas-cli@latest build --platform android --profile production
+# The maintainer's phone runs a `preview` build instead, installed by hand, never released.
 set -euo pipefail
 
 apk="${1:?path to the APK}"
