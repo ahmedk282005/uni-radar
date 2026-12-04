@@ -138,8 +138,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | 4 | **Manual** at-uni toggle that updates friends live | Realtime — proves the backend before location work |
 | 5 | Automatic geofencing (the manual switch stays as a fallback) | Permissions, background tasks, development builds |
 | 6 | Building estimate + ghost mode | Geometry, privacy features |
-| 6b | UI redesign + in-app tutorial on how to use the app (see "UI direction" in the chat of 2026-12-04; to be written up once chosen) | Design system, onboarding |
+| 6b | UI redesign + in-app tutorial on how to use the app (section 15) | Design system, onboarding |
 | 7 | Beta with friends (TestFlight + Android) | Distribution, real-world bugs |
+| 8 | Push notifications: waves/"Coffee?" pings, opt-in "tell me when X arrives", quick plans (section 15, ideas 8–10) | Notifications, server-side triggers |
 
 ## 13. Open questions
 
@@ -154,3 +155,44 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - "Heading to Mensa at 12:30 — who's in?" quick plans
 - Home-screen widget showing who's at uni
 - Timetable-based hints ("usually at uni on Tuesdays")
+
+## 15. UI direction and ideas (2026-12-04)
+
+All agreed to be built, each at the right time. The guiding question: **"Who's here right now,
+and should I go find them?"** answered within a second of opening the app.
+
+**Milestone 6b (UI redesign + tutorial)**
+
+1. **Radar headline:** "3 friends at uni" + avatar row on top; "At uni now" first, "Not at uni"
+   collapsed and greyed. *Why:* people open the app for exactly that question.
+2. **Initials avatars in personal colours** (optional emoji avatar). *Why:* recognisable at a
+   glance, no photo uploads, no privacy risk.
+3. **Your own status as a hero card** ("You're at uni since 9:12 · automatic") with the 👻 ghost
+   button right there, plus a "what friends see" preview. *Why:* transparency builds the trust
+   that keeps location on.
+4. **No fake radar dots** (we don't know positions): a calm pulse in the header when friends are
+   on campus; later a mini campus map with counts per building ("2 near H"). *Why:* honest
+   design matches the privacy promise.
+5. **"Me" tab instead of "Settings"**: status, ghost mode, what friends see, "How Uni Radar works".
+6. **Groups as cards** with avatar stacks and "2 here now"; ready-made share message for invites;
+   in-person QR invite (new dependency: ask first).
+7. **Design system:** one fresh accent colour + a clear "on campus" green, dark mode, consistent
+   spacing and rounded cards, haptics (new dependency: ask first), smooth list animations
+   (reanimated, installed), friendly empty states ("Nobody's here yet. Be the first ☕"), a real
+   app icon. No TUHH logo or colours, so it never looks official.
+8. **Tutorial on how to use the app:** coach marks on the real screen right after joining the
+   first group ("This is you, tap to change" → "Green = on campus" → "👻 hides you"), plus a
+   re-readable "How Uni Radar works" page in the Me tab. *Why:* slides get skipped; learning in
+   context sticks.
+   Process: clickable mock-up with 2–3 visual directions → pick one → build (JS-only, so it
+   reaches phones as an over-the-air update).
+
+**Later**
+
+9. **Status note** ("Library until 4, come by"), cleared automatically on leaving. *Why:* presence
+   says *that* someone is there, a note says *whether to join*.
+10. **Push notifications (milestone 8):** "Wave"/"Coffee?" pings to friends on campus, opt-in
+    "tell me when Lena arrives" (per friend, only if that friend allows it), quick plans
+    ("Mensa at 12:30, who's in?").
+11. **Today's Mensa menu on the radar** (campus-app direction; needs a data source).
+12. From section 14: one-tap manual location, home-screen widget, timetable-based hints.
