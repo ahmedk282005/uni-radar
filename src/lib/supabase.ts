@@ -1,6 +1,6 @@
 // Gives supabase-js a browser-style `localStorage` backed by SQLite, so the login
 // session survives app restarts. Must run before createClient below.
-import "expo-sqlite/localStorage/install";
+import "@/lib/install-local-storage";
 
 import { createClient, type Session } from "@supabase/supabase-js";
 import { AppState } from "react-native";

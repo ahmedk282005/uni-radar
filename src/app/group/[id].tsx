@@ -2,7 +2,6 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Button,
   Pressable,
   ScrollView,
@@ -17,6 +16,7 @@ import { MAX_GROUP_NAME_LENGTH, validateGroupName } from "@/features/groups/invi
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
 import { fetchMembers } from "@/features/presence/fetch-members";
+import { confirmAction } from "@/lib/dialogs";
 
 // One group: its name, its invite code, and leaving it. Any member may rename it or make a new
 // code (small groups of friends; see the manage-groups migration).
@@ -74,14 +74,12 @@ export default function GroupDetail() {
   }
 
   function confirmNewCode() {
-    Alert.alert(
-      "Make a new invite code?",
-      "The current code stops working. Friends already in the group stay in it.",
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "New code", onPress: handleNewCode },
-      ],
-    );
+    confirmAction({
+      title: "Make a new invite code?",
+      message: "The current code stops working. Friends already in the group stay in it.",
+      confirmLabel: "New code",
+      onConfirm: handleNewCode,
+    });
   }
 
   async function handleNewCode() {
@@ -99,16 +97,15 @@ export default function GroupDetail() {
 
   function confirmLeave() {
     const isLast = memberCount === 1;
-    Alert.alert(
-      `Leave "${current.name}"?`,
-      isLast
+    confirmAction({
+      title: `Leave "${current.name}"?`,
+      message: isLast
         ? "You're the only member, so the group is deleted."
         : "Your friends in this group won't see you any more. You can join again with the invite code.",
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: isLast ? "Leave and delete" : "Leave", style: "destructive", onPress: handleLeave },
-      ],
-    );
+      confirmLabel: isLast ? "Leave and delete" : "Leave",
+      isDestructive: true,
+      onConfirm: handleLeave,
+    });
   }
 
   async function handleLeave() {

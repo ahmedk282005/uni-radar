@@ -1,22 +1,15 @@
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import type { ColorValue } from "react-native";
-import { Text } from "react-native";
 
 type Props = {
   name: SymbolViewProps["name"];
-  // Shown on the web, where SF Symbols and Material Symbols aren't available.
-  emoji: string;
   size: number;
   color: ColorValue;
 };
 
-export function Icon({ name, emoji, size, color }: Props) {
-  return (
-    <SymbolView
-      name={name}
-      tintColor={color}
-      size={size}
-      fallback={<Text style={{ fontSize: size * 0.8, lineHeight: size }}>{emoji}</Text>}
-    />
-  );
+// SF Symbols on iOS, Material Symbols on Android. The web uses the Android icon too, so each
+// icon only needs an `ios` and an `android` name.
+export function Icon({ name, size, color }: Props) {
+  const withWeb = typeof name === "object" && name.web === undefined ? { ...name, web: name.android } : name;
+  return <SymbolView name={withWeb} tintColor={color} size={size} />;
 }

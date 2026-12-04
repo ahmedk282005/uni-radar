@@ -1,6 +1,6 @@
 // Also loaded by the Supabase client, but imported here too because the background tasks may
 // use storage before anything else needs it.
-import "expo-sqlite/localStorage/install";
+import "@/lib/install-local-storage";
 
 import { appendEntry, type LogEntry } from "./detection-log";
 import type { DetectionRecord } from "./sync-decision";

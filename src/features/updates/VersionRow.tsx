@@ -2,6 +2,8 @@ import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { StyleSheet, Text, View } from "react-native";
 
+import { IS_WEB } from "@/lib/platform";
+
 // Which version is running, so a bug report can say exactly what someone had.
 export function VersionRow() {
   const appVersion = Constants.expoConfig?.version ?? "?";
@@ -16,6 +18,10 @@ export function VersionRow() {
 }
 
 function describeUpdate(): string {
+  // The web version is always the newest: the browser loads it fresh from GitHub Pages.
+  if (IS_WEB) {
+    return "web";
+  }
   if (!Updates.isEnabled) {
     return "development";
   }

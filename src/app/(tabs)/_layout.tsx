@@ -15,7 +15,7 @@ export default function TabsLayout() {
           title: "Who's at uni",
           tabBarLabel: "Radar",
           tabBarIcon: ({ color }) => (
-            <TabIcon name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }} emoji="📡" color={color} />
+            <TabIcon name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }} color={color} />
           ),
         }}
       />
@@ -24,7 +24,7 @@ export default function TabsLayout() {
         options={{
           title: "Groups",
           tabBarIcon: ({ color }) => (
-            <TabIcon name={{ ios: "person.3", android: "groups" }} emoji="👥" color={color} />
+            <TabIcon name={{ ios: "person.3", android: "groups" }} color={color} />
           ),
         }}
       />
@@ -33,7 +33,7 @@ export default function TabsLayout() {
         options={{
           title: "Settings",
           tabBarIcon: ({ color }) => (
-            <TabIcon name={{ ios: "gearshape", android: "settings" }} emoji="⚙️" color={color} />
+            <TabIcon name={{ ios: "gearshape", android: "settings" }} color={color} />
           ),
         }}
       />
@@ -41,6 +41,6 @@ export default function TabsLayout() {
   );
 }
 
-function TabIcon(props: { name: SymbolViewProps["name"]; emoji: string; color: ColorValue }) {
-  return <Icon name={props.name} emoji={props.emoji} color={props.color} size={24} />;
+function TabIcon(props: { name: SymbolViewProps["name"]; color: ColorValue }) {
+  return <Icon name={props.name} color={props.color} size={24} />;
 }

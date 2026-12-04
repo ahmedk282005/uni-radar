@@ -7,6 +7,7 @@ import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { OnboardingProvider, useOnboarding } from "@/features/onboarding/OnboardingProvider";
+import { IS_WEB } from "@/lib/platform";
 
 export default function RootLayout() {
   return (
@@ -14,7 +15,10 @@ export default function RootLayout() {
       <SessionProvider>
         {/* Inside SessionProvider because it needs to know who is signed in. */}
         <MyGroupsProvider>
-          <RootNavigator />
+          {/* On a laptop the web version stays a phone-sized column instead of stretching. */}
+          <View style={IS_WEB ? styles.webColumn : styles.fill}>
+            <RootNavigator />
+          </View>
         </MyGroupsProvider>
       </SessionProvider>
     </OnboardingProvider>
@@ -63,7 +67,7 @@ function RootNavigator() {
         {/* The tabs bring their own headers. When a guard turns false, Expo Router falls back to
             the allowed screen with the shortest name, but a group like "(tabs)" always comes
             first, so signing in lands on the radar. */}
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Uni Radar" }} />
         <Stack.Screen name="group/[id]" options={{ title: "Group" }} />
         <Stack.Screen name="location-permission" options={{ title: "Automatic detection" }} />
         <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
@@ -87,6 +91,8 @@ function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  webColumn: { flex: 1, width: "100%", maxWidth: 520, alignSelf: "center" },
   centered: {
     flex: 1,
     alignItems: "center",

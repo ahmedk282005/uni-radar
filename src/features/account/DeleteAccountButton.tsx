@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+
+import { confirmAction } from "@/lib/dialogs";
 
 import { deleteMyAccount } from "./account-api";
 import { signOutHere } from "./sign-out-here";
@@ -9,14 +11,14 @@ export function DeleteAccountButton() {
   const [error, setError] = useState<string | null>(null);
 
   function confirm() {
-    Alert.alert(
-      "Delete your account?",
-      "Your name, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too. This can't be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "Delete", style: "destructive", onPress: handleDelete },
-      ],
-    );
+    confirmAction({
+      title: "Delete your account?",
+      message:
+        "Your name, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too. This can't be undone.",
+      confirmLabel: "Delete",
+      isDestructive: true,
+      onConfirm: handleDelete,
+    });
   }
 
   async function handleDelete() {

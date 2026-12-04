@@ -1,4 +1,4 @@
-import "expo-sqlite/localStorage/install";
+import "@/lib/install-local-storage";
 
 import { supabase } from "@/lib/supabase";
 

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   ScrollView,
@@ -18,6 +17,7 @@ import {
   storedStatusLinkToken,
 } from "@/features/status-link/status-link-api";
 import { statusLinkUrl, type LinkStatus } from "@/features/status-link/status-link-url";
+import { confirmAction } from "@/lib/dialogs";
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 // What friends type into the automation's location search.
@@ -132,7 +132,16 @@ export default function IphoneSetup() {
               Delete the two automations in Shortcuts, or turn the links off here (the
               automations then change nothing). Ghost mode also stops them.
             </Text>
-            <Pressable onPress={() => confirmTurnOff(turnOff)} disabled={isWorking} hitSlop={8}>
+            <Pressable
+              onPress={() =>
+                confirmAction({
+                  title: "Turn off your links?",
+                  message: "Your automations will stop changing your status.",
+                  confirmLabel: "Turn off",
+                  isDestructive: true,
+                  onConfirm: turnOff,
+                })
+              } disabled={isWorking} hitSlop={8}>
               <Text style={styles.danger}>Turn off my links</Text>
             </Pressable>
           </View>
@@ -215,20 +224,6 @@ function PrimaryButton(props: { title: string; onPress: () => void; isWorking: b
   );
 }
 
-// window.confirm on the web (Alert has no buttons there), Alert elsewhere.
-function confirmTurnOff(onConfirm: () => void) {
-  const question = "Turn off your links? Your automations will stop changing your status.";
-  if (Platform.OS === "web") {
-    if (window.confirm(question)) {
-      onConfirm();
-    }
-    return;
-  }
-  Alert.alert("Turn off links", question, [
-    { text: "Cancel", style: "cancel" },
-    { text: "Turn off", style: "destructive", onPress: onConfirm },
-  ]);
-}
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#f2f2f4" },

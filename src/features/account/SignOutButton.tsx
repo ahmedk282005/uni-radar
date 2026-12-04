@@ -1,14 +1,15 @@
-import { Alert, Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
+
+import { showMessage } from "@/lib/dialogs";
 
 import { signOutHere } from "./sign-out-here";
 
 export function SignOutButton() {
-
   async function handlePress() {
     try {
       await signOutHere();
     } catch (e) {
-      Alert.alert("Couldn't sign out", e instanceof Error ? e.message : "Please try again.");
+      showMessage("Couldn't sign out", e instanceof Error ? e.message : "Please try again.");
     }
   }
 

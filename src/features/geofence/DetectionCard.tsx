@@ -1,4 +1,4 @@
-import "expo-sqlite/localStorage/install";
+import "@/lib/install-local-storage";
 
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";

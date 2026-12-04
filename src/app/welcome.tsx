@@ -26,7 +26,7 @@ export default function Welcome() {
       </View>
 
       <View style={styles.page}>
-        <Icon name={page.icon} emoji={page.emoji} color="#1a73e8" size={72} />
+        <Icon name={page.icon} color="#1a73e8" size={72} />
         <Text style={styles.title}>{page.title}</Text>
         <Text style={styles.text}>{page.text}</Text>
       </View>
