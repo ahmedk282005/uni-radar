@@ -1,0 +1,21 @@
+---
+paths:
+  - "src/app/**"
+  - "src/components/**"
+  - "src/features/**/*.tsx"
+  - "src/theme/**"
+---
+
+# UI
+
+- Build screens from `src/components/ui/` (AppText, Button, Card/SectionTitle/Divider, Chip,
+  Sheet, TextField, Toggle, InfoCard, Avatar). Colours from `useTheme().colors` only; check
+  both light and dark mode. The TUHH turquoise is an accent, never text on white.
+- Touch targets ≥ 44 pt; every Pressable gets an `accessibilityRole` and a label if it has no
+  text. Respect reduce-motion for animations.
+- Web version (`IS_WEB`): no geofencing code paths, `window.confirm` via `lib/dialogs.ts`,
+  localStorage via `lib/install-local-storage`, content in a 520 px column (sheets too).
+- Expo Router guards: when a guard turns false the router falls back to the allowed screen
+  with the shortest name — keep guards mutually exclusive.
+- Check UI changes visually: local Supabase + `npx expo start --web` with fake local users
+  (`EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`), never real accounts.

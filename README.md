@@ -16,9 +16,10 @@ arrives on or leaves campus and shows the group who's at uni right now.
 Android APK, or the web version for iPhone (with automatic status via Apple Shortcuts).
 You need an invite code from a group to see anyone.
 
-> 🚧 **Testing with friends.** Automatic detection, ghost mode, several groups, a redesigned
-> radar with notes and plans, dark mode and over-the-air updates are done. Next: an in-app
-> tutorial, then the beta. See the [roadmap](#roadmap).
+> 🚧 **In beta with friends** since December 2026. Automatic detection, ghost mode, several
+> groups, a radar with notes and plans, dark mode and over-the-air updates are done. Next:
+> making the beta smooth (feedback box, password reset), then the iPhone app. See the
+> [roadmap](#roadmap).
 
 <p align="center">
   <img src="docs/screenshots/sign-in.jpg" width="250" alt="Sign-in screen">
@@ -155,7 +156,7 @@ supabase/
   tests/               # pgTAP row-level security tests
   functions/           # Edge Function for status links
 site/                  # download page (GitHub Pages)
-docs/                  # spec, architecture, geofence lab results
+docs/                  # spec, architecture, decisions, geofence lab results
 ```
 
 ## Getting started
@@ -196,19 +197,23 @@ additionally checked by hand on a real Android phone before it's merged.
 
 ## Roadmap
 
-| # | Milestone | Status |
+| Done | |
+|---|---|
+| ✅ | Auth, private groups with invite codes, row-level security |
+| ✅ | Live "who's at uni" with automatic background geofencing |
+| ✅ | Ghost mode, several groups, tutorial, download page, iPhone web version |
+| ✅ | Redesign: all-groups radar, notes, plans, light/dark mode |
+
+Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
+[issues](https://github.com/ahmedk282005/uni-radar/issues):
+
+| # | Milestone | Goal |
 |---|---|---|
-| 1 | Expo app running on a real phone | ✅ |
-| 2 | "Who's at uni" list with fake data — components, state, loading/error states | ✅ |
-| 3 | Supabase auth, groups, invite codes, row-level security | ✅ |
-| 4 | Manual at-uni toggle with live updates (Realtime) | ✅ |
-| 5 | Automatic background geofencing (development builds) | ✅ |
-| 6 | Ghost mode, settings, several groups, tutorial, download page, iPhone web version | ✅ |
-| 6b | Redesign: all-groups radar, notes, plans, dark mode | ✅ |
-| 6c | In-app tutorial (coach marks) | ⏳ next |
-| 7 | Beta with friends (email confirmation, TestFlight) | ⏳ |
-| 8 | Push notifications | ⏳ |
-| — | Building estimate | ⏳ |
+| 1 | Beta-ready | Friends install, sign up, recover accounts and send feedback without help |
+| 2 | Easy to use | A new friend understands the radar and posts a plan unaided |
+| 3 | iPhone app | TestFlight app with automatic detection, replacing the web version |
+| 4 | Notifications | Plans, opt-in arrivals and quick pings as push notifications |
+| 5 | Campus app | Where on campus, Mensa menu, widgets, more TUHH features |
 
 How it all fits together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Emulator test
 results: [`docs/geofence-lab.md`](docs/geofence-lab.md).
