@@ -48,7 +48,7 @@ npx supabase db query "<sql>"        # run SQL on the local database
 npx supabase db query --remote=<ref> --read-only "<sql>"   # read the live database (ref = subdomain of EXPO_PUBLIC_SUPABASE_URL)
 npx supabase db push --remote=<ref> --dry-run              # show which migrations the live project is missing; drop --dry-run to apply
 bash scripts/build-web.sh             # web version (iPhones) into site/app; CI publishes it to GitHub Pages /uni-radar/app
-npx supabase functions deploy status-link --project-ref <ref>   # deploy the Shortcuts link function (verify_jwt off via config.jsonc)
+npx supabase functions deploy status-link --remote=<ref>   # deploy the Shortcuts link function (verify_jwt off via config.jsonc)
 npx eas-cli@latest update --channel preview --environment preview --platform android -m "<what changed>"   # ship JS-only changes to installed preview builds (no reinstall)
 bash scripts/release-android.sh <apk> "<notes>"            # publish an APK as the newest GitHub release (the download page serves it; docs/nfc-sticker.md)
 bash scripts/geofence-lab/walk.sh out|in|at <m>            # simulated campus walks on the emulator (see scripts/geofence-lab/README.md)
