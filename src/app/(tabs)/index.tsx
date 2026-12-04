@@ -9,6 +9,7 @@ import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { useSession } from "@/features/auth/SessionProvider";
 import { FeedbackCard } from "@/features/feedback/FeedbackCard";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
+import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { GroupFilter } from "@/features/groups/GroupFilter";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { CoachTip } from "@/features/onboarding/CoachTip";
@@ -213,6 +214,8 @@ export default function Radar() {
         <CoachTip id="here" visible={tipTargets} />
 
         {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
+        {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
+        {!IS_WEB && !hasNoFriends && userId !== null && <NotificationsCard userId={userId} />}
 
         {error !== null && (
           <AppText variant="caption" tone="danger">

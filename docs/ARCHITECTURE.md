@@ -25,7 +25,8 @@ For the reasons behind each choice, see the decisions log in `CLAUDE.md`.
  │  - Row-level security: who may read/write   │
  │  - Data API: the app's requests become SQL  │
  │  - Realtime: pushes status changes live     │
- │  - Edge Function: status links (iPhone)     │
+ │  - Edge Functions: status links (iPhone),   │
+ │    push notifications (via Expo push)       │
  └─────────────────────────────────────────────┘
 
  Behind the scenes (not involved while people use the app):
@@ -75,6 +76,13 @@ code (and the 10-wrong-codes-per-hour limit) and adds a `group_members` row.
 **An iPhone user arrives (web version).** iOS's Shortcuts app watches the campus itself and
 runs the automation, which opens the person's secret status link. The `status-link` Edge
 Function checks the link and sets their status. Same result, no app needed.
+
+**A notification is sent.** A phone that turned notifications on in Settings registers its
+Expo push token (`register_push_token`, stored in `private.push_tokens`, unreadable by apps).
+An Edge Function looks up the tokens of the people to notify and posts the message to Expo's
+push service, which delivers it through Google (FCM) on Android or Apple (APNs) on iPhone with
+the credentials kept in the EAS project. Supabase never holds Firebase or Apple keys, and a
+message never contains a position. Tokens Expo reports as dead are deleted.
 
 **Someone with "Show my building" on is on campus (Android).** After each detection check
 (arrival, app opened, background re-check) the phone takes one position reading, matches it to

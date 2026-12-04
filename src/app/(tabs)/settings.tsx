@@ -10,6 +10,7 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { BuildingSharingRow } from "@/features/building/BuildingSharingRow";
 import { FeedbackRow } from "@/features/feedback/FeedbackRow";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
+import { NotificationsRow } from "@/features/notifications/NotificationsRow";
 import { HowItWorksRow } from "@/features/onboarding/HowItWorksRow";
 import { AppearanceRow } from "@/features/settings/AppearanceRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
@@ -37,6 +38,9 @@ export default function Settings() {
     >
       <Section title="Privacy">
         <GhostModeRow userId={userId} />
+      </Section>
+      <Section title="Notifications">
+        <NotificationsRow userId={userId} />
       </Section>
       <Section title="Location">
         {/* The web version (iPhones for now) has no geofencing; Shortcuts links instead. */}

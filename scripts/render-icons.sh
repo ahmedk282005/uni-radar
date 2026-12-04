@@ -31,5 +31,11 @@ render android-foreground.svg 512 "$out/assets/images/splash-icon.png"
 render icon-rounded.svg 48 "$out/assets/images/favicon.png"
 # The iPhone home-screen icon of the web version (apple-touch-icon); iOS rounds it itself.
 render icon.svg 180 "$out/site/app-icon.png"
+# Android's small notification icon (status bar): white on transparent, cropped close to the
+# radar mark (the monochrome icon keeps the launcher's safe-zone padding, too small up there).
+render android-monochrome.svg 1024 "$tmp/notification.png"
+sips --cropToHeightWidth 645 645 "$tmp/notification.png" >/dev/null
+sips -z 96 96 "$tmp/notification.png" >/dev/null
+mv "$tmp/notification.png" "$out/assets/images/notification-icon.png"
 
 echo "Icons rendered."
