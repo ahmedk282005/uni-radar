@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
+import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { DeleteAccountButton } from "@/features/account/DeleteAccountButton";
 import { DisplayNameRow } from "@/features/account/DisplayNameRow";
 import { SignOutButton } from "@/features/account/SignOutButton";
@@ -27,7 +28,7 @@ export default function Settings() {
   }
 
   return (
-    <ScrollView
+    <KeyboardScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
       // Without this, a tap on "Save" while the keyboard is open only closes the keyboard.
@@ -65,7 +66,7 @@ export default function Settings() {
         )}
         <VersionRow />
       </Section>
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 

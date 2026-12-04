@@ -1,10 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
+import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { TextField } from "@/components/ui/TextField";
 
 import { leaveGroup, newInviteCode, renameGroup } from "@/features/groups/groups-api";
@@ -122,7 +123,7 @@ export default function GroupDetail() {
   }
 
   return (
-    <ScrollView
+    <KeyboardScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
@@ -188,7 +189,7 @@ export default function GroupDetail() {
         disabled={busy !== null}
         style={styles.leave}
       />
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 

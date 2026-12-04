@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { DeleteAccountButton } from "@/features/account/DeleteAccountButton";
 import { CreateGroupForm } from "@/features/groups/CreateGroupForm";
 import { JoinGroupForm } from "@/features/groups/JoinGroupForm";
@@ -45,7 +46,7 @@ export default function GroupSetup() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <KeyboardScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <AppText variant="hero" accessibilityRole="header">
           Find your people
         </AppText>
@@ -64,7 +65,7 @@ export default function GroupSetup() {
         <Card padded={false} style={styles.deleteAccount}>
           <DeleteAccountButton />
         </Card>
-      </ScrollView>
+      </KeyboardScrollView>
     </View>
   );
 }
