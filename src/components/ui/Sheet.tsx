@@ -1,10 +1,25 @@
-import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Animated,
+  KeyboardAvoidingView,
+  Modal,
+  PanResponder,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { AppText } from "./AppText";
+import { sheetOffset, shouldCloseSheet, shouldStartSheetDrag } from "./sheet-gesture";
+
+// The web has no native animation driver; using it there only prints a warning.
+const USE_NATIVE_DRIVER = !IS_WEB;
 
 type SheetProps = {
   isOpen: boolean;
@@ -14,11 +29,48 @@ type SheetProps = {
   children: ReactNode;
 };
 
-// A panel that slides up from the bottom. Tapping the dimmed area or the back button closes it.
-// Built on React Native's Modal, so no extra library is needed.
+// A panel that slides up from the bottom. Tapping the dimmed area, the back button or dragging
+// it down closes it. Built on React Native's Modal, PanResponder and Animated, so no extra
+// library is needed (gesture-handler would need its own root view inside every Modal).
 export function Sheet({ isOpen, onClose, title, subtitle, children }: SheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+
+  // useState instead of useRef so the value isn't read from a ref during render.
+  const [dragY] = useState(() => new Animated.Value(0));
+  // Read only inside the touch handlers below, never while rendering.
+  const scrollOffset = useRef(0);
+  const latestOnClose = useRef(onClose);
+
+  // A reopened sheet starts at its resting place, even if it was dragged away last time.
+  useEffect(() => {
+    if (isOpen) dragY.setValue(0);
+  }, [isOpen, dragY]);
+
+  useEffect(() => {
+    latestOnClose.current = onClose;
+  }, [onClose]);
+
+  // Created once: a new PanResponder in the middle of a drag (e.g. a realtime update re-rendering
+  // the screen) would lose the gesture. The refs are only read when a touch happens, which the
+  // React Compiler lint can't see, hence the disable.
+  // eslint-disable-next-line react-hooks/refs
+  const [panResponder] = useState(() => {
+    const springBack = () =>
+      Animated.spring(dragY, { toValue: 0, bounciness: 0, useNativeDriver: USE_NATIVE_DRIVER }).start();
+    return PanResponder.create({
+      // "Capture" so a drag that starts on a button still moves the sheet; taps and scrolling
+      // are left alone by shouldStartSheetDrag.
+      onMoveShouldSetPanResponderCapture: (_event, { dx, dy }) =>
+        shouldStartSheetDrag(dx, dy, scrollOffset.current),
+      onPanResponderMove: (_event, { dy }) => dragY.setValue(sheetOffset(dy)),
+      onPanResponderRelease: (_event, { dy, vy }) => {
+        if (shouldCloseSheet(dy, vy)) latestOnClose.current();
+        else springBack();
+      },
+      onPanResponderTerminate: springBack,
+    });
+  });
 
   return (
     <Modal visible={isOpen} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
@@ -32,14 +84,26 @@ export function Sheet({ isOpen, onClose, title, subtitle, children }: SheetProps
           accessibilityRole="button"
           accessibilityLabel="Close"
         />
-        <View
+        <Animated.View
+          {...panResponder.panHandlers}
           style={[
             styles.sheet,
-            { backgroundColor: colors.surface, paddingBottom: Math.max(insets.bottom, 16) + 8 },
+            {
+              backgroundColor: colors.surface,
+              paddingBottom: Math.max(insets.bottom, 16) + 8,
+              transform: [{ translateY: dragY }],
+            },
           ]}
         >
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
-          <ScrollView keyboardShouldPersistTaps="handled" bounces={false}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            bounces={false}
+            scrollEventThrottle={16}
+            onScroll={(event) => {
+              scrollOffset.current = event.nativeEvent.contentOffset.y;
+            }}
+          >
             <AppText variant="title" accessibilityRole="header">
               {title}
             </AppText>
@@ -50,7 +114,7 @@ export function Sheet({ isOpen, onClose, title, subtitle, children }: SheetProps
             )}
             <View style={styles.content}>{children}</View>
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
