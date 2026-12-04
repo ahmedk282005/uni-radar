@@ -4,11 +4,11 @@ import {
   KeyboardAvoidingView,
   Modal,
   PanResponder,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
+  type ScrollViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -16,6 +16,7 @@ import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { AppText } from "./AppText";
+import { useKeepFocusedInputVisible } from "./use-keep-focused-input-visible";
 import { sheetOffset, shouldCloseSheet, shouldStartSheetDrag } from "./sheet-gesture";
 
 // The web has no native animation driver; using it there only prints a warning.
@@ -41,6 +42,8 @@ export function Sheet({ isOpen, onClose, title, subtitle, children }: SheetProps
   // Read only inside the touch handlers below, never while rendering.
   const scrollOffset = useRef(0);
   const latestOnClose = useRef(onClose);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const trackScroll = useKeepFocusedInputVisible(scrollRef);
 
   // A reopened sheet starts at its resting place, even if it was dragged away last time.
   useEffect(() => {
@@ -74,10 +77,10 @@ export function Sheet({ isOpen, onClose, title, subtitle, children }: SheetProps
 
   return (
     <Modal visible={isOpen} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <KeyboardAvoidingView
-        style={styles.fill}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      {/* "padding" on Android too: apps there are drawn edge to edge, so the window no longer
+          shrinks for the keyboard and the sheet has to make room itself. The sheet fills the
+          whole screen, so no offset is needed. The web's browser handles the keyboard itself. */}
+      <KeyboardAvoidingView style={styles.fill} behavior={IS_WEB ? undefined : "padding"}>
         <Pressable
           style={[styles.backdrop, { backgroundColor: colors.overlay }]}
           onPress={onClose}
@@ -99,9 +102,11 @@ export function Sheet({ isOpen, onClose, title, subtitle, children }: SheetProps
           <ScrollView
             keyboardShouldPersistTaps="handled"
             bounces={false}
+            ref={scrollRef}
             scrollEventThrottle={16}
             onScroll={(event) => {
               scrollOffset.current = event.nativeEvent.contentOffset.y;
+              trackScroll(event);
             }}
           >
             <AppText variant="title" accessibilityRole="header">

@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { TextField } from "@/components/ui/TextField";
 
 import { requestPasswordReset } from "@/features/auth/auth-api";
@@ -41,7 +42,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <ScrollView
+    <KeyboardScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
@@ -88,7 +89,7 @@ export default function ForgotPassword() {
           </View>
         </>
       )}
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 

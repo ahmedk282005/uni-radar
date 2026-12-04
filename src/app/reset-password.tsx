@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { StatusScreen } from "@/components/ui/StatusScreen";
-import { TextField } from "@/components/ui/TextField";
 
 import { setNewPassword } from "@/features/auth/auth-api";
 import { forgetLinkInAddressBar, usePasswordRecovery } from "@/features/auth/PasswordRecoveryProvider";
@@ -88,7 +89,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <ScrollView
+    <KeyboardScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
@@ -97,12 +98,11 @@ export default function ResetPassword() {
         Choose a new password
       </AppText>
 
-      <TextField
+      <PasswordField
         label="New password"
         placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
         value={password}
         onChangeText={setPassword}
-        secureTextEntry
         autoCapitalize="none"
         autoComplete="new-password"
         onSubmitEditing={handleSave}
@@ -114,7 +114,7 @@ export default function ResetPassword() {
       )}
       <Button title="Save new password" onPress={handleSave} loading={isSaving} style={styles.button} />
       <Button title="Cancel" variant="plain" onPress={handleCancel} disabled={isSaving} />
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 

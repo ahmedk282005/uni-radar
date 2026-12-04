@@ -1,9 +1,11 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
 
 import { EmailNotConfirmedError, signIn, signUp } from "@/features/auth/auth-api";
@@ -81,7 +83,7 @@ export default function SignIn() {
 
   return (
     // keyboardShouldPersistTaps: the button works on the first tap even while the keyboard is open.
-    <ScrollView
+    <KeyboardScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
@@ -116,12 +118,11 @@ export default function SignIn() {
           autoComplete="email"
           keyboardType="email-address"
         />
-        <TextField
+        <PasswordField
           label="Password"
           placeholder={isSignUp ? `At least ${MIN_PASSWORD_LENGTH} characters` : "Your password"}
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
           autoCapitalize="none"
           autoComplete={isSignUp ? "new-password" : "current-password"}
           onSubmitEditing={handleSubmit}
@@ -154,7 +155,7 @@ export default function SignIn() {
         disabled={isSubmitting}
         style={styles.switchMode}
       />
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 

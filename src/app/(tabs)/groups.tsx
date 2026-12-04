@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Card";
+import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { useSession } from "@/features/auth/SessionProvider";
 import { CreateGroupForm } from "@/features/groups/CreateGroupForm";
 import { GroupCard } from "@/features/groups/GroupCard";
@@ -77,7 +78,7 @@ export default function Groups() {
   }
 
   return (
-    <ScrollView
+    <KeyboardScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
@@ -108,7 +109,7 @@ export default function Groups() {
         <JoinGroupForm onJoined={handleJoined} />
         <CreateGroupForm onCreated={handleCreated} />
       </View>
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 
