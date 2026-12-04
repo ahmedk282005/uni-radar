@@ -47,6 +47,8 @@ npm run test:db                      # row-level security tests (pgTAP, supabase
 npx supabase db query "<sql>"        # run SQL on the local database
 npx supabase db query --remote=<ref> --read-only "<sql>"   # read the live database (ref = subdomain of EXPO_PUBLIC_SUPABASE_URL)
 npx supabase db push --remote=<ref> --dry-run              # show which migrations the live project is missing; drop --dry-run to apply
+bash scripts/build-web.sh             # web version (iPhones) into site/app; CI publishes it to GitHub Pages /uni-radar/app
+npx supabase functions deploy status-link --project-ref <ref>   # deploy the Shortcuts link function (verify_jwt off via config.jsonc)
 npx eas-cli@latest update --channel preview --environment preview --platform android -m "<what changed>"   # ship JS-only changes to installed preview builds (no reinstall)
 bash scripts/release-android.sh <apk> "<notes>"            # publish an APK as the newest GitHub release (the download page serves it; docs/nfc-sticker.md)
 bash scripts/geofence-lab/walk.sh out|in|at <m>            # simulated campus walks on the emulator (see scripts/geofence-lab/README.md)
@@ -71,7 +73,9 @@ src/
     sign-in.tsx         # sign in / create account (signed out, after the intro)
     location-permission.tsx  # explains the location permission before the system dialogs
     detection-log.tsx   # automatic detection's diagnostics log
+    iphone-setup.tsx    # web version: set up the Shortcuts automations (status links)
   lib/supabase.ts       # Supabase client (one place only)
+  lib/platform.ts       # IS_WEB; lib/dialogs.ts confirm/message on phone + web; lib/install-local-storage(.web).ts
   features/
     auth/               # sign-up/in/out, session context, input validation
     presence/           # status types, fetching, realtime subscription
@@ -79,11 +83,13 @@ src/
     groups/             # create/join group, invite codes
     onboarding/         # first-start intro: pages + "intro seen" flag
     updates/            # over-the-air updates (expo-updates) + version row
+    status-link/        # iPhone (web) automatic status via Shortcuts: links, setup card
     account/            # display name, sign out, delete account
     settings/           # settings-screen pieces that combine features (ghost mode switch)
   constants/campus.ts   # geofence regions + building coordinates
   components/           # shared UI components
 supabase/migrations/    # SQL migrations incl. RLS policies
+supabase/functions/     # Edge Functions (Deno; excluded from the app's tsconfig)
 site/index.html         # download page (GitHub Pages, the NFC sticker's link)
 docs/SPEC.md
 ```
@@ -177,3 +183,4 @@ Add a line whenever we decide something important.
 - 2026-12 — Tutorial: three intro pages on first start (what it does, privacy, automatic detection), then account and group code (existing screens). The "intro seen" flag stays on the phone after sign-out. The radar shows a card to turn on detection ("Not now" hides it for good, Settings still has it) and a "paused" card when the permission or location is gone. Welcome and sign-in have mutually exclusive guards, so the router's shortest-name fallback never has to choose between them.
 - 2026-12 — Download page: static `site/index.html` on GitHub Pages (only `site/` is published, by `.github/workflows/pages.yml` on pushes to master). Its button links to `releases/latest/download/uni-radar.apk`, so a new release reaches every sticker without changes. The page uses its own radar mark: the app icon is still Expo's template icon and needs replacing before the beta.
 - 2026-12 — Over-the-air updates (expo-updates, EAS Update, channel `preview`). Runtime version policy `fingerprint`, not `appVersion`: any native change (new library, permission, plugin, `app.json` native setting) gives a new runtime, and old builds simply don't get updates meant for the new one. So: JS-only change → `eas update`; native change → new EAS build + `release-android.sh`. Besides expo-updates' check at app start, the app checks when it returns after ≥ 5 min away (at most every 30 min) and reloads at once; shorter trips (permission dialogs, phone settings) never restart it. Settings shows the running version. Lab builds have updates off.
+- 2026-12 — iPhones before the iOS app: the same Expo code exported for the web (GitHub Pages, `/uni-radar/app`, add to home screen) plus Apple Shortcuts "Arrive"/"Leave" automations that open a personal **status link** (`status-link` Edge Function → `set_status_with_token`). The link holds a 256-bit token, only its SHA-256 hash is stored, it can only set `at_uni`/`not_at_uni`, ghost mode wins, and a new link revokes the old one. GET with the token in the URL so the automation is one "Get Contents of URL" action; the cost is that the link must be kept private (shown as "works like a password"). On the web: browser localStorage instead of expo-sqlite (no WebAssembly/isolation headers on Pages), Material icons via SymbolView's `web` name, `window.confirm` instead of Alert, a 520 px column, no geofencing code paths. The publishable key/URL for the web build are GitHub Actions variables. Shortcuts' exact iOS menu wording is untested (no iPhone here); check with the first iPhone friend.

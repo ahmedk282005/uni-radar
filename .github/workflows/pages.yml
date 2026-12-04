@@ -1,11 +1,12 @@
-# Publishes the download page in site/ (the NFC sticker's link) to GitHub Pages.
-# Only the site/ folder goes online, nothing else from the repo.
-name: Download page
+# Publishes site/ to GitHub Pages: the download page (the NFC sticker's link) and, under /app,
+# the web version of the app for iPhones (built here by scripts/build-web.sh).
+# Only site/ goes online, nothing else from the repo.
+name: Download page and web app
 
 on:
+  # Any change on master can change the web app, so every push rebuilds it.
   push:
     branches: [master]
-    paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +14,7 @@ permissions:
   pages: write
   id-token: write
 
-# One deploy at a time; a newer push replaces a waiting one.
+# One deploy at a time; a newer push waits for the running one.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -26,6 +27,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # The publishable key and URL are public by design (they end up in the page anyway);
+      # they live in the repository's Actions variables so they aren't in the code.
+      - name: Build the web app
+        run: bash scripts/build-web.sh
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
