@@ -1,6 +1,7 @@
 import {
   buildRadarView,
   mergeMemberships,
+  myRadarHint,
   myRadarLine,
   radarHeadline,
   validFilter,
@@ -123,5 +124,12 @@ describe("myRadarLine", () => {
     expect(myRadarLine({ ...me, status: "not_at_uni" }, NOW)).toBe("You: not at uni");
     expect(myRadarLine({ ...me, status: "hidden" }, NOW)).toBe("Ghost mode: nobody sees you");
     expect(myRadarLine({ ...me, updatedAt: new Date("2026-12-03T20:00:00Z") }, NOW)).toBe("You: no update for 12 hours");
+  });
+
+  it("invites a note while you're at uni without one", () => {
+    expect(myRadarHint(me, NOW)).toBe("tap to add a note");
+    expect(myRadarHint({ ...me, note: "library", noteSetAt: NOW }, NOW)).toBe("tap your circle to change");
+    expect(myRadarHint({ ...me, status: "not_at_uni" }, NOW)).toBe("tap your circle to change");
+    expect(myRadarHint({ ...me, status: "hidden" }, NOW)).toBe("tap your circle to change");
   });
 });

@@ -5,7 +5,7 @@ import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { useTheme } from "@/theme/ThemeProvider";
 
-import { myRadarLine, type RadarMember } from "./radar";
+import { myRadarHint, myRadarLine, type RadarMember } from "./radar";
 import { pointOnRing, radarSlots, type RadarRing } from "./radar-layout";
 import { getDisplayStatus, getStatusLabel, visibleNote } from "./status-display";
 
@@ -144,7 +144,7 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
             {/* No-break spaces: on a narrow screen the hint moves to the next line as a whole. */}
             {`${myRadarLine(me, now)}\u00A0· `}
             <AppText variant="caption" tone="primary" style={styles.hint}>
-              {"tap your circle to change".replace(/ /g, "\u00A0")}
+              {myRadarHint(me, now).replace(/ /g, "\u00A0")}
             </AppText>
           </AppText>
         </Pressable>
