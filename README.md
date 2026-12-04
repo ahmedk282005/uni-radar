@@ -22,13 +22,13 @@ You need an invite code from a group to see anyone.
 > [roadmap](#roadmap).
 
 <p align="center">
-  <img src="docs/screenshots/sign-in.jpg" width="250" alt="Sign-in screen">
+  <img src="docs/screenshots/radar-light.png" width="250" alt="The radar: 3 friends at uni across two groups, with notes like 'library, 2nd floor'">
   &nbsp;
-  <img src="docs/screenshots/group-setup.jpg" width="250" alt="Join or create a private group">
+  <img src="docs/screenshots/plans-dark.png" width="250" alt="Plans in dark mode: 'Mensa in 22 min', with I'm in and Not today buttons">
   &nbsp;
-  <img src="docs/screenshots/whos-at-uni.png" width="250" alt="Who's at uni: friends on campus first, with approximate building">
+  <img src="docs/screenshots/status-light.png" width="250" alt="Your status sheet: at uni, not at uni or ghost mode, plus a note for your friends">
 </p>
-<p align="center"><sub>Sign in · Join or create a private group · Who's at uni (invite code hidden)</sub></p>
+<p align="center"><sub>The radar across all your groups · Plans (dark mode) · Your status and a note<br>Made-up people on a local test database</sub></p>
 
 ---
 
