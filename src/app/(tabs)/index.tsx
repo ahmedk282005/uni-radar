@@ -12,6 +12,7 @@ import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { GroupFilter } from "@/features/groups/GroupFilter";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
+import { PlanButton } from "@/features/plans/PlanButton";
 import { fetchPlans } from "@/features/plans/plans-api";
 import { PlansSection } from "@/features/plans/PlansSection";
 import type { Plan } from "@/features/plans/types";
@@ -186,6 +187,9 @@ export default function Radar() {
         />
 
         {view.me !== undefined && <MyStatusLine me={view.me} now={now} onPress={() => setIsStatusOpen(true)} />}
+
+        {/* Near the top so it's found without scrolling (#13). Plans need someone to see them. */}
+        {!hasNoFriends && <PlanButton groups={groups} filter={shownFilter} onPosted={load} />}
 
         {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
 

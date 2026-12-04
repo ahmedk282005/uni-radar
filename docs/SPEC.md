@@ -50,8 +50,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   and your note
 - **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and
   hidden after midnight
-- **Plans** ("Mensa in 20 min"): posted to one group (picked when posting from "All"), answered
-  with "I'm in" / "Not today", gone an hour after their time
+- **Plans** ("Mensa in 20 min"): started from a "Plan something" button near the top of the radar,
+  posted to one group (picked when posting from "All"), answered with "I'm in" / "Not today",
+  gone an hour after their time
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
 
