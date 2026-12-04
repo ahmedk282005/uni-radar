@@ -11,11 +11,13 @@ type CoachTipProps = {
   id: TipId;
   // The tips whose targets are on screen right now (see currentTip).
   visible: ReadonlySet<TipId>;
+  // Where the target sits above the bubble: on the left (most) or the right ("+ New plan").
+  pointTo?: "left" | "right";
 };
 
 // A hint bubble pointing up at the thing just above it. Rendered inline (not as an overlay), so
 // it can never cover what it explains or end up in the wrong place on a different screen size.
-export function CoachTip({ id, visible }: CoachTipProps) {
+export function CoachTip({ id, visible, pointTo = "left" }: CoachTipProps) {
   const { colors } = useTheme();
   const { tipsSeen, markTipSeen, skipTips } = useOnboarding();
   const tip = currentTip(tipsSeen, visible);
@@ -27,7 +29,9 @@ export function CoachTip({ id, visible }: CoachTipProps) {
   return (
     // A live region, so screen readers announce each new tip.
     <View accessibilityLiveRegion="polite" style={styles.wrap}>
-      <View style={[styles.arrow, { borderBottomColor: colors.primary }]} />
+      <View
+        style={[styles.arrow, pointTo === "right" ? styles.arrowRight : styles.arrowLeft, { borderBottomColor: colors.primary }]}
+      />
       <View style={[styles.bubble, { backgroundColor: colors.primary }]}>
         <AppText variant="caption" tone="onPrimary" style={styles.position}>
           Tip {tipPosition(id)}
@@ -64,7 +68,6 @@ const styles = StyleSheet.create({
   // Pulled up into the screen's gap so the arrow sits right under its target.
   wrap: { marginTop: -8 },
   arrow: {
-    marginLeft: 28,
     width: 0,
     height: 0,
     borderLeftWidth: ARROW,
@@ -73,6 +76,9 @@ const styles = StyleSheet.create({
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
   },
+  arrowLeft: { marginLeft: 28 },
+  // Under the middle of a small header action like "+ New plan".
+  arrowRight: { alignSelf: "flex-end", marginRight: 46 },
   bubble: { borderRadius: 16, padding: 16, gap: 8 },
   position: { opacity: 0.8 },
   actions: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 16, marginTop: 4 },
