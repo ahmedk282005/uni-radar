@@ -18,7 +18,6 @@ import { PlanButton } from "@/features/plans/PlanButton";
 import { fetchPlans } from "@/features/plans/plans-api";
 import { PlansSection } from "@/features/plans/PlansSection";
 import type { Plan } from "@/features/plans/types";
-import { AwayList } from "@/features/presence/AwayList";
 import { fetchRadarMembers } from "@/features/presence/fetch-members";
 import { FriendRow } from "@/features/presence/FriendRow";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
@@ -40,8 +39,9 @@ import { useTheme } from "@/theme/ThemeProvider";
 const LOAD_ERROR = "Couldn't load your friends. Check your connection and try again.";
 const PLANS_ERROR = "Couldn't load plans. Pull down to try again.";
 
-// The radar: everyone from all your groups who is at uni, the answer first. Chips narrow it to
-// one group; the app always opens on "All", so a filter can never hide friends unnoticed.
+// The radar: everyone from all your groups who is at uni, the answer first, and nobody else
+// (#72: who is in a group is on the Groups tab). Chips narrow it to one group; the app always
+// opens on "All", so a filter can never hide friends unnoticed.
 export default function Radar() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -259,13 +259,6 @@ export default function Radar() {
 
         {/* After the answer and the plans, so it never pushes friends down the screen. */}
         <FeedbackCard />
-
-        {view.away.length > 0 && (
-          <View>
-            <SectionTitle title="Not at uni" />
-            <AwayList members={view.away} now={now} />
-          </View>
-        )}
       </ScrollView>
 
       {isStatusOpen && userId !== null && view.me !== undefined && (
