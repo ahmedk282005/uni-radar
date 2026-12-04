@@ -57,18 +57,18 @@ without explanations and adapt the app to that.
    - Ideas: one clearly visible "Plan something" button near the top of the radar; the quick
      ideas inside the sheet instead of on the radar.
 
-7. **Pop-up sheets can't be swiped down to close.** E.g. "Something else…" (new plan), the
-   status sheet: people try to swipe the sheet down, but only a tap on the dimmed area closes it.
-   - Idea: drag the sheet down to close (follows the finger, snaps back if not dragged far
-     enough), in `src/components/ui/Sheet.tsx` so every sheet gets it. Check which gesture
-     library is already installed before adding one.
-
 5. **The UI is not intuitive overall.** Find out where exactly people get stuck (watch a friend
    use it for the first time, no explanations) before redesigning further. Related: the
    coach-mark tutorial (milestone 6c).
 
 6. **README screenshots** still show the old design. Take new ones with fake local users
    (local Supabase + web build, as in the 6b check), in light and dark mode.
+
+7. **Pop-up sheets can't be swiped down to close.** E.g. "Something else…" (new plan), the
+   status sheet: people try to swipe the sheet down, but only a tap on the dimmed area closes it.
+   - Idea: drag the sheet down to close (follows the finger, snaps back if not dragged far
+     enough), in `src/components/ui/Sheet.tsx` so every sheet gets it. No new dependency:
+     react-native-gesture-handler and reanimated are already installed.
 
 ## Done
 
