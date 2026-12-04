@@ -190,13 +190,17 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    // The password-reset link opens the app (uniradar://) or the web version; the live project
-    // needs the same entries (with the GitHub Pages URL) under Auth → URL Configuration.
+    // The password-reset and confirm-email links open the app (uniradar://) or the web version;
+    // the live project needs the same entries (with the GitHub Pages URL) under
+    // Auth → URL Configuration.
     "additional_redirect_urls": [
       "https://127.0.0.1:3000",
       "uniradar://reset-password",
+      "uniradar://confirm-email",
       "http://localhost:8081/reset-password",
-      "http://localhost:8099/reset-password"
+      "http://localhost:8081/confirm-email",
+      "http://localhost:8099/reset-password",
+      "http://localhost:8099/confirm-email"
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
@@ -265,6 +269,8 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
+      // On in the live project; off locally so test accounts work without opening Mailpit
+      // (turn it on to try the confirm-email screens: the emails land at http://127.0.0.1:54324).
       "enable_confirmations": false,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,

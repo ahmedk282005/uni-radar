@@ -4,6 +4,7 @@ import { IS_WEB } from "@/lib/platform";
 import { supabase } from "@/lib/supabase";
 
 import { getAuthErrorMessage } from "./auth-errors";
+import { isPasswordLeaked, LEAKED_PASSWORD_MESSAGE } from "./pwned-password";
 
 // supabase-js returns { data, error } instead of throwing. These wrappers throw an Error
 // whose message can be shown to the user as-is, so screens just use try/catch
@@ -12,23 +13,34 @@ import { getAuthErrorMessage } from "./auth-errors";
 // None of them navigate: SessionProvider hears about the new session and the root
 // layout switches screens by itself.
 
-export async function signUp(email: string, password: string, displayName: string): Promise<void> {
+// "signed-in": the account works right away ("Confirm email" off, e.g. local development).
+// "confirm-email": Supabase sent a confirmation link; nobody is signed in until it's opened.
+export type SignUpResult = "signed-in" | "confirm-email";
+
+export async function signUp(email: string, password: string, displayName: string): Promise<SignUpResult> {
+  if (await isPasswordLeaked(password)) {
+    throw new Error(LEAKED_PASSWORD_MESSAGE);
+  }
   const { data, error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
-    // Ends up in auth.users.raw_user_meta_data, where the database trigger
-    // (private.handle_new_user) reads it to create the profile.
-    options: { data: { display_name: displayName.trim() } },
+    options: {
+      // Ends up in auth.users.raw_user_meta_data, where the database trigger
+      // (private.handle_new_user) reads it to create the profile.
+      data: { display_name: displayName.trim() },
+      emailRedirectTo: emailLinkRedirectUrl("confirm-email"),
+    },
   });
 
   if (error) {
     throw new Error(getAuthErrorMessage(error.code));
   }
-  // Only happens if "Confirm email" gets switched on in the dashboard again.
-  if (data.session === null) {
-    throw new Error("Account created. Please confirm your email, then sign in.");
-  }
+  return data.session === null ? "confirm-email" : "signed-in";
 }
+
+// Thrown by signIn when the password is right but the email hasn't been confirmed yet, so the
+// sign-in screen can offer a new confirmation link instead of only showing a message.
+export class EmailNotConfirmedError extends Error {}
 
 export async function signIn(email: string, password: string): Promise<void> {
   const { error } = await supabase.auth.signInWithPassword({
@@ -36,6 +48,30 @@ export async function signIn(email: string, password: string): Promise<void> {
     password,
   });
 
+  if (error) {
+    if (error.code === "email_not_confirmed") {
+      throw new EmailNotConfirmedError(getAuthErrorMessage(error.code));
+    }
+    throw new Error(getAuthErrorMessage(error.code));
+  }
+}
+
+// Sends the "confirm your email" link again. Like the reset request, Supabase answers the same
+// whether or not an unconfirmed account exists for this address.
+export async function resendConfirmationEmail(email: string): Promise<void> {
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: email.trim(),
+    options: { emailRedirectTo: emailLinkRedirectUrl("confirm-email") },
+  });
+  if (error) {
+    throw new Error(getAuthErrorMessage(error.code));
+  }
+}
+
+// Signs in with the tokens from the confirmation link (the link itself confirmed the email).
+export async function startConfirmedSession(accessToken: string, refreshToken: string): Promise<void> {
+  const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
   if (error) {
     throw new Error(getAuthErrorMessage(error.code));
   }
@@ -64,22 +100,22 @@ export async function getSignedInUserId(): Promise<string | null> {
   return data.session?.user.id ?? null;
 }
 
-// Where the password-reset email's link leads: the app itself on Android
-// (uniradar://reset-password), the web version's page on iPhones. Both must be in the
+// Where an email's link leads: the app itself on Android (uniradar://reset-password,
+// uniradar://confirm-email), the web version's page on iPhones. All of them must be in the
 // Supabase project's Redirect URLs list, or Supabase sends people to the Site URL instead.
-export function passwordResetRedirectUrl(): string {
+function emailLinkRedirectUrl(screen: "reset-password" | "confirm-email"): string {
   if (IS_WEB) {
     // The web build lives under a base path (/uni-radar/app); empty in development.
-    return `${window.location.origin}${process.env.EXPO_BASE_URL ?? ""}/reset-password`;
+    return `${window.location.origin}${process.env.EXPO_BASE_URL ?? ""}/${screen}`;
   }
-  return Linking.createURL("reset-password");
+  return Linking.createURL(screen);
 }
 
 // Sends the reset email. Says nothing about whether the account exists (Supabase answers the
 // same either way), so nobody can use this to find out who has an account.
 export async function requestPasswordReset(email: string): Promise<void> {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: passwordResetRedirectUrl(),
+    redirectTo: emailLinkRedirectUrl("reset-password"),
   });
   if (error) {
     throw new Error(getAuthErrorMessage(error.code));
@@ -95,6 +131,9 @@ export async function startRecoverySession(accessToken: string, refreshToken: st
 }
 
 export async function setNewPassword(password: string): Promise<void> {
+  if (await isPasswordLeaked(password)) {
+    throw new Error(LEAKED_PASSWORD_MESSAGE);
+  }
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     throw new Error(getAuthErrorMessage(error.code));

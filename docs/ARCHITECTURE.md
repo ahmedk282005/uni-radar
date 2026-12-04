@@ -52,8 +52,10 @@ uses it) and never in the app or in Git.
 
 ## What happens when…
 
-**Someone signs up.** The app sends email + password to Supabase Auth. Supabase stores the
-password hashed and returns a login token (valid 1 hour, renewed automatically). A database
+**Someone signs up.** The app first checks the password against known data leaks (only 5
+characters of its hash leave the phone), then sends email + password to Supabase Auth. Supabase
+stores the password hashed and emails a confirmation link; opening it brings the person back into
+the app (`uniradar://confirm-email`) with a login token (valid 1 hour, renewed automatically). A database
 trigger creates their `profiles` row (name) and their one `presence` row (status).
 
 **Someone joins a group.** The app calls `join_group(code)`, a SQL function that checks the

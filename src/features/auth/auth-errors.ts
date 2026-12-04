@@ -21,6 +21,8 @@ export function getAuthErrorMessage(code: string | undefined): string {
     case "session_expired":
     case "session_not_found":
       return "This link has expired or was already used. Ask for a new one.";
+    case "email_not_confirmed":
+      return "Please confirm your email first: open the link we sent you.";
     case "signup_disabled":
       return "Creating new accounts is currently turned off.";
     default:
