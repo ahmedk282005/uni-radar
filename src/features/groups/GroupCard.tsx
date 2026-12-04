@@ -23,7 +23,7 @@ type GroupCardProps = {
 const FACE_SIZE = 32;
 
 // One group on the Groups tab: who's in it (faces, friends at uni first), how many are at uni,
-// and a one-tap invite. Tapping the card opens the group (code, rename, leave).
+// and a one-tap invite. Tapping the card opens the group (members, code, rename, leave).
 export function GroupCard({ group, summary, now, onOpen }: GroupCardProps) {
   const { colors } = useTheme();
   const label = summary === null ? null : groupHereLabel(summary);
@@ -36,7 +36,7 @@ export function GroupCard({ group, summary, now, onOpen }: GroupCardProps) {
         style={({ pressed }) => [styles.top, pressed && { backgroundColor: colors.surfaceMuted }]}
         accessibilityRole="button"
         accessibilityLabel={label === null ? group.name : `${group.name}, ${label}`}
-        accessibilityHint="Invite code, rename, leave"
+        accessibilityHint="Members, invite code, rename, leave"
       >
         <View style={styles.titleRow}>
           <AppText variant="bodyStrong" style={styles.flex} numberOfLines={1}>
