@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View, useWi
 
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
+import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { myRadarHint, myRadarLine, type RadarMember } from "./radar";
@@ -38,6 +39,10 @@ const SWEEP_SECONDS = 4.5;
 // on the rings around you. Tap your circle to change your status. Friends' places only follow
 // the order of arrival (radar-layout.ts): it must never look like a map.
 export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCircleProps) {
+  function pressMe() {
+    haptic("tap");
+    onPressMe();
+  }
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   // 20 pt page margins on each side; never bigger than the design size (the web column is wider).
@@ -115,7 +120,7 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
 
         {me !== undefined && (
           <Pressable
-            onPress={onPressMe}
+            onPress={pressMe}
             accessibilityRole="button"
             accessibilityLabel={meLabel}
             style={({ pressed }) => [
@@ -139,7 +144,7 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
         {headline}
       </AppText>
       {me !== undefined && (
-        <Pressable onPress={onPressMe} accessibilityRole="button" accessibilityLabel={meLabel} hitSlop={8}>
+        <Pressable onPress={pressMe} accessibilityRole="button" accessibilityLabel={meLabel} hitSlop={8}>
           <AppText variant="caption" style={styles.line}>
             {/* No-break spaces: on a narrow screen the hint moves to the next line as a whole. */}
             {`${myRadarLine(me, now)}\u00A0· `}

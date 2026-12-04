@@ -10,7 +10,9 @@ import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
+import { InviteSheet } from "@/features/groups/InviteSheet";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
+import { PendingInviteProvider } from "@/features/groups/PendingInviteProvider";
 import { OnboardingProvider, useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { IS_WEB } from "@/lib/platform";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
@@ -24,7 +26,11 @@ export default function RootLayout() {
             <EmailConfirmationProvider>
               {/* Inside SessionProvider because it needs to know who is signed in. */}
               <MyGroupsProvider>
-                <ThemedRoot />
+                {/* Outside the guards: an invite link opened before signing up is kept until
+                    the account exists. */}
+                <PendingInviteProvider>
+                  <ThemedRoot />
+                </PendingInviteProvider>
               </MyGroupsProvider>
             </EmailConfirmationProvider>
           </PasswordRecoveryProvider>
@@ -42,6 +48,8 @@ function ThemedRoot() {
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <View style={IS_WEB ? styles.webColumn : styles.fill}>
         <RootNavigator />
+        {/* "Join this group?" over whichever screen is open, once someone is signed in. */}
+        <InviteSheet />
       </View>
     </View>
   );
