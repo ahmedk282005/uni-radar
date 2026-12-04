@@ -62,7 +62,8 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 💡 | Three short tips on the radar after joining, plus a "How Uni Radar works" page in Settings | ✅ |
 | ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
 | 🏛️ | Approximate building ("near building H") | ⏳ |
-| 🔔 | Push notifications: "Coffee?" pings, "tell me when X arrives" | ⏳ Milestone 4 |
+| 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | 🚧 needs new APK |
+| 🔔 | Notifications for plans, "tell me when X arrives", "Coffee?" pings | ⏳ Milestone 4 |
 
 ## Privacy by design
 
@@ -155,6 +156,7 @@ src/
     plans/             # group plans: posting, answers, cards
     geofence/          # circles, background task, sync with retries, diagnostics log
     status-link/       # iPhone Shortcuts links
+    notifications/     # push opt-in, token registration
     onboarding/ updates/
   components/ui/       # shared building blocks: text, buttons, cards, chips, sheets
   theme/               # light/dark colours, appearance setting, avatars
@@ -162,7 +164,7 @@ src/
 supabase/
   migrations/          # schema, RLS policies, triggers, RPC functions
   tests/               # pgTAP row-level security tests
-  functions/           # Edge Function for status links
+  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts)
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 site/                  # download page (GitHub Pages)
 docs/                  # spec, architecture, decisions, geofence lab results

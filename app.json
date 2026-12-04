@@ -52,6 +52,15 @@
         }
       ],
       "expo-background-task",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#005E73",
+          "defaultChannel": "default",
+          "mode": "production"
+        }
+      ],
       "./plugins/with-work-manager-keep-rules",
       "./plugins/with-phone-architectures"
     ],

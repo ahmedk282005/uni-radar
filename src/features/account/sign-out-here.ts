@@ -1,5 +1,6 @@
 import { signOut } from "@/features/auth/auth-api";
 import { stopCampusDetection } from "@/features/geofence/campus-detection";
+import { forgetPushTokenOnSignOut } from "@/features/notifications/push-registration";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
 import { forgetStatusLinkToken } from "@/features/status-link/status-link-api";
 
@@ -17,5 +18,7 @@ export async function signOutHere(): Promise<void> {
   // The next person on this device mustn't see this user's Shortcuts links. The links
   // themselves keep working: the automations live on the iPhone, not in this app.
   forgetStatusLinkToken();
+  // The next person on this phone mustn't get this account's notifications.
+  await forgetPushTokenOnSignOut();
   await signOut();
 }

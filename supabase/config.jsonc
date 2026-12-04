@@ -470,7 +470,9 @@
   // The iPhone Shortcuts link (supabase/functions/status-link): a shortcut can't sign in, so
   // the token in the link is checked by the function itself instead of a login.
   "functions": {
-    "status-link": { "verify_jwt": false }
+    "status-link": { "verify_jwt": false },
+    // Checks the login itself (auth.getUser), which works with Supabase's new signing keys too.
+    "push-test": { "verify_jwt": false }
   },
 
   "edge_runtime": {
