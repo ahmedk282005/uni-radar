@@ -44,8 +44,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Everyone from all your groups at once, the answer first: "3 friends at uni". A person in two
   groups is counted once. Chips ("All 3 · Lerngruppe 2 · Mathe II 2") narrow it to one group;
   the app always opens on "All", and there are no chips with only one group.
-- "At uni now": latest arrival first, "since 09:12 · group", their note; "Not at uni" as small
-  greyed name pills
+- "At uni now": latest arrival first, "since 09:12 · group", their note. Only friends at uni are
+  on the radar (on "All" and every chip); who is in a group is on the Groups tab
 - Your own status in one line; tapping it opens a sheet with At uni / Not at uni / Ghost mode
   and your note
 - **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and

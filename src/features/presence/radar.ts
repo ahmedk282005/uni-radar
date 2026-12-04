@@ -38,9 +38,8 @@ export type RadarView = {
   // You, if your row was loaded (it always is, unless something went wrong).
   me: RadarMember | undefined;
   // Friends at uni in the filter, the latest arrival first: a new arrival shows up on top.
+  // Nobody else is on the radar (#72): who is in a group at all is on the Groups tab.
   here: RadarMember[];
-  // Everyone else in the filter (not at uni, unknown, hidden), alphabetical.
-  away: RadarMember[];
   // How many friends are at uni: everyone together, and per group. You don't count yourself.
   hereCount: { all: number; byGroup: Map<number, number> };
 };
@@ -68,9 +67,6 @@ export function buildRadarView(
     here: friends
       .filter((m) => isHere(m) && inFilter(m))
       .sort((a, b) => b.since.getTime() - a.since.getTime()),
-    away: friends
-      .filter((m) => !isHere(m) && inFilter(m))
-      .sort((a, b) => a.displayName.localeCompare(b.displayName)),
     hereCount: { all: friends.filter(isHere).length, byGroup },
   };
 }
