@@ -15,7 +15,8 @@ Product: `docs/SPEC.md` · how it works: `docs/ARCHITECTURE.md` · why: `docs/DE
   read-only, log issues, answer questions.
 - When building: one issue per branch (`<number>-short-name`), small commits that each leave
   the app working, a pull request that says `Fixes #<n>`, CI green before merging.
-- Ship to the maintainer's phone first, then to friends (release skill: `/release`).
+- Ship to the maintainer's phone first (update channel `preview`), then to friends (`production`)
+  (release skill: `/release`).
 - **Build, don't teach.** Summaries short: what changed, test results, how to test it on the phone.
 - Ask before adding dependencies, before deleting or overwriting real data, before any live
   database or hosted change, and when a product decision isn't covered by an issue or the spec.

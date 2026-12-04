@@ -8,6 +8,7 @@ import { TextField } from "@/components/ui/TextField";
 import { signIn, signUp } from "@/features/auth/auth-api";
 import {
   MAX_DISPLAY_NAME_LENGTH,
+  MIN_PASSWORD_LENGTH,
   validateDisplayName,
   validateEmail,
   validatePassword,
@@ -80,32 +81,32 @@ export default function SignIn() {
       <View style={styles.fields}>
         {isSignUp && (
           <TextField
-            placeholder="Your name (shown to your friends)"
+            label="Your name"
+            placeholder="Shown to your friends, e.g. Lena"
             value={displayName}
             onChangeText={setDisplayName}
             autoComplete="name"
             maxLength={MAX_DISPLAY_NAME_LENGTH}
-            accessibilityLabel="Your name"
           />
         )}
         <TextField
-          placeholder="Email"
+          label="Email"
+          placeholder="you@example.com"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
           autoComplete="email"
           keyboardType="email-address"
-          accessibilityLabel="Email"
         />
         <TextField
-          placeholder="Password"
+          label="Password"
+          placeholder={isSignUp ? `At least ${MIN_PASSWORD_LENGTH} characters` : "Your password"}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
           autoCapitalize="none"
           autoComplete={isSignUp ? "new-password" : "current-password"}
           onSubmitEditing={handleSubmit}
-          accessibilityLabel="Password"
         />
       </View>
 

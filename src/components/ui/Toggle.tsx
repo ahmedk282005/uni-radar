@@ -8,9 +8,9 @@ export function Toggle(props: Omit<SwitchProps, "trackColor" | "thumbColor" | "i
   return (
     <Switch
       {...props}
-      trackColor={{ false: colors.border, true: colors.primary }}
-      thumbColor={props.value ? colors.onPrimary : colors.surface}
-      ios_backgroundColor={colors.border}
+      trackColor={{ false: colors.controlOff, true: colors.primary }}
+      thumbColor={props.value ? colors.onPrimary : colors.controlOffThumb}
+      ios_backgroundColor={colors.controlOff}
     />
   );
 }

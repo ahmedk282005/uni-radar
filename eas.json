@@ -20,6 +20,15 @@
       },
       "autoIncrement": true,
       "channel": "preview"
+    },
+    "production": {
+      "distribution": "internal",
+      "environment": "preview",
+      "android": {
+        "buildType": "apk"
+      },
+      "autoIncrement": true,
+      "channel": "production"
     }
   }
 }

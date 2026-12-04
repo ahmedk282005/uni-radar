@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, AppState, Linking, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, AppState, Linking, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
@@ -13,9 +13,7 @@ import {
   startCampusDetection,
   stopCampusDetection,
 } from "./campus-detection";
-import { formatEntry, type LogEntry } from "./detection-log";
 import type { DetectionState } from "./detection-state";
-import { getLog } from "./detection-storage";
 
 const HINTS: Record<DetectionState, string> = {
   off: "Updates your status when you arrive at or leave campus.",
@@ -35,12 +33,9 @@ export function AutoDetectBar() {
   const [state, setState] = useState<DetectionState | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lastEntry, setLastEntry] = useState<LogEntry | null>(null);
 
   // Never throws: it's called without `await`, where an error would go uncaught.
   async function refresh() {
-    // The background tasks may have written newer entries while the app was closed.
-    setLastEntry(getLog()[0] ?? null);
     try {
       setState(await checkDetection());
       setError(null);
@@ -49,8 +44,7 @@ export function AutoDetectBar() {
     }
   }
 
-  // Runs when this screen appears (also on the way back from the explanation screen or the
-  // log), and while it's visible also when the app returns from the settings.
+  // Runs when this screen appears (also on the way back from the explanation screen), and while it's visible also when the app returns from the settings.
   useFocusEffect(
     useCallback(() => {
       refresh();
@@ -90,16 +84,6 @@ export function AutoDetectBar() {
         <View style={styles.text}>
           <AppText variant="bodyStrong">Automatic detection</AppText>
           {state !== null && <AppText variant="caption">{HINTS[state]}</AppText>}
-          {lastEntry !== null && (
-            <Pressable onPress={() => router.push("/detection-log")} hitSlop={6} accessibilityRole="link">
-              <AppText variant="caption">
-                Last: {formatEntry(lastEntry, new Date())}{" "}
-                <AppText variant="caption" tone="primary">
-                  · Log
-                </AppText>
-              </AppText>
-            </Pressable>
-          )}
         </View>
         {(state === null || isBusy) && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
         <Toggle
