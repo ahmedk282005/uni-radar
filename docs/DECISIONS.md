@@ -7,7 +7,7 @@ important (date — decision — reason). Read the relevant entries before chang
 - 2026-10 — Privacy model: status + building only, no coordinates on server, no history.
 - 2026-10 — Manual at-uni toggle built before geofencing (milestone 4) to prove the backend first.
 - 2026-10 — Follow Expo SDK 58's default layout: screens in `src/app/`, all other code in `src/`.
-- 2026-10 — ESLint not installed yet; `npx expo lint` installs it on first run, so decide before using it.
+- 2026-10 — ESLint not installed yet; `npx expo lint` installs it on first run, so decide before using it. (2026-12: added, see below.)
 - 2026-10 — Supabase project in Central EU (Frankfurt, `eu-central-1`); app uses the publishable key, not the legacy anon key.
 - 2026-10 — Sign-in with email + password (magic links need deep links, fiddly in Expo Go).
 - 2026-10 — "Confirm email" off during development (built-in mailer's low rate limit); turn on + custom SMTP before the beta (milestone 7).
@@ -57,3 +57,4 @@ important (date — decision — reason). Read the relevant entries before chang
 - 2026-12 — Forgot password: the email contains a link (maintainer's choice) that opens the app (`uniradar://reset-password`) or the web version's `/reset-password`. Supabase's implicit flow, so the tokens arrive in the link's fragment and work even if the email is opened on another device than the request; the app parses them itself and calls `setSession`. While a link is being used (`PasswordRecoveryProvider`), only the reset screen is allowed, so nobody lands on the radar without a new password. The request screen answers the same whether or not an account exists. On the web, the tokens are removed from the address bar.
 - 2026-12 — `rls_auto_enable()` stays: Supabase installed it on the hosted project with the event trigger `ensure_rls`, which turns on RLS for every new table in `public`, a useful safety net. Only its EXECUTE is revoked from `anon`/`authenticated` (it was callable through `/rest/v1/rpc`); event triggers fire without that privilege.
 - 2026-12 — CI runs on branch pushes and pull requests only, not on release tags (the tagged commit was already tested on master). The `database` job moves the runner's outgoing-port range above Supabase's ports and retries `db start` up to 3 times, because a random outgoing connection could take port 54322 and fail the job (#49).
+- 2026-12 — ESLint added (`eslint` 9 + `eslint-config-expo`, the versions `expo lint` installs) and run in CI (#31). `react/no-unescaped-entities` is off (it guards HTML; apostrophes in React Native text are fine); the React Compiler rules `react-hooks/refs` and `react-hooks/set-state-in-effect` are warnings so existing screens didn't need rewriting; Edge Functions (Deno) are ignored.

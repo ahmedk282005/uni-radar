@@ -51,7 +51,7 @@ Product: `docs/SPEC.md` · how it works: `docs/ARCHITECTURE.md` · why: `docs/DE
 - Supabase calls only inside `src/features/*`, never in screens.
 - Every screen that fetches data handles loading and error states.
 - Unit-test pure logic (`*.test.ts`), never real GPS.
-- Before saying something is done: `npx tsc --noEmit`, `npm test` (and `npm run test:db` for
+- Before saying something is done: `npx tsc --noEmit`, `npm run lint`, `npm test` (and `npm run test:db` for
   database changes) pass, plus exact steps to test it on the phone.
 
 ## Commands (Expo SDK 58)
@@ -62,6 +62,7 @@ npx expo install <package>     # add a package (SDK-compatible version) — ask 
 npx expo start                 # dev server
 npx expo run:android           # dev build on a device/emulator (emulator: -PreactNativeArchitectures=arm64-v8a)
 npx tsc --noEmit               # type-check
+npm run lint                   # ESLint (errors fail CI)
 npm test                       # unit tests (Jest)
 npm run db:start               # local Supabase in Docker (colima start first)
 npm run test:db                # RLS tests (pgTAP) on the local database
