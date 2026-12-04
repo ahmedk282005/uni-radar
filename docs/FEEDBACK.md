@@ -9,16 +9,20 @@ Nothing here is being built until it's picked; move done items to the bottom wit
 
 A clearly visible button for friends using the app now, saying something like: "Uni Radar is in
 beta. Any and all feedback or features you'd like are greatly appreciated."
-- Where: visible without searching (e.g. on the radar and in Settings), not on the download page.
-- Open questions before building: where the feedback goes (email, WhatsApp/Telegram chat,
-  a form, or saved in the app's own database); whether it should say who sent it or can be
-  anonymous; whether the radar card can be dismissed.
+- Decided (2026-12-04):
+  - **A text box inside the app**, saved to the app's database (new table with RLS: anyone
+    signed in can send, nobody can read others' feedback; the maintainer reads it in Supabase).
+  - **Name attached by default, with an "anonymous" option.** Joking hint next to it, roughly:
+    "You're beta testers, I know who you are anyway 😄 Don't be shy: with your name I can ask
+    follow-up questions."
+  - **A bigger card on the radar that can be closed** ("Uni Radar is in beta. Any and all
+    feedback or features you'd like are greatly appreciated."), plus a permanent entry in
+    Settings so it's still reachable after closing.
 
 ### Tasks
 
 - **PayPal donations:** add a way to donate via PayPal (link in Settings / About).
-  - Needs: the PayPal.me link (it ends up in the public repo and app; fine for a PayPal.me
-    link, never other account details).
+  - Link: https://www.paypal.me/Ahmedkhamis05 (public by design; never other account details).
   - Check before the iOS app: Apple doesn't allow donation links in apps unless the developer
     is a registered nonprofit, so the iPhone *app* may need to leave it out (the web version
     and Android APK are fine).
@@ -52,6 +56,12 @@ without explanations and adapt the app to that.
    posting a plan.
    - Ideas: one clearly visible "Plan something" button near the top of the radar; the quick
      ideas inside the sheet instead of on the radar.
+
+7. **Pop-up sheets can't be swiped down to close.** E.g. "Something else…" (new plan), the
+   status sheet: people try to swipe the sheet down, but only a tap on the dimmed area closes it.
+   - Idea: drag the sheet down to close (follows the finger, snaps back if not dragged far
+     enough), in `src/components/ui/Sheet.tsx` so every sheet gets it. Check which gesture
+     library is already installed before adding one.
 
 5. **The UI is not intuitive overall.** Find out where exactly people get stuck (watch a friend
    use it for the first time, no explanations) before redesigning further. Related: the
