@@ -21,7 +21,6 @@ import type { Plan } from "@/features/plans/types";
 import { fetchRadarMembers } from "@/features/presence/fetch-members";
 import { FriendRow } from "@/features/presence/FriendRow";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
-import { MyStatusLine } from "@/features/presence/MyStatusLine";
 import {
   buildRadarView,
   radarHeadline,
@@ -29,7 +28,7 @@ import {
   type RadarFilter,
   type RadarMember,
 } from "@/features/presence/radar";
-import { RadarHeader } from "@/features/presence/RadarHeader";
+import { RadarCircle } from "@/features/presence/RadarCircle";
 import { StatusSheet } from "@/features/presence/StatusSheet";
 import { useLivePresence } from "@/features/presence/use-live-presence";
 import { IphoneSetupCard } from "@/features/status-link/IphoneSetupCard";
@@ -177,12 +176,6 @@ export default function Radar() {
       : null;
 
   const headline = filteredGroup === undefined ? radarHeadline(view.here.length) : `${view.here.length} at uni`;
-  const subline =
-    filteredGroup !== undefined
-      ? `in ${filteredGroup.name}`
-      : groups.length > 1
-        ? "from all your groups · live"
-        : `${groups[0]?.name ?? ""} · live`;
 
   return (
     <>
@@ -199,11 +192,15 @@ export default function Radar() {
           />
         }
       >
-        <AppText variant="label" tone="primary">
-          Uni Radar
-        </AppText>
-
-        <RadarHeader headline={headline} subline={subline} isLive={view.here.length > 0} />
+        {/* You in the middle, friends at uni on the rings, the answer underneath (#74). */}
+        <RadarCircle
+          me={view.me}
+          friends={view.here}
+          headline={headline}
+          now={now}
+          onPressMe={() => setIsStatusOpen(true)}
+        />
+        <CoachTip id="you" visible={tipTargets} pointTo="center" />
 
         <GroupFilter
           groups={groups}
@@ -214,9 +211,6 @@ export default function Radar() {
         />
 
         <CoachTip id="here" visible={tipTargets} />
-
-        {view.me !== undefined && <MyStatusLine me={view.me} now={now} onPress={() => setIsStatusOpen(true)} />}
-        <CoachTip id="you" visible={tipTargets} />
 
         {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
 

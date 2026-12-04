@@ -11,8 +11,9 @@ type CoachTipProps = {
   id: TipId;
   // The tips whose targets are on screen right now (see currentTip).
   visible: ReadonlySet<TipId>;
-  // Where the target sits above the bubble: on the left (most) or the right ("+ New plan").
-  pointTo?: "left" | "right";
+  // Where the target sits above the bubble: on the left (most), in the middle (the radar
+  // circle) or on the right ("+ New plan").
+  pointTo?: "left" | "center" | "right";
 };
 
 // A hint bubble pointing up at the thing just above it. Rendered inline (not as an overlay), so
@@ -30,7 +31,7 @@ export function CoachTip({ id, visible, pointTo = "left" }: CoachTipProps) {
     // A live region, so screen readers announce each new tip.
     <View accessibilityLiveRegion="polite" style={styles.wrap}>
       <View
-        style={[styles.arrow, pointTo === "right" ? styles.arrowRight : styles.arrowLeft, { borderBottomColor: colors.primary }]}
+        style={[styles.arrow, ARROW_PLACE[pointTo], { borderBottomColor: colors.primary }]}
       />
       <View style={[styles.bubble, { backgroundColor: colors.primary }]}>
         <AppText variant="caption" tone="onPrimary" style={styles.position}>
@@ -77,6 +78,7 @@ const styles = StyleSheet.create({
     borderRightColor: "transparent",
   },
   arrowLeft: { marginLeft: 28 },
+  arrowCenter: { alignSelf: "center" },
   // Under the middle of a small header action like "+ New plan".
   arrowRight: { alignSelf: "flex-end", marginRight: 46 },
   bubble: { borderRadius: 16, padding: 16, gap: 8 },
@@ -86,3 +88,5 @@ const styles = StyleSheet.create({
   gotIt: { paddingHorizontal: 18, borderRadius: 22 },
   skip: { textDecorationLine: "underline" },
 });
+
+const ARROW_PLACE = { left: styles.arrowLeft, center: styles.arrowCenter, right: styles.arrowRight };
