@@ -21,7 +21,7 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
   },
   {
     title: "Plans",
-    text: "“Plan something” asks one group who's up for Mensa, coffee or studying, now or a bit later. Friends answer “I'm in” or “Not today”. A plan disappears an hour after its time.",
+    text: "“New plan” (next to Plans on the radar) asks one group who's up for Mensa, coffee or studying, now or a bit later. Friends answer “I'm in” or “Not today”. A plan disappears an hour after its time.",
   },
   {
     title: "Groups",
