@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Button, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
+import { TextField } from "@/components/ui/TextField";
 import { MAX_DISPLAY_NAME_LENGTH, validateDisplayName } from "@/features/auth/validation";
+import { useTheme } from "@/theme/ThemeProvider";
 
 import { fetchMyDisplayName, updateDisplayName } from "./account-api";
 
@@ -10,6 +14,7 @@ type DisplayNameRowProps = {
 };
 
 export function DisplayNameRow({ userId }: DisplayNameRowProps) {
+  const { colors } = useTheme();
   // The name as saved on the server; null until loaded.
   const [savedName, setSavedName] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -54,13 +59,15 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
   if (savedName === null) {
     return (
       <View style={styles.row}>
-        <Text style={styles.label}>Your name</Text>
+        <AppText variant="bodyStrong">Your name</AppText>
         {message === null ? (
-          <ActivityIndicator style={styles.loading} />
+          <ActivityIndicator style={styles.loading} color={colors.primary} />
         ) : (
           <View style={styles.errorBox}>
-            <Text style={styles.error}>{message.text}</Text>
-            <Button title="Try again" onPress={load} />
+            <AppText variant="caption" tone="danger">
+              {message.text}
+            </AppText>
+            <Button title="Try again" variant="plain" onPress={load} />
           </View>
         )}
       </View>
@@ -71,10 +78,10 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
 
   return (
     <View style={styles.row}>
-      <Text style={styles.label}>Your name</Text>
-      <Text style={styles.hint}>What your friends see in their list.</Text>
+      <AppText variant="bodyStrong">Your name</AppText>
+      <AppText variant="caption">What your friends see on the radar.</AppText>
       <View style={styles.line}>
-        <TextInput
+        <TextField
           style={styles.input}
           value={name}
           onChangeText={(text) => {
@@ -88,38 +95,22 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
           onSubmitEditing={handleSave}
           accessibilityLabel="Your name"
         />
-        {isSaving ? (
-          <ActivityIndicator style={styles.saveButton} />
-        ) : (
-          <View style={styles.saveButton}>
-            <Button title="Save" onPress={handleSave} disabled={!hasChanged} />
-          </View>
-        )}
+        <Button title="Save" variant="secondary" onPress={handleSave} loading={isSaving} disabled={!hasChanged} />
       </View>
       {message !== null && (
-        <Text style={message.isError ? styles.error : styles.success}>{message.text}</Text>
+        <AppText variant="caption" tone={message.isError ? "danger" : "here"} style={styles.message}>
+          {message.text}
+        </AppText>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { paddingHorizontal: 16, paddingVertical: 12 },
-  label: { fontSize: 17, fontWeight: "600" },
-  hint: { marginTop: 2, fontSize: 13, color: "#666666" },
-  line: { marginTop: 8, flexDirection: "row", alignItems: "center" },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: "#cccccc",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 16,
-  },
-  saveButton: { marginLeft: 8, minWidth: 64, alignItems: "center" },
+  row: { padding: 16, gap: 2 },
+  line: { marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10 },
+  input: { flex: 1 },
   loading: { marginTop: 8, alignSelf: "flex-start" },
   errorBox: { marginTop: 8, alignItems: "flex-start" },
-  error: { marginTop: 6, color: "#b3261e" },
-  success: { marginTop: 6, color: "#1e7b34" },
+  message: { marginTop: 6 },
 });

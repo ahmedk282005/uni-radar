@@ -1,13 +1,9 @@
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, View } from "react-native";
+
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 import { useSession } from "@/features/auth/SessionProvider";
 import {
@@ -18,6 +14,7 @@ import {
 } from "@/features/status-link/status-link-api";
 import { statusLinkUrl, type LinkStatus } from "@/features/status-link/status-link-url";
 import { confirmAction } from "@/lib/dialogs";
+import { useTheme } from "@/theme/ThemeProvider";
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 // What friends type into the automation's location search.
@@ -26,6 +23,7 @@ const CAMPUS_ADDRESS = "Am Schwarzenberg-Campus 1, Hamburg";
 // Automatic status on an iPhone without the app: two Apple Shortcuts automations open personal
 // links (see supabase/functions/status-link). Web only for now; the iOS app replaces this later.
 export default function IphoneSetup() {
+  const { colors } = useTheme();
   const { session } = useSession();
   const userId = session?.user.id ?? null;
   const [token, setToken] = useState<string | null>(() =>
@@ -76,63 +74,73 @@ export default function IphoneSetup() {
   const hasUnknownLinks = linkExists === true && token === null;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Automatic status on iPhone</Text>
-      <Text style={styles.paragraph}>
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      <AppText variant="title" style={styles.title} accessibilityRole="header">
+        Automatic status on iPhone
+      </AppText>
+      <AppText style={styles.paragraph}>
         The Shortcuts app on your iPhone can set you to "At uni" when you arrive at TUHH and "Not at
         uni" when you leave. Your iPhone checks where it is by itself; Uni Radar only gets "at uni"
         or "not at uni".
-      </Text>
+      </AppText>
 
-      {problem !== null && <Text style={styles.problem}>{problem}</Text>}
+      {problem !== null && (
+        <AppText variant="caption" tone="danger" style={styles.problem}>
+          {problem}
+        </AppText>
+      )}
 
       {linkExists === null && problem === null ? (
-        <ActivityIndicator style={styles.spinner} />
+        <ActivityIndicator style={styles.spinner} color={colors.primary} />
       ) : token === null ? (
-        <View style={styles.box}>
-          <Text style={styles.boxTitle}>1. Make your two links</Text>
-          <Text style={styles.small}>
+        <Card style={styles.box}>
+          <AppText variant="heading" style={styles.boxTitle}>1. Make your two links</AppText>
+          <AppText variant="caption" style={styles.small}>
             {hasUnknownLinks
               ? "You already made links on another device. Making new ones here turns the old ones off, so update your automations afterwards."
               : "They work like a password for your status: don't share them."}
-          </Text>
+          </AppText>
           <PrimaryButton
             title={hasUnknownLinks ? "Make new links" : "Make my links"}
             onPress={makeLinks}
             isWorking={isWorking}
           />
-        </View>
+        </Card>
       ) : (
         <>
-          <View style={styles.box}>
-            <Text style={styles.boxTitle}>1. Your links</Text>
-            <Text style={styles.small}>
+          <Card style={styles.box}>
+            <AppText variant="heading" style={styles.boxTitle}>1. Your links</AppText>
+            <AppText variant="caption" style={styles.small}>
               They work like a password for your status: don't share them. Copy each one when a
               step below asks for it.
-            </Text>
+            </AppText>
             <LinkRow label="Arriving" url={statusLinkUrl(SUPABASE_URL, token, "at_uni")} />
             <LinkRow label="Leaving" url={statusLinkUrl(SUPABASE_URL, token, "not_at_uni")} />
-          </View>
+          </Card>
 
           <Steps status="at_uni" />
           <Steps status="not_at_uni" />
 
-          <View style={styles.box}>
-            <Text style={styles.boxTitle}>4. Check it</Text>
-            <Text style={styles.step}>
+          <Card style={styles.box}>
+            <AppText variant="heading" style={styles.boxTitle}>4. Check it</AppText>
+            <AppText style={styles.step}>
               In the Automation tab you should see two automations, "When I arrive" and "When I
               leave". Next time you're on campus, your friends will see you as "At uni" without
               you opening anything.
-            </Text>
-          </View>
+            </AppText>
+          </Card>
 
-          <View style={styles.box}>
-            <Text style={styles.boxTitle}>Turn it off</Text>
-            <Text style={styles.step}>
+          <Card style={styles.box}>
+            <AppText variant="heading" style={styles.boxTitle}>Turn it off</AppText>
+            <AppText style={styles.step}>
               Delete the two automations in Shortcuts, or turn the links off here (the
               automations then change nothing). Ghost mode also stops them.
-            </Text>
-            <Pressable
+            </AppText>
+            <Button
+              title="Turn off my links"
+              variant="danger"
+              style={styles.danger}
+              disabled={isWorking}
               onPress={() =>
                 confirmAction({
                   title: "Turn off your links?",
@@ -141,10 +149,9 @@ export default function IphoneSetup() {
                   isDestructive: true,
                   onConfirm: turnOff,
                 })
-              } disabled={isWorking} hitSlop={8}>
-              <Text style={styles.danger}>Turn off my links</Text>
-            </Pressable>
-          </View>
+              }
+            />
+          </Card>
         </>
       )}
     </ScrollView>
@@ -154,32 +161,33 @@ export default function IphoneSetup() {
 function Steps({ status }: { status: LinkStatus }) {
   const isArrive = status === "at_uni";
   return (
-    <View style={styles.box}>
-      <Text style={styles.boxTitle}>
+    <Card style={styles.box}>
+      <AppText variant="heading" style={styles.boxTitle}>
         {isArrive ? "2. When you arrive" : "3. When you leave"}
-      </Text>
-      <Text style={styles.step}>1. Open the Shortcuts app → Automation (bottom) → +.</Text>
-      <Text style={styles.step}>
-        2. Choose <Text style={styles.bold}>{isArrive ? "Arrive" : "Leave"}</Text>. Tap Location →
-        Choose, search <Text style={styles.bold}>{CAMPUS_ADDRESS}</Text>, then drag the circle so it
+      </AppText>
+      <AppText style={styles.step}>1. Open the Shortcuts app → Automation (bottom) → +.</AppText>
+      <AppText style={styles.step}>
+        2. Choose <AppText variant="bodyStrong">{isArrive ? "Arrive" : "Leave"}</AppText>. Tap Location →
+        Choose, search <AppText variant="bodyStrong">{CAMPUS_ADDRESS}</AppText>, then drag the circle so it
         covers the campus. Done.
-      </Text>
-      <Text style={styles.step}>
-        3. Choose <Text style={styles.bold}>Run Immediately</Text>, then Next.
-      </Text>
-      <Text style={styles.step}>
-        4. Tap <Text style={styles.bold}>New Blank Automation</Text> → Add Action → search{" "}
-        <Text style={styles.bold}>Get Contents of URL</Text> and tap it.
-      </Text>
-      <Text style={styles.step}>
+      </AppText>
+      <AppText style={styles.step}>
+        3. Choose <AppText variant="bodyStrong">Run Immediately</AppText>, then Next.
+      </AppText>
+      <AppText style={styles.step}>
+        4. Tap <AppText variant="bodyStrong">New Blank Automation</AppText> → Add Action → search{" "}
+        <AppText variant="bodyStrong">Get Contents of URL</AppText> and tap it.
+      </AppText>
+      <AppText style={styles.step}>
         5. Tap the blue "URL" and paste your{" "}
-        <Text style={styles.bold}>{isArrive ? "Arriving" : "Leaving"}</Text> link. Done.
-      </Text>
-    </View>
+        <AppText variant="bodyStrong">{isArrive ? "Arriving" : "Leaving"}</AppText> link. Done.
+      </AppText>
+    </Card>
   );
 }
 
 function LinkRow({ label, url }: { label: string; url: string }) {
+  const { colors } = useTheme();
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -193,57 +201,37 @@ function LinkRow({ label, url }: { label: string; url: string }) {
   }
 
   return (
-    <View style={styles.linkRow}>
+    <View style={[styles.linkRow, { backgroundColor: colors.surfaceMuted }]}>
       <View style={styles.linkHeader}>
-        <Text style={styles.linkLabel}>{label}</Text>
+        <AppText variant="bodyStrong">{label}</AppText>
         {Platform.OS === "web" && (
-          <Pressable onPress={copy} hitSlop={8}>
-            <Text style={styles.action}>{copied ? "Copied ✓" : "Copy"}</Text>
-          </Pressable>
+          <Button title={copied ? "Copied ✓" : "Copy"} variant="plain" onPress={copy} style={styles.copy} />
         )}
       </View>
-      <Text style={styles.url} selectable numberOfLines={2}>
+      <AppText variant="caption" style={styles.url} selectable numberOfLines={2}>
         {url}
-      </Text>
+      </AppText>
     </View>
   );
 }
 
 function PrimaryButton(props: { title: string; onPress: () => void; isWorking: boolean }) {
-  if (props.isWorking) {
-    return <ActivityIndicator style={styles.spinner} />;
-  }
-  return (
-    <Pressable
-      onPress={props.onPress}
-      style={({ pressed }) => [styles.primary, pressed && styles.pressed]}
-      accessibilityRole="button"
-    >
-      <Text style={styles.primaryText}>{props.title}</Text>
-    </Pressable>
-  );
+  return <Button title={props.title} onPress={props.onPress} loading={props.isWorking} />;
 }
 
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f2f2f4" },
-  content: { padding: 16, paddingBottom: 40, maxWidth: 640, width: "100%", alignSelf: "center" },
-  title: { marginBottom: 8, fontSize: 22, fontWeight: "600" },
-  paragraph: { marginBottom: 16, fontSize: 16, lineHeight: 23, color: "#333333" },
-  problem: { marginBottom: 12, color: "#b3261e" },
+  content: { padding: 20, paddingBottom: 40, maxWidth: 640, width: "100%", alignSelf: "center" },
+  title: { marginBottom: 8 },
+  paragraph: { marginBottom: 16, lineHeight: 23 },
+  problem: { marginBottom: 12 },
   spinner: { marginVertical: 16 },
-  box: { marginBottom: 12, padding: 16, borderRadius: 12, backgroundColor: "#ffffff" },
-  boxTitle: { marginBottom: 8, fontSize: 17, fontWeight: "600" },
-  small: { marginBottom: 12, fontSize: 14, lineHeight: 20, color: "#666666" },
-  step: { marginBottom: 8, fontSize: 15, lineHeight: 22 },
-  bold: { fontWeight: "600" },
-  linkRow: { marginTop: 8, padding: 12, borderRadius: 8, backgroundColor: "#f4f6f9" },
-  linkHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
-  linkLabel: { fontSize: 15, fontWeight: "600" },
-  url: { fontSize: 12, color: "#555555", fontFamily: Platform.OS === "web" ? "monospace" : undefined },
-  action: { fontSize: 15, fontWeight: "600", color: "#1a73e8" },
-  danger: { marginTop: 4, fontSize: 15, fontWeight: "600", color: "#b3261e" },
-  primary: { alignItems: "center", paddingVertical: 14, borderRadius: 12, backgroundColor: "#1a73e8" },
-  pressed: { opacity: 0.8 },
-  primaryText: { fontSize: 17, fontWeight: "600", color: "#ffffff" },
+  box: { marginBottom: 12 },
+  boxTitle: { marginBottom: 8 },
+  small: { marginBottom: 12 },
+  step: { marginBottom: 8, lineHeight: 22 },
+  linkRow: { marginTop: 8, padding: 12, borderRadius: 12 },
+  linkHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  copy: { minHeight: 36, paddingHorizontal: 8 },
+  url: { fontFamily: Platform.OS === "web" ? "monospace" : undefined },
+  danger: { marginTop: 4, alignSelf: "flex-start", paddingHorizontal: 0 },
 });

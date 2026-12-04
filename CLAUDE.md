@@ -79,16 +79,18 @@ src/
   lib/platform.ts       # IS_WEB; lib/dialogs.ts confirm/message on phone + web; lib/install-local-storage(.web).ts
   features/
     auth/               # sign-up/in/out, session context, input validation
-    presence/           # status types, fetching, realtime subscription
+    presence/           # status types, fetching, realtime, radar view (all groups), notes, status sheet
     geofence/           # geofence setup, background task, building matching
-    groups/             # create/join group, invite codes
+    groups/             # create/join group, invite codes, group filter chips
+    plans/              # group plans: API, display rules, cards, posting sheet
     onboarding/         # first-start intro: pages + "intro seen" flag
     updates/            # over-the-air updates (expo-updates) + version row
     status-link/        # iPhone (web) automatic status via Shortcuts: links, setup card
     account/            # display name, sign out, delete account
     settings/           # settings-screen pieces that combine features (ghost mode switch)
   constants/campus.ts   # geofence regions + building coordinates
-  components/           # shared UI components
+  components/ui/        # shared building blocks (AppText, Button, Card, Chip, Sheet, TextField, …)
+  theme/                # colours (light/dark), ThemeProvider + useTheme, appearance setting, avatars
 supabase/migrations/    # SQL migrations incl. RLS policies
 supabase/functions/     # Edge Functions (Deno; excluded from the app's tsconfig)
 site/index.html         # download page (GitHub Pages, the NFC sticker's link)
@@ -186,3 +188,6 @@ Add a line whenever we decide something important.
 - 2026-12 — Over-the-air updates (expo-updates, EAS Update, channel `preview`). Runtime version policy `fingerprint`, not `appVersion`: any native change (new library, permission, plugin, `app.json` native setting) gives a new runtime, and old builds simply don't get updates meant for the new one. So: JS-only change → `eas update`; native change → new EAS build + `release-android.sh`. Besides expo-updates' check at app start, the app checks when it returns after ≥ 5 min away (at most every 30 min) and reloads at once; shorter trips (permission dialogs, phone settings) never restart it. Settings shows the running version. Lab builds have updates off.
 - 2026-12 — iPhones before the iOS app: the same Expo code exported for the web (GitHub Pages, `/uni-radar/app`, add to home screen) plus Apple Shortcuts "Arrive"/"Leave" automations that open a personal **status link** (`status-link` Edge Function → `set_status_with_token`). The link holds a 256-bit token, only its SHA-256 hash is stored, it can only set `at_uni`/`not_at_uni`, ghost mode wins, and a new link revokes the old one. GET with the token in the URL so the automation is one "Get Contents of URL" action; the cost is that the link must be kept private (shown as "works like a password"). On the web: browser localStorage instead of expo-sqlite (no WebAssembly/isolation headers on Pages), Material icons via SymbolView's `web` name, `window.confirm` instead of Alert, a 520 px column, no geofencing code paths. The publishable key/URL for the web build are GitHub Actions variables. Shortcuts' exact iOS menu wording is untested (no iPhone here); check with the first iPhone friend.
 - 2026-12 — The native fingerprint (which builds an over-the-air update reaches) also hashes the **root `.gitignore`**, `app.json`/`app.config.ts` output, `package.json` scripts, plugins and icons. Changing any of them means a new build before updates reach phones again. Check with `npx expo-updates fingerprint:generate --platform android` before `eas update` and compare it with the installed build's.
+- 2026-12 — Redesign (milestone 6b), direction "Clear" from the mock-ups. Colours in `src/theme/colors.ts` only (no hex values in screens): TUHH-inspired turquoise as accent, dark teal for text/buttons in light mode, mint for "here" in dark mode; system fonts, no TUHH logo. Light/dark follows the phone unless picked in Settings (stored on the phone). Shared building blocks in `src/components/ui/`.
+- 2026-12 — The radar shows all groups at once ("All" first, always on app start, a person in several groups counted once); chips with per-group counts filter it, hidden with one group. Replaces the selected-group switcher.
+- 2026-12 — Notes: `presence.note` (≤ 40), only while at uni: the trigger deletes it on any other status (so ghost mode clears it too), the app hides notes from before today. Plans: `plans` + `plan_answers`, one group per plan (names never cross groups), written only through SQL functions, hidden by RLS an hour after their time and deleted by a `pg_cron` job every 15 min. Realtime: INSERT on plans, INSERT/UPDATE on answers (no DELETE events, as for presence).

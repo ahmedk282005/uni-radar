@@ -1,13 +1,17 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet } from "react-native";
 
+import { AppText } from "@/components/ui/AppText";
+import { Divider } from "@/components/ui/Card";
 import { formatEntry, type LogEntry } from "@/features/geofence/detection-log";
 import { getLog } from "@/features/geofence/detection-storage";
+import { useTheme } from "@/theme/ThemeProvider";
 
 // What automatic detection did recently, newest first. Kept on this phone only, without any
 // positions, for checking campus tests. Cleared on sign-out and when detection is turned off.
 export default function DetectionLogScreen() {
+  const { colors } = useTheme();
   const [entries, setEntries] = useState<LogEntry[]>([]);
 
   useFocusEffect(
@@ -19,44 +23,31 @@ export default function DetectionLogScreen() {
   const now = new Date();
   return (
     <FlatList
-      style={styles.list}
+      style={{ backgroundColor: colors.background }}
       data={entries}
       keyExtractor={(entry, index) => `${entry.at}-${index}`}
-      renderItem={({ item }) => <Text style={styles.entry}>{formatEntry(item, now)}</Text>}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
+      renderItem={({ item }) => (
+        <AppText variant="caption" tone="default" style={styles.entry}>
+          {formatEntry(item, now)}
+        </AppText>
+      )}
+      ItemSeparatorComponent={() => <Divider />}
       ListHeaderComponent={
-        <Text style={styles.intro}>
+        <AppText variant="caption" style={styles.intro}>
           Stays on this phone, never includes your position. Open it again to see newer entries.
-        </Text>
+        </AppText>
       }
-      ListEmptyComponent={<Text style={styles.empty}>Nothing yet.</Text>}
+      ListEmptyComponent={
+        <AppText tone="muted" style={styles.empty}>
+          Nothing yet.
+        </AppText>
+      }
     />
   );
 }
 
 const styles = StyleSheet.create({
-  list: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-  },
-  intro: {
-    padding: 16,
-    fontSize: 13,
-    color: "#666666",
-  },
-  entry: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    fontSize: 14,
-    fontVariant: ["tabular-nums"],
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: "#dddddd",
-  },
-  empty: {
-    padding: 24,
-    textAlign: "center",
-    color: "#666666",
-  },
+  intro: { padding: 16 },
+  entry: { paddingHorizontal: 16, paddingVertical: 10, fontVariant: ["tabular-nums"] },
+  empty: { padding: 24, textAlign: "center" },
 });

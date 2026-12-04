@@ -41,7 +41,29 @@ describe("memberFromRow", () => {
       building: "H",
       since: new Date("2026-10-24T09:12:00.000Z"),
       updatedAt: new Date("2026-10-24T10:30:00.000Z"),
+      note: null,
+      noteSetAt: null,
     });
+  });
+
+  test("reads the note and its time", () => {
+    const withNote: MemberQueryRow = {
+      user_id: "u3",
+      profiles: {
+        display_name: "Mia",
+        presence: {
+          status: "at_uni",
+          building: null,
+          status_since: "2026-10-24T09:12:00+00:00",
+          updated_at: "2026-10-24T09:12:00+00:00",
+          note: "library till 3",
+          note_set_at: "2026-10-24T09:30:00.123456+00:00",
+        },
+      },
+    };
+    const member = memberFromRow(withNote);
+    expect(member?.note).toBe("library till 3");
+    expect(member?.noteSetAt?.toISOString()).toBe("2026-10-24T09:30:00.123Z");
   });
 
   test("keeps a missing building as null", () => {

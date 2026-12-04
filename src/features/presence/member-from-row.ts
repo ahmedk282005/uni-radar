@@ -11,6 +11,8 @@ export type MemberQueryRow = {
       building: string | null;
       status_since: string;
       updated_at: string;
+      note?: string | null;
+      note_set_at?: string | null;
     } | null;
   } | null;
 };
@@ -39,6 +41,8 @@ export function memberFromRow(row: MemberQueryRow): Member | null {
       building: null,
       since: new Date(0),
       updatedAt: new Date(0),
+      note: null,
+      noteSetAt: null,
     };
   }
 
@@ -49,5 +53,7 @@ export function memberFromRow(row: MemberQueryRow): Member | null {
     building: presence.building,
     since: parseTimestamp(presence.status_since),
     updatedAt: parseTimestamp(presence.updated_at),
+    note: presence.note ?? null,
+    noteSetAt: presence.note_set_at ? parseTimestamp(presence.note_set_at) : null,
   };
 }

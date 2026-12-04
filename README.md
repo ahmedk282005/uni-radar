@@ -16,9 +16,9 @@ arrives on or leaves campus and shows the group who's at uni right now.
 Android APK, or the web version for iPhone (with automatic status via Apple Shortcuts).
 You need an invite code from a group to see anyone.
 
-> 🚧 **Testing with friends.** Automatic detection, ghost mode, several groups, settings, a
-> first-start tutorial and over-the-air updates are done. Next: a UI redesign, then the beta.
-> See the [roadmap](#roadmap).
+> 🚧 **Testing with friends.** Automatic detection, ghost mode, several groups, a redesigned
+> radar with notes and plans, dark mode and over-the-air updates are done. Next: an in-app
+> tutorial, then the beta. See the [roadmap](#roadmap).
 
 <p align="center">
   <img src="docs/screenshots/sign-in.jpg" width="250" alt="Sign-in screen">
@@ -42,7 +42,10 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 |---|---|---|
 | 👤 | Email sign-up / sign-in, session kept across app restarts | ✅ |
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`) and native sharing | ✅ |
-| 📋 | "Who's at uni" list: people on campus first, "at uni since 09:12 · near building H" | ✅ |
+| 📡 | **Radar** across all your groups: "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
+| 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
+| 🍽️ | **Plans** for one group ("Mensa in 20 min · I'm in / Not today"), gone an hour after their time | ✅ |
+| 🌗 | Light and dark mode (follows the phone, or pick one in Settings), TUHH-inspired turquoise | ✅ |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you | ✅ |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
@@ -100,7 +103,8 @@ allowed to.
 | Table | Read | Write |
 |---|---|---|
 | `profiles` | own row + people who share a group | own `display_name` / `avatar_url` only |
-| `presence` | own row + people who share a group | own `status` / `building` only; `status_since` and `updated_at` are stamped by a trigger |
+| `presence` | own row + people who share a group | own `status` / `building` / `note` only; timestamps are stamped by a trigger, which also deletes the note outside "at uni" |
+| `plans` / `plan_answers` | current plans of your groups (hidden an hour after their time, then deleted by `pg_cron`) | only via `create_plan()` / `answer_plan()` / `delete_plan()` |
 | `groups` | groups you're a member of | only via `create_group()` |
 | `group_members` | memberships of your groups | only via `create_group()` / `join_group()` |
 
@@ -133,15 +137,18 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 ```
 src/
   app/                 # screens (Expo Router — every file is a route)
-    _layout.tsx        # auth + group gate: decides which screens are reachable
+    _layout.tsx        # theme + auth + group gate: decides which screens are reachable
     (tabs)/            # Radar · Groups · Settings
     welcome.tsx        # first-start intro
     iphone-setup.tsx   # web version: Shortcuts automations
   features/
     auth/ groups/ presence/ account/ settings/
+    plans/             # group plans: posting, answers, cards
     geofence/          # circles, background task, sync with retries, diagnostics log
     status-link/       # iPhone Shortcuts links
     onboarding/ updates/
+  components/ui/       # shared building blocks: text, buttons, cards, chips, sheets
+  theme/               # light/dark colours, appearance setting, avatars
   lib/                 # Supabase client, platform helpers
 supabase/
   migrations/          # schema, RLS policies, triggers, RPC functions
@@ -197,7 +204,8 @@ additionally checked by hand on a real Android phone before it's merged.
 | 4 | Manual at-uni toggle with live updates (Realtime) | ✅ |
 | 5 | Automatic background geofencing (development builds) | ✅ |
 | 6 | Ghost mode, settings, several groups, tutorial, download page, iPhone web version | ✅ |
-| 6b | UI redesign + in-app tutorial | ⏳ next |
+| 6b | Redesign: all-groups radar, notes, plans, dark mode | ✅ |
+| 6c | In-app tutorial (coach marks) | ⏳ next |
 | 7 | Beta with friends (email confirmation, TestFlight) | ⏳ |
 | 8 | Push notifications | ⏳ |
 | — | Building estimate | ⏳ |

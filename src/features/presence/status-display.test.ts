@@ -2,6 +2,7 @@ import {
   getDisplayStatus,
   getStatusLabel,
   sortMembers,
+  visibleNote,
 } from "./status-display";
 import type { Member } from "./types";
 
@@ -22,6 +23,8 @@ function makeMember(overrides: Partial<Member>): Member {
     building: null,
     since: hoursBefore(1),
     updatedAt: hoursBefore(1),
+    note: null,
+    noteSetAt: null,
     ...overrides,
   };
 }
@@ -113,5 +116,24 @@ describe("sortMembers", () => {
     const input = [lena, felix, jonas];
     sortMembers(input, NOW);
     expect(names(input)).toEqual(["Lena", "Felix", "Jonas"]);
+  });
+});
+
+describe("visibleNote", () => {
+  test("shows today's note while at uni", () => {
+    expect(visibleNote(makeMember({ note: "Mensa?", noteSetAt: hoursBefore(1) }), NOW)).toBe("Mensa?");
+  });
+
+  test("hides a note from yesterday (gone at midnight)", () => {
+    expect(visibleNote(makeMember({ note: "Mensa?", noteSetAt: hoursBefore(15) }), NOW)).toBeNull();
+  });
+
+  test("hides the note once the status is stale", () => {
+    const stale = makeMember({ updatedAt: hoursBefore(13), note: "Mensa?", noteSetAt: hoursBefore(1) });
+    expect(visibleNote(stale, NOW)).toBeNull();
+  });
+
+  test("is null without a note", () => {
+    expect(visibleNote(makeMember({}), NOW)).toBeNull();
   });
 });

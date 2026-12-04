@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { ActivityIndicator, Button, Text, TextInput, View } from "react-native";
+
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { TextField } from "@/components/ui/TextField";
 
 import { formStyles as styles } from "./form-styles";
 import { createGroup } from "./groups-api";
@@ -31,9 +35,11 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
   }
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle}>Create a new group</Text>
-      <TextInput
+    <Card>
+      <AppText variant="heading" style={styles.title}>
+        Create a new group
+      </AppText>
+      <TextField
         style={styles.input}
         placeholder="Group name, e.g. TUHH Lerngruppe"
         value={groupName}
@@ -41,9 +47,12 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
         maxLength={MAX_GROUP_NAME_LENGTH}
         onSubmitEditing={handleCreate}
       />
-      {error !== null && <Text style={styles.error}>{error}</Text>}
-      <Button title="Create group" onPress={handleCreate} disabled={isCreating} />
-      {isCreating && <ActivityIndicator style={styles.spinner} />}
-    </View>
+      {error !== null && (
+        <AppText variant="caption" tone="danger" style={styles.error}>
+          {error}
+        </AppText>
+      )}
+      <Button title="Create group" variant="secondary" onPress={handleCreate} loading={isCreating} />
+    </Card>
   );
 }

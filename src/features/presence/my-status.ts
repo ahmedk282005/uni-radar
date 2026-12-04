@@ -41,6 +41,27 @@ export async function setMyStatus(userId: string, status: SharedStatus): Promise
   }
 }
 
+export const MAX_NOTE_LENGTH = 40;
+
+// Writes (or with null, removes) the user's note. Only works while at uni: the server deletes
+// notes outside "at uni", so this only touches an at-uni row and says when nothing changed.
+export async function setMyNote(userId: string, note: string | null): Promise<void> {
+  const trimmed = note === null ? "" : note.trim();
+  const { data, error } = await supabase
+    .from("presence")
+    .update({ note: trimmed === "" ? null : trimmed.slice(0, MAX_NOTE_LENGTH) })
+    .eq("user_id", userId)
+    .eq("status", "at_uni")
+    .select("user_id")
+    .overrideTypes<{ user_id: string }[], { merge: false }>();
+  if (error || data === null) {
+    throw new Error("Couldn't save your note. Check your connection and try again.");
+  }
+  if (data.length !== 1) {
+    throw new Error("Notes are only for when you're at uni.");
+  }
+}
+
 // Automatic detection: an arrival or departure.
 export function saveCampusStatus(userId: string, status: SharedStatus): Promise<StatusWriteResult> {
   return updateOwnPresence(userId, { status, building: null }, null);

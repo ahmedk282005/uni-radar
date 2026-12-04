@@ -1,15 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Button,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
+import { Card, SectionTitle } from "@/components/ui/Card";
+import { TextField } from "@/components/ui/TextField";
 
 import { leaveGroup, newInviteCode, renameGroup } from "@/features/groups/groups-api";
 import { MAX_GROUP_NAME_LENGTH, validateGroupName } from "@/features/groups/invite-code";
@@ -17,13 +13,15 @@ import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
 import { fetchMembers } from "@/features/presence/fetch-members";
 import { confirmAction } from "@/lib/dialogs";
+import { useTheme } from "@/theme/ThemeProvider";
 
 // One group: its name, its invite code, and leaving it. Any member may rename it or make a new
 // code (small groups of friends; see the manage-groups migration).
 export default function GroupDetail() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { groups, selectedGroup, selectGroup, updateGroup, removeGroup } = useMyGroups();
+  const { colors } = useTheme();
+  const { groups, updateGroup, removeGroup } = useMyGroups();
   const group = groups.find((g) => g.id === Number(id)) ?? null;
 
   const [name, setName] = useState(group?.name ?? "");
@@ -45,8 +43,8 @@ export default function GroupDetail() {
   // E.g. right after leaving it.
   if (group === null) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.hint}>You're not in this group.</Text>
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <AppText tone="muted">You're not in this group.</AppText>
       </View>
     );
   }
@@ -123,36 +121,40 @@ export default function GroupDetail() {
     removeGroup(current.id);
   }
 
-  const isOnRadar = selectedGroup?.id === current.id;
-
   return (
     <ScrollView
-      style={styles.screen}
+      style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
       <Stack.Screen options={{ title: current.name }} />
 
-      <Text style={styles.sectionTitle}>Invite code</Text>
-      <View style={styles.card}>
-        <Text style={styles.code} selectable>
+      <SectionTitle title="Invite code" />
+      <Card>
+        <AppText style={[styles.code, { color: colors.primary }]} selectable accessibilityLabel={`Invite code ${current.inviteCode.split("").join(" ")}`}>
           {current.inviteCode}
-        </Text>
+        </AppText>
+        <AppText variant="caption" style={styles.center}>
+          Friends enter this code in the app to join.
+        </AppText>
         <View style={styles.actions}>
-          <Button title="Share code" onPress={() => shareInvite(current)} />
-          {busy === "code" ? (
-            <ActivityIndicator />
-          ) : (
-            <Button title="New code" onPress={confirmNewCode} disabled={busy !== null} />
-          )}
+          <Button title="Share code" onPress={() => shareInvite(current)} style={styles.flex} />
+          <Button
+            title="New code"
+            variant="secondary"
+            onPress={confirmNewCode}
+            loading={busy === "code"}
+            disabled={busy !== null}
+            style={styles.flex}
+          />
         </View>
-      </View>
+      </Card>
 
-      <Text style={styles.sectionTitle}>Name</Text>
-      <View style={styles.card}>
+      <SectionTitle title="Name" />
+      <Card>
         <View style={styles.nameRow}>
-          <TextInput
-            style={styles.input}
+          <TextField
+            style={styles.flex}
             value={name}
             onChangeText={(text) => {
               setName(text);
@@ -162,52 +164,30 @@ export default function GroupDetail() {
             onSubmitEditing={handleRename}
             accessibilityLabel="Group name"
           />
-          {busy === "rename" ? (
-            <ActivityIndicator style={styles.saveButton} />
-          ) : (
-            <View style={styles.saveButton}>
-              <Button
-                title="Save"
-                onPress={handleRename}
-                disabled={busy !== null || name.trim() === current.name}
-              />
-            </View>
-          )}
+          <Button
+            title="Save"
+            variant="secondary"
+            onPress={handleRename}
+            loading={busy === "rename"}
+            disabled={busy !== null || name.trim() === current.name}
+          />
         </View>
-      </View>
+      </Card>
 
       {message !== null && (
-        <Text style={[styles.message, message.isError ? styles.error : styles.success]}>
+        <AppText variant="caption" tone={message.isError ? "danger" : "here"} style={styles.message}>
           {message.text}
-        </Text>
+        </AppText>
       )}
 
-      <View style={styles.card}>
-        {!isOnRadar && (
-          <Pressable
-            onPress={() => {
-              selectGroup(current.id);
-              router.navigate("/");
-            }}
-            style={styles.linkRow}
-            accessibilityRole="button"
-          >
-            <Text style={styles.link}>Show on the radar</Text>
-          </Pressable>
-        )}
-        {busy === "leave" ? (
-          <ActivityIndicator style={styles.linkRow} />
-        ) : (
-          <Pressable
-            onPress={confirmLeave}
-            disabled={busy !== null}
-            style={styles.linkRow}
-            accessibilityRole="button"
-          >
-            <Text style={styles.danger}>Leave group</Text>
-          </Pressable>
-        )}
-      </View>
+      <Button
+        title="Leave group"
+        variant="danger"
+        onPress={confirmLeave}
+        loading={busy === "leave"}
+        disabled={busy !== null}
+        style={styles.leave}
+      />
     </ScrollView>
   );
 }
@@ -217,36 +197,13 @@ function errorText(e: unknown): string {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f2f2f4" },
-  content: { paddingVertical: 16 },
+  content: { paddingHorizontal: 20, paddingBottom: 40 },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  hint: { fontSize: 15, color: "#666666" },
-  sectionTitle: {
-    marginHorizontal: 16,
-    marginBottom: 6,
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#666666",
-    textTransform: "uppercase",
-  },
-  card: { marginBottom: 24, padding: 16, backgroundColor: "#ffffff" },
-  code: { fontSize: 32, fontWeight: "bold", letterSpacing: 6, textAlign: "center" },
-  actions: { marginTop: 12, flexDirection: "row", justifyContent: "space-around" },
-  nameRow: { flexDirection: "row", alignItems: "center" },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: "#cccccc",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 16,
-  },
-  saveButton: { marginLeft: 8, minWidth: 64, alignItems: "center" },
-  message: { marginHorizontal: 16, marginTop: -12, marginBottom: 20 },
-  error: { color: "#b3261e" },
-  success: { color: "#1e7b34" },
-  linkRow: { paddingVertical: 10 },
-  link: { fontSize: 17, color: "#1a73e8" },
-  danger: { fontSize: 17, color: "#b3261e" },
+  code: { fontSize: 36, lineHeight: 44, fontWeight: "800", letterSpacing: 8, textAlign: "center" },
+  center: { textAlign: "center", marginTop: 4 },
+  actions: { marginTop: 16, flexDirection: "row", gap: 10 },
+  flex: { flex: 1 },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  message: { marginTop: 12 },
+  leave: { marginTop: 32 },
 });

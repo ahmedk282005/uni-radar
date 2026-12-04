@@ -1,5 +1,8 @@
 import { Stack } from "expo-router";
-import { ActivityIndicator, Button, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
 
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/account/SignOutButton";
@@ -8,20 +11,33 @@ import { useAppUpdates } from "@/features/updates/use-app-updates";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { OnboardingProvider, useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { IS_WEB } from "@/lib/platform";
+import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 
 export default function RootLayout() {
   return (
-    <OnboardingProvider>
-      <SessionProvider>
-        {/* Inside SessionProvider because it needs to know who is signed in. */}
-        <MyGroupsProvider>
-          {/* On a laptop the web version stays a phone-sized column instead of stretching. */}
-          <View style={IS_WEB ? styles.webColumn : styles.fill}>
-            <RootNavigator />
-          </View>
-        </MyGroupsProvider>
-      </SessionProvider>
-    </OnboardingProvider>
+    <ThemeProvider>
+      <OnboardingProvider>
+        <SessionProvider>
+          {/* Inside SessionProvider because it needs to know who is signed in. */}
+          <MyGroupsProvider>
+            <ThemedRoot />
+          </MyGroupsProvider>
+        </SessionProvider>
+      </OnboardingProvider>
+    </ThemeProvider>
+  );
+}
+
+// The page behind everything has the theme's colour; on a laptop the web version stays a
+// phone-sized column instead of stretching.
+function ThemedRoot() {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.fill, { backgroundColor: colors.background }]}>
+      <View style={IS_WEB ? styles.webColumn : styles.fill}>
+        <RootNavigator />
+      </View>
+    </View>
   );
 }
 
@@ -30,6 +46,7 @@ function RootNavigator() {
   const { session, isLoading: isSessionLoading } = useSession();
   const { introSeen } = useOnboarding();
   const { groups, isLoading: isGroupLoading, error: groupError, reload } = useMyGroups();
+  const { colors } = useTheme();
 
   const isSignedIn = session !== null;
   const hasGroup = groups.length > 0;
@@ -41,16 +58,18 @@ function RootNavigator() {
   // screens to allow — so show a spinner instead of guessing.
   if (isSessionLoading || (isSignedIn && isGroupLoading)) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" />
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   if (isSignedIn && groupError !== null) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>{groupError}</Text>
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <AppText tone="muted" style={styles.errorText}>
+          {groupError}
+        </AppText>
         <Button title="Try again" onPress={reload} />
         <View style={styles.signOut}>
           <SignOutButton />
@@ -62,7 +81,14 @@ function RootNavigator() {
   // Stack.Protected hides screens whose guard is false; when the state changes,
   // Expo Router moves the user to a screen that is allowed. Exactly one guard is true.
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerShadowVisible: false,
+        headerTintColor: colors.primary,
+        headerTitleStyle: { color: colors.text },
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
       <Stack.Protected guard={isSignedIn && hasGroup}>
         {/* The tabs bring their own headers. When a guard turns false, Expo Router falls back to
             the allowed screen with the shortest name, but a group like "(tabs)" always comes
@@ -98,12 +124,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
-    backgroundColor: "#ffffff",
   },
   errorText: {
     marginBottom: 12,
     textAlign: "center",
-    color: "#666666",
   },
   signOut: {
     marginTop: 24,

@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { ActivityIndicator, Button, Text, TextInput, View } from "react-native";
+
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { TextField } from "@/components/ui/TextField";
 
 import { formStyles as styles } from "./form-styles";
 import { joinGroup } from "./groups-api";
@@ -31,9 +35,11 @@ export function JoinGroupForm({ onJoined }: { onJoined: (group: Group) => void }
   }
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle}>Join with a code</Text>
-      <TextInput
+    <Card>
+      <AppText variant="heading" style={styles.title}>
+        Join with a code
+      </AppText>
+      <TextField
         style={styles.input}
         placeholder="Invite code, e.g. K7QX3M"
         value={inviteCode}
@@ -44,9 +50,12 @@ export function JoinGroupForm({ onJoined }: { onJoined: (group: Group) => void }
         maxLength={INVITE_CODE_LENGTH + 4}
         onSubmitEditing={handleJoin}
       />
-      {error !== null && <Text style={styles.error}>{error}</Text>}
-      <Button title="Join group" onPress={handleJoin} disabled={isJoining} />
-      {isJoining && <ActivityIndicator style={styles.spinner} />}
-    </View>
+      {error !== null && (
+        <AppText variant="caption" tone="danger" style={styles.error}>
+          {error}
+        </AppText>
+      )}
+      <Button title="Join group" onPress={handleJoin} loading={isJoining} />
+    </Card>
   );
 }

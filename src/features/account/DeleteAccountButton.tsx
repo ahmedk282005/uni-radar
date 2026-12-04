@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
 import { confirmAction } from "@/lib/dialogs";
 
 import { deleteMyAccount } from "./account-api";
@@ -41,20 +43,18 @@ export function DeleteAccountButton() {
 
   return (
     <View style={styles.row}>
-      {isDeleting ? (
-        <ActivityIndicator />
-      ) : (
-        <Pressable onPress={confirm} hitSlop={8} accessibilityRole="button">
-          <Text style={styles.label}>Delete account</Text>
-        </Pressable>
+      <Button title="Delete account" variant="danger" onPress={confirm} loading={isDeleting} style={styles.button} />
+      {error !== null && (
+        <AppText variant="caption" tone="danger" style={styles.error}>
+          {error}
+        </AppText>
       )}
-      {error !== null && <Text style={styles.error}>{error}</Text>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { paddingHorizontal: 16, paddingVertical: 14 },
-  label: { fontSize: 17, color: "#b3261e" },
-  error: { marginTop: 8, color: "#b3261e" },
+  row: { paddingHorizontal: 4, paddingBottom: 4, alignItems: "flex-start" },
+  button: { paddingHorizontal: 12 },
+  error: { marginHorizontal: 12, marginBottom: 12 },
 });

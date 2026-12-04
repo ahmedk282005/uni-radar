@@ -1,7 +1,8 @@
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
+import { AppText } from "@/components/ui/AppText";
 import { IS_WEB } from "@/lib/platform";
 
 // Which version is running, so a bug report can say exactly what someone had.
@@ -9,10 +10,10 @@ export function VersionRow() {
   const appVersion = Constants.expoConfig?.version ?? "?";
   return (
     <View style={styles.row}>
-      <Text style={styles.label}>Version</Text>
-      <Text style={styles.value}>
+      <AppText variant="bodyStrong">Version</AppText>
+      <AppText variant="caption" style={styles.value}>
         {appVersion} · {describeUpdate()}
-      </Text>
+      </AppText>
     </View>
   );
 }
@@ -39,7 +40,6 @@ function describeUpdate(): string {
 }
 
 const styles = StyleSheet.create({
-  row: { paddingHorizontal: 16, paddingVertical: 14 },
-  label: { fontSize: 16 },
-  value: { marginTop: 2, fontSize: 14, color: "#666666", fontVariant: ["tabular-nums"] },
+  row: { padding: 16, gap: 2 },
+  value: { fontVariant: ["tabular-nums"] },
 });

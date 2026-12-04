@@ -1,16 +1,11 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  AppState,
-  Button,
-  Linking,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, AppState, Linking, Pressable, StyleSheet, View } from "react-native";
+
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
+import { Toggle } from "@/components/ui/Toggle";
+import { useTheme } from "@/theme/ThemeProvider";
 
 import {
   checkDetection,
@@ -32,9 +27,10 @@ const HINTS: Record<DetectionState, string> = {
 const CHECK_ERROR = "Couldn't check automatic detection.";
 const CHANGE_ERROR = "Couldn't change automatic detection. Please try again.";
 
-// The "Automatic detection" row at the top of the list.
+// The "Automatic detection" row in Settings.
 export function AutoDetectBar() {
   const router = useRouter();
+  const { colors } = useTheme();
   // null until the first check has finished.
   const [state, setState] = useState<DetectionState | null>(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -92,18 +88,21 @@ export function AutoDetectBar() {
     <View style={styles.bar}>
       <View style={styles.row}>
         <View style={styles.text}>
-          <Text style={styles.label}>Automatic detection</Text>
-          {state !== null && <Text style={styles.hint}>{HINTS[state]}</Text>}
+          <AppText variant="bodyStrong">Automatic detection</AppText>
+          {state !== null && <AppText variant="caption">{HINTS[state]}</AppText>}
           {lastEntry !== null && (
-            <Pressable onPress={() => router.push("/detection-log")} hitSlop={6}>
-              <Text style={styles.hint}>
-                Last: {formatEntry(lastEntry, new Date())} <Text style={styles.link}>· Log</Text>
-              </Text>
+            <Pressable onPress={() => router.push("/detection-log")} hitSlop={6} accessibilityRole="link">
+              <AppText variant="caption">
+                Last: {formatEntry(lastEntry, new Date())}{" "}
+                <AppText variant="caption" tone="primary">
+                  · Log
+                </AppText>
+              </AppText>
             </Pressable>
           )}
         </View>
-        {(state === null || isBusy) && <ActivityIndicator style={styles.spinner} />}
-        <Switch
+        {(state === null || isBusy) && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
+        <Toggle
           value={state !== null && state !== "off"}
           onValueChange={handleChange}
           disabled={state === null || isBusy}
@@ -111,49 +110,22 @@ export function AutoDetectBar() {
         />
       </View>
       {state === "needs-permission" && (
-        <View style={styles.settingsButton}>
-          <Button title="Open settings" onPress={() => Linking.openSettings()} />
-        </View>
+        <Button title="Open phone settings" variant="secondary" onPress={() => Linking.openSettings()} style={styles.settingsButton} />
       )}
-      {error !== null && <Text style={styles.error}>{error}</Text>}
+      {error !== null && (
+        <AppText variant="caption" tone="danger" style={styles.error}>
+          {error}
+        </AppText>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#dddddd",
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  text: {
-    flex: 1,
-  },
-  label: {
-    fontSize: 17,
-    fontWeight: "600",
-  },
-  hint: {
-    marginTop: 2,
-    fontSize: 13,
-    color: "#666666",
-  },
-  link: {
-    color: "#1a73e8",
-  },
-  spinner: {
-    marginRight: 8,
-  },
-  settingsButton: {
-    marginTop: 8,
-  },
-  error: {
-    marginTop: 8,
-    color: "#b3261e",
-  },
+  bar: { padding: 16 },
+  row: { flexDirection: "row", alignItems: "center" },
+  text: { flex: 1, gap: 2, paddingRight: 8 },
+  spinner: { marginRight: 8 },
+  settingsButton: { marginTop: 12 },
+  error: { marginTop: 8 },
 });

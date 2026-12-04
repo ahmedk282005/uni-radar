@@ -1,182 +1,275 @@
+import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Button, FlatList, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { MemberRow } from "@/components/MemberRow";
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
+import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { useSession } from "@/features/auth/SessionProvider";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
-import { GroupBar } from "@/features/groups/GroupBar";
+import { GroupFilter } from "@/features/groups/GroupFilter";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
+import { shareInvite } from "@/features/groups/share-invite";
+import { fetchPlans } from "@/features/plans/plans-api";
+import { PlansSection } from "@/features/plans/PlansSection";
+import type { Plan } from "@/features/plans/types";
+import { AwayList } from "@/features/presence/AwayList";
+import { fetchRadarMembers } from "@/features/presence/fetch-members";
+import { FriendRow } from "@/features/presence/FriendRow";
+import { rememberGhostMode } from "@/features/presence/ghost-mode";
+import { MyStatusLine } from "@/features/presence/MyStatusLine";
+import {
+  buildRadarView,
+  radarHeadline,
+  validFilter,
+  type RadarFilter,
+  type RadarMember,
+} from "@/features/presence/radar";
+import { RadarHeader } from "@/features/presence/RadarHeader";
+import { StatusSheet } from "@/features/presence/StatusSheet";
+import { useLivePresence } from "@/features/presence/use-live-presence";
 import { IphoneSetupCard } from "@/features/status-link/IphoneSetupCard";
 import { IS_WEB } from "@/lib/platform";
-import { fetchMembers } from "@/features/presence/fetch-members";
-import { rememberGhostMode } from "@/features/presence/ghost-mode";
-import { MyStatusBar } from "@/features/presence/MyStatusBar";
-import { sortMembers } from "@/features/presence/status-display";
-import { useLivePresence } from "@/features/presence/use-live-presence";
-import type { Member } from "@/features/presence/types";
+import { useTheme } from "@/theme/ThemeProvider";
 
-const LOAD_ERROR = "Couldn't load your group. Check your connection and try again.";
+const LOAD_ERROR = "Couldn't load your friends. Check your connection and try again.";
+const PLANS_ERROR = "Couldn't load plans. Pull down to try again.";
 
-export default function Index() {
-  // Hooks must run in the same order on every render, so they all sit at the top,
-  // before any early `return`.
-  const { selectedGroup: group } = useMyGroups();
+// The radar: everyone from all your groups who is at uni, the answer first. Chips narrow it to
+// one group; the app always opens on "All", so a filter can never hide friends unnoticed.
+export default function Radar() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const { groups } = useMyGroups();
   const { session } = useSession();
   const userId = session?.user.id ?? null;
-  const [members, setMembers] = useState<Member[]>([]);
+
+  const [members, setMembers] = useState<RadarMember[]>([]);
+  const [plans, setPlans] = useState<Plan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // The group currently on screen. An answer for another group (after switching while it was
-  // loading) is thrown away.
-  const shownGroupId = useRef<number | null>(null);
+  const [plansError, setPlansError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<RadarFilter>("all");
+  const [isStatusOpen, setIsStatusOpen] = useState(false);
+  // "In 20 min", "just arrived" and the 12 h rule depend on the time: refreshed every minute.
+  const [now, setNow] = useState(() => new Date());
+  // Only the newest request may update the screen (an older, slower one is thrown away).
+  const latestRequest = useRef(0);
 
-  async function loadMembers() {
-    // The root layout only shows this screen to group members, so this is just for TypeScript.
-    if (group === null) {
+  const groupIds = groups.map((group) => group.id);
+  const groupKey = groupIds.join(",");
+
+  async function load() {
+    const request = ++latestRequest.current;
+    const [membersResult, plansResult] = await Promise.allSettled([
+      fetchRadarMembers(groupIds),
+      fetchPlans(groupIds),
+    ]);
+    if (request !== latestRequest.current) {
       return;
     }
-    const requestedId = group.id;
-    try {
-      const result = await fetchMembers(requestedId);
-      if (shownGroupId.current !== requestedId) {
-        return;
-      }
-      setMembers(result);
+    setNow(new Date());
+    if (membersResult.status === "fulfilled") {
+      setMembers(membersResult.value);
+      setError(null);
       // Ghost mode may have been changed on another phone: the background tasks go by this flag.
-      const me = result.find((member) => member.id === userId);
+      const me = membersResult.value.find((member) => member.id === userId);
       if (me !== undefined) {
         rememberGhostMode(me.status === "hidden");
       }
-      setError(null);
-    } catch {
-      if (shownGroupId.current !== requestedId) {
-        return;
-      }
-      // Members are left untouched so a failed refresh doesn't wipe a list we already have.
+    } else {
+      // The list we have stays, so a failed refresh doesn't wipe it.
       setError(LOAD_ERROR);
+    }
+    if (plansResult.status === "fulfilled") {
+      setPlans(plansResult.value);
+      setPlansError(null);
+    } else {
+      setPlansError(PLANS_ERROR);
     }
   }
 
-  async function handleInitialLoad() {
+  // Again whenever you join or leave a group.
+  useEffect(() => {
     setIsLoading(true);
-    await loadMembers();
-    setIsLoading(false);
-  }
+    load().finally(() => setIsLoading(false));
+  }, [groupKey]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Live updates: the subscription keeps the first function it gets, so it calls the latest
+  // `load` through a ref (which knows the current groups).
+  const loadRef = useRef(load);
+  useEffect(() => {
+    loadRef.current = load;
+  });
+  useLivePresence(() => {
+    loadRef.current();
+  });
 
   async function handleRefresh() {
     setIsRefreshing(true);
-    await loadMembers();
+    await load();
     setIsRefreshing(false);
   }
 
-  const groupId = group?.id ?? null;
-
-  // Loads when the screen first appears and again when another group is picked.
-  useEffect(() => {
-    shownGroupId.current = groupId;
-    setMembers([]);
-    handleInitialLoad();
-  }, [groupId]);
-
-  // Friends' status changes appear without pulling to refresh. Through a ref, because the
-  // live subscription keeps the first function it gets, and that one would load the first group.
-  const loadMembersRef = useRef(loadMembers);
-  useEffect(() => {
-    loadMembersRef.current = loadMembers;
-  });
-  useLivePresence(() => {
-    loadMembersRef.current();
-  });
-
-  if (isLoading) {
+  if (isLoading && members.length === 0) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" />
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
-  // Full-screen error only when there's nothing to show; otherwise a banner above the list.
   if (error !== null && members.length === 0) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>{error}</Text>
-        <Button title="Try again" onPress={handleInitialLoad} />
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
+        <AppText variant="body" tone="muted" style={styles.centerText}>
+          {error}
+        </AppText>
+        <Button title="Try again" onPress={handleRefresh} loading={isRefreshing} />
       </View>
     );
   }
 
-  // Recomputed on every render, so a refresh also re-applies the 12 h "Unknown" rule.
-  const now = new Date();
-  const sortedMembers = sortMembers(members, now);
-  // The user's own row: its status drives the "I'm at uni" switch.
-  const me = members.find((member) => member.id === userId);
+  const shownFilter = validFilter(filter, groups);
+  const view = buildRadarView(members, groups, shownFilter, userId, now);
+  const filteredGroup = groups.find((group) => group.id === shownFilter);
+  const names = new Map(members.map((member) => [member.id, member.displayName]));
+  const groupNamesOf = (member: RadarMember) =>
+    shownFilter === "all" && groups.length > 1
+      ? groups.filter((g) => member.groupIds.includes(g.id)).map((g) => g.name).join(", ")
+      : null;
+
+  const headline = filteredGroup === undefined ? radarHeadline(view.here.length) : `${view.here.length} at uni`;
+  const subline =
+    filteredGroup !== undefined
+      ? `in ${filteredGroup.name}`
+      : groups.length > 1
+        ? "from all your groups · live"
+        : `${groups[0]?.name ?? ""} · live`;
+  const hasNoFriends = members.length <= 1;
 
   return (
-    <FlatList
-      style={styles.list}
-      data={sortedMembers}
-      keyExtractor={(member) => member.id}
-      renderItem={({ item }) => <MemberRow member={item} now={now} />}
-      ItemSeparatorComponent={Separator}
-      ListEmptyComponent={EmptyList}
-      ListHeaderComponent={
-        <>
-          <GroupBar />
-          {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
-          {userId !== null && me !== undefined && (
-            <MyStatusBar userId={userId} status={me.status} onChanged={loadMembers} />
-          )}
-          {error !== null && <Text style={styles.banner}>{error}</Text>}
-        </>
-      }
-      refreshing={isRefreshing}
-      onRefresh={handleRefresh}
-    />
+    <>
+      <ScrollView
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
+      >
+        <AppText variant="label" tone="primary">
+          Uni Radar
+        </AppText>
+
+        <RadarHeader headline={headline} subline={subline} isLive={view.here.length > 0} />
+
+        <GroupFilter
+          groups={groups}
+          filter={shownFilter}
+          onChange={setFilter}
+          allCount={view.hereCount.all}
+          countByGroup={view.hereCount.byGroup}
+        />
+
+        {view.me !== undefined && <MyStatusLine me={view.me} now={now} onPress={() => setIsStatusOpen(true)} />}
+
+        {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
+
+        {error !== null && (
+          <AppText variant="caption" tone="danger">
+            {error}
+          </AppText>
+        )}
+
+        {hasNoFriends ? (
+          <Card>
+            <AppText variant="heading">It's quiet in here</AppText>
+            <AppText variant="caption" style={styles.cardText}>
+              Nobody else is in your group yet. Send your friends the invite code and you'll see them here.
+            </AppText>
+            <Button
+              title="Invite friends"
+              style={styles.cardButton}
+              onPress={() => (groups.length === 1 ? shareInvite(groups[0]) : router.navigate("/groups"))}
+            />
+          </Card>
+        ) : (
+          <View>
+            <SectionTitle title="At uni now" />
+            {view.here.length === 0 ? (
+              <Card>
+                <AppText variant="body" tone="muted">
+                  Nobody here yet. When a friend arrives, they show up here within minutes.
+                </AppText>
+              </Card>
+            ) : (
+              <Card padded={false}>
+                {view.here.map((member, index) => (
+                  <View key={member.id}>
+                    {index > 0 && <Divider inset={74} />}
+                    <FriendRow member={member} now={now} groupNames={groupNamesOf(member)} />
+                  </View>
+                ))}
+              </Card>
+            )}
+          </View>
+        )}
+
+        {!hasNoFriends && (
+          <View>
+            <SectionTitle title="Plans" />
+            <PlansSection
+              plans={plans}
+              groups={groups}
+              filter={shownFilter}
+              now={now}
+              myId={userId}
+              names={names}
+              error={plansError}
+              onChanged={load}
+            />
+          </View>
+        )}
+
+        {view.away.length > 0 && (
+          <View>
+            <SectionTitle title="Not at uni" />
+            <AwayList members={view.away} now={now} />
+          </View>
+        )}
+      </ScrollView>
+
+      {isStatusOpen && userId !== null && view.me !== undefined && (
+        <StatusSheet
+          isOpen
+          onClose={() => setIsStatusOpen(false)}
+          userId={userId}
+          me={view.me}
+          now={now}
+          onChanged={load}
+        />
+      )}
+    </>
   );
 }
 
-function Separator() {
-  return <View style={styles.separator} />;
-}
-
-function EmptyList() {
-  return <Text style={styles.empty}>No one in your group yet.</Text>;
-}
-
 const styles = StyleSheet.create({
-  list: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-  },
-  centered: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-    backgroundColor: "#ffffff",
-  },
-  errorText: {
-    marginBottom: 12,
-    textAlign: "center",
-    color: "#666666",
-  },
-  banner: {
-    padding: 12,
-    textAlign: "center",
-    color: "#8a1c1c",
-    backgroundColor: "#fdecea",
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: "#dddddd",
-    // Starts under the name, not under the dot (row padding 16 + dot 12 + gap 12).
-    marginLeft: 40,
-  },
-  empty: {
-    padding: 24,
-    textAlign: "center",
-    color: "#666666",
-  },
+  content: { paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
+  centered: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
+  centerText: { textAlign: "center" },
+  cardText: { marginTop: 4 },
+  cardButton: { marginTop: 14 },
 });

@@ -1,0 +1,80 @@
+// The app's colours, light and dark. Inspired by TUHH's web palette (turquoise #00C1D4, dark
+// teal #005E73, mint #5AFFC5) without copying its logo or layout: Uni Radar is not an official
+// TUHH app and must not look like one.
+//
+// Every colour used in the app comes from here, so dark mode can never miss a spot. Text colours
+// are picked for at least 4.5:1 contrast on `background` and `surface`.
+export type ThemeColors = {
+  // Screen background, and cards/rows on top of it.
+  background: string;
+  surface: string;
+  // Inputs, chips, the "not at uni" avatars.
+  surfaceMuted: string;
+  border: string;
+  text: string;
+  textMuted: string;
+  // Buttons, links, the selected tab and chip.
+  primary: string;
+  onPrimary: string;
+  // Decoration only (rings, highlights): too light for text on white.
+  accent: string;
+  accentSoft: string;
+  // "At uni": the one colour that means someone is here.
+  here: string;
+  hereSoft: string;
+  unknown: string;
+  hidden: string;
+  danger: string;
+  // Dims the screen behind a sheet.
+  overlay: string;
+};
+
+export const lightColors: ThemeColors = {
+  background: "#F3F6F7",
+  surface: "#FFFFFF",
+  surfaceMuted: "#E6EDEF",
+  border: "#D9E2E5",
+  text: "#10242A",
+  textMuted: "#4F656C",
+  primary: "#005E73",
+  onPrimary: "#FFFFFF",
+  accent: "#00C1D4",
+  accentSoft: "#DDF4F7",
+  here: "#087A54",
+  hereSoft: "#DCF5EA",
+  unknown: "#9A5800",
+  hidden: "#6650C0",
+  danger: "#B3261E",
+  overlay: "rgba(8, 20, 24, 0.5)",
+};
+
+export const darkColors: ThemeColors = {
+  background: "#0A1417",
+  surface: "#122025",
+  surfaceMuted: "#1B2D33",
+  border: "#25393F",
+  text: "#E6F0F2",
+  textMuted: "#9BB0B6",
+  primary: "#00C1D4",
+  onPrimary: "#00262E",
+  accent: "#00C1D4",
+  accentSoft: "#0D343B",
+  here: "#5AFFC5",
+  hereSoft: "#103A2E",
+  unknown: "#F2B84B",
+  hidden: "#B6A8F7",
+  danger: "#FF8A80",
+  overlay: "rgba(0, 0, 0, 0.6)",
+};
+
+// Avatar backgrounds: mid tones that carry white initials in both modes (contrast ≥ 4.5:1).
+export const AVATAR_COLORS = [
+  "#C2410C",
+  "#0B7285",
+  "#862E9C",
+  "#2B8A3E",
+  "#1864AB",
+  "#A61E4D",
+  "#5F3DC4",
+  "#8A5A00",
+] as const;

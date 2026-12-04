@@ -40,9 +40,18 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Works with the app closed / in the background
 - **Done when:** walking onto campus with the app closed updates my status on a friend's phone within ~2 minutes, on both an iPhone and an Android phone
 
-### F3 — Who's at uni (main screen)
-- List of group members: "At uni since 09:12 · near building H" / "Not at uni"
-- People at uni sorted to the top
+### F3 — Who's at uni (main screen: the radar)
+- Everyone from all your groups at once, the answer first: "3 friends at uni". A person in two
+  groups is counted once. Chips ("All 3 · Lerngruppe 2 · Mathe II 2") narrow it to one group;
+  the app always opens on "All", and there are no chips with only one group.
+- "At uni now": latest arrival first, "since 09:12 · group", their note; "Not at uni" as small
+  greyed name pills
+- Your own status in one line; tapping it opens a sheet with At uni / Not at uni / Ghost mode
+  and your note
+- **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and
+  hidden after midnight
+- **Plans** ("Mensa in 20 min"): posted to one group (picked when posting from "All"), answered
+  with "I'm in" / "Not today", gone an hour after their time
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
 
@@ -95,7 +104,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at` | One per user |
 | `groups` | `id`, `name`, `invite_code` (unique), `created_by`, `created_at` | |
 | `group_members` | `group_id`, `user_id`, `joined_at` | Primary key (group_id, user_id) |
-| `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at` | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger |
+| `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at` | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note outside "at uni" |
+| `plans` | `id`, `group_id`, `created_by`, `title` (≤ 40), `starts_at`, `created_at` | Visible to the group until an hour after `starts_at`, then deleted (`pg_cron`, every 15 min) |
+| `plan_answers` | `plan_id`, `user_id`, `answer` (`in` \| `out`), `answered_at` | Written only through `answer_plan()` |
 
 **Row-level security (required on every table):**
 - A user can read `presence` rows only of users who share a group with them
@@ -138,7 +149,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | 4 | **Manual** at-uni toggle that updates friends live | Realtime — proves the backend before location work |
 | 5 | Automatic geofencing (the manual switch stays as a fallback) | Permissions, background tasks, development builds |
 | 6 | Building estimate + ghost mode | Geometry, privacy features |
-| 6b | UI redesign + in-app tutorial on how to use the app (section 15) | Design system, onboarding |
+| 6b | Redesign: all-groups radar, notes, plans, dark mode (section 15) | Design system |
+| 6c | In-app tutorial on how to use the app (coach marks) | Onboarding |
 | 7 | Beta with friends (TestFlight + Android) | Distribution, real-world bugs |
 | 8 | Push notifications: waves/"Coffee?" pings, opt-in "tell me when X arrives", quick plans (section 15, ideas 8–10) | Notifications, server-side triggers |
 
@@ -162,6 +174,13 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Timetable-based hints ("usually at uni on Tuesdays")
 
 ## 15. UI direction and ideas (2026-12-04)
+
+> **Built in 6b (2026-12-04):** direction "Clear" from the mock-ups — radar headline with a
+> calm pulse, all-groups view with filter chips, initials avatars, status line + sheet, notes,
+> plans, light/dark mode. Colours: TUHH-inspired turquoise (#00C1D4) as accent only, dark teal
+> (#005E73) for text and buttons in light mode, mint (#5AFFC5) for "here" in dark mode; system
+> fonts and no logo, so it never looks official. Still open from this list: "Me" tab, groups as
+> cards with avatar stacks, haptics, the coach-mark tutorial (6c), a real app icon.
 
 All agreed to be built, each at the right time. The guiding question: **"Who's here right now,
 and should I go find them?"** answered within a second of opening the app.

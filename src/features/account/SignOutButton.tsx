@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import { StyleSheet, View } from "react-native";
 
+import { Button } from "@/components/ui/Button";
 import { showMessage } from "@/lib/dialogs";
 
 import { signOutHere } from "./sign-out-here";
@@ -14,15 +15,13 @@ export function SignOutButton() {
   }
 
   return (
-    <Pressable onPress={handlePress} hitSlop={8} accessibilityRole="button">
-      <Text style={styles.label}>Sign out</Text>
-    </Pressable>
+    <View style={styles.row}>
+      <Button title="Sign out" variant="plain" onPress={handlePress} style={styles.button} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  label: {
-    color: "#1a73e8",
-    fontSize: 16,
-  },
+  row: { paddingHorizontal: 4, alignItems: "flex-start" },
+  button: { paddingHorizontal: 12 },
 });

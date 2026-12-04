@@ -1,18 +1,23 @@
 import { useRouter } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
+import { Icon } from "@/components/Icon";
+import { AppText } from "@/components/ui/AppText";
+import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { CreateGroupForm } from "@/features/groups/CreateGroupForm";
 import { JoinGroupForm } from "@/features/groups/JoinGroupForm";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import type { Group } from "@/features/groups/types";
+import { useTheme } from "@/theme/ThemeProvider";
 
 export default function Groups() {
   const router = useRouter();
-  const { groups, selectedGroup, addGroup } = useMyGroups();
+  const { colors } = useTheme();
+  const { groups, addGroup } = useMyGroups();
 
   function handleJoined(group: Group) {
     addGroup(group);
-    // Straight to the radar of the group just joined.
+    // Straight to the radar, where the new friends now show up.
     router.navigate("/");
   }
 
@@ -24,33 +29,32 @@ export default function Groups() {
 
   return (
     <ScrollView
-      style={styles.screen}
+      style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.sectionTitle}>Your groups</Text>
-      <View style={styles.list}>
+      <SectionTitle title="Your groups" />
+      <Card padded={false}>
         {groups.map((group, index) => (
-          <Pressable
-            key={group.id}
-            onPress={() => router.push(`/group/${group.id}`)}
-            style={({ pressed }) => [
-              styles.row,
-              index > 0 && styles.rowBorder,
-              pressed && styles.rowPressed,
-            ]}
-            accessibilityRole="button"
-          >
-            <View style={styles.rowText}>
-              <Text style={styles.groupName}>{group.name}</Text>
-              {group.id === selectedGroup?.id && <Text style={styles.onRadar}>On the radar</Text>}
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
+          <View key={group.id}>
+            {index > 0 && <Divider />}
+            <Pressable
+              onPress={() => router.push(`/group/${group.id}`)}
+              style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceMuted }]}
+              accessibilityRole="button"
+              accessibilityHint="Invite code, rename, leave"
+            >
+              <View style={styles.rowText}>
+                <AppText variant="bodyStrong">{group.name}</AppText>
+                <AppText variant="caption">Invite code {group.inviteCode}</AppText>
+              </View>
+              <Icon name={{ ios: "chevron.right", android: "chevron_right" }} size={18} color={colors.textMuted} />
+            </Pressable>
+          </View>
         ))}
-      </View>
+      </Card>
 
-      <Text style={styles.sectionTitle}>Add a group</Text>
+      <SectionTitle title="Add a group" />
       <View style={styles.forms}>
         <JoinGroupForm onJoined={handleJoined} />
         <CreateGroupForm onCreated={handleCreated} />
@@ -60,28 +64,8 @@ export default function Groups() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f2f2f4" },
-  content: { paddingVertical: 16 },
-  sectionTitle: {
-    marginHorizontal: 16,
-    marginBottom: 6,
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#666666",
-    textTransform: "uppercase",
-  },
-  list: { marginBottom: 24, backgroundColor: "#ffffff" },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#dddddd" },
-  rowPressed: { backgroundColor: "#f0f0f0" },
-  rowText: { flex: 1 },
-  groupName: { fontSize: 17 },
-  onRadar: { marginTop: 2, fontSize: 13, color: "#1a73e8" },
-  chevron: { fontSize: 22, color: "#999999" },
-  forms: { paddingHorizontal: 16 },
+  content: { paddingHorizontal: 20, paddingBottom: 40 },
+  row: { minHeight: 64, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12 },
+  rowText: { flex: 1, gap: 2 },
+  forms: { gap: 12 },
 });

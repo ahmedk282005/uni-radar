@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
 import { memberFromRow, type MemberQueryRow } from "./member-from-row";
+import { mergeMemberships, type MembershipRow, type RadarMember } from "./radar";
 import type { Member } from "./types";
 
 // Everyone in the group with their name and current status, in one request.
@@ -26,4 +27,23 @@ export async function fetchMembers(groupId: number): Promise<Member[]> {
     }
   }
   return members;
+}
+
+// Everyone from all the given groups, in one request, each person once (see radar.ts).
+export async function fetchRadarMembers(groupIds: number[]): Promise<RadarMember[]> {
+  if (groupIds.length === 0) {
+    return [];
+  }
+  const { data, error } = await supabase
+    .from("group_members")
+    .select(
+      "group_id, user_id, profiles(display_name, presence(status, building, status_since, updated_at, note, note_set_at))",
+    )
+    .in("group_id", groupIds)
+    .overrideTypes<MembershipRow[], { merge: false }>();
+
+  if (error || data === null) {
+    throw new Error("Couldn't load your friends. Check your connection and try again.");
+  }
+  return mergeMemberships(data);
 }

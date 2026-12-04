@@ -21,7 +21,7 @@ For the reasons behind each choice, see the decisions log in `CLAUDE.md`.
  │  servers in Frankfurt, AWS eu-central-1)    │
  │  - Auth: accounts, passwords, login tokens  │
  │  - Postgres database: profiles, presence,   │
- │    groups, group_members                    │
+ │    groups, group_members, plans             │
  │  - Row-level security: who may read/write   │
  │  - Data API: the app's requests become SQL  │
  │  - Realtime: pushes status changes live     │
@@ -74,9 +74,16 @@ code (and the 10-wrong-codes-per-hour limit) and adds a `group_members` row.
 runs the automation, which opens the person's secret status link. The `status-link` Edge
 Function checks the link and sets their status. Same result, no app needed.
 
-**Someone opens the radar.** The app asks the Data API for the members of the selected group
-and their statuses. Row-level security only returns people who share a group with them.
-A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on campus).
+**Someone opens the radar.** The app asks the Data API for the members of all their groups
+with their statuses and notes, plus the current plans of those groups. Row-level security only
+returns people who share a group with them and plans of their own groups. The phone merges
+people who are in several groups, counts them per group for the chips, and hides notes from
+before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
+campus).
+
+**Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
+today, stores the plan and marks them as "in". Friends answer through `answer_plan()`. An hour
+after its time the plan disappears (row-level security), and a `pg_cron` job deletes it.
 
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.
@@ -85,7 +92,8 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, groups, current status (+ when it started) | positions, location history |
+| Supabase | email, hashed password, name, groups, current status (+ when it started), today's note, current plans and answers | positions, location history, old notes or plans |
+| Phone | appearance choice (light/dark/system) | |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |
 

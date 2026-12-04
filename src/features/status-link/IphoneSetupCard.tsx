@@ -2,7 +2,8 @@ import "@/lib/install-local-storage";
 
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { InfoCard } from "@/components/ui/InfoCard";
 
 import { fetchStatusLinkCreatedAt } from "./status-link-api";
 
@@ -29,35 +30,17 @@ export function IphoneSetupCard() {
     return null;
   }
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>Set your status automatically</Text>
-      <Text style={styles.text}>
-        On iPhone, the Shortcuts app can change your status when you arrive at campus and when you
-        leave. Takes about 3 minutes.
-      </Text>
-      <View style={styles.actions}>
-        <Pressable onPress={() => router.push("/iphone-setup")} hitSlop={8}>
-          <Text style={styles.action}>Set up</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            localStorage.setItem(DISMISSED_KEY, "yes");
-            setIsDismissed(true);
-          }}
-          hitSlop={8}
-        >
-          <Text style={styles.secondary}>Not now</Text>
-        </Pressable>
-      </View>
-    </View>
+    <InfoCard
+      title="Set your status automatically"
+      text="On iPhone, the Shortcuts app can change your status when you arrive at campus and when you leave. Takes about 3 minutes."
+      primary={{ label: "Set up", onPress: () => router.push("/iphone-setup") }}
+      secondary={{
+        label: "Not now",
+        onPress: () => {
+          localStorage.setItem(DISMISSED_KEY, "yes");
+          setIsDismissed(true);
+        },
+      }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  card: { margin: 12, padding: 14, borderRadius: 12, backgroundColor: "#e8f0fe" },
-  title: { fontSize: 16, fontWeight: "600" },
-  text: { marginTop: 4, fontSize: 14, lineHeight: 20, color: "#444444" },
-  actions: { flexDirection: "row", gap: 24, marginTop: 10 },
-  action: { fontSize: 16, fontWeight: "600", color: "#1a73e8" },
-  secondary: { fontSize: 16, color: "#666666" },
-});

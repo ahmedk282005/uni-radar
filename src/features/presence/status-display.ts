@@ -1,4 +1,4 @@
-import { formatDayTime } from "@/lib/time";
+import { formatDayTime, isSameDay } from "@/lib/time";
 
 import type { Member, PresenceStatus } from "./types";
 
@@ -40,6 +40,18 @@ export function getStatusLabel(member: Member, now: Date): string {
     case "unknown":
       return "Unknown";
   }
+}
+
+// The note to show, if any: only while the person counts as at uni, and only from today (notes
+// are "gone at midnight"; the server only deletes them when the person leaves campus).
+export function visibleNote(member: Member, now: Date): string | null {
+  if (member.note === null || member.noteSetAt === null) {
+    return null;
+  }
+  if (getDisplayStatus(member, now) !== "at_uni" || !isSameDay(member.noteSetAt, now)) {
+    return null;
+  }
+  return member.note;
 }
 
 // People at uni first, then everyone else; alphabetical within each group.

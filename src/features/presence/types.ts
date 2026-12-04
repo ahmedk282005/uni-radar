@@ -18,4 +18,8 @@ export type Member = {
   // When the row was last refreshed (even without a status change); used for the
   // "Unknown after 12 h" rule.
   updatedAt: Date;
+  // A short line while at uni ("in the library till 3"), and when it was written. The server
+  // deletes it when the person leaves; the app hides one from before today (status-display.ts).
+  note: string | null;
+  noteSetAt: Date | null;
 };
