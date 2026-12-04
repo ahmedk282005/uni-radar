@@ -150,7 +150,7 @@ export default function GroupDetail() {
       <Card>
         <View style={styles.nameRow}>
           <TextField
-            style={styles.flex}
+            style={styles.nameField}
             value={name}
             onChangeText={(text) => {
               setName(text);
@@ -200,6 +200,9 @@ const styles = StyleSheet.create({
   actions: { marginTop: 16, flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  // minWidth 0: in the web version a text input keeps its built-in width and pushed "Save" out of
+  // the card; this lets it shrink to the space next to the button.
+  nameField: { flex: 1, minWidth: 0 },
   message: { marginTop: 12 },
   leave: { marginTop: 32 },
 });
