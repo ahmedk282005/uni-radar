@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { DeleteAccountButton } from "@/features/account/DeleteAccountButton";
 import { CreateGroupForm } from "@/features/groups/CreateGroupForm";
+import { InviteQrButton } from "@/features/groups/InviteQrButton";
 import { JoinGroupForm } from "@/features/groups/JoinGroupForm";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
@@ -34,6 +35,7 @@ export default function GroupSetup() {
         </AppText>
         <View style={styles.buttons}>
           <Button title="Share code" onPress={() => shareInvite(createdGroup)} />
+          <InviteQrButton group={createdGroup} variant="secondary" />
           {/* The root layout moves on to the radar once the group is in the list. */}
           <Button title="Continue" variant="secondary" onPress={() => addGroup(createdGroup)} />
         </View>
