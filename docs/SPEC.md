@@ -57,8 +57,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** a status change appears on another device without restarting the app
 
 ### F4 — Approximate building
-- When a geofence event fires (or the app is opened on campus), take **one** location reading and match it to the nearest TUHH building from a fixed list
-- Shown as "near building X"; if accuracy is poor, show only "At uni"
+- Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
+- Shown as "near the Mensa (I)" / "near building K"; if the reading is too imprecise or between two buildings, no building (only "At uni")
 - **Done when:** in a test walk across campus the estimated building is correct most of the time
 
 ### F5 — Privacy controls and onboarding
@@ -81,8 +81,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Optional: reset everyone to "Not at uni" at 3:00 at night
 
 ### Building estimate
-- Store a list of buildings with a centre coordinate each (in the app, not the database)
-- Nearest building wins if the reading's accuracy is better than ~50 m; otherwise no building shown
+- Store the buildings' outlines (OpenStreetMap, in the app, not the database): neighbours are only 4–15 m apart, so outlines beat centre points
+- A reading counts only with accuracy ≤ 30 m: inside an outline → that building; outside → the nearest one if ≤ 20 m away and ≥ 5 m nearer than the next; otherwise no building (thresholds to tune after the test walk, #27)
 - Coordinates are used **only on the device** to compute the building; only the building name is sent
 
 ### Later options (not MVP)

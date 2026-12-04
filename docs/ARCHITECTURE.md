@@ -76,6 +76,12 @@ code (and the 10-wrong-codes-per-hour limit) and adds a `group_members` row.
 runs the automation, which opens the person's secret status link. The `status-link` Edge
 Function checks the link and sets their status. Same result, no app needed.
 
+**Someone with "Show my building" on is on campus (Android).** After each detection check
+(arrival, app opened, background re-check) the phone takes one position reading, matches it to
+the TUHH building outlines stored in the app (OpenStreetMap), and sends only the letter ("K"),
+or nothing when the reading is too imprecise or between two buildings. The position itself is
+never stored or sent. Leaving campus, ghost mode or the manual switch removes the building.
+
 **Someone opens the radar.** The app asks the Data API for the members of all their groups
 with their statuses and notes, plus the current plans of those groups. Row-level security only
 returns people who share a group with them and plans of their own groups. The phone merges
@@ -94,8 +100,8 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, groups, current status (+ when it started), today's note, current plans and answers | positions, location history, old notes or plans |
-| Phone | appearance choice (light/dark/system) | |
+| Supabase | email, hashed password, name, groups, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, current plans and answers | positions, location history, old notes or plans |
+| Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent | |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |
 

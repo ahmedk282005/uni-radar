@@ -3,6 +3,7 @@ import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 
 import { CAMPUS_CIRCLES } from "@/constants/campus";
+import { updateBuilding } from "@/features/building/update-building";
 import { PHONE_OS } from "@/lib/platform";
 
 import {
@@ -99,6 +100,7 @@ export async function keepDetectionRunning(reason: "app opened" | "background"):
     if (shouldReRegister(campus, getLastReRegister(), new Date(), gap)) {
       await registerCircles(reason);
     }
+    await updateBuilding();
     if (reason === "app opened") {
       // Covers phones that had detection on before the re-check existed.
       await registerRecheck();

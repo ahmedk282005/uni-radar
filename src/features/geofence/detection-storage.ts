@@ -2,6 +2,8 @@
 // use storage before anything else needs it.
 import "@/lib/install-local-storage";
 
+import { LAST_BUILDING_KEY } from "@/features/building/building-storage";
+
 import { appendEntry, type LogEntry } from "./detection-log";
 import type { DetectionRecord } from "./sync-decision";
 
@@ -56,4 +58,5 @@ export function clearDetectionStorage(): void {
   localStorage.removeItem(RECORD_KEY);
   localStorage.removeItem(LOG_KEY);
   localStorage.removeItem(LAST_REREGISTER_KEY);
+  localStorage.removeItem(LAST_BUILDING_KEY);
 }
