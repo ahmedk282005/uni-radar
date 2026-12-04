@@ -11,6 +11,12 @@ export type ThemeColors = {
   // Inputs, chips, the "not at uni" avatars.
   surfaceMuted: string;
   border: string;
+  // The track of a switch that is off: a control, so at least 3:1 against what it sits on
+  // (`border` is too faint for that).
+  controlOff: string;
+  // The knob of a switch that is off: light in both modes, so it stands out from the track
+  // and from a dark card it overhangs.
+  controlOffThumb: string;
   text: string;
   textMuted: string;
   // Buttons, links, the selected tab and chip.
@@ -34,6 +40,8 @@ export const lightColors: ThemeColors = {
   surface: "#FFFFFF",
   surfaceMuted: "#E6EDEF",
   border: "#D9E2E5",
+  controlOff: "#6F848A",
+  controlOffThumb: "#FFFFFF",
   text: "#10242A",
   textMuted: "#4F656C",
   primary: "#005E73",
@@ -53,6 +61,8 @@ export const darkColors: ThemeColors = {
   surface: "#122025",
   surfaceMuted: "#1B2D33",
   border: "#25393F",
+  controlOff: "#62787F",
+  controlOffThumb: "#E6F0F2",
   text: "#E6F0F2",
   textMuted: "#9BB0B6",
   primary: "#00C1D4",
