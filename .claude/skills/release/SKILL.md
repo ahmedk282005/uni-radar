@@ -19,7 +19,7 @@ Every step that changes something live needs the user's OK in this conversation.
    Two channels: the maintainer's phone is on `preview`, friends' APK on `production`.
    - Same → over-the-air update. Maintainer's phone first:
      `npx eas-cli@latest update --channel preview --environment preview --platform android -m "<what changed>"`.
-     Once the user has checked it on their phone (two app starts) and says OK, promote that
+     Once the user has checked it on their phone (one app start; phones without #81 yet need two) and says OK, promote that
      exact update to friends:
      `npx eas-cli@latest update:republish --channel preview --destination-channel production --platform android -m "<what changed>"`.
    - Different → new APKs, maintainer first:
@@ -30,9 +30,11 @@ Every step that changes something live needs the user's OK in this conversation.
      page and the NFC sticker link to it). Check a release build starts (R8). Both builds come
      from the same commit, so they share the runtime and the republish above reaches both.
    - Refresh the friends' APK whenever the JS inside it lags far behind the latest update: new
-     installs start on the old screens until their second start.
+     installs start on the APK's own screens until the update arrives (APKs built before #81:
+     until their second start).
 4. **Web version:** pushing `master` publishes the download page and `/app` via
    `.github/workflows/pages.yml`. Watch `gh run list --branch master` until green.
 5. **Wrap up:** README current, issues closed (`Fixes #n`), a `docs/DECISIONS.md` line if
    something was decided, and exact steps for the user to test it on their phone
-   (an OTA update needs two app starts).
+   (an OTA update shows up on the first open, or after coming back from a 5+ minute break;
+   a phone that doesn't have #81 yet needs two starts).
