@@ -18,8 +18,11 @@ import { confirmAction } from "@/lib/dialogs";
 import { useTheme } from "@/theme/ThemeProvider";
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
-// What friends type into the automation's location search.
-const CAMPUS_ADDRESS = "Am Schwarzenberg-Campus 1, Hamburg";
+// What friends type into the automation's location search. Apple Maps finds exactly one place
+// for it, the TUHH canteen (Denickestraße 22), about 55 m from the middle of the campus circles
+// in src/constants/campus.ts, so the circle starts in the right spot. Easier to type than the
+// street address.
+const CAMPUS_SEARCH = "Mensa Harburg";
 
 // Automatic status on an iPhone without the app: two Apple Shortcuts automations open personal
 // links (see supabase/functions/status-link). Web only for now; the iOS app replaces this later.
@@ -182,8 +185,8 @@ function Steps({ status }: { status: LinkStatus }) {
       </AppText>
       <AppText style={styles.step}>
         2. Choose <AppText variant="bodyStrong">{isArrive ? "Arrive" : "Leave"}</AppText>. Tap Location →
-        Choose, search <AppText variant="bodyStrong">{CAMPUS_ADDRESS}</AppText>, then drag the circle so it
-        covers the campus. Done.
+        Choose, search <AppText variant="bodyStrong">{CAMPUS_SEARCH}</AppText> (the TUHH canteen), then drag
+        the circle so it covers the campus. Done.
       </AppText>
       <AppText style={styles.step}>
         3. Choose <AppText variant="bodyStrong">Run Immediately</AppText>, then Next.
