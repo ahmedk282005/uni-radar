@@ -1,6 +1,7 @@
 import { signOut } from "@/features/auth/auth-api";
 import { stopCampusDetection } from "@/features/geofence/campus-detection";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
+import { forgetStatusLinkToken } from "@/features/status-link/status-link-api";
 
 // Signing out of this phone, also after deleting the account. Throws only if signOut fails.
 export async function signOutHere(): Promise<void> {
@@ -13,5 +14,8 @@ export async function signOutHere(): Promise<void> {
   }
   // Ghost mode belongs to the account; the server keeps it for the next sign-in.
   rememberGhostMode(false);
+  // The next person on this device mustn't see this user's Shortcuts links. The links
+  // themselves keep working: the automations live on the iPhone, not in this app.
+  forgetStatusLinkToken();
   await signOut();
 }

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { AppState } from "react-native";
 
+import { IS_WEB } from "@/lib/platform";
 import { supabase } from "@/lib/supabase";
 
 import { keepDetectionRunning } from "./campus-detection";
@@ -11,7 +12,8 @@ import { keepDetectionRunning } from "./campus-detection";
 // is reachable again, so a status that couldn't be saved goes out right away.
 export function useDetectionUpkeep(isSignedIn: boolean): void {
   useEffect(() => {
-    if (!isSignedIn) {
+    // The web version has no geofencing (iPhones use Shortcuts links instead).
+    if (!isSignedIn || IS_WEB) {
       return;
     }
     keepDetectionRunning("app opened");

@@ -1,7 +1,8 @@
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { Icon } from "@/components/Icon";
 
 import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { INTRO_PAGES } from "@/features/onboarding/intro-pages";
@@ -25,7 +26,7 @@ export default function Welcome() {
       </View>
 
       <View style={styles.page}>
-        <SymbolView name={page.icon} tintColor="#1a73e8" size={72} />
+        <Icon name={page.icon} emoji={page.emoji} color="#1a73e8" size={72} />
         <Text style={styles.title}>{page.title}</Text>
         <Text style={styles.text}>{page.text}</Text>
       </View>

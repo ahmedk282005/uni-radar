@@ -6,6 +6,8 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { GroupBar } from "@/features/groups/GroupBar";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
+import { IphoneSetupCard } from "@/features/status-link/IphoneSetupCard";
+import { IS_WEB } from "@/lib/platform";
 import { fetchMembers } from "@/features/presence/fetch-members";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
 import { MyStatusBar } from "@/features/presence/MyStatusBar";
@@ -122,7 +124,7 @@ export default function Index() {
       ListHeaderComponent={
         <>
           <GroupBar />
-          <DetectionCard />
+          {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
           {userId !== null && me !== undefined && (
             <MyStatusBar userId={userId} status={me.status} onChanged={loadMembers} />
           )}

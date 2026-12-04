@@ -7,7 +7,9 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
+import { StatusLinkRow } from "@/features/status-link/StatusLinkRow";
 import { VersionRow } from "@/features/updates/VersionRow";
+import { IS_WEB } from "@/lib/platform";
 
 export default function Settings() {
   const { session } = useSession();
@@ -28,7 +30,8 @@ export default function Settings() {
         <GhostModeRow userId={userId} />
       </Section>
       <Section title="Location">
-        <AutoDetectBar />
+        {/* The web version (iPhones for now) has no geofencing; Shortcuts links instead. */}
+        {IS_WEB ? <StatusLinkRow /> : <AutoDetectBar />}
       </Section>
       <Section title="Profile">
         <DisplayNameRow userId={userId} />
