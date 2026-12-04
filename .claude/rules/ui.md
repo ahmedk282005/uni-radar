@@ -9,7 +9,8 @@ paths:
 # UI
 
 - Build screens from `src/components/ui/` (AppText, Button, Card/SectionTitle/Divider, Chip,
-  Sheet, TextField, Toggle, InfoCard, Avatar). Colours from `useTheme().colors` only; check
+  Sheet, TextField, Toggle, InfoCard, Avatar, StatusScreen). Outcomes ("done", "link broken") get a
+  StatusScreen, not a system pop-up. Colours from `useTheme().colors` only; check
   both light and dark mode. The TUHH turquoise is an accent, never text on white.
 - Touch targets ≥ 44 pt; every Pressable gets an `accessibilityRole` and a label if it has no
   text. Respect reduce-motion for animations.

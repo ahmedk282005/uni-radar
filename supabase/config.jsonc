@@ -295,13 +295,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Uni Radar's own emails (app colours and logo). The live project doesn't read this file:
+      // paste the same subject + HTML in the dashboard under Authentication → Emails.
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your email for Uni Radar",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Choose a new password for Uni Radar",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
