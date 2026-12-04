@@ -6,6 +6,7 @@ import { DeleteAccountButton } from "@/features/account/DeleteAccountButton";
 import { DisplayNameRow } from "@/features/account/DisplayNameRow";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useSession } from "@/features/auth/SessionProvider";
+import { FeedbackRow } from "@/features/feedback/FeedbackRow";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { AppearanceRow } from "@/features/settings/AppearanceRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
@@ -47,6 +48,9 @@ export default function Settings() {
         <SignOutButton />
         <Divider />
         <DeleteAccountButton />
+      </Section>
+      <Section title="Feedback">
+        <FeedbackRow />
       </Section>
       <Section title="About">
         <VersionRow />
