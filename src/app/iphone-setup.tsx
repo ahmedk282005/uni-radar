@@ -12,6 +12,7 @@ import {
   fetchStatusLinkCreatedAt,
   storedStatusLinkToken,
 } from "@/features/status-link/status-link-api";
+import { openShortcutsApp } from "@/features/status-link/open-shortcuts";
 import { statusLinkUrl, type LinkStatus } from "@/features/status-link/status-link-url";
 import { confirmAction } from "@/lib/dialogs";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -168,7 +169,20 @@ function Steps({ status }: { status: LinkStatus }) {
       <AppText variant="heading" style={styles.boxTitle}>
         {isArrive ? "2. When you arrive" : "3. When you leave"}
       </AppText>
-      <AppText style={styles.step}>1. Open the Shortcuts app → Automation (bottom) → +.</AppText>
+      <AppText style={styles.step}>
+        1. Open the{" "}
+        <AppText
+          variant="bodyStrong"
+          tone="primary"
+          style={styles.link}
+          onPress={openShortcutsApp}
+          accessibilityRole="link"
+          accessibilityHint="Opens the Shortcuts app, or the App Store if it isn't installed"
+        >
+          Shortcuts app
+        </AppText>{" "}
+        → Automation (bottom) → +.
+      </AppText>
       <AppText style={styles.step}>
         2. Choose <AppText variant="bodyStrong">{isArrive ? "Arrive" : "Leave"}</AppText>. Tap Location →
         Choose, search <AppText variant="bodyStrong">{CAMPUS_SEARCH}</AppText> (the TUHH canteen), then drag
@@ -232,6 +246,7 @@ const styles = StyleSheet.create({
   boxTitle: { marginBottom: 8 },
   small: { marginBottom: 12 },
   step: { marginBottom: 8, lineHeight: 22 },
+  link: { textDecorationLine: "underline" },
   linkRow: { marginTop: 8, padding: 12, borderRadius: 12 },
   linkHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   copy: { minHeight: 36, paddingHorizontal: 8 },
