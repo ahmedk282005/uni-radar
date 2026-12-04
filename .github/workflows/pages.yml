@@ -20,11 +20,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Two jobs, as in GitHub's own Pages examples (#33): with upload and deploy in one job,
+  # deploy-pages sometimes asked for the artifact before GitHub had finished registering it
+  # and failed with "No artifacts named github-pages". A separate job only starts once the
+  # build job (and its artifact) is completely done.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -47,5 +48,24 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - id: deployment
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # If GitHub still can't find the artifact, wait and try once more. "Re-run failed jobs"
+      # on this job alone is also safe now: it reuses the build's artifact instead of
+      # uploading a second one (which used to fail with "Multiple artifacts").
+      - id: first
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.first.outcome == 'failure'
+        run: sleep 30
+      - id: retry
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+      - id: deployment
+        run: echo "page_url=${{ steps.first.outputs.page_url || steps.retry.outputs.page_url }}" >> "$GITHUB_OUTPUT"
