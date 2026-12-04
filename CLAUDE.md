@@ -12,6 +12,7 @@ The goal is to finish and ship the app (since 2026-12 this is no longer a learni
 
 - **Build, don't teach.** Keep summaries short: what changed, test results, and how to test it on the phone when that's needed. No concept explanations or learning exercises.
 - **Small steps.** One feature or fix per commit. Each step should leave the app in a working state.
+- **Keep `README.md` current without being asked.** The repo is public (CV showcase): whenever a change affects features, the roadmap/milestones, setup commands, project structure or the download link, update the README in the same commit (or the same push).
 - **Ask before adding dependencies**, and before anything that deletes or overwrites real data.
 - **Prefer simple over clever.** Readable, easy-to-follow code beats a shorter or more "advanced" solution.
 - If a product decision is unclear or the spec doesn't cover it, ask instead of guessing.
