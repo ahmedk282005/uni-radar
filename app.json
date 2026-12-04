@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "io.github.ahmedk282005.uniradar",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#005E73",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

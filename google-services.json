@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "505977755421",
+    "project_id": "uni-radar-88e43",
+    "storage_bucket": "uni-radar-88e43.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:505977755421:android:1364d05b66413a18bef3f4",
+        "android_client_info": {
+          "package_name": "io.github.ahmedk282005.uniradar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBdQWvPVFsFL-LcM0JTbz6Yp8rXiG4aCJM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
