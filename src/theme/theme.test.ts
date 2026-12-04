@@ -66,4 +66,12 @@ describe.each([
     expect(contrastRatio(colors.text, colors[bg])).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(colors.textMuted, colors[bg])).toBeGreaterThanOrEqual(4.5);
   });
+
+  // Controls (WCAG 1.4.11) need 3:1: the off switch track, and its thumb on that track.
+  it.each(["background", "surface", "surfaceMuted"] as const)("an off switch on %s", (bg) => {
+    expect(contrastRatio(colors.controlOff, colors[bg])).toBeGreaterThanOrEqual(3);
+  });
+  it("the off switch thumb on its track", () => {
+    expect(contrastRatio(colors.controlOffThumb, colors.controlOff)).toBeGreaterThanOrEqual(3);
+  });
 });
