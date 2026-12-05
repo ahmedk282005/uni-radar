@@ -9,6 +9,7 @@ import { PasswordRecoveryProvider, usePasswordRecovery } from "@/features/auth/P
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
+import { useNotificationResponses } from "@/features/notifications/notification-responses";
 import { usePushUpkeep } from "@/features/notifications/use-push-upkeep";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
 import { InviteSheet } from "@/features/groups/InviteSheet";
@@ -75,6 +76,7 @@ function RootNavigator() {
   useDetectionUpkeep(isSignedIn);
   const isLookingForUpdate = useAppUpdates(isUsingLink);
   usePushUpkeep(session?.user.id ?? null);
+  useNotificationResponses();
 
   // Until we know who is signed in and whether they have a group, we don't know which
   // screens to allow — so show a spinner instead of guessing.

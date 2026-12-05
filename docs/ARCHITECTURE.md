@@ -98,8 +98,14 @@ before today. A status older than 12 h shows as "Unknown" instead of "At uni" (p
 campus).
 
 **Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
-today, stores the plan and marks them as "in". Friends answer through `answer_plan()`. An hour
-after its time the plan disappears (row-level security), and a `pg_cron` job deletes it.
+today, stores the plan and marks them as "in". The app then asks the `plan-notify` Edge
+Function to tell the group; `claim_plan_notification()` lets each plan notify once, only when
+its poster asks within 10 minutes, at most 5 plans per person an hour, and returns everyone
+else in the group. Phones with notifications on show "Jonas asked: Mensa at 12:30" with
+"I'm in" / "Not today" buttons; a press answers through `answer_plan()` without opening the app
+(a background task when the app is closed). Friends answer in the app through `answer_plan()`
+too. An hour after its time the plan disappears (row-level security), and a `pg_cron` job
+deletes it.
 
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.

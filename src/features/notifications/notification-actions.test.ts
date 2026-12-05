@@ -1,0 +1,38 @@
+import { planButtonPress } from "./notification-actions";
+
+// What expo-notifications hands the app when a button is pressed (only the fields we read).
+function response(actionIdentifier: string, content: Record<string, unknown>) {
+  return { actionIdentifier, notification: { request: { identifier: "n-1", content } } };
+}
+
+const PLAN_DATA = { kind: "plan", planId: "42" };
+
+describe("planButtonPress", () => {
+  it("reads I'm in and Not today", () => {
+    expect(planButtonPress(response("plan-in", { data: PLAN_DATA }))).toEqual({
+      planId: 42,
+      answer: "in",
+      notificationId: "n-1",
+    });
+    expect(planButtonPress(response("plan-out", { data: PLAN_DATA }))?.answer).toBe("out");
+  });
+
+  it("reads the data as JSON text, as the background task gets it on Android", () => {
+    expect(planButtonPress(response("plan-in", { dataString: JSON.stringify(PLAN_DATA) }))?.planId).toBe(42);
+  });
+
+  it("ignores a tap on the notification itself", () => {
+    expect(planButtonPress(response("expo.modules.notifications.actions.DEFAULT", { data: PLAN_DATA }))).toBeNull();
+  });
+
+  it("ignores a notification that merely arrived (no button)", () => {
+    expect(planButtonPress({ notification: null, data: { dataString: "{}" } })).toBeNull();
+  });
+
+  it("ignores other kinds and broken data", () => {
+    expect(planButtonPress(response("plan-in", { data: { kind: "ping", planId: "42" } }))).toBeNull();
+    expect(planButtonPress(response("plan-in", { data: { kind: "plan", planId: "abc" } }))).toBeNull();
+    expect(planButtonPress(response("plan-in", { dataString: "not json" }))).toBeNull();
+    expect(planButtonPress(null)).toBeNull();
+  });
+});

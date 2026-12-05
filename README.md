@@ -66,7 +66,8 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
 | 🏛️ | **Which building** (opt-in, Android): "near the Mensa (I)", worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | 🚧 needs new APK |
-| 🔔 | Notifications for plans, "tell me when X arrives", "Coffee?" pings | ⏳ Milestone 4 |
+| 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | 🧪 being tested |
+| 🔔 | "Tell me when X arrives", "Coffee?" pings | ⏳ Milestone 4 |
 
 ## Privacy by design
 
@@ -160,7 +161,7 @@ src/
     geofence/          # circles, background task, sync with retries, diagnostics log
     building/          # which campus building the phone is in (on the phone only)
     status-link/       # iPhone Shortcuts links
-    notifications/     # push opt-in, token registration
+    notifications/     # push opt-in, token registration, buttons under notifications
     onboarding/ updates/
   components/ui/       # shared building blocks: text, buttons, cards, chips, sheets
   theme/               # light/dark colours, appearance setting, avatars
@@ -168,7 +169,7 @@ src/
 supabase/
   migrations/          # schema, RLS policies, triggers, RPC functions
   tests/               # pgTAP row-level security tests
-  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts)
+  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan notifications
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 site/                  # download page (GitHub Pages)
 docs/                  # spec, architecture, decisions, geofence lab results
