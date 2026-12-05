@@ -17,6 +17,13 @@ export type PushMessage = {
   body: string;
   // Read by the app when the notification is tapped (e.g. which plan to open).
   data?: Record<string, string>;
+  // Buttons under the notification: a category the app set up with setNotificationCategoryAsync
+  // (src/features/notifications/notification-actions.ts). Phones that don't know it yet show
+  // the notification without buttons.
+  categoryId?: string;
+  // A phone that is off or offline gets the message until then, and never after: "Mensa at
+  // 12:30" is no use at 14:00. Without it Expo keeps trying for four weeks.
+  expiresAt?: Date;
 };
 
 type Ticket = { status: "ok"; id: string } | { status: "error"; message: string; details?: { error?: string } };
@@ -57,6 +64,8 @@ export async function sendPush(admin: SupabaseClient, userIds: string[], message
           priority: "high",
           // The Android channel the app creates (src/features/notifications/push-registration.ts).
           channelId: "default",
+          ...(message.categoryId ? { categoryId: message.categoryId } : {}),
+          ...(message.expiresAt ? { expiration: Math.floor(message.expiresAt.getTime() / 1000) } : {}),
         })),
       ),
     });

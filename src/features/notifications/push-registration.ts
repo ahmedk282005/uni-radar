@@ -7,6 +7,7 @@ import * as Notifications from "expo-notifications";
 import { AndroidImportance } from "expo-notifications";
 import { Platform } from "react-native";
 
+import { PLAN_BUTTONS, PLAN_CATEGORY } from "./notification-actions";
 import { registerPushToken, unregisterPushToken } from "./notifications-api";
 import { encodeStoredToken, isExpoPushToken, notificationsState, tokenForUser, type NotificationsState } from "./push-token";
 
@@ -36,6 +37,20 @@ async function ensureAndroidChannel(): Promise<void> {
     name: "Friends and plans",
     importance: AndroidImportance.HIGH,
   });
+}
+
+// The buttons under a plan's notification (#24). The phone stores them, so notifications get
+// them even while the app is closed. They answer without opening the app (notification-task.ts).
+async function ensureButtons(): Promise<void> {
+  await Notifications.setNotificationCategoryAsync(
+    PLAN_CATEGORY,
+    PLAN_BUTTONS.map(({ identifier, buttonTitle }) => ({ identifier, buttonTitle, options: { opensAppToForeground: false } })),
+  );
+}
+
+async function prepareNotifications(): Promise<void> {
+  await ensureAndroidChannel();
+  await ensureButtons();
 }
 
 // Expo's token for this app install. Needs the EAS project id so tokens belong to our project.
@@ -71,7 +86,7 @@ export async function readNotificationsState(userId: string): Promise<Notificati
 // Asks for permission (once; after a "no" only the phone's settings can allow it) and
 // registers this phone. Returns "blocked" when the phone doesn't allow notifications.
 export async function turnOnNotifications(userId: string): Promise<NotificationsState> {
-  await ensureAndroidChannel();
+  await prepareNotifications();
   const permission = await Notifications.getPermissionsAsync();
   const granted = permission.granted || (permission.canAskAgain && (await Notifications.requestPermissionsAsync()).granted);
   if (!granted) {
@@ -98,7 +113,7 @@ export async function refreshPushToken(userId: string): Promise<void> {
   if (oldToken === null || !(await permissionGranted())) {
     return;
   }
-  await ensureAndroidChannel();
+  await prepareNotifications();
   const token = await currentPushToken();
   await registerPushToken(token, platformName());
   if (token !== oldToken) {

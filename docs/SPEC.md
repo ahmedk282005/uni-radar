@@ -59,7 +59,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Plans** ("Mensa in 20 min"): right below the friends, started from "+ New plan" in the Plans
   heading (the only plan button),
   posted to one group (picked when posting from "All"), answered with "I'm in" / "Not today",
-  gone an hour after their time
+  gone an hour after their time. The rest of the group gets a notification ("Jonas asked: Mensa
+  at 12:30", phones with notifications on) with the same two buttons, which answer without
+  opening the app (#24)
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
 

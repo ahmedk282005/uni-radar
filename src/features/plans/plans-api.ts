@@ -50,7 +50,7 @@ function messageFor(code: string | undefined, fallback: string): string {
 }
 
 export async function createPlan(groupId: number, title: string, startsAt: Date): Promise<void> {
-  const { error } = await supabase.rpc("create_plan", {
+  const { data, error } = await supabase.rpc("create_plan", {
     target_group_id: groupId,
     plan_title: title.trim().slice(0, MAX_PLAN_TITLE_LENGTH),
     plan_starts_at: startsAt.toISOString(),
@@ -58,6 +58,17 @@ export async function createPlan(groupId: number, title: string, startsAt: Date)
   if (error) {
     throw new Error(messageFor(error.code, "Couldn't post the plan. Check your connection and try again."));
   }
+  if (typeof data === "number") {
+    // Not awaited: the plan is posted either way, and a notification that couldn't go out
+    // (offline, server busy) isn't worth an error message.
+    notifyGroup(data).catch(() => {});
+  }
+}
+
+// Tells the rest of the group about a new plan by push notification (#24). The server decides
+// who gets it (only phones with notifications on) and sends each plan once.
+async function notifyGroup(planId: number): Promise<void> {
+  await supabase.functions.invoke("plan-notify", { method: "POST", body: { planId } });
 }
 
 export async function answerPlan(planId: number, answer: PlanAnswer): Promise<void> {

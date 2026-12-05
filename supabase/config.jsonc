@@ -471,8 +471,10 @@
   // the token in the link is checked by the function itself instead of a login.
   "functions": {
     "status-link": { "verify_jwt": false },
-    // Checks the login itself (auth.getUser), which works with Supabase's new signing keys too.
-    "push-test": { "verify_jwt": false }
+    // These check the login themselves (auth.getUser), which works with Supabase's new signing
+    // keys too.
+    "push-test": { "verify_jwt": false },
+    "plan-notify": { "verify_jwt": false }
   },
 
   "edge_runtime": {

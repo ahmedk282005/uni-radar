@@ -1,0 +1,44 @@
+import { clockTime, planExpiry, planMessage } from "./messages";
+
+// 11:00 UTC on a December day is 12:00 in Hamburg (winter time).
+const NOON = new Date("2026-12-07T11:00:00Z");
+
+describe("clockTime", () => {
+  it("shows German time, winter and summer", () => {
+    expect(clockTime(new Date("2026-12-07T08:05:00Z"))).toBe("09:05");
+    expect(clockTime(new Date("2026-07-07T08:05:00Z"))).toBe("10:05");
+  });
+
+  it("uses the 24-hour clock", () => {
+    expect(clockTime(new Date("2026-12-07T16:42:00Z"))).toBe("17:42");
+    expect(clockTime(new Date("2026-12-06T23:15:00Z"))).toBe("00:15");
+  });
+});
+
+describe("planMessage", () => {
+  const plan = { posterName: "Jonas", groupName: "Lerngruppe", title: "Mensa" };
+
+  it("names who asked, the plan, its time and the group", () => {
+    expect(planMessage({ ...plan, startsAt: new Date("2026-12-07T11:30:00Z"), now: NOON })).toEqual({
+      title: "Jonas asked: Mensa at 12:30",
+      body: "Lerngruppe · Are you in?",
+    });
+  });
+
+  it("says now for a plan that starts now or a moment ago", () => {
+    expect(planMessage({ ...plan, startsAt: NOON, now: NOON }).title).toBe("Jonas asked: Mensa now");
+    const late = new Date(NOON.getTime() + 60 * 1000);
+    expect(planMessage({ ...plan, startsAt: NOON, now: late }).title).toBe("Jonas asked: Mensa now");
+  });
+
+  it("gives the time from two minutes ahead", () => {
+    const soon = new Date(NOON.getTime() + 2 * 60 * 1000);
+    expect(planMessage({ ...plan, startsAt: soon, now: NOON }).title).toBe("Jonas asked: Mensa at 12:02");
+  });
+});
+
+describe("planExpiry", () => {
+  it("is an hour after the plan's time", () => {
+    expect(planExpiry(NOON).toISOString()).toBe("2026-12-07T12:00:00.000Z");
+  });
+});
