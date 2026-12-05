@@ -51,3 +51,29 @@ export function arrivalMessage(name: string): NotificationText {
 export function arrivalExpiry(now: Date): Date {
   return new Date(now.getTime() + 30 * MINUTE_MS);
 }
+
+// Quick pings (#26): a fixed choice, never free text (the app is not a chat). The app offers the
+// same kinds (src/features/pings/ping-kinds.ts).
+export const PING_KINDS = ["wave", "coffee", "mensa", "study"] as const;
+export type PingKind = (typeof PING_KINDS)[number];
+
+export function isPingKind(value: unknown): value is PingKind {
+  return typeof value === "string" && (PING_KINDS as readonly string[]).includes(value);
+}
+
+const PING_TITLES: Record<PingKind, (name: string) => string> = {
+  wave: (name) => `👋 ${name} waves at you`,
+  coffee: (name) => `☕ ${name}: Coffee?`,
+  mensa: (name) => `🍽️ ${name}: Mensa?`,
+  study: (name) => `📚 ${name}: Study together?`,
+};
+
+// "☕ Jonas: Coffee?" / "Jonas saw you're at uni." Nothing about where either of them is.
+export function pingMessage(kind: PingKind, senderName: string): NotificationText {
+  return { title: PING_TITLES[kind](senderName), body: `${senderName} saw you're at uni.` };
+}
+
+// A ping is about right now: after 30 minutes it's no use any more.
+export function pingExpiry(now: Date): Date {
+  return new Date(now.getTime() + 30 * MINUTE_MS);
+}
