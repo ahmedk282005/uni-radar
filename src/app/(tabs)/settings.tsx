@@ -18,6 +18,7 @@ import { GhostModeRow } from "@/features/settings/GhostModeRow";
 import { CAN_ASK_FOR_SUPPORT, SupportRow } from "@/features/settings/SupportRow";
 import { StatusLinkRow } from "@/features/status-link/StatusLinkRow";
 import { VersionRow } from "@/features/updates/VersionRow";
+import { WhatsNewRow } from "@/features/whats-new/WhatsNewRow";
 import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -72,6 +73,8 @@ export default function Settings() {
         <FeedbackRow />
       </Section>
       <Section title="About">
+        <WhatsNewRow />
+        <Divider />
         <HowItWorksRow />
         <Divider />
         {CAN_ASK_FOR_SUPPORT && (

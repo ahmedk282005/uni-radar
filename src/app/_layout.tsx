@@ -133,6 +133,7 @@ function RootNavigator() {
         <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
         <Stack.Screen name="iphone-setup" options={{ title: "Automatic on iPhone" }} />
         <Stack.Screen name="how-it-works" options={{ title: "How Uni Radar works" }} />
+        <Stack.Screen name="whats-new" options={{ headerShown: false, animation: "fade_from_bottom" }} />
       </Stack.Protected>
       <Stack.Protected guard={!isUsingLink && isSignedIn && !hasGroup}>
         <Stack.Screen

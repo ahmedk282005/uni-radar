@@ -4,6 +4,7 @@ import type { ColorValue } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { RaisedTabIcon, raisedTabIconSlotStyle } from "@/components/ui/RaisedTabIcon";
+import { useWhatsNewOnStart } from "@/features/whats-new/use-whats-new-on-start";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // The radar is the home screen even though it's the middle tab: without this, opening the app
@@ -17,6 +18,8 @@ export const unstable_settings = {
 // calendar, …) get their own tab here.
 export default function TabsLayout() {
   const { colors } = useTheme();
+  // Once after an update: the newest features as a few cards, over the radar (#87).
+  useWhatsNewOnStart();
   return (
     <Tabs
       // Android's back button goes from Groups or Settings to the radar, and from the radar
