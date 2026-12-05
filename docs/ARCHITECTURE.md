@@ -112,6 +112,13 @@ else in the group. Phones with notifications on show "Jonas asked: Mensa at 12:3
 too. An hour after its time the plan disappears (row-level security), and a `pg_cron` job
 deletes it.
 
+**Someone pings a friend.** The wave button next to a friend in "At uni now" calls the `ping`
+Edge Function with the friend and one of four fixed choices. `claim_ping()` checks that the two
+share a group, that the friend is at uni right now (someone in ghost mode is "hidden", so can't
+be pinged), at most one ping per friend every 10 minutes and 10 an hour, and notes the ping in
+`private.pings` for those limits; a `pg_cron` job deletes rows older than an hour. The friend's
+phone shows "☕ Jonas: Coffee?", never a place.
+
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.
 

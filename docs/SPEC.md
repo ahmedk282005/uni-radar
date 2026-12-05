@@ -74,6 +74,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "Lena is at uni" when her status goes from "not at uni" to "at uni" (detection, iPhone link or
   the switch; leaving ghost mode doesn't count), at most once per arrival and not again within
   2 hours; dropped if not sent within 10 minutes or if she left or went ghost meanwhile
+- **Quick pings** (#26): a wave button next to each friend in "At uni now" opens four fixed
+  choices (Wave, Coffee?, Mensa?, Study together?); one tap sends one notification,
+  "☕ Jonas: Coffee?" / "Jonas saw you're at uni." No free text (not a chat). Only to friends
+  who are at uni right now (so never to someone in ghost mode), at most one per friend every
+  10 minutes and 10 an hour. The web version can send pings too
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app

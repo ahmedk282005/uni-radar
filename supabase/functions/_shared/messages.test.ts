@@ -1,4 +1,13 @@
-import { arrivalExpiry, arrivalMessage, clockTime, planExpiry, planMessage } from "./messages";
+import {
+  arrivalExpiry,
+  arrivalMessage,
+  clockTime,
+  isPingKind,
+  pingExpiry,
+  pingMessage,
+  planExpiry,
+  planMessage,
+} from "./messages";
 
 // 11:00 UTC on a December day is 12:00 in Hamburg (winter time).
 const NOON = new Date("2026-12-07T11:00:00Z");
@@ -53,5 +62,24 @@ describe("arrivalMessage", () => {
 
   it("expires after half an hour", () => {
     expect(arrivalExpiry(NOON).toISOString()).toBe("2026-12-07T11:30:00.000Z");
+  });
+});
+
+describe("pingMessage", () => {
+  it("words each kind with who sent it", () => {
+    expect(pingMessage("coffee", "Jonas")).toEqual({ title: "☕ Jonas: Coffee?", body: "Jonas saw you're at uni." });
+    expect(pingMessage("wave", "Jonas").title).toBe("👋 Jonas waves at you");
+    expect(pingMessage("mensa", "Jonas").title).toBe("🍽️ Jonas: Mensa?");
+    expect(pingMessage("study", "Jonas").title).toBe("📚 Jonas: Study together?");
+  });
+
+  it("only accepts the fixed kinds", () => {
+    expect(isPingKind("coffee")).toBe(true);
+    expect(isPingKind("hello there")).toBe(false);
+    expect(isPingKind(undefined)).toBe(false);
+  });
+
+  it("expires after half an hour", () => {
+    expect(pingExpiry(NOON).toISOString()).toBe("2026-12-07T11:30:00.000Z");
   });
 });
