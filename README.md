@@ -67,7 +67,8 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🏛️ | **Which building** (opt-in, Android): "near the Mensa (I)", worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | 🚧 needs new APK |
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | 🧪 being tested |
-| 🔔 | "Tell me when X arrives", "Coffee?" pings | ⏳ Milestone 4 |
+| 🔔 | **"Tell me when Lena arrives"**: a bell next to each friend on the group page, only for friends who turned on "Tell friends when I arrive" (they see who follows them and can keep single people out); once per arrival, never where | 🧪 being tested |
+| 🔔 | "Coffee?" pings | ⏳ Milestone 4 |
 
 ## Privacy by design
 
@@ -115,7 +116,8 @@ allowed to.
 
 | Table | Read | Write |
 |---|---|---|
-| `profiles` | own row + people who share a group | own `display_name` / `avatar_url` only |
+| `profiles` | own row + people who share a group | own `display_name` / `avatar_url` / `arrival_alerts_allowed` only |
+| `arrival_alerts` / `arrival_alert_blocks` | whom you follow and who follows you / whom you keep out (only you) | only via `set_arrival_alert()` / `set_arrival_block()` |
 | `presence` | own row + people who share a group | own `status` / `building` / `note` only; timestamps are stamped by a trigger, which also deletes the note outside "at uni" |
 | `plans` / `plan_answers` | current plans of your groups (hidden an hour after their time, then deleted by `pg_cron`) | only via `create_plan()` / `answer_plan()` / `delete_plan()` |
 | `feedback` | nobody (the maintainer reads it in the dashboard) | only via `send_feedback()`, with your name or anonymously |
@@ -169,7 +171,7 @@ src/
 supabase/
   migrations/          # schema, RLS policies, triggers, RPC functions
   tests/               # pgTAP row-level security tests
-  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan notifications
+  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival notifications
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 site/                  # download page (GitHub Pages)
 docs/                  # spec, architecture, decisions, geofence lab results

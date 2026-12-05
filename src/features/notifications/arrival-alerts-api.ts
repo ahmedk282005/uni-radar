@@ -1,0 +1,127 @@
+// "Tell me when X arrives" (#25): reading and changing who allows it and who follows whom.
+// RLS (supabase/migrations/…_arrival_alerts.sql) only shows your own follows and your followers.
+import { supabase } from "@/lib/supabase";
+
+const LOAD_ERROR = "Couldn't load arrival notifications. Check your connection and try again.";
+
+// For the bells on a group page: whose arrivals you may follow (they allow it and haven't kept
+// you out; the server never says which), and whom you follow.
+export async function fetchBells(myId: string): Promise<{ allows: Set<string>; following: Set<string> }> {
+  const [allowed, follows] = await Promise.all([
+    supabase.rpc("people_i_may_follow"),
+    supabase
+      .from("arrival_alerts")
+      .select("friend_id")
+      .eq("follower_id", myId)
+      .overrideTypes<{ friend_id: string }[], { merge: false }>(),
+  ]);
+  if (allowed.error || allowed.data === null || follows.error || follows.data === null) {
+    throw new Error(LOAD_ERROR);
+  }
+  // A list of ids (the function returns a set of uuids).
+  const ids: unknown = allowed.data;
+  const allows = new Set(Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : []);
+  return { allows, following: new Set(follows.data.map((f) => f.friend_id)) };
+}
+
+export async function setBell(friendId: string, wanted: boolean): Promise<void> {
+  const { error } = await supabase.rpc("set_arrival_alert", { friend: friendId, wanted });
+  if (error?.code === "42501") {
+    throw new Error("They don't allow arrival notifications (any more).");
+  }
+  if (error) {
+    throw new Error("Couldn't save. Check your connection and try again.");
+  }
+}
+
+// For Settings: whether you allow it, and the names of the friends who follow you.
+export async function fetchMySharing(myId: string): Promise<{ isAllowed: boolean; followerNames: string[] }> {
+  const [profile, followers] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("arrival_alerts_allowed")
+      .eq("id", myId)
+      .single<{ arrival_alerts_allowed: boolean }>(),
+    supabase
+      .from("arrival_alerts")
+      // Two links to profiles (follower and friend): `!follower_id` picks the follower's name.
+      .select("follower_id, profiles!follower_id(display_name)")
+      .eq("friend_id", myId)
+      .overrideTypes<{ follower_id: string; profiles: { display_name: string } | null }[], { merge: false }>(),
+  ]);
+  if (profile.error || followers.error || followers.data === null) {
+    throw new Error(LOAD_ERROR);
+  }
+  return {
+    isAllowed: profile.data.arrival_alerts_allowed,
+    // No name: someone who no longer shares a group with you (they aren't told either).
+    followerNames: followers.data.flatMap((f) => (f.profiles === null ? [] : [f.profiles.display_name])),
+  };
+}
+
+// Settings → "Who may follow you": everyone in your groups (each once), whether they follow you
+// and whether you keep them out.
+export type SharingPerson = { id: string; name: string; isFollowing: boolean; isBlocked: boolean };
+
+export async function fetchSharingPeople(myId: string): Promise<SharingPerson[]> {
+  const [members, followers, blocks] = await Promise.all([
+    supabase
+      .from("group_members")
+      .select("user_id, profiles(display_name)")
+      .neq("user_id", myId)
+      .overrideTypes<{ user_id: string; profiles: { display_name: string } | null }[], { merge: false }>(),
+    supabase
+      .from("arrival_alerts")
+      .select("follower_id")
+      .eq("friend_id", myId)
+      .overrideTypes<{ follower_id: string }[], { merge: false }>(),
+    supabase
+      .from("arrival_alert_blocks")
+      .select("blocked_id")
+      .eq("owner_id", myId)
+      .overrideTypes<{ blocked_id: string }[], { merge: false }>(),
+  ]);
+  if (members.error || members.data === null || followers.error || followers.data === null || blocks.error || blocks.data === null) {
+    throw new Error(LOAD_ERROR);
+  }
+  const following = new Set(followers.data.map((f) => f.follower_id));
+  const blocked = new Set(blocks.data.map((b) => b.blocked_id));
+  const people = new Map<string, SharingPerson>();
+  for (const row of members.data) {
+    if (row.profiles !== null && !people.has(row.user_id)) {
+      people.set(row.user_id, {
+        id: row.user_id,
+        name: row.profiles.display_name,
+        isFollowing: following.has(row.user_id),
+        isBlocked: blocked.has(row.user_id),
+      });
+    }
+  }
+  return [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// Keeping someone out also ends their follow at once (on the server).
+export async function setBlocked(personId: string, isBlocked: boolean): Promise<void> {
+  const { error } = await supabase.rpc("set_arrival_block", { person: personId, blocked: isBlocked });
+  if (error) {
+    throw new Error("Couldn't save. Check your connection and try again.");
+  }
+}
+
+export async function setMySharing(myId: string, isAllowed: boolean): Promise<void> {
+  const { error } = await supabase.from("profiles").update({ arrival_alerts_allowed: isAllowed }).eq("id", myId);
+  if (error) {
+    throw new Error("Couldn't save. Check your connection and try again.");
+  }
+}
+
+// After your status was saved as "at uni": friends who asked hear about it. The server decides
+// whether it was an arrival at all and sends each one once. Never throws, and gives up after
+// `timeoutMs`, because it also runs in background tasks with only seconds to spare.
+export async function notifyArrival(timeoutMs: number): Promise<void> {
+  try {
+    await supabase.functions.invoke("arrival-notify", { method: "POST", timeout: timeoutMs });
+  } catch {
+    // Offline or slow: the arrival is simply not announced.
+  }
+}

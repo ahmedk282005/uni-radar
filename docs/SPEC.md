@@ -65,6 +65,16 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
 
+### F3b — Notifications (milestone 4, Android until the iPhone app)
+- Opt-in per phone (Settings → Notifications); never a location in a message
+- **Plans** (#24): see F3
+- **"Tell me when Lena arrives"** (#25): Lena turns on "Tell friends when I arrive" (off by
+  default) and sees who follows her; she can keep single people out ("Who may follow you"), and
+  they only see that it isn't on. Friends then tap the bell next to her name on a group page.
+  "Lena is at uni" when her status goes from "not at uni" to "at uni" (detection, iPhone link or
+  the switch; leaving ghost mode doesn't count), at most once per arrival and not again within
+  2 hours; dropped if not sent within 10 minutes or if she left or went ghost meanwhile
+
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
 - Shown as "near the Mensa (I)" / "near building K"; if the reading is too imprecise or between two buildings, no building (only "At uni")
@@ -117,6 +127,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at` | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note outside "at uni" |
 | `plans` | `id`, `group_id`, `created_by`, `title` (≤ 40), `starts_at`, `created_at` | Visible to the group until an hour after `starts_at`, then deleted (`pg_cron`, every 15 min) |
 | `plan_answers` | `plan_id`, `user_id`, `answer` (`in` \| `out`), `answered_at` | Written only through `answer_plan()` |
+| `arrival_alerts` | `follower_id`, `friend_id`, `created_at` | "Tell me when X arrives" (#25): only while the friend allows it (`profiles.arrival_alerts_allowed`) and hasn't blocked you (`arrival_alert_blocks`, readable only by whoever blocks). Written only through `set_arrival_alert()` / `set_arrival_block()` |
 | `feedback` | `id`, `user_id` (nullable = anonymous), `message` (1–2000), `created_at` | Written only through `send_feedback()`; nobody can read it from the app. Named feedback is deleted with the account |
 
 **Row-level security (required on every table):**

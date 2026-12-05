@@ -72,6 +72,11 @@ code (and the 10-wrong-codes-per-hour limit) and adds a `group_members` row.
    open, and their list updates.
 5. Leaving the outer circle does the same with "not at uni". Two circles instead of one stop
    the status flickering at the edge.
+6. "Not at uni" → "at uni" is an arrival: a trigger notes it in `private.arrivals` (one row per
+   person, overwritten). The app then calls the `arrival-notify` Edge Function (the iPhone
+   `status-link` function does the same itself), and `claim_arrival_notifications()` hands out
+   each arrival once, to friends who tapped the bell next to the person's name, if that person
+   allows it, hasn't kept them out and is still at uni. "Lena is at uni", never where.
 
 **An iPhone user arrives (web version).** iOS's Shortcuts app watches the campus itself and
 runs the automation, which opens the person's secret status link. The `status-link` Edge

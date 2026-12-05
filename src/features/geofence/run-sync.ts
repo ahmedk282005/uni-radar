@@ -1,6 +1,7 @@
 import { getSignedInUserId } from "@/features/auth/auth-api";
 import { isGhostModeOnHere } from "@/features/presence/ghost-mode";
-import { refreshAtUni, saveCampusStatus } from "@/features/presence/my-status";
+import { notifyArrival } from "@/features/notifications/arrival-alerts-api";
+import { ARRIVAL_NOTIFY_TIMEOUT_MS, refreshAtUni, saveCampusStatus } from "@/features/presence/my-status";
 import type { SharedStatus } from "@/features/presence/types";
 import { withTimeout } from "@/lib/with-timeout";
 
@@ -25,8 +26,15 @@ export function runSync(campusStatus: SharedStatus | null): Promise<void> {
         getSignedInUserId: () => withTimeout(getSignedInUserId(), SIGN_IN_TIMEOUT_MS, OFFLINE),
         loadRecord,
         storeRecord,
-        saveCampusStatus: (userId, status) =>
-          withTimeout(saveCampusStatus(userId, status), SAVE_TIMEOUT_MS, OFFLINE),
+        saveCampusStatus: async (userId, status) => {
+          const result = await withTimeout(saveCampusStatus(userId, status), SAVE_TIMEOUT_MS, OFFLINE);
+          if (result === "ok" && status === "at_uni") {
+            // Friends who asked hear about the arrival (#25). Awaited, because a background task
+            // may end right after this; it never throws and gives up after a few seconds.
+            await notifyArrival(ARRIVAL_NOTIFY_TIMEOUT_MS);
+          }
+          return result;
+        },
         refreshAtUni: (userId) => withTimeout(refreshAtUni(userId), SAVE_TIMEOUT_MS, OFFLINE),
         isGhostModeOn: isGhostModeOnHere,
         log: (text) => addLogEntry(text),
