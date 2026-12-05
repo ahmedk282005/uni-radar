@@ -51,9 +51,9 @@ const SWEEP_SECONDS = 4.5;
 // Friends arriving and leaving (#66): a face pops up or shrinks away, and the others move along
 // the rings to their new places. `ReduceMotion.Never` because useReduceMotion decides (live);
 // Reanimated's own check only reads the setting when the app starts.
-const FACE_IN = ZoomIn.duration(350).reduceMotion(ReduceMotion.Never);
-const FACE_OUT = ZoomOut.duration(250).reduceMotion(ReduceMotion.Never);
-const FACE_MOVE = { duration: 450, reduceMotion: ReduceMotion.Never };
+const FACE_IN = ZoomIn.duration(600).reduceMotion(ReduceMotion.Never);
+const FACE_OUT = ZoomOut.duration(400).reduceMotion(ReduceMotion.Never);
+const FACE_MOVE = { duration: 700, reduceMotion: ReduceMotion.Never };
 const SWEEP_IN = FadeIn.duration(400).reduceMotion(ReduceMotion.Never);
 const SWEEP_OUT = FadeOut.duration(400).reduceMotion(ReduceMotion.Never);
 

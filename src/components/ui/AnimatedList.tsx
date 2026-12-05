@@ -1,18 +1,20 @@
 import { Component, type ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
-import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition, ReduceMotion } from "react-native-reanimated";
+import Animated, { FadeInDown, FadeOut, LayoutAnimationConfig, LinearTransition, ReduceMotion } from "react-native-reanimated";
 
 import { IS_WEB } from "@/lib/platform";
 import { useReduceMotion } from "@/lib/reduce-motion";
 
-// Short: a list that changes should never make you wait to read it.
-const ENTER_MS = 250;
-const LEAVE_MS = 200;
-const MOVE_MS = 250;
+// Long enough to notice on a phone (the first try, 250 ms with a plain fade, went unseen), still
+// short enough that a changed list never makes you wait to read it.
+const ENTER_MS = 500;
+const LEAVE_MS = 350;
+const MOVE_MS = 450;
 
 // `ReduceMotion.Never` because the app decides itself (useReduceMotion): Reanimated's own check
 // only reads the setting once, when the app starts.
-const ENTERING = FadeIn.duration(ENTER_MS).reduceMotion(ReduceMotion.Never);
+// New items rise a little as they fade in: movement catches the eye more than a fade alone.
+const ENTERING = FadeInDown.duration(ENTER_MS).reduceMotion(ReduceMotion.Never);
 const EXITING = FadeOut.duration(LEAVE_MS).reduceMotion(ReduceMotion.Never);
 const LAYOUT = LinearTransition.duration(MOVE_MS).reduceMotion(ReduceMotion.Never);
 
