@@ -63,6 +63,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart | ✅ |
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Uni Radar works" page in Settings | ✅ |
+| 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
 | ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
 | 🏛️ | **Which building** (opt-in, Android): "near the Mensa (I)", worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | 🚧 needs new APK |
@@ -165,6 +166,7 @@ src/
     status-link/       # iPhone Shortcuts links
     notifications/     # push opt-in, token registration, buttons under notifications
     onboarding/ updates/
+    whats-new/         # "What's new" cards after an update (tours.ts: the wording, one tour per update)
   components/ui/       # shared building blocks: text, buttons, cards, chips, sheets
   theme/               # light/dark colours, appearance setting, avatars
   lib/                 # Supabase client, platform helpers

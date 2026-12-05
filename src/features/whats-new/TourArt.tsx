@@ -1,0 +1,264 @@
+import { StyleSheet, View } from "react-native";
+
+import { Icon } from "@/components/Icon";
+import { AppText } from "@/components/ui/AppText";
+import { Avatar } from "@/components/ui/Avatar";
+import { QrCode } from "@/components/ui/QrCode";
+import { WEB_APP_URL } from "@/features/groups/invite-link";
+import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
+import { Sweep } from "@/features/presence/RadarCircle";
+import { useReduceMotion } from "@/lib/reduce-motion";
+import { useTheme } from "@/theme/ThemeProvider";
+
+import type { TourArtKind } from "./tours";
+
+// Made-up friends for the pictures, never real people. The ids only pick avatar colours (four
+// different ones, see avatarColor).
+const SAMPLE_FRIENDS = [
+  { id: "tour-lena", name: "Lena" },
+  { id: "tour-jonas", name: "Jonas" },
+  { id: "tour-mia", name: "Mia" },
+  { id: "tour-paul", name: "Paul" },
+];
+
+// The picture at the top of a "What's new" card: a small copy of the real thing in the app's
+// colours (light and dark), so people recognise it on the radar afterwards. Decoration only:
+// the card's text says the same for screen readers.
+export function TourArt({ kind }: { kind: TourArtKind }) {
+  return (
+    <View style={styles.wrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {kind === "radar" && <RadarArt />}
+      {kind === "plans" && <PlansArt />}
+      {kind === "notification" && <NotificationArt />}
+      {kind === "qr" && <QrArt />}
+      {kind === "extras" && <Badge icon={{ ios: "sparkles", android: "auto_awesome" }} />}
+    </View>
+  );
+}
+
+const RADAR = 220;
+const OUTER = 92;
+const MIDDLE = 62;
+const FACE = 38;
+const FACE_BORDER = 3;
+const ME = 62;
+
+// You in the middle, ringed in "at uni" green, four friends on the rings, placed exactly like
+// the real radar places them (radar-layout.ts), and the same turning sweep.
+function RadarArt() {
+  const { colors } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const center = RADAR / 2;
+  const radius = { outer: OUTER, middle: MIDDLE };
+  const outerFace = FACE + FACE_BORDER * 2;
+
+  return (
+    <View style={{ width: RADAR, height: RADAR }}>
+      <Sweep center={center} radius={OUTER} isMoving={!reduceMotion} />
+      {(["outer", "middle"] as const).map((ring) => (
+        <View
+          key={ring}
+          style={[
+            styles.ring,
+            {
+              left: center - radius[ring],
+              top: center - radius[ring],
+              width: radius[ring] * 2,
+              height: radius[ring] * 2,
+              borderRadius: radius[ring],
+              borderColor: colors.radarRing,
+            },
+          ]}
+        />
+      ))}
+      {radarSlots(SAMPLE_FRIENDS.length).map((slot) => {
+        if (slot.kind !== "friend") {
+          return null;
+        }
+        const friend = SAMPLE_FRIENDS[slot.index];
+        const point = pointOnRing(slot.angle, radius[slot.ring]);
+        return (
+          <View
+            key={friend.id}
+            style={[
+              styles.face,
+              {
+                left: center + point.x - outerFace / 2,
+                top: center + point.y - outerFace / 2,
+                width: outerFace,
+                height: outerFace,
+                borderRadius: outerFace / 2,
+                borderColor: colors.background,
+              },
+            ]}
+          >
+            <Avatar userId={friend.id} name={friend.name} size={FACE} />
+          </View>
+        );
+      })}
+      <View
+        style={[
+          styles.me,
+          {
+            left: center - ME / 2,
+            top: center - ME / 2,
+            width: ME,
+            height: ME,
+            borderRadius: ME / 2,
+            borderColor: colors.here,
+            backgroundColor: colors.accentSoft,
+          },
+        ]}
+      >
+        <AppText variant="caption" tone="primary" style={styles.bold}>
+          You
+        </AppText>
+      </View>
+    </View>
+  );
+}
+
+// Your circle with a note next to it, then the Plans heading with "+ New plan" and one plan.
+function PlansArt() {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.column}>
+      <View style={styles.noteRow}>
+        <View style={[styles.smallMe, { borderColor: colors.here, backgroundColor: colors.accentSoft }]}>
+          <AppText variant="caption" tone="primary" style={styles.bold}>
+            You
+          </AppText>
+        </View>
+        <View style={[styles.note, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <AppText variant="caption" tone="default">
+            library, 2nd floor
+          </AppText>
+        </View>
+      </View>
+      <View style={styles.plansHeading}>
+        <AppText variant="label" style={styles.flex}>
+          Plans
+        </AppText>
+        <View style={[styles.newPlan, { backgroundColor: colors.accentSoft }]}>
+          <Icon name={{ ios: "plus", android: "add" }} size={16} color={colors.primary} />
+          <AppText variant="caption" tone="primary" style={styles.bold}>
+            New plan
+          </AppText>
+        </View>
+      </View>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <AppText variant="heading">Mensa at 12:30</AppText>
+        <AppText variant="caption">Jonas · Lerngruppe</AppText>
+        <View style={styles.answers}>
+          <View style={[styles.pill, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+            <AppText variant="caption" tone="onPrimary" style={styles.bold}>
+              I'm in
+            </AppText>
+          </View>
+          <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <AppText variant="caption" tone="default" style={styles.bold}>
+              Not today
+            </AppText>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// A plan notification as the phone shows it, with its answer buttons. Only one, so the
+// "Turn on notifications" button below still fits on a small phone.
+function NotificationArt() {
+  return (
+    <View style={styles.column}>
+      <NotificationMock title="Jonas asked: Mensa at 12:30" text="Lerngruppe · Are you in?" actions={["I'm in", "Not today"]} />
+    </View>
+  );
+}
+
+function NotificationMock({ title, text, actions = [] }: { title: string; text: string; actions?: string[] }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={styles.notificationTop}>
+        <View style={[styles.appIcon, { backgroundColor: colors.primary }]}>
+          <Icon name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }} size={12} color={colors.onPrimary} />
+        </View>
+        <AppText variant="caption">Uni Radar · now</AppText>
+      </View>
+      <AppText variant="bodyStrong">{title}</AppText>
+      <AppText variant="caption">{text}</AppText>
+      {actions.length > 0 && (
+        <View style={styles.notificationActions}>
+          {actions.map((action) => (
+            <AppText key={action} variant="caption" tone="primary" style={styles.bold}>
+              {action}
+            </AppText>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+// A QR code like the one on a group's page. It holds the web version's start page, not an
+// invite: scanning the picture must never put anyone into a group.
+function QrArt() {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.qrCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <QrCode value={WEB_APP_URL} size={150} accessibilityLabel="" />
+      <AppText variant="caption" tone="default" style={styles.bold}>
+        Join “Lerngruppe”
+      </AppText>
+    </View>
+  );
+}
+
+function Badge({ icon, size = 112 }: { icon: Parameters<typeof Icon>[0]["name"]; size?: number }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[styles.badge, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.accentSoft }]}
+    >
+      <Icon name={icon} color={colors.primary} size={Math.round(size * 0.5)} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { alignItems: "center", justifyContent: "center", alignSelf: "stretch", marginBottom: 8 },
+  ring: { position: "absolute", borderWidth: 1.5 },
+  face: { position: "absolute", borderWidth: FACE_BORDER, alignItems: "center", justifyContent: "center" },
+  me: { position: "absolute", borderWidth: 4, alignItems: "center", justifyContent: "center" },
+  bold: { fontWeight: "700" },
+  flex: { flex: 1 },
+  column: { width: "100%", maxWidth: 300, gap: 10 },
+  noteRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 4 },
+  smallMe: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, alignItems: "center", justifyContent: "center" },
+  note: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 14,
+    borderTopLeftRadius: 4,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  plansHeading: { flexDirection: "row", alignItems: "center", paddingLeft: 4 },
+  newPlan: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingLeft: 8,
+    paddingRight: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 2 },
+  answers: { flexDirection: "row", gap: 8, marginTop: 10 },
+  pill: { flex: 1, minHeight: 34, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  notificationTop: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
+  appIcon: { width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  notificationActions: { flexDirection: "row", gap: 24, marginTop: 8 },
+  qrCard: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 14, alignItems: "center", gap: 8 },
+  badge: { alignItems: "center", justifyContent: "center" },
+});

@@ -233,7 +233,8 @@ function RadarFace({ angle, radius, center, size, style, children }: RadarFacePr
 }
 
 // The radar's sweep: turns slowly while someone is here; stands still with Reduce Motion on.
-function Sweep({ center, radius, isMoving }: { center: number; radius: number; isMoving: boolean }) {
+// Also on the radar picture in "What's new" (#87).
+export function Sweep({ center, radius, isMoving }: { center: number; radius: number; isMoving: boolean }) {
   const { colors } = useTheme();
   // State, not a ref: the value is created once and read while rendering.
   const [turn] = useState(() => new Animated.Value(0));

@@ -159,6 +159,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
 6. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more
+7. **What's new** — after an update, a few swipeable cards with the newest features, shown once
+   over the radar (not to accounts made after the update), again from Settings → About (#87)
 
 ## 11. Platform notes
 
