@@ -1,6 +1,6 @@
-import { Fragment } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
+import { AnimatedList, AnimatedListItem } from "@/components/ui/AnimatedList";
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -54,19 +54,22 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
             )}
           </View>
         ) : (
-          <>
+          // Someone joining or leaving while the page is open fades in or out (#66).
+          <AnimatedList>
             {ordered.map((member, index) => (
-              <Fragment key={member.id}>
+              <AnimatedListItem key={member.id}>
                 {index > 0 && <Divider inset={ROW_PADDING + AVATAR_SIZE + ROW_GAP} />}
                 <MemberRow member={member} isMe={member.id === myId} now={loadedAt} />
-              </Fragment>
+              </AnimatedListItem>
             ))}
             {ordered.length === 1 && (
-              <AppText variant="caption" style={styles.alone}>
-                Just you so far. Share the invite code below so your friends can join.
-              </AppText>
+              <AnimatedListItem key="alone">
+                <AppText variant="caption" style={styles.alone}>
+                  Just you so far. Share the invite code below so your friends can join.
+                </AppText>
+              </AnimatedListItem>
             )}
-          </>
+          </AnimatedList>
         )}
       </Card>
       {ordered !== null && error !== null && (

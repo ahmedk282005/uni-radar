@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Icon } from "@/components/Icon";
+import { AnimatedList, AnimatedListItem } from "@/components/ui/AnimatedList";
 import { AppText } from "@/components/ui/AppText";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import type { Group } from "@/features/groups/types";
@@ -44,24 +45,30 @@ export function PlansSection({ plans, groups, filter, now, myId, names, error, o
       <SectionTitle title="Plans" action={canPlan ? <NewPlanAction onPress={startPlan} /> : undefined} />
       <View style={styles.list}>
         {tip}
-        {shown.length === 0 && error === null && (
-          <Card>
-            <AppText variant="body" tone="muted">
-              No plans right now.
-            </AppText>
-          </Card>
-        )}
-        {shown.map((plan) => (
-          <PlanCard
-            key={plan.id}
-            plan={plan}
-            now={now}
-            myId={myId}
-            names={names}
-            groupName={filter === "all" && groups.length > 1 ? groupName(plan.groupId) : null}
-            onChanged={onChanged}
-          />
-        ))}
+        {/* New plans fade in, plans that end or are called off fade out (#66). */}
+        <AnimatedList>
+          {shown.length === 0 && error === null && (
+            <AnimatedListItem key="none">
+              <Card>
+                <AppText variant="body" tone="muted">
+                  No plans right now.
+                </AppText>
+              </Card>
+            </AnimatedListItem>
+          )}
+          {shown.map((plan) => (
+            <AnimatedListItem key={plan.id}>
+              <PlanCard
+                plan={plan}
+                now={now}
+                myId={myId}
+                names={names}
+                groupName={filter === "all" && groups.length > 1 ? groupName(plan.groupId) : null}
+                onChanged={onChanged}
+              />
+            </AnimatedListItem>
+          ))}
+        </AnimatedList>
         {error !== null && (
           <AppText variant="caption" tone="danger">
             {error}

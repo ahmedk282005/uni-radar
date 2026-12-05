@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AnimatedList, AnimatedListItem } from "@/components/ui/AnimatedList";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
@@ -238,22 +239,25 @@ export default function Radar() {
         ) : (
           <View>
             <SectionTitle title="At uni now" />
-            {view.here.length === 0 ? (
-              <Card>
-                <AppText variant="body" tone="muted">
-                  Nobody here yet.
-                </AppText>
-              </Card>
-            ) : (
-              <Card padded={false}>
-                {view.here.map((member, index) => (
-                  <View key={member.id}>
-                    {index > 0 && <Divider inset={74} />}
-                    <FriendRow member={member} now={now} groupNames={groupNamesOf(member)} />
-                  </View>
-                ))}
-              </Card>
-            )}
+            {/* One card for both, so the first friend fades in where "Nobody here yet" was (#66). */}
+            <Card padded={false}>
+              <AnimatedList>
+                {view.here.length === 0 ? (
+                  <AnimatedListItem key="nobody" style={styles.nobody}>
+                    <AppText variant="body" tone="muted">
+                      Nobody here yet.
+                    </AppText>
+                  </AnimatedListItem>
+                ) : (
+                  view.here.map((member, index) => (
+                    <AnimatedListItem key={member.id}>
+                      {index > 0 && <Divider inset={74} />}
+                      <FriendRow member={member} now={now} groupNames={groupNamesOf(member)} />
+                    </AnimatedListItem>
+                  ))
+                )}
+              </AnimatedList>
+            </Card>
           </View>
         )}
 
@@ -297,5 +301,7 @@ const styles = StyleSheet.create({
   centered: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
   centerText: { textAlign: "center" },
   cardText: { marginTop: 4 },
+  // Same as a padded Card, which this used to be.
+  nobody: { padding: 16 },
   cardButton: { marginTop: 14 },
 });
