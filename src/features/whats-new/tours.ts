@@ -46,10 +46,12 @@ export type Tour = {
 // Oldest first; only the last one is ever shown by itself.
 export const TOURS: Tour[] = [
   {
-    // The radar redesign, notes hint, QR invites, push, vibrations and more (Dec 4–5, 2026).
+    // The radar redesign, notes hint, QR invites, notifications (plans #24, arrivals #25, waves
+    // #26), vibrations and more (Dec 4–5, 2026).
     id: "2026-12-05",
-    // When these features reached friends' phones (production update + new APK).
-    since: "2026-12-04T23:00:00Z",
+    // About when this tour was written: the radar part reached friends at 23:00, notifications
+    // follow with this update.
+    since: "2026-12-05T01:00:00Z",
     cards: [
       {
         id: "radar",
@@ -66,10 +68,23 @@ export const TOURS: Tour[] = [
       {
         id: "notifications",
         art: "notification",
-        title: "Never miss a plan",
-        text: "Get a notification when someone makes a plan, and answer “I'm in” right from it. Only about Uni Radar, never where you are.",
+        title: "Notifications are here",
+        points: [
+          {
+            icon: { ios: "calendar", android: "event" },
+            text: "New plans, answered right from the notification.",
+          },
+          {
+            icon: { ios: "bell", android: "notifications_active" },
+            text: "Tap a friend's bell on the group page to hear when they arrive. Your own switch is in Settings.",
+          },
+          {
+            icon: { ios: "hand.wave", android: "waving_hand" },
+            text: "Tap the hand next to a friend at uni to wave or ask “Coffee?”.",
+          },
+        ],
         action: "turn-on-notifications",
-        // The web version can't send notifications; the iPhone app will.
+        // The web version can't receive notifications (and has no bells); the iPhone app will.
         platforms: ["android", "ios"],
       },
       {

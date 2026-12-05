@@ -166,30 +166,37 @@ function PlansArt() {
   );
 }
 
-// A bell, and a notification as the phone shows it, with its two answer buttons.
+// A plan notification as the phone shows it, with its answer buttons. Only one, so the
+// "Turn on notifications" button below still fits on a small phone.
 function NotificationArt() {
+  return (
+    <View style={styles.column}>
+      <NotificationMock title="Jonas asked: Mensa at 12:30" text="Lerngruppe · Are you in?" actions={["I'm in", "Not today"]} />
+    </View>
+  );
+}
+
+function NotificationMock({ title, text, actions = [] }: { title: string; text: string; actions?: string[] }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.column, styles.centered]}>
-      <Badge icon={{ ios: "bell", android: "notifications" }} size={84} />
-      <View style={[styles.card, styles.stretch, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <View style={styles.notificationTop}>
-          <View style={[styles.appIcon, { backgroundColor: colors.primary }]}>
-            <Icon name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }} size={12} color={colors.onPrimary} />
-          </View>
-          <AppText variant="caption">Uni Radar · now</AppText>
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={styles.notificationTop}>
+        <View style={[styles.appIcon, { backgroundColor: colors.primary }]}>
+          <Icon name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }} size={12} color={colors.onPrimary} />
         </View>
-        <AppText variant="bodyStrong">Jonas asked: Mensa at 12:30</AppText>
-        <AppText variant="caption">Lerngruppe · Are you in?</AppText>
-        <View style={styles.notificationActions}>
-          <AppText variant="caption" tone="primary" style={styles.bold}>
-            I'm in
-          </AppText>
-          <AppText variant="caption" tone="primary" style={styles.bold}>
-            Not today
-          </AppText>
-        </View>
+        <AppText variant="caption">Uni Radar · now</AppText>
       </View>
+      <AppText variant="bodyStrong">{title}</AppText>
+      <AppText variant="caption">{text}</AppText>
+      {actions.length > 0 && (
+        <View style={styles.notificationActions}>
+          {actions.map((action) => (
+            <AppText key={action} variant="caption" tone="primary" style={styles.bold}>
+              {action}
+            </AppText>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -227,8 +234,6 @@ const styles = StyleSheet.create({
   bold: { fontWeight: "700" },
   flex: { flex: 1 },
   column: { width: "100%", maxWidth: 300, gap: 10 },
-  centered: { alignItems: "center", gap: 16 },
-  stretch: { alignSelf: "stretch" },
   noteRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 4 },
   smallMe: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, alignItems: "center", justifyContent: "center" },
   note: {
@@ -253,7 +258,7 @@ const styles = StyleSheet.create({
   pill: { flex: 1, minHeight: 34, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   notificationTop: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
   appIcon: { width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  notificationActions: { flexDirection: "row", gap: 24, marginTop: 10 },
+  notificationActions: { flexDirection: "row", gap: 24, marginTop: 8 },
   qrCard: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 14, alignItems: "center", gap: 8 },
   badge: { alignItems: "center", justifyContent: "center" },
 });

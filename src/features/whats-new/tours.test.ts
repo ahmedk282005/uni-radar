@@ -52,7 +52,9 @@ describe("cardsFor", () => {
   it("gives Android all five cards, with the notifications button", () => {
     const cards = cardsFor(december, "android");
     expect(cards.map((card) => card.id)).toEqual(["radar", "notes-plans", "notifications", "qr", "extras"]);
-    expect(cards.find((card) => card.id === "notifications")?.action).toBe("turn-on-notifications");
+    const notifications = cards.find((card) => card.id === "notifications");
+    expect(notifications?.action).toBe("turn-on-notifications");
+    expect(notifications?.points).toHaveLength(3);
     expect(cards.find((card) => card.id === "extras")?.points).toHaveLength(4);
   });
 
