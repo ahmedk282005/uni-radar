@@ -40,3 +40,14 @@ export function planMessage(plan: {
 export function planExpiry(startsAt: Date): Date {
   return new Date(startsAt.getTime() + 60 * MINUTE_MS);
 }
+
+// "Lena is at uni" / "You asked to hear when Lena arrives." Only that she arrived, never where;
+// the second line reminds people why they get this (they may have forgotten the bell).
+export function arrivalMessage(name: string): NotificationText {
+  return { title: `${name} is at uni`, body: `You asked to hear when ${name} arrives.` };
+}
+
+// "Lena is at uni" is news for a while, not hours later on a phone that was off.
+export function arrivalExpiry(now: Date): Date {
+  return new Date(now.getTime() + 30 * MINUTE_MS);
+}

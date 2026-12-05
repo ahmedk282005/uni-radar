@@ -474,7 +474,8 @@
     // These check the login themselves (auth.getUser), which works with Supabase's new signing
     // keys too.
     "push-test": { "verify_jwt": false },
-    "plan-notify": { "verify_jwt": false }
+    "plan-notify": { "verify_jwt": false },
+    "arrival-notify": { "verify_jwt": false }
   },
 
   "edge_runtime": {

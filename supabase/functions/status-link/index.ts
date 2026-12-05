@@ -4,6 +4,8 @@
 // credential, checked by set_status_with_token. Nothing about the request is stored or logged.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+import { sendArrivalNotifications } from "../_shared/arrivals.ts";
+
 const STATUSES = ["at_uni", "not_at_uni"];
 const TOKEN_PATTERN = /^[0-9a-f]{64}$/;
 
@@ -49,6 +51,15 @@ Deno.serve(async (request) => {
   const { data, error } = await admin.rpc("set_status_with_token", { token, new_status: status });
   if (error || typeof data !== "string" || !(data in MESSAGES)) {
     return reply(500, "Couldn't save. Please try again.");
+  }
+  if (data === "saved" && status === "at_uni") {
+    // Friends who asked to hear when this person arrives (#25). The database decides whether
+    // this was an arrival at all; a failure here must never fail the automation.
+    try {
+      await sendArrivalNotifications(admin);
+    } catch (e) {
+      console.error("status-link: arrival notifications failed:", e instanceof Error ? e.message : e);
+    }
   }
   const [code, text] = MESSAGES[data];
   return reply(code, text);
