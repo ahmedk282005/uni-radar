@@ -1,0 +1,164 @@
+import type { SymbolViewProps } from "expo-symbols";
+
+// "What's new" (#87): a few swipeable cards shown once after an update, because testers don't
+// read release notes. Plain data, so a new feature is a few lines here and a new update simply
+// adds a tour at the end of TOURS.
+
+// Where the app runs. The web version is for iPhones until the iOS app exists.
+export type TourPlatform = "android" | "ios" | "web";
+
+// Which picture sits at the top of a card (drawn in TourArt.tsx in the app's own style).
+export type TourArtKind = "radar" | "plans" | "notification" | "qr" | "extras";
+
+export type TourPoint = {
+  icon: SymbolViewProps["name"];
+  text: string;
+  // Only on these platforms; everywhere if left out.
+  platforms?: TourPlatform[];
+};
+
+export type TourCard = {
+  id: string;
+  art: TourArtKind;
+  title: string;
+  text?: string;
+  // Replaces `text` on the web version, where some things work differently.
+  webText?: string;
+  // Short lines with an icon, for a card that groups small changes.
+  points?: TourPoint[];
+  // A button on the card itself, so trying the feature is one tap away.
+  action?: "turn-on-notifications";
+  // Only on these platforms; everywhere if left out.
+  platforms?: TourPlatform[];
+};
+
+export type Tour = {
+  // Sorts in time order (a date, plus a letter for a second tour on the same day): a phone shows
+  // a tour only if it hasn't seen this one or a newer one, so going back to an older version
+  // never shows an old tour again.
+  id: string;
+  // Accounts created after this started out with these features (intro, radar tips), so
+  // "what's new" would be nothing new to them.
+  since: string;
+  cards: TourCard[];
+};
+
+// Oldest first; only the last one is ever shown by itself.
+export const TOURS: Tour[] = [
+  {
+    // The radar redesign, notes hint, QR invites, push, vibrations and more (Dec 4–5, 2026).
+    id: "2026-12-05",
+    // When these features reached friends' phones (production update + new APK).
+    since: "2026-12-04T23:00:00Z",
+    cards: [
+      {
+        id: "radar",
+        art: "radar",
+        title: "Your new radar",
+        text: "You're in the middle, and friends at uni pop up around you. To see everyone in a group, open it under Groups. The round Radar button always brings you back.",
+      },
+      {
+        id: "notes-plans",
+        art: "plans",
+        title: "Notes and plans",
+        text: "Tap your circle to add a note, like “library, 2nd floor”. Want company? “+\u00A0New plan” asks your group, and they answer with one tap.",
+      },
+      {
+        id: "notifications",
+        art: "notification",
+        title: "Never miss a plan",
+        text: "Get a notification when someone makes a plan, and answer “I'm in” right from it. Only about Uni Radar, never where you are.",
+        action: "turn-on-notifications",
+        // The web version can't send notifications; the iPhone app will.
+        platforms: ["android", "ios"],
+      },
+      {
+        id: "qr",
+        art: "qr",
+        title: "Invite with a QR code",
+        text: "Friends next to you? Open a group, tap “Show QR code”, and they scan it to join. To scan a friend's code, tap “Scan QR code” under Groups.",
+        webText: "Friends next to you? Open a group, tap “Show QR code”, and they scan it with their phone's camera to join.",
+      },
+      {
+        id: "extras",
+        art: "extras",
+        title: "A few more things",
+        points: [
+          { icon: { ios: "chevron.down", android: "swipe_down" }, text: "Pull a sheet down to close it." },
+          {
+            icon: { ios: "hand.tap", android: "vibration" },
+            text: "Buttons give a small tick when you tap them.",
+          },
+          {
+            icon: { ios: "arrow.down.circle", android: "system_update" },
+            text: "Updates now arrive the first time you open the app.",
+            platforms: ["android"],
+          },
+          {
+            icon: { ios: "building.2", android: "apartment" },
+            text: "“Show my building” (Settings → Location) tells friends which building you're in. Off unless you turn it on.",
+            platforms: ["android"],
+          },
+        ],
+        // On the web only the first line would be left, too little for a card of its own.
+        platforms: ["android", "ios"],
+      },
+    ],
+  },
+];
+
+// A card as this platform shows it: the right text, only the points that apply.
+export type ShownCard = {
+  id: string;
+  art: TourArtKind;
+  title: string;
+  text: string | null;
+  points: { icon: SymbolViewProps["name"]; text: string }[];
+  action: TourCard["action"] | null;
+};
+
+function isFor(platforms: TourPlatform[] | undefined, platform: TourPlatform): boolean {
+  return platforms === undefined || platforms.includes(platform);
+}
+
+export function cardsFor(tour: Tour, platform: TourPlatform): ShownCard[] {
+  return tour.cards
+    .filter((card) => isFor(card.platforms, platform))
+    .map((card) => ({
+      id: card.id,
+      art: card.art,
+      title: card.title,
+      text: (platform === "web" ? (card.webText ?? card.text) : card.text) ?? null,
+      points: (card.points ?? [])
+        .filter((point) => isFor(point.platforms, platform))
+        .map((point) => ({ icon: point.icon, text: point.text })),
+      action: card.action ?? null,
+    }));
+}
+
+export function latestTour(tours: readonly Tour[] = TOURS): Tour | null {
+  return tours.length === 0 ? null : tours[tours.length - 1];
+}
+
+// The tour to show by itself when the app opens, or null. Only the newest one: someone who
+// missed two updates gets one short tour, not two. `seenId` is the newest tour this phone has
+// shown (null: none yet); `accountCreatedAt` comes from the signed-in account.
+export function tourToShow(
+  tours: readonly Tour[],
+  seenId: string | null,
+  accountCreatedAt: string,
+  platform: TourPlatform,
+): Tour | null {
+  const tour = latestTour(tours);
+  if (tour === null) {
+    return null;
+  }
+  if (seenId !== null && seenId >= tour.id) {
+    return null;
+  }
+  // An unreadable date counts as an older account: better one tour too many than a missed one.
+  if (Date.parse(accountCreatedAt) >= Date.parse(tour.since)) {
+    return null;
+  }
+  return cardsFor(tour, platform).length > 0 ? tour : null;
+}
