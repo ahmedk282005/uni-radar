@@ -34,9 +34,19 @@ export function radarSlots(friendCount: number, max: number = MAX_ON_RADAR): Rad
 }
 
 // A point on a ring as an offset from the centre, in screen terms (y grows downwards).
-// Rounded to tenths of a point so tests can compare exact numbers.
+// Rounded to tenths of a point so tests can compare exact numbers. A worklet, so the radar can
+// also run it on every frame while a friend moves to a new place (RadarCircle.tsx).
 export function pointOnRing(angle: number, radius: number): { x: number; y: number } {
+  "worklet";
   const radians = (angle * Math.PI) / 180;
   const round = (value: number) => Math.round(value * 10) / 10 + 0;
   return { x: round(Math.sin(radians) * radius), y: round(-Math.cos(radians) * radius) };
+}
+
+// The angle to move to so a face goes the short way round, at most half a turn. `from` is where
+// it is now; it may be past 360 or below 0 after earlier moves, and so may the result (on the
+// circle it's the same direction as `angle`).
+export function nearestTurn(from: number, angle: number): number {
+  const delta = ((((angle - from) % 360) + 540) % 360) - 180;
+  return from + delta;
 }

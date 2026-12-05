@@ -1,4 +1,4 @@
-import { MAX_ON_RADAR, pointOnRing, radarSlots } from "./radar-layout";
+import { MAX_ON_RADAR, nearestTurn, pointOnRing, radarSlots } from "./radar-layout";
 
 describe("radarSlots", () => {
   it("is empty with nobody at uni", () => {
@@ -46,5 +46,30 @@ describe("pointOnRing", () => {
 
   it("works for in-between angles", () => {
     expect(pointOnRing(45, 10)).toEqual({ x: 7.1, y: -7.1 });
+  });
+});
+
+describe("nearestTurn", () => {
+  it("goes the short way round, clockwise or back", () => {
+    expect(nearestTurn(35, 155)).toBe(155);
+    expect(nearestTurn(155, 35)).toBe(35);
+    // 35° → 335° is 60° back, not 300° forward.
+    expect(nearestTurn(35, 335)).toBe(-25);
+    expect(nearestTurn(335, 35)).toBe(395);
+  });
+
+  it("starts from wherever earlier moves left the face", () => {
+    expect(nearestTurn(395, 95)).toBe(455);
+    expect(nearestTurn(-25, 275)).toBe(-85);
+  });
+
+  it("never turns more than half a circle", () => {
+    for (let from = -720; from <= 720; from += 37) {
+      for (let angle = 0; angle < 360; angle += 29) {
+        const to = nearestTurn(from, angle);
+        expect(Math.abs(to - from)).toBeLessThanOrEqual(180);
+        expect((((to - angle) % 360) + 360) % 360).toBeCloseTo(0);
+      }
+    }
   });
 });
