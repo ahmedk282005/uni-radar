@@ -6,6 +6,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { useSession } from "@/features/auth/SessionProvider";
+import { ArrivalBell } from "@/features/notifications/ArrivalBell";
+import { useArrivalBells, type ArrivalBells } from "@/features/notifications/use-arrival-bells";
 import { getDisplayStatus, type DisplayStatus } from "@/features/presence/status-display";
 import type { Member } from "@/features/presence/types";
 import type { ThemeColors } from "@/theme/colors";
@@ -33,6 +35,8 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
   const { colors } = useTheme();
   const { session } = useSession();
   const myId = session?.user.id ?? null;
+  // "Tell me when Lena arrives" (#25); no bells in the web version.
+  const bells = useArrivalBells(myId);
 
   const ordered = members === null ? null : orderGroupMembers(members, myId);
 
@@ -59,7 +63,7 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
             {ordered.map((member, index) => (
               <AnimatedListItem key={member.id}>
                 {index > 0 && <Divider inset={ROW_PADDING + AVATAR_SIZE + ROW_GAP} />}
-                <MemberRow member={member} isMe={member.id === myId} now={loadedAt} />
+                <MemberRow member={member} isMe={member.id === myId} now={loadedAt} bells={bells} />
               </AnimatedListItem>
             ))}
             {ordered.length === 1 && (
@@ -84,38 +88,52 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
   );
 }
 
-function MemberRow({ member, isMe, now }: { member: Member; isMe: boolean; now: Date }) {
+type MemberRowProps = { member: Member; isMe: boolean; now: Date; bells: ArrivalBells };
+
+function MemberRow({ member, isMe, now, bells }: MemberRowProps) {
   const { colors } = useTheme();
   const status = getDisplayStatus(member, now);
   const statusText = memberStatusText(member, now);
+  const bell = bells.stateFor(member.id);
 
   return (
-    <View
-      style={styles.row}
-      accessible
-      accessibilityLabel={`${member.displayName}${isMe ? " (you)" : ""}, ${statusText}`}
-    >
-      <Avatar userId={member.id} name={member.displayName} size={AVATAR_SIZE} />
-      <View style={styles.text}>
-        <View style={styles.nameLine}>
-          <AppText variant="bodyStrong" numberOfLines={1} style={styles.name}>
-            {member.displayName}
-          </AppText>
-          {isMe && (
-            <View style={[styles.tag, { backgroundColor: colors.surfaceMuted }]}>
-              <AppText variant="caption" style={styles.tagText}>
-                you
-              </AppText>
-            </View>
-          )}
-        </View>
-        <View style={styles.statusLine}>
-          <View style={[styles.dot, { backgroundColor: colors[DOT_COLOR[status]] }]} />
-          <AppText variant="caption" tone={status === "at_uni" ? "here" : "muted"} numberOfLines={2} style={styles.flex}>
-            {statusText}
-          </AppText>
+    <View style={styles.row}>
+      {/* Read out as one item; the bell next to it stays a button of its own. */}
+      <View
+        style={styles.who}
+        accessible
+        accessibilityLabel={`${member.displayName}${isMe ? " (you)" : ""}, ${statusText}`}
+      >
+        <Avatar userId={member.id} name={member.displayName} size={AVATAR_SIZE} />
+        <View style={styles.text}>
+          <View style={styles.nameLine}>
+            <AppText variant="bodyStrong" numberOfLines={1} style={styles.name}>
+              {member.displayName}
+            </AppText>
+            {isMe && (
+              <View style={[styles.tag, { backgroundColor: colors.surfaceMuted }]}>
+                <AppText variant="caption" style={styles.tagText}>
+                  you
+                </AppText>
+              </View>
+            )}
+          </View>
+          <View style={styles.statusLine}>
+            <View style={[styles.dot, { backgroundColor: colors[DOT_COLOR[status]] }]} />
+            <AppText variant="caption" tone={status === "at_uni" ? "here" : "muted"} numberOfLines={2} style={styles.flex}>
+              {statusText}
+            </AppText>
+          </View>
         </View>
       </View>
+      {bell !== null && (
+        <ArrivalBell
+          name={member.displayName}
+          state={bell}
+          isBusy={bells.busyId === member.id}
+          onPress={() => bells.press({ id: member.id, name: member.displayName })}
+        />
+      )}
     </View>
   );
 }
@@ -123,7 +141,8 @@ function MemberRow({ member, isMe, now }: { member: Member; isMe: boolean; now: 
 const styles = StyleSheet.create({
   placeholder: { minHeight: 88, alignItems: "center", justifyContent: "center", padding: 16, gap: 4 },
   center: { textAlign: "center" },
-  row: { flexDirection: "row", alignItems: "center", gap: ROW_GAP, paddingHorizontal: ROW_PADDING, paddingVertical: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: ROW_PADDING, paddingVertical: 12 },
+  who: { flex: 1, flexDirection: "row", alignItems: "center", gap: ROW_GAP },
   text: { flex: 1, minHeight: 44, justifyContent: "center", gap: 2 },
   nameLine: { flexDirection: "row", alignItems: "center", gap: 8 },
   name: { flexShrink: 1 },

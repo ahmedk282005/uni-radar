@@ -1,4 +1,4 @@
-import { clockTime, planExpiry, planMessage } from "./messages";
+import { arrivalExpiry, arrivalMessage, clockTime, planExpiry, planMessage } from "./messages";
 
 // 11:00 UTC on a December day is 12:00 in Hamburg (winter time).
 const NOON = new Date("2026-12-07T11:00:00Z");
@@ -40,5 +40,18 @@ describe("planMessage", () => {
 describe("planExpiry", () => {
   it("is an hour after the plan's time", () => {
     expect(planExpiry(NOON).toISOString()).toBe("2026-12-07T12:00:00.000Z");
+  });
+});
+
+describe("arrivalMessage", () => {
+  it("says who arrived and why you're told, never where", () => {
+    expect(arrivalMessage("Lena")).toEqual({
+      title: "Lena is at uni",
+      body: "You asked to hear when Lena arrives.",
+    });
+  });
+
+  it("expires after half an hour", () => {
+    expect(arrivalExpiry(NOON).toISOString()).toBe("2026-12-07T11:30:00.000Z");
   });
 });

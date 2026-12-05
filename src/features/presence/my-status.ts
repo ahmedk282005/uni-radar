@@ -1,3 +1,4 @@
+import { notifyArrival } from "@/features/notifications/arrival-alerts-api";
 import { supabase } from "@/lib/supabase";
 
 import type { SharedStatus } from "./types";
@@ -39,7 +40,15 @@ export async function setMyStatus(userId: string, status: SharedStatus): Promise
   if ((await updateOwnPresence(userId, { status, building: null }, null)) !== "ok") {
     throw new Error(NOT_SAVED);
   }
+  if (status === "at_uni") {
+    // Friends who asked hear about it (#25), if this was an arrival. Not awaited: the switch
+    // shouldn't wait for it.
+    notifyArrival(ARRIVAL_NOTIFY_TIMEOUT_MS);
+  }
 }
+
+// How long announcing an arrival may take before giving up.
+export const ARRIVAL_NOTIFY_TIMEOUT_MS = 4000;
 
 export const MAX_NOTE_LENGTH = 40;
 
