@@ -17,6 +17,7 @@ import { CoachTip } from "@/features/onboarding/CoachTip";
 import { currentTip, type TipId } from "@/features/onboarding/coach-tips";
 import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { shareInvite } from "@/features/groups/share-invite";
+import { PingSheet } from "@/features/pings/PingSheet";
 import { fetchPlans } from "@/features/plans/plans-api";
 import { PlansSection } from "@/features/plans/PlansSection";
 import type { Plan } from "@/features/plans/types";
@@ -60,6 +61,8 @@ export default function Radar() {
   const [plansError, setPlansError] = useState<string | null>(null);
   const [filter, setFilter] = useState<RadarFilter>("all");
   const [isStatusOpen, setIsStatusOpen] = useState(false);
+  // The friend whose ping sheet is open (#26), or null.
+  const [pingFriend, setPingFriend] = useState<{ id: string; name: string } | null>(null);
   // "In 20 min", "just arrived" and the 12 h rule depend on the time: refreshed every minute.
   const [now, setNow] = useState(() => new Date());
   // Only the newest request may update the screen (an older, slower one is thrown away).
@@ -252,7 +255,12 @@ export default function Radar() {
                   view.here.map((member, index) => (
                     <AnimatedListItem key={member.id}>
                       {index > 0 && <Divider inset={74} />}
-                      <FriendRow member={member} now={now} groupNames={groupNamesOf(member)} />
+                      <FriendRow
+                        member={member}
+                        now={now}
+                        groupNames={groupNamesOf(member)}
+                        onPing={() => setPingFriend({ id: member.id, name: member.displayName })}
+                      />
                     </AnimatedListItem>
                   ))
                 )}
@@ -281,6 +289,8 @@ export default function Radar() {
         {/* After the answer and the plans, so it never pushes friends down the screen. */}
         <FeedbackCard />
       </ScrollView>
+
+      <PingSheet friend={pingFriend} onClose={() => setPingFriend(null)} />
 
       {isStatusOpen && userId !== null && view.me !== undefined && (
         <StatusSheet
