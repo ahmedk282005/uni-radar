@@ -1,13 +1,27 @@
-import { useEffect, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions, type ViewStyle } from "react-native";
+// Reanimated for friends coming and going (#66); the sweep below still uses React Native's own
+// Animated, which is enough for one endless turn.
+import Reanimated, {
+  FadeIn,
+  FadeOut,
+  LayoutAnimationConfig,
+  ReduceMotion,
+  ZoomIn,
+  ZoomOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { haptic } from "@/lib/haptics";
+import { useReduceMotion } from "@/lib/reduce-motion";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { myRadarHint, myRadarLine, type RadarMember } from "./radar";
-import { pointOnRing, radarSlots, type RadarRing } from "./radar-layout";
+import { nearestTurn, pointOnRing, radarSlots, type RadarRing } from "./radar-layout";
 import { getDisplayStatus, getStatusLabel, visibleNote } from "./status-display";
 
 type RadarCircleProps = {
@@ -34,6 +48,14 @@ const STATUS_GAP = 3;
 // behind (views can't draw gradients without a new library).
 const SWEEP_SLICES = Array.from({ length: 15 }, (_, i) => (i + 1) * 6);
 const SWEEP_SECONDS = 4.5;
+// Friends arriving and leaving (#66): a face pops up or shrinks away, and the others move along
+// the rings to their new places. `ReduceMotion.Never` because useReduceMotion decides (live);
+// Reanimated's own check only reads the setting when the app starts.
+const FACE_IN = ZoomIn.duration(350).reduceMotion(ReduceMotion.Never);
+const FACE_OUT = ZoomOut.duration(250).reduceMotion(ReduceMotion.Never);
+const FACE_MOVE = { duration: 450, reduceMotion: ReduceMotion.Never };
+const SWEEP_IN = FadeIn.duration(400).reduceMotion(ReduceMotion.Never);
+const SWEEP_OUT = FadeOut.duration(400).reduceMotion(ReduceMotion.Never);
 
 // The top of the radar (#74): you in the middle, ringed in your status colour, friends at uni
 // on the rings around you. Tap your circle to change your status. Friends' places only follow
@@ -72,7 +94,18 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
       <View style={{ width: size, height: size }}>
         {/* Rings, sweep and friends are decoration: the list below has the friends. */}
         <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {isLive && <Sweep center={center} radius={radius.outer} isMoving={!reduceMotion} />}
+          {/* Who is already here when the radar opens is simply there; only changes animate. */}
+          <LayoutAnimationConfig skipEntering>
+            {isLive && (
+              <Reanimated.View
+                style={StyleSheet.absoluteFill}
+                entering={reduceMotion ? undefined : SWEEP_IN}
+                exiting={reduceMotion ? undefined : SWEEP_OUT}
+              >
+                <Sweep center={center} radius={radius.outer} isMoving={!reduceMotion} />
+              </Reanimated.View>
+            )}
+          </LayoutAnimationConfig>
           {(["outer", "middle"] as const).map((ring) => (
             <View
               key={ring}
@@ -89,33 +122,26 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
               ]}
             />
           ))}
-          {radarSlots(friends.length).map((slot) => {
-            const point = pointOnRing(slot.angle, radius[slot.ring]);
-            const outer = face + FACE_BORDER * 2;
-            const position = {
-              left: center + point.x - outer / 2,
-              top: center + point.y - outer / 2,
-              width: outer,
-              height: outer,
-              borderRadius: outer / 2,
-              borderColor: colors.background,
-            };
-            if (slot.kind === "more") {
+          <LayoutAnimationConfig skipEntering>
+            {radarSlots(friends.length).map((slot) => {
+              const place = { angle: slot.angle, radius: radius[slot.ring], center, size: face + FACE_BORDER * 2 };
+              if (slot.kind === "more") {
+                return (
+                  <RadarFace key="more" {...place} style={{ borderColor: colors.background, backgroundColor: colors.surfaceMuted }}>
+                    <AppText variant="caption" tone="default" style={styles.more}>
+                      +{slot.count}
+                    </AppText>
+                  </RadarFace>
+                );
+              }
+              const friend = friends[slot.index];
               return (
-                <View key="more" style={[styles.face, position, { backgroundColor: colors.surfaceMuted }]}>
-                  <AppText variant="caption" tone="default" style={styles.more}>
-                    +{slot.count}
-                  </AppText>
-                </View>
+                <RadarFace key={friend.id} {...place} style={{ borderColor: colors.background }}>
+                  <Avatar userId={friend.id} name={friend.displayName} size={face} />
+                </RadarFace>
               );
-            }
-            const friend = friends[slot.index];
-            return (
-              <View key={friend.id} style={[styles.face, position]}>
-                <Avatar userId={friend.id} name={friend.displayName} size={face} />
-              </View>
-            );
-          })}
+            })}
+          </LayoutAnimationConfig>
         </View>
 
         {me !== undefined && (
@@ -155,6 +181,54 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
         </Pressable>
       )}
     </View>
+  );
+}
+
+type RadarFaceProps = {
+  // Where on the ring, from radarSlots: clockwise from 12 o'clock.
+  angle: number;
+  radius: number;
+  center: number;
+  // Outer size, border included.
+  size: number;
+  style: ViewStyle;
+  children: ReactNode;
+};
+
+// One face on the radar. It pops up when the friend arrives and shrinks away when they leave.
+// Places depend on how many are here, so when someone comes or goes the others move along the
+// rings to their new places, the short way round, instead of jumping there. With Reduce Motion
+// on, faces simply appear and disappear in place.
+function RadarFace({ angle, radius, center, size, style, children }: RadarFaceProps) {
+  const reduceMotion = useReduceMotion();
+  // Where the face is drawn right now; moves towards `angle` and `radius` when they change.
+  const shownAngle = useSharedValue(angle);
+  const shownRadius = useSharedValue(radius);
+  // The last angle asked for, so the next move can start the short way round from it. It may be
+  // past 360 or below 0 after a few moves (see nearestTurn).
+  const lastAngle = useRef(angle);
+
+  useEffect(() => {
+    const target = nearestTurn(lastAngle.current, angle);
+    lastAngle.current = target;
+    shownAngle.set(reduceMotion ? target : withTiming(target, FACE_MOVE));
+    shownRadius.set(reduceMotion ? radius : withTiming(radius, FACE_MOVE));
+  }, [angle, radius, reduceMotion, shownAngle, shownRadius]);
+
+  // Runs on every frame of a move (on the UI thread on phones), so the face follows the ring.
+  const placeStyle = useAnimatedStyle(() => {
+    const point = pointOnRing(shownAngle.get(), shownRadius.get());
+    return { left: center + point.x - size / 2, top: center + point.y - size / 2 };
+  });
+
+  return (
+    <Reanimated.View
+      entering={reduceMotion ? undefined : FACE_IN}
+      exiting={reduceMotion ? undefined : FACE_OUT}
+      style={[styles.face, { width: size, height: size, borderRadius: size / 2 }, style, placeStyle]}
+    >
+      {children}
+    </Reanimated.View>
   );
 }
 
@@ -213,17 +287,6 @@ function Slice({ radius, sweep, color }: { radius: number; sweep: number; color:
       </View>
     </View>
   );
-}
-
-// Follows the phone's Reduce Motion setting, also when it changes while the app is open.
-function useReduceMotion(): boolean {
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
-    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
-    return () => subscription.remove();
-  }, []);
-  return reduceMotion;
 }
 
 const styles = StyleSheet.create({
