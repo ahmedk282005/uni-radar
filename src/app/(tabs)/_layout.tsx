@@ -7,22 +7,23 @@ import { RaisedTabIcon, raisedTabIconSlotStyle } from "@/components/ui/RaisedTab
 import { useWhatsNewOnStart } from "@/features/whats-new/use-whats-new-on-start";
 import { useTheme } from "@/theme/ThemeProvider";
 
-// The radar is the home screen even though it's the middle tab: without this, opening the app
+// The radar is the home screen even though it isn't the first tab: without this, opening the app
 // (or the router's fallback to "(tabs)" after signing in) would land on the first tab, Groups.
 export const unstable_settings = {
   anchor: "index",
 };
 
-// The main part of the app, for people in at least one group: Groups · Radar · Settings, with
-// the radar as a raised round button in the middle. New campus features (student ID,
-// calendar, …) get their own tab here.
+// The main part of the app, for people in at least one group: Groups · Radar · Mensa · Settings,
+// with the radar as a raised round button. New campus features (student ID, calendar, …) get
+// their own tab here, like the Mensa menu (#28). With four tabs the radar sits second, not in
+// the middle (owner's pick: a Mensa tab over a card on the radar).
 export default function TabsLayout() {
   const { colors } = useTheme();
   // Once after an update: the newest features as a few cards, over the radar (#87).
   useWhatsNewOnStart();
   return (
     <Tabs
-      // Android's back button goes from Groups or Settings to the radar, and from the radar
+      // Android's back button goes from any other tab to the radar, and from the radar
       // out of the app (the default would go to the first tab).
       backBehavior="initialRoute"
       screenOptions={{
@@ -59,6 +60,15 @@ export default function TabsLayout() {
               name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }}
               focused={focused}
             />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="mensa"
+        options={{
+          title: "Mensa",
+          tabBarIcon: ({ color }) => (
+            <TabIcon name={{ ios: "fork.knife", android: "restaurant" }} color={color} />
           ),
         }}
       />
