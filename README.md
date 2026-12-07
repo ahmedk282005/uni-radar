@@ -156,7 +156,7 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 src/
   app/                 # screens (Expo Router — every file is a route)
     _layout.tsx        # theme + auth + group gate: decides which screens are reachable
-    (tabs)/            # Groups · Radar (round button, home screen) · Mensa · Settings
+    (tabs)/            # Groups · Mensa · Radar (round button, home screen) · Settings
     welcome.tsx        # first-start intro
     iphone-setup.tsx   # web version: Shortcuts automations
   features/

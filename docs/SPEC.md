@@ -92,7 +92,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** with ghost mode on, friends see "Hidden" and no updates are sent
 
 ### F6 — Mensa menu (#28)
-- Its own tab, Groups · Radar · **Mensa** · Settings (owner's pick over a card on the radar)
+- Its own tab, Groups · **Mensa** · Radar · Settings (owner's pick over a card on the radar)
 - Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745), the other
   days of the week as chips ("Today · Tomorrow · Thu · Fri"); after 15:00 it opens on the next day
 - Main dishes as cards (counter, name, student price, Vegan/Vegetarian), the pasta and vegetable
