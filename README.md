@@ -146,7 +146,7 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 | App | [Expo](https://expo.dev) SDK 58 (React Native) · TypeScript (strict) · Expo Router |
 | Backend | [Supabase](https://supabase.com): Auth, Postgres with RLS, Realtime |
 | Location | `expo-location` + `expo-task-manager` (background geofencing) + `expo-background-task` (re-check) |
-| Distribution | EAS Build (APK) · EAS Update (`preview` channel for the maintainer, `production` for friends) · GitHub Releases + Pages (download page, web app) |
+| Distribution | EAS Build (APK, a new version number for each one) · EAS Update (`preview` channel for the maintainer, `production` for friends; shown by date in Settings) · GitHub Releases + Pages (download page, web app) |
 | Testing | Jest (`jest-expo`) · pgTAP row-level security tests · GitHub Actions CI · emulator geofence lab |
 
 ## Project structure

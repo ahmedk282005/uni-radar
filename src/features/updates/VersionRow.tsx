@@ -8,6 +8,10 @@ import { IS_WEB } from "@/lib/platform";
 
 // Which version is running, so a bug report can say exactly what someone had.
 //
+// The number is the APK's: `version` in app.json, raised with every new APK (docs/DECISIONS.md,
+// #94). Updates in between keep it and are told apart by their date. It's read from the running
+// code's config, so an update shows the number it was published with.
+//
 // A long press opens the detection log: a diagnostics screen for the maintainer during campus
 // tests, deliberately out of testers' way. The web version has no detection, so no log.
 export function VersionRow() {
