@@ -15,6 +15,16 @@ notes="${2:?one line about the changes}"
 version=$(node -p 'require("./app.json").expo.version')
 tag="android-v${version}-$(date +%Y%m%d-%H%M)"
 
+# Every friends' APK gets its own version number (docs/DECISIONS.md, #94). An existing release
+# with this number means the APK was built without raising it, so it would show the same
+# number as an older one: stop before anything is published.
+released=$(gh api "repos/{owner}/{repo}/releases?per_page=100" --jq '.[].tag_name')
+if grep -q "^android-v${version//./\\.}-" <<<"$released"; then
+  echo "Version ${version} was already released. Raise \"version\" in app.json (PR to master)," >&2
+  echo "build the APK again from that commit, then run this again." >&2
+  exit 1
+fi
+
 # The asset name is what the page's link expects, whatever the build file was called.
 tmp=$(mktemp -d)
 cp "$apk" "$tmp/uni-radar.apk"
