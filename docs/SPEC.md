@@ -172,7 +172,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 Planned work lives in [GitHub Issues](https://github.com/ahmedk282005/uni-radar/issues),
 grouped into [milestones](https://github.com/ahmedk282005/uni-radar/milestones), each with a
-goal: 1 Beta-ready · 2 Easy to use · 3 iPhone app · 4 Notifications · 5 Campus app.
+goal: 1 Beta-ready · 2 Easy to use · 3 iPhone app · 4 Notifications · 5 Campus app ·
+6 One-to-one friends.
 Open product questions (e.g. how precisely to show where on campus someone is) are issues too.
 Done so far: sections 5–11 above, plus the 2026-12 redesign (all-groups radar with filter
 chips, notes, plans, light/dark mode in TUHH-inspired colours).
