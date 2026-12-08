@@ -4,6 +4,7 @@ import { StyleSheet, View, type ViewStyle } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { AppText } from "./AppText";
+import { InfoButton, type InfoText } from "./InfoButton";
 
 // A rounded surface that groups related things. `padded={false}` for lists of rows that bring
 // their own padding.
@@ -31,9 +32,10 @@ export function Card({
   );
 }
 
-// The small caps title above a card, with an optional small action on its right ("+ New plan").
-export function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
-  if (action === undefined) {
+// The small caps title above a card, with an optional ⓘ right after it (what the section is
+// for, #117) and an optional small action on its right ("+ New plan").
+export function SectionTitle({ title, action, info }: { title: string; action?: ReactNode; info?: InfoText }) {
+  if (action === undefined && info === undefined) {
     return (
       <AppText variant="label" style={styles.sectionTitle} accessibilityRole="header">
         {title}
@@ -42,9 +44,12 @@ export function SectionTitle({ title, action }: { title: string; action?: ReactN
   }
   return (
     <View style={styles.sectionRow}>
-      <AppText variant="label" style={styles.flex} accessibilityRole="header">
-        {title}
-      </AppText>
+      <View style={styles.titleWithInfo}>
+        <AppText variant="label" style={styles.shrink} accessibilityRole="header">
+          {title}
+        </AppText>
+        {info !== undefined && <InfoButton title={info.title} text={info.text} />}
+      </View>
       {action}
     </View>
   );
@@ -60,9 +65,10 @@ const styles = StyleSheet.create({
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   padded: { padding: 16 },
   sectionTitle: { marginTop: 24, marginBottom: 8, marginHorizontal: 4 },
-  // The action is a 44 pt touch target, taller than the title: less margin keeps the title where
-  // a plain one sits.
+  // The action and the ⓘ are 44 pt touch targets, taller than the title: less margin keeps the
+  // title where a plain one sits.
   sectionRow: { flexDirection: "row", alignItems: "center", marginTop: 12, marginLeft: 4 },
-  flex: { flex: 1 },
+  titleWithInfo: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6 },
+  shrink: { flexShrink: 1 },
   divider: { height: StyleSheet.hairlineWidth },
 });

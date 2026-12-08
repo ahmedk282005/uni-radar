@@ -83,12 +83,8 @@ function EmptyCard({ onScan, onType }: { onScan: () => void; onType: () => void 
           <Icon name={{ ios: "barcode", android: "barcode" }} size={26} color={colors.primary} />
         </View>
         <View style={styles.flex}>
+          {/* How it works is behind the ⓘ in the section title (#117). */}
           <AppText variant="heading">Add your library card</AppText>
-          <AppText variant="caption" style={styles.gapTop}>
-            {IS_WEB
-              ? "Type in the number under the barcode. Then show it at the TUB desk or self-checkout instead of the plastic card."
-              : "Scan the barcode on your TUB library card once. Then show it at the desk or self-checkout instead of the plastic card."}
-          </AppText>
         </View>
       </View>
       <View style={styles.actions}>
@@ -210,8 +206,7 @@ function TypeNumberSheet({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  gapTop: { marginTop: 4 },
-  emptyHeader: { flexDirection: "row", gap: 14 },
+  emptyHeader: { flexDirection: "row", alignItems: "center", gap: 14 },
   emptyIcon: { width: 48, height: 48, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 16 },
   actionButton: { minHeight: 44, paddingHorizontal: 16 },

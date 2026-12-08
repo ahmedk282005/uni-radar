@@ -39,9 +39,12 @@ export function MealDetails({ meal }: { meal: Meal }) {
         />
       </Pressable>
       {isOpen && (
-        <AppText variant="caption" style={styles.details}>
-          {details}
-        </AppText>
+        <View style={styles.details}>
+          <AppText variant="caption">{details}</AppText>
+          {/* Here rather than under the whole menu (#117): it matters when someone looks up an
+              allergen. */}
+          <AppText variant="caption">Dishes can change on the day, so with an allergy, check at the counter.</AppText>
+        </View>
       )}
     </View>
   );
@@ -52,5 +55,5 @@ const styles = StyleSheet.create({
   toggle: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44, alignSelf: "flex-start" },
   pressed: { opacity: 0.7 },
   toggleText: { fontWeight: "700" },
-  details: { marginBottom: 12 },
+  details: { marginBottom: 12, gap: 6 },
 });

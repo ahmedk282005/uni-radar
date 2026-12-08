@@ -17,7 +17,6 @@ export function WhatsNewRow() {
     >
       <View style={styles.text}>
         <AppText variant="bodyStrong">What's new</AppText>
-        <AppText variant="caption">The newest features in a few quick cards.</AppText>
       </View>
       <Icon name={{ ios: "chevron.right", android: "chevron_right" }} size={18} color={colors.textMuted} />
     </Pressable>

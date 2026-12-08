@@ -32,7 +32,10 @@ export function IphoneSetupCard() {
   return (
     <InfoCard
       title="Set your status automatically"
-      text="On iPhone, the Shortcuts app can change your status when you arrive at campus and when you leave. Takes about 3 minutes."
+      info={{
+        title: "Automatic status",
+        text: "On iPhone, the Shortcuts app can change your status when you arrive at campus and when you leave. Setting it up takes about 3 minutes.",
+      }}
       primary={{ label: "Set up", onPress: () => router.push("/iphone-setup") }}
       secondary={{
         label: "Not now",

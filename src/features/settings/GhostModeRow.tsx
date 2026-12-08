@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { fetchMyStatus, rememberGhostMode } from "@/features/presence/ghost-mode";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -53,12 +54,17 @@ export function GhostModeRow({ userId }: GhostModeRowProps) {
     <View style={styles.row}>
       <View style={styles.line}>
         <View style={styles.text}>
-          <AppText variant="bodyStrong">Ghost mode</AppText>
-          <AppText variant="caption">
-            {isOn
-              ? 'On. Friends see you as "Hidden" and nothing about you is sent.'
-              : 'Hide from all your groups. Friends see "Hidden" until you turn it off.'}
-          </AppText>
+          <TitleWithInfo
+            title="Ghost mode"
+            tuck
+            info={{
+              title: "Ghost mode",
+              text: [
+                'Hides you from all your groups: friends see "Hidden" instead of your status, until you turn it off.',
+                "While it's on, nothing about you is sent.",
+              ],
+            }}
+          />
         </View>
         {(isOn === null || isSaving) && error === null && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
         <Toggle
@@ -81,9 +87,11 @@ export function GhostModeRow({ userId }: GhostModeRowProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { padding: 16 },
+  // Less padding than other rows: the title line brings 11 pt of its own above and below, the
+  // room its ⓘ's touch area needs (TitleWithInfo `tuck`).
+  row: { paddingHorizontal: 16, paddingVertical: 5 },
   line: { flexDirection: "row", alignItems: "center" },
-  text: { flex: 1, paddingRight: 8, gap: 2 },
+  text: { flex: 1, paddingRight: 8, paddingVertical: 11 },
   spinner: { marginRight: 8 },
-  errorBox: { marginTop: 8, alignItems: "flex-start" },
+  errorBox: { marginBottom: 11, alignItems: "flex-start" },
 });

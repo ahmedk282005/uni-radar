@@ -17,7 +17,6 @@ export function StatusLinkRow() {
     >
       <View style={styles.text}>
         <AppText variant="bodyStrong">Automatic status (iPhone Shortcuts)</AppText>
-        <AppText variant="caption">Set up or change your arrive and leave automations</AppText>
       </View>
       <Icon name={{ ios: "chevron.right", android: "chevron_right" }} size={18} color={colors.textMuted} />
     </Pressable>

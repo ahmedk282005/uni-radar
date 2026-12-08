@@ -33,16 +33,17 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-// The line under "Tell friends when I arrive" in Settings. Says who follows you, so allowing it
-// never means being watched without knowing by whom.
-export function sharingCaption(isAllowed: boolean, followerNames: string[]): string {
+// The line under "Tell friends when I arrive" in Settings: who follows you, so allowing it never
+// means being watched without knowing by whom. Nothing while it's off: how it works is behind
+// the row's ⓘ (#117).
+export function sharingCaption(isAllowed: boolean, followerNames: string[]): string | null {
   if (!isAllowed) {
-    return "Friends in your groups can then ask for a notification when you get to uni. Only that you arrived, never where.";
+    return null;
   }
   if (followerNames.length === 0) {
-    return "On. Nobody has asked yet: friends tap the bell next to your name on a group's page.";
+    return "Nobody follows you yet.";
   }
   const sorted = [...followerNames].sort((a, b) => a.localeCompare(b));
-  const verb = sorted.length === 1 ? "gets" : "get";
-  return `On. ${joinNames(sorted)} ${verb} a notification when you arrive. Only that you arrived, never where.`;
+  const verb = sorted.length === 1 ? "follows" : "follow";
+  return `${joinNames(sorted)} ${verb} you.`;
 }

@@ -73,16 +73,13 @@ export function CertificateSection({ userId }: { userId: string }) {
   if (meta === null) {
     return (
       <Card>
-        <View style={styles.header}>
+        <View style={[styles.header, styles.centered]}>
           <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
             <Icon name={{ ios: "doc.text", android: "description" }} size={26} color={colors.primary} />
           </View>
           <View style={styles.flex}>
+            {/* What it's for is behind the ⓘ in the section title (#117). */}
             <AppText variant="heading">Add your enrollment certificate</AppText>
-            <AppText variant="caption" style={styles.gapTop}>
-              The Immatrikulationsbescheinigung as a PDF, from the TUHH portal. Ready whenever someone asks
-              you to prove you're a student.
-            </AppText>
           </View>
         </View>
         <Button title="Choose PDF" onPress={pick} loading={isPicking} style={styles.firstButton} />
@@ -131,6 +128,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   gapTop: { marginTop: 4 },
   header: { flexDirection: "row", gap: 14 },
+  // The empty card has only its heading next to the icon.
+  centered: { alignItems: "center" },
   icon: { width: 48, height: 48, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   firstButton: { marginTop: 16 },
   error: { marginTop: 10 },

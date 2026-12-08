@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-import { AppText } from "@/components/ui/AppText";
+import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -10,6 +10,14 @@ import { updateBuilding } from "./update-building";
 
 type BuildingSharingRowProps = {
   userId: string;
+};
+
+const INFO = {
+  title: "Show my building",
+  text: [
+    "While you're at uni, friends see which campus building you're in, for example “near the Mensa (I)”.",
+    "Your phone works it out and only sends the building, never your position. Needs automatic detection.",
+  ],
 };
 
 // "Show my building" in Settings, under automatic detection. Off until turned on (opt-in).
@@ -31,12 +39,7 @@ export function BuildingSharingRow({ userId }: BuildingSharingRowProps) {
   return (
     <View style={styles.row}>
       <View style={styles.text}>
-        <AppText variant="bodyStrong">Show my building</AppText>
-        <AppText variant="caption">
-          {isOn
-            ? "On. While you're at uni, friends see the building you're in, e.g. \"near the Mensa (I)\". Worked out on your phone; only the building is sent."
-            : "Let friends see which campus building you're in. Needs automatic detection. Your position never leaves your phone."}
-        </AppText>
+        <TitleWithInfo title="Show my building" tuck info={INFO} />
       </View>
       {isBusy && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
       <Toggle value={isOn} onValueChange={handleChange} disabled={isBusy} accessibilityLabel="Show my building" />
@@ -45,7 +48,9 @@ export function BuildingSharingRow({ userId }: BuildingSharingRowProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", padding: 16 },
-  text: { flex: 1, paddingRight: 8, gap: 2 },
+  // Less padding than other rows: the title line brings 11 pt of its own above and below, the
+  // room its ⓘ's touch area needs (TitleWithInfo `tuck`).
+  row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 5 },
+  text: { flex: 1, paddingRight: 8, paddingVertical: 11 },
   spinner: { marginRight: 8 },
 });
