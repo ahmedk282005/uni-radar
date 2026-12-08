@@ -11,6 +11,7 @@ import { SignOutButton } from "@/features/account/SignOutButton";
 import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
 import { useNotificationResponses } from "@/features/notifications/notification-responses";
 import { usePushUpkeep } from "@/features/notifications/use-push-upkeep";
+import { UpdateBanner } from "@/features/updates/UpdateBanner";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
 import { InviteSheet } from "@/features/groups/InviteSheet";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
@@ -46,10 +47,15 @@ export default function RootLayout() {
 // phone-sized column instead of stretching.
 function ThemedRoot() {
   const { colors } = useTheme();
+  const { isRecovering } = usePasswordRecovery();
+  const { isConfirming } = useEmailConfirmation();
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <View style={IS_WEB ? styles.webColumn : styles.fill}>
         <RootNavigator />
+        {/* "New version ready · Restart" over whichever screen is open (#114), never while an
+            email link is being used. */}
+        <UpdateBanner isBusy={isRecovering || isConfirming} />
         {/* "Join this group?" over whichever screen is open, once someone is signed in. */}
         <InviteSheet />
       </View>
