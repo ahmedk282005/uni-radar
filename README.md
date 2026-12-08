@@ -49,6 +49,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`), shown as cards with faces and "2 at uni now", and a ready-made invite message with the download link | ✅ |
 | 🔳 | **QR invites**: show a group's QR code; iPhones scan it with the Camera app (opens the web version), Android with *Scan QR code* in the app; an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
 | 📡 | **Radar** across all your groups: you in the middle of a round radar with friends at uni on its rings, "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
+| 🍽️ | **Mensa tab**: today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
 | 🍽️ | **Plans** for one group ("Mensa in 20 min · I'm in / Not today"), gone an hour after their time | ✅ |
 | ✨ | Friends pop up on the radar and slide along its rings as others come and go; new rows and plans fade in. All of it off with the phone's "Remove animations" / Reduce Motion | ✅ |
@@ -155,7 +156,7 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 src/
   app/                 # screens (Expo Router — every file is a route)
     _layout.tsx        # theme + auth + group gate: decides which screens are reachable
-    (tabs)/            # Groups · Radar (round button in the middle, home screen) · Settings
+    (tabs)/            # Groups · Mensa · Radar (round button, home screen) · Settings
     welcome.tsx        # first-start intro
     iphone-setup.tsx   # web version: Shortcuts automations
   features/
@@ -163,6 +164,7 @@ src/
     plans/             # group plans: posting, answers, cards
     geofence/          # circles, background task, sync with retries, diagnostics log
     building/          # which campus building the phone is in (on the phone only)
+    mensa/             # Mensa menu from OpenMensa: reading the feed, which day to show, cache
     status-link/       # iPhone Shortcuts links
     notifications/     # push opt-in, token registration, buttons under notifications
     onboarding/ updates/

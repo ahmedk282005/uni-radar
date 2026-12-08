@@ -91,6 +91,17 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Delete account → removes all my data
 - **Done when:** with ghost mode on, friends see "Hidden" and no updates are sent
 
+### F6 — Mensa menu (#28)
+- Its own tab, Groups · **Mensa** · Radar · Settings (owner's pick over a card on the radar)
+- Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745), the other
+  days of the week as chips ("Today · Tomorrow · Thu · Fri"); after 15:00 it opens on the next day
+- Main dishes as cards (counter, name, student price, Vegan/Vegetarian), the pasta and vegetable
+  bars as "Sides"; allergens, additives and the codes from the dish's name (e.g. "Mi, GlW")
+  folded away under "Allergens and labels"
+- Fetched by the phone (or browser) itself, no server of ours involved; kept on the phone, reloaded
+  when an hour old; "No menu right now" / "No menu for the next days" when there's nothing to show
+- **Done when:** the tab shows the same dishes as the Mensa's own menu on a normal weekday
+
 ## 6. Detection design
 
 ### Campus geofence
@@ -158,8 +169,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 3. **Join or create group** (invite code)
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
-6. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more
-7. **What's new** — after an update, a few swipeable cards with the newest features, shown once
+6. **Mensa** — today's menu and the rest of the week (#28)
+7. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more
+8. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)
 
 ## 11. Platform notes
