@@ -72,6 +72,23 @@ describe("cardsFor", () => {
   });
 });
 
+describe("the Mensa and Wallet tour", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-08");
+
+  it("shows both new tabs everywhere", () => {
+    for (const platform of PLATFORMS) {
+      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["mensa", "wallet"]);
+    }
+  });
+
+  it("says the web version types the library card number in (no camera scanning there)", () => {
+    const web = tour && cardsFor(tour, "web").find((card) => card.id === "wallet");
+    const android = tour && cardsFor(tour, "android").find((card) => card.id === "wallet");
+    expect(web?.text).toContain("Type");
+    expect(android?.text).toContain("Scan");
+  });
+});
+
 describe("TOURS", () => {
   it("are in time order with unique ids", () => {
     const ids = TOURS.map((t) => t.id);

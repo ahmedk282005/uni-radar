@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
+import { Barcode } from "@/components/ui/Barcode";
 import { QrCode } from "@/components/ui/QrCode";
 import { WEB_APP_URL } from "@/features/groups/invite-link";
 import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
@@ -32,6 +33,8 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
       {kind === "notification" && <NotificationArt />}
       {kind === "qr" && <QrArt />}
       {kind === "extras" && <Badge icon={{ ios: "sparkles", android: "auto_awesome" }} />}
+      {kind === "mensa" && <Badge icon={{ ios: "fork.knife", android: "restaurant" }} />}
+      {kind === "wallet" && <WalletArt />}
     </View>
   );
 }
@@ -215,6 +218,22 @@ function QrArt() {
   );
 }
 
+// A library card like the one on the Wallet tab, with a made-up number: a real card's barcode
+// must never be in a picture.
+function WalletArt() {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.qrCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.barcodeBox, { backgroundColor: colors.qrLight }]}>
+        <Barcode format="code128" value="TUB 0000 0000" maxWidth={240} height={64} accessibilityLabel="" />
+      </View>
+      <AppText variant="caption" tone="default" style={styles.bold}>
+        TUB library card
+      </AppText>
+    </View>
+  );
+}
+
 function Badge({ icon, size = 112 }: { icon: Parameters<typeof Icon>[0]["name"]; size?: number }) {
   const { colors } = useTheme();
   return (
@@ -260,5 +279,6 @@ const styles = StyleSheet.create({
   appIcon: { width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   notificationActions: { flexDirection: "row", gap: 24, marginTop: 8 },
   qrCard: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 14, alignItems: "center", gap: 8 },
+  barcodeBox: { borderRadius: 12, paddingVertical: 10 },
   badge: { alignItems: "center", justifyContent: "center" },
 });
