@@ -32,6 +32,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Sign up with email (magic link or email + password via Supabase Auth)
 - Set display name (and optional avatar later)
 - Create a group → get a short invite code; or join with a code
+- One-to-one friends (milestone 6): send a request with someone's personal friend code (link or QR, never a search by name); once they accept, you see each other like in a group of two. "Not now" looks unanswered to the sender until the request expires after 14 days; either side can remove the other at any time
 - **Done when:** two test accounts are in the same group and see each other
 
 ### F2 — Automatic campus detection (core feature)
@@ -130,7 +131,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 2. **No history.** One row per user with the current state, overwritten on update
 3. **Campus-only.** Outside the geofence, the app knows nothing about where you are
 4. **Opt-in and visible.** Joining is voluntary; ghost mode is one tap away
-5. **Group-only visibility.** Database row-level security ensures only members of your groups can read your status
+5. **Only your groups and the friends you accepted.** Database row-level security ensures only members of your groups and friends you accepted can read your status; a pending friend request shares nothing but names
 6. Use Supabase's **EU region** (Frankfurt) — DSGVO-friendly
 
 ## 8. Data model (Supabase / Postgres)
@@ -144,12 +145,14 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `plans` | `id`, `group_id`, `created_by`, `title` (≤ 40), `starts_at`, `created_at` | Visible to the group until an hour after `starts_at`, then deleted (`pg_cron`, every 15 min) |
 | `plan_answers` | `plan_id`, `user_id`, `answer` (`in` \| `out`), `answered_at` | Written only through `answer_plan()` |
 | `arrival_alerts` | `follower_id`, `friend_id`, `created_at` | "Tell me when X arrives" (#25): only while the friend allows it (`profiles.arrival_alerts_allowed`) and hasn't blocked you (`arrival_alert_blocks`, readable only by whoever blocks). Written only through `set_arrival_alert()` / `set_arrival_block()` |
+| `private.friendships` | `user_a`, `user_b` (smaller id first), `requested_by`, `status` (`pending` \| `accepted` \| `declined`), `created_at`, `answered_at` | One row per pair. Not readable from the app: written and read only through `send_friend_request()`, `answer_friend_request()`, `remove_friend()`, `my_friends()`, `my_friend_requests()` (the sender sees a declined request as pending). Unaccepted requests expire after 14 days (`pg_cron`, daily) |
+| `private.friend_codes` | `user_id` (PK), `code` (unique), `created_at` | One personal code per person, only through `my_friend_code()` / `renew_friend_code()`; never listed |
 | `feedback` | `id`, `user_id` (nullable = anonymous), `message` (1–2000), `created_at` | Written only through `send_feedback()`; nobody can read it from the app. Named feedback is deleted with the account |
 
 **Row-level security (required on every table):**
-- A user can read `presence` rows only of users who share a group with them
+- A user can read `profiles` and `presence` rows only of users who share a group with them or are their accepted friends (`private.my_people_ids()`)
 - A user can write only their own `presence` row
-- Group invite codes can be looked up only to join
+- Group invite codes and friend codes can be looked up only to join or to send a request (10 wrong codes an hour, both kinds together)
 
 ## 9. Tech stack
 
