@@ -192,6 +192,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 8. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)
+10. **New version ready** — a banner at the top of any screen with "Restart" when a new version
+    is waiting, in the app and the web version (#114)
 
 ## 11. Platform notes
 
