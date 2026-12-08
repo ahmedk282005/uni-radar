@@ -23,10 +23,11 @@ Every step that changes something live needs the user's OK in this conversation.
    things stand): same runtime → next patch (1.1.0 → 1.1.1), new runtime → next minor
    (1.1.3 → 1.2.0), major only when the user decides. Write it with
    `node scripts/version.js bump patch|minor` in the PR you publish from (or a tiny PR of its
-   own), merge, then claim it with `node scripts/version.js tag` on that master commit. The tag
-   `vX.Y.Z` is a lock: if another thread was faster the command stops, so bump again on fresh
-   master. Build and publish from exactly the tagged commit; on the Mac:
-   `git fetch origin --tags && git worktree add --detach /tmp/uni-radar-ota vX.Y.Z`.
+   own) and merge. Then, on the Mac (cloud sessions can't create tags), claim it for that master
+   commit and publish from exactly it: `git fetch origin --tags`,
+   `node scripts/version.js tag <commit>`, `git worktree add --detach /tmp/uni-radar-ota vX.Y.Z`.
+   The tag `vX.Y.Z` is a lock: if another thread was faster the command stops, so bump again on
+   fresh master.
    - Same → over-the-air update. Maintainer's phone first:
      `npx eas-cli@latest update --channel preview --environment preview --platform all -m "X.Y.Z: <what changed>"`.
      Once the user has checked it on their phone (one app start; phones without #81 yet need two) and says OK, promote that

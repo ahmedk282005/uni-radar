@@ -238,13 +238,14 @@ iPhone app and over-the-air updates:
 - **MINOR** (`1.1.3` → `1.2.0`): a new native build (new library or permission) that has to be installed.
 - **MAJOR** (`1.4.2` → `2.0.0`): a big step, such as leaving the beta.
 
-Every release is tagged `vX.Y.Z` on the commit it came from; claiming the tag first keeps
-parallel releases from taking the same number. Settings → About → Version shows the running number.
+Every release is tagged `vX.Y.Z` on the commit it came from; claiming the tag before publishing
+keeps parallel releases from taking the same number. Settings → About → Version shows the running
+number.
 
 ```bash
 node scripts/version.js               # current number and newest release
 node scripts/version.js bump patch    # next number for an update (minor: for a new build)
-node scripts/version.js tag           # claim vX.Y.Z for this commit before publishing
+node scripts/version.js tag <commit>  # claim vX.Y.Z for a master commit before publishing
 ```
 
 ## Roadmap

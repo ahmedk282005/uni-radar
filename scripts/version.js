@@ -12,7 +12,8 @@
 // `version` in app.json holds the number of the newest release (or of the one about to go out).
 // Every release gets a git tag vX.Y.Z on the commit it was made from. The tag is also the lock:
 // GitHub refuses a second tag with the same name, so two threads publishing at the same time
-// can't both claim 1.1.1. Claim the tag *before* building or publishing.
+// can't both claim 1.1.1. Claim the tag *before* building or publishing, on the Mac that
+// publishes: cloud sessions can't create tags (their GitHub proxy refuses).
 //
 //   node scripts/version.js                 app.json's number and the newest release
 //   node scripts/version.js bump patch      next number for an OTA update, written to app.json
@@ -111,8 +112,9 @@ function planTag(version, commit, tags) {
     return {
       ok: false,
       reason:
-        `${name} already belongs to commit ${same.commit.slice(0, 7)}. Another release was ` +
-        "faster: on fresh master run `node scripts/version.js bump patch` (or minor), merge, tag again.",
+        `${name} already belongs to commit ${same.commit.slice(0, 7)}, not this one. To release ` +
+        `that code, use the tag (git checkout ${name}). For newer code: on fresh master run ` +
+        "`node scripts/version.js bump patch` (or minor), merge, tag again.",
     };
   }
   // Old APK tags (android-v1.0.0-<date>) point at whatever master was at release time, not at
@@ -172,15 +174,6 @@ function remoteTags() {
   return [...byName].map(([name, commit]) => ({ name, commit }));
 }
 
-/** "owner/repo" from the origin URL (https or ssh). */
-function repoSlug() {
-  const match = /[/:]([^/:]+\/[^/]+?)(?:\.git)?\/?$/.exec(run("git", ["remote", "get-url", "origin"]));
-  if (!match) {
-    fail("Can't tell the GitHub repository from `git remote get-url origin`.");
-  }
-  return match[1];
-}
-
 function show() {
   const current = versionOf(fs.readFileSync(APP_JSON, "utf8"), "app.json");
   const tags = remoteTags();
@@ -192,12 +185,23 @@ function show() {
   console.log(`app.json:        ${formatVersion(current)}${own ? ` (released: ${own.name} = ${own.commit.slice(0, 7)})` : " (not released yet)"}`);
   console.log(`newest release:  ${newest ? formatVersion(newest) : "none"}`);
   if (own) {
+    // Merged work that no release contains yet: it needs the next number before it can ship.
+    run("git", ["fetch", "--quiet", "origin", "master"]);
+    let ahead = 0;
+    try {
+      ahead = Number(run("git", ["rev-list", "--count", `${own.commit}..FETCH_HEAD`]));
+    } catch {
+      // The tagged commit isn't in this clone (shallow): skip the count.
+    }
+    if (ahead > 0) {
+      console.log(`master:          ${ahead} commit(s) after ${own.name}, in no release yet`);
+    }
     console.log(
       `next:            update ${formatVersion(nextVersion(current, newest, "patch"))} · ` +
         `new build ${formatVersion(nextVersion(current, newest, "minor"))}`,
     );
   } else {
-    console.log("next:            tag this number before building or publishing: node scripts/version.js tag");
+    console.log("next:            tag this number (on the Mac) before building or publishing: node scripts/version.js tag <commit>");
   }
 }
 
@@ -218,7 +222,7 @@ function bump(kind) {
     fail("Couldn't write the new number into app.json.");
   }
   fs.writeFileSync(APP_JSON, updated);
-  console.log(`app.json: ${formatVersion(current)} → ${formatVersion(next)}. Merge it, then run \`node scripts/version.js tag\` on that commit.`);
+  console.log(`app.json: ${formatVersion(current)} → ${formatVersion(next)}. Merge it, then claim it on the Mac: \`node scripts/version.js tag <commit>\`.`);
 }
 
 function tag(commitish = "HEAD") {
@@ -241,18 +245,14 @@ function tag(commitish = "HEAD") {
     console.log(`${name} already points at ${commit.slice(0, 7)}. Go ahead.`);
     return;
   }
-  // An annotated tag (who, when, what) through GitHub's API: works wherever `gh` is signed in.
-  // Creating the ref is the lock: if someone else created it a moment ago, GitHub answers 422.
-  const slug = repoSlug();
-  const tagObject = run("gh", [
-    "api", `repos/${slug}/git/tags`,
-    "-f", `tag=${name}`, "-f", `message=Uni Radar ${formatVersion(version)}`,
-    "-f", `object=${commit}`, "-f", "type=commit", "--jq", ".sha",
-  ]);
+  // An annotated tag (who, when, what). Pushing a tag that already exists on GitHub is refused
+  // without --force, so the push is the lock: if someone claimed it a moment ago, this fails.
+  run("git", ["tag", "--force", "--annotate", name, commit, "--message", `Uni Radar ${formatVersion(version)}`]);
   try {
-    run("gh", ["api", `repos/${slug}/git/refs`, "-f", `ref=refs/tags/${name}`, "-f", `sha=${tagObject}`]);
+    run("git", ["push", "origin", `refs/tags/${name}`]);
   } catch (error) {
-    fail(`GitHub refused ${name} (someone may have claimed it a moment ago): ${String(error.stderr ?? error).trim()}`);
+    run("git", ["tag", "--delete", name]);
+    fail(`GitHub refused ${name} (taken a moment ago, or no permission to push tags: cloud sessions can't, the Mac can): ${String(error.stderr ?? error).trim()}`);
   }
   console.log(`Tagged ${name} on ${commit.slice(0, 7)}. Build or publish from exactly this commit.`);
 }
