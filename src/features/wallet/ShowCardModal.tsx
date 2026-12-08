@@ -6,13 +6,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Barcode } from "@/components/ui/Barcode";
+import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import type { LibraryCard } from "./library-card-storage";
+import { useFullBrightness } from "./use-full-brightness";
 
 // The card as big as it gets, for the scanner at the library desk or the self-checkout:
 // white all over (also in dark mode), so the phone shows as much light behind the bars as it
-// can, and the screen stays on while it's open.
+// can, at full brightness, and the screen stays on while it's open.
 export function ShowCardModal({ card, onClose }: { card: LibraryCard; onClose: () => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -20,6 +22,7 @@ export function ShowCardModal({ card, onClose }: { card: LibraryCard; onClose: (
   // Waiting in the queue shouldn't dim or lock the screen. On the web this is the browser's
   // wake lock, which not every browser has: that only shows as the screen dimming as usual.
   useKeepAwake(undefined, { suppressDeactivateWarnings: true });
+  useFullBrightness();
 
   return (
     <Modal visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
@@ -47,8 +50,9 @@ export function ShowCardModal({ card, onClose }: { card: LibraryCard; onClose: (
           </AppText>
         </View>
         <AppText variant="caption" style={[styles.tip, { color: colors.qrDark }]}>
-          If the scanner can't read it, turn your screen brightness all the way up and hold the
-          phone still, a hand's width from the scanner.
+          {IS_WEB
+            ? "If the scanner can't read it, turn your screen brightness all the way up and hold the phone still, a hand's width from the scanner."
+            : "If the scanner can't read it, hold the phone still, a hand's width from the scanner."}
         </AppText>
         <Pressable
           onPress={onClose}
