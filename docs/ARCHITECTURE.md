@@ -65,6 +65,17 @@ trigger creates their `profiles` row (name) and their one `presence` row (status
 **Someone joins a group.** The app calls `join_group(code)`, a SQL function that checks the
 code (and the 10-wrong-codes-per-hour limit) and adds a `group_members` row.
 
+**Someone adds a friend.** Everyone has a personal friend code (`my_friend_code()`, made on
+first use, renewable). The other person types it, or opens the link or QR, and the app calls
+`send_friend_request(code)`, which checks the code (the same 10-wrong-codes-an-hour limit as
+groups) and stores a pending row in `private.friendships`, unreadable by apps. Until it's
+accepted both only see each other's name, through `my_friend_requests()`. Accepting
+(`answer_friend_request()`) makes `private.my_people_ids()`, which the `profiles` and `presence`
+policies use, include each other, so the radar, Realtime updates, pings and arrival bells work
+like in a shared group. "Not now" is stored as declined but shown to the sender as still
+waiting; unaccepted requests expire after 14 days and a daily `pg_cron` job deletes them.
+`remove_friend()` ends it for both at once.
+
 **An Android user arrives at campus (app closed).**
 1. Android itself (Google Play services) watches two circles around the campus: 300 m and 450 m.
    The app doesn't run and reads no positions while waiting.
@@ -100,7 +111,7 @@ never stored or sent. Leaving campus, ghost mode or the manual switch removes th
 
 **Someone opens the radar.** The app asks the Data API for the members of all their groups
 with their statuses and notes, plus the current plans of those groups. Row-level security only
-returns people who share a group with them and plans of their own groups. The phone merges
+returns people who share a group with them or are their friends, and plans of their own groups. The phone merges
 people who are in several groups, counts them per group for the chips, and hides notes from
 before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
 campus).
@@ -117,7 +128,7 @@ deletes it.
 
 **Someone pings a friend.** The wave button next to a friend in "At uni now" calls the `ping`
 Edge Function with the friend and one of four fixed choices. `claim_ping()` checks that the two
-share a group, that the friend is at uni right now (someone in ghost mode is "hidden", so can't
+share a group or are friends, that the friend is at uni right now (someone in ghost mode is "hidden", so can't
 be pinged), at most one ping per friend every 10 minutes and 10 an hour, and notes the ping in
 `private.pings` for those limits; a `pg_cron` job deletes rows older than an hour. The friend's
 phone shows "☕ Jonas: Coffee?", never a place.
@@ -129,7 +140,7 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, groups, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, current plans and answers | positions, location history, old notes or plans |
+| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, current plans and answers | positions, location history, old notes or plans |
 | Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent | |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |

@@ -118,20 +118,22 @@ allowed to.
 
 | Table | Read | Write |
 |---|---|---|
-| `profiles` | own row + people who share a group | own `display_name` / `avatar_url` / `arrival_alerts_allowed` only |
+| `profiles` | own row + people who share a group + accepted friends | own `display_name` / `avatar_url` / `arrival_alerts_allowed` only |
 | `arrival_alerts` / `arrival_alert_blocks` | whom you follow and who follows you / whom you keep out (only you) | only via `set_arrival_alert()` / `set_arrival_block()` |
-| `presence` | own row + people who share a group | own `status` / `building` / `note` only; timestamps are stamped by a trigger, which also deletes the note outside "at uni" |
+| `presence` | own row + people who share a group + accepted friends | own `status` / `building` / `note` only; timestamps are stamped by a trigger, which also deletes the note outside "at uni" |
 | `plans` / `plan_answers` | current plans of your groups (hidden an hour after their time, then deleted by `pg_cron`) | only via `create_plan()` / `answer_plan()` / `delete_plan()` |
 | `feedback` | nobody (the maintainer reads it in the dashboard) | only via `send_feedback()`, with your name or anonymously |
 | `groups` | groups you're a member of | only via `create_group()` |
 | `group_members` | memberships of your groups | only via `create_group()` / `join_group()` |
+| `private.friendships` / `private.friend_codes` | nobody directly: your friends, open requests (names only) and own code come through `my_friends()` / `my_friend_requests()` / `my_friend_code()` | only via `send_friend_request(code)` / `answer_friend_request()` / `remove_friend()` / `renew_friend_code()` |
 
 - **Two layers:** explicit `GRANT`s decide *which tables* a role can touch at all (signed-out
   users get nothing), row-level security decides *which rows*.
-- **Invite codes can't be browsed.** Groups are created and joined only through two
+- **Invite and friend codes can't be browsed.** Groups are created and joined only through two
   `SECURITY DEFINER` functions that act strictly for the signed-in caller. Codes are 6 symbols
   from a 31-character alphabet without look-alikes (`0/O`, `1/I/L`) — about 887 million
-  combinations, generated with cryptographically secure randomness.
+  combinations, generated with cryptographically secure randomness. Personal friend codes work
+  the same way, and wrong codes of both kinds share one limit of 10 an hour.
 - **Recursion-safe policies.** "Who's in my groups?" is answered by small helper functions in a
   non-exposed schema, avoiding the classic infinite-recursion trap of self-referencing RLS.
 - **Tested from the inside:** policies were verified by impersonating real users in SQL,
