@@ -1,3 +1,4 @@
+import { parseUsualDays } from "@/features/usual-days/usual-days";
 import { supabase } from "@/lib/supabase";
 
 import { memberFromRow, type MemberQueryRow } from "./member-from-row";
@@ -11,7 +12,7 @@ export async function fetchMembers(groupId: number): Promise<Member[]> {
   const { data, error } = await supabase
     .from("group_members")
     // Nested select: follow the foreign keys group_members → profiles → presence.
-    .select("user_id, profiles(display_name, presence(status, building, status_since, updated_at))")
+    .select("user_id, profiles(display_name, usual_days, presence(status, building, status_since, updated_at))")
     .eq("group_id", groupId)
     .overrideTypes<MemberQueryRow[], { merge: false }>();
 
@@ -23,7 +24,8 @@ export async function fetchMembers(groupId: number): Promise<Member[]> {
   for (const row of data) {
     const member = memberFromRow(row);
     if (member !== null) {
-      members.push(member);
+      // Usual uni days (#120) only show on the group page, so they're added here, not in memberFromRow.
+      members.push({ ...member, usualDays: parseUsualDays(row.profiles?.usual_days) });
     }
   }
   return members;

@@ -6,6 +6,8 @@ export type MemberQueryRow = {
   user_id: string;
   profiles: {
     display_name: string;
+    // Only in the group page's query (fetch-members.ts); read with parseUsualDays.
+    usual_days?: unknown;
     presence: {
       status: PresenceStatus;
       building: string | null;

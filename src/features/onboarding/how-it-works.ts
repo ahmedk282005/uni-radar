@@ -29,7 +29,7 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
   },
   {
     title: "Groups",
-    text: "You only see people who share a group with you. Share a group's invite code from the Groups tab; anyone in a group can rename it or make a new code.",
+    text: "You only see people who share a group with you. Share a group's invite code from the Groups tab; anyone in a group can rename it or make a new code. A group's page lists everyone in it, with the weekdays they're usually at uni if they picked them (Settings → Profile).",
   },
   {
     title: "Privacy",

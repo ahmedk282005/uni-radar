@@ -61,6 +61,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from all groups; nothing is sent while it's on, from any code path | ✅ |
 | 🧑‍🤝‍🧑 | Several groups, each with a page listing everyone in it and their status; rename, new invite code, leave; delete account | ✅ |
+| 📅 | **Usual uni days**: pick the weekdays you're usually at uni in Settings; friends see "Usually Tue, Thu" under your name on a group's page, so they can plan ahead. Set by hand, never worked out from detection | 🧪 being tested |
 | 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app (or the web version) is open | ✅ |
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |

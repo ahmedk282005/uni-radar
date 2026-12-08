@@ -10,6 +10,7 @@ import { ArrivalBell } from "@/features/notifications/ArrivalBell";
 import { useArrivalBells, type ArrivalBells } from "@/features/notifications/use-arrival-bells";
 import { getDisplayStatus, type DisplayStatus } from "@/features/presence/status-display";
 import type { Member } from "@/features/presence/types";
+import { usualDaysSpoken, usualDaysText } from "@/features/usual-days/usual-days";
 import type { ThemeColors } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -95,6 +96,11 @@ function MemberRow({ member, isMe, now, bells }: MemberRowProps) {
   const status = getDisplayStatus(member, now);
   const statusText = memberStatusText(member, now);
   const bell = bells.stateFor(member.id);
+  // "Usually Tue, Thu" (#120): handy for planning ahead; nothing when they haven't picked days.
+  const usualDays = usualDaysText(member.usualDays ?? []);
+  const label = [`${member.displayName}${isMe ? " (you)" : ""}`, statusText, usualDaysSpoken(member.usualDays ?? [])]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <View style={styles.row}>
@@ -102,7 +108,7 @@ function MemberRow({ member, isMe, now, bells }: MemberRowProps) {
       <View
         style={styles.who}
         accessible
-        accessibilityLabel={`${member.displayName}${isMe ? " (you)" : ""}, ${statusText}`}
+        accessibilityLabel={label}
       >
         <Avatar userId={member.id} name={member.displayName} size={AVATAR_SIZE} />
         <View style={styles.text}>
@@ -124,6 +130,11 @@ function MemberRow({ member, isMe, now, bells }: MemberRowProps) {
               {statusText}
             </AppText>
           </View>
+          {usualDays !== null && (
+            <AppText variant="caption" numberOfLines={1} style={styles.usualDays}>
+              {usualDays}
+            </AppText>
+          )}
         </View>
       </View>
       {bell !== null && (
@@ -151,6 +162,8 @@ const styles = StyleSheet.create({
   // The dot stays next to the first line when a long building name wraps to a second one.
   statusLine: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
+  // Lines up with the status words, past the dot (8) and its gap (6).
+  usualDays: { paddingLeft: 14 },
   flex: { flex: 1 },
   alone: { paddingHorizontal: ROW_PADDING, paddingBottom: 14 },
   refreshError: { flexDirection: "row", alignItems: "center", marginTop: 8 },

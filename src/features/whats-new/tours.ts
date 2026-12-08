@@ -8,7 +8,7 @@ import type { SymbolViewProps } from "expo-symbols";
 export type TourPlatform = "android" | "ios" | "web";
 
 // Which picture sits at the top of a card (drawn in TourArt.tsx in the app's own style).
-export type TourArtKind = "radar" | "plans" | "notification" | "qr" | "extras" | "mensa" | "wallet";
+export type TourArtKind = "radar" | "plans" | "notification" | "qr" | "extras" | "mensa" | "wallet" | "usual-days";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -140,6 +140,19 @@ export const TOURS: Tour[] = [
         text: "Scan your TUB library card once in the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on your phone, never uploaded.",
         webText:
           "Type your TUB library card number into the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on this phone, never uploaded.",
+      },
+    ],
+  },
+  {
+    // Usual uni days (#120). A tour of its own: "2026-12-08" had already reached friends.
+    id: "2026-12-08b",
+    since: "2026-12-08T16:00:00Z",
+    cards: [
+      {
+        id: "usual-days",
+        art: "usual-days",
+        title: "Your usual uni days",
+        text: "Pick the weekdays you're usually at uni in Settings → Profile. Friends then see “Usually Tue, Thu” under your name on a group's page, which makes planning ahead easier. You pick them yourself; nothing is tracked.",
       },
     ],
   },
