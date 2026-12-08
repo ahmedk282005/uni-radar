@@ -8,9 +8,11 @@ import { IS_WEB } from "@/lib/platform";
 
 // Which version is running, so a bug report can say exactly what someone had.
 //
-// The number is the APK's: `version` in app.json, raised with every new APK (docs/DECISIONS.md,
-// #94). Updates in between keep it and are told apart by their date. It's read from the running
-// code's config, so an update shows the number it was published with.
+// The number is the running code's own: `version` in app.json gets a new patch number for every
+// update and a new minor number for every new APK/iPhone build (docs/DECISIONS.md, #112). It's
+// read from the running code's config, and an update carries the app.json it was published with,
+// so after an update this says 1.1.1 although the installed APK (Android's app info) says 1.1.0.
+// The date and the update's id stay as a cross-check against EAS for bug reports.
 //
 // A long press opens the detection log: a diagnostics screen for the maintainer during campus
 // tests, deliberately out of testers' way. The web version has no detection, so no log.

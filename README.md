@@ -150,7 +150,7 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 | App | [Expo](https://expo.dev) SDK 58 (React Native) · TypeScript (strict) · Expo Router |
 | Backend | [Supabase](https://supabase.com): Auth, Postgres with RLS, Realtime |
 | Location | `expo-location` + `expo-task-manager` (background geofencing) + `expo-background-task` (re-check) |
-| Distribution | EAS Build (APK, a new version number for each one) · EAS Update (`preview` channel for the maintainer, `production` for friends; shown by date in Settings) · GitHub Releases + Pages (download page, web app) |
+| Distribution | EAS Build (APK, iPhone/TestFlight) · EAS Update (`preview` channel for the maintainer, `production` for friends) · GitHub Releases + Pages (download page, web app) · [semantic version numbers](#version-numbers): new install = next minor, over-the-air update = next patch |
 | Testing | Jest (`jest-expo`) · pgTAP row-level security tests · GitHub Actions CI · emulator geofence lab |
 
 ## Project structure
@@ -228,6 +228,25 @@ npm test           # unit tests
 Pure logic — status display rules (incl. the 12-hour rule), invite codes, input validation,
 database-row mapping — is unit-tested and runs in CI on every push. Each feature is
 additionally checked by hand on a real Android phone before it's merged.
+
+## Version numbers
+
+[Semantic versioning](https://semver.org) (`MAJOR.MINOR.PATCH`), one number for Android, the
+iPhone app and over-the-air updates:
+
+- **PATCH** (`1.1.0` → `1.1.1`): an over-the-air update. It arrives by itself, no install.
+- **MINOR** (`1.1.3` → `1.2.0`): a new native build (new library or permission) that has to be installed.
+- **MAJOR** (`1.4.2` → `2.0.0`): a big step, such as leaving the beta.
+
+Every release is tagged `vX.Y.Z` on the commit it came from; claiming the tag before publishing
+keeps parallel releases from taking the same number. Settings → About → Version shows the running
+number.
+
+```bash
+node scripts/version.js               # current number and newest release
+node scripts/version.js bump patch    # next number for an update (minor: for a new build)
+node scripts/version.js tag <commit>  # claim vX.Y.Z for a master commit before publishing
+```
 
 ## Roadmap
 

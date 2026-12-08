@@ -13,15 +13,18 @@ apk="${1:?path to the APK}"
 notes="${2:?one line about the changes}"
 
 version=$(node -p 'require("./app.json").expo.version')
-tag="android-v${version}-$(date +%Y%m%d-%H%M)"
+tag="v${version}"
 
-# Every friends' APK gets its own version number (docs/DECISIONS.md, #94). An existing release
-# with this number means the APK was built without raising it, so it would show the same
-# number as an older one: stop before anything is published.
-released=$(gh api "repos/{owner}/{repo}/releases?per_page=100" --jq '.[].tag_name')
-if grep -q "^android-v${version//./\\.}-" <<<"$released"; then
-  echo "Version ${version} was already released. Raise \"version\" in app.json (PR to master)," >&2
-  echo "build the APK again from that commit, then run this again." >&2
+# Every release has its own number and a tag vX.Y.Z on the commit it was built from
+# (docs/DECISIONS.md, #112). Normally the tag was claimed before the builds started; this
+# claims it for HEAD if not, and stops if the number already belongs to other code. So run it
+# in the checkout the production APK was built from (e.g. `git checkout v1.2.0`).
+node scripts/version.js tag HEAD
+
+# A release under this tag means this APK went out already: stop before publishing twice.
+if gh api "repos/{owner}/{repo}/releases/tags/${tag}" >/dev/null 2>&1; then
+  echo "Release ${tag} already exists. A new APK needs a new number: run" >&2
+  echo "\`node scripts/version.js bump minor\` (or patch), merge, build again from that commit." >&2
   exit 1
 fi
 
@@ -30,6 +33,7 @@ tmp=$(mktemp -d)
 cp "$apk" "$tmp/uni-radar.apk"
 
 gh release create "$tag" "$tmp/uni-radar.apk" \
+  --verify-tag \
   --title "Uni Radar ${version} for Android ($(date +%Y-%m-%d))" \
   --notes "$notes" \
   --latest

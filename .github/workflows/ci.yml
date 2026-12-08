@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    # Branches only: a release tag (android-v…) points at a commit master already tested,
+    # Branches only: a release tag (v1.2.0, …) points at a commit master already tested,
     # so running CI again on the tag only adds a second, redundant run (and failure emails).
     branches: ['**']
   pull_request:
