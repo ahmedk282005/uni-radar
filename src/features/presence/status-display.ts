@@ -48,6 +48,20 @@ export function nearBuilding(building: string): string {
   return `near ${buildingLabel(building)}`;
 }
 
+// The building in as few words as possible, for the radar (#127): "Mensa (I)", "Library (J)",
+// "Building K". The group page keeps the longer "near the Mensa (I)".
+export function shortBuildingName(building: string): string {
+  const label = buildingLabel(building).replace(/^the /, "");
+  return `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
+}
+
+// A friend's line on the radar (#127): only that they're at uni and, if they share it, where.
+// It has to fit one line on a small phone, so since when (and from which day) is left to the
+// group page, which has room for getStatusLabel. Only for people who count as at uni.
+export function radarStatusText(member: Member): string {
+  return member.building === null ? "At uni" : `At uni · ${shortBuildingName(member.building)}`;
+}
+
 // The note to show, if any: only while the person counts as at uni, and only from today (notes
 // are "gone at midnight"; the server only deletes them when the person leaves campus).
 export function visibleNote(member: Member, now: Date): string | null {

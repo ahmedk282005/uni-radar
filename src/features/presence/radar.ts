@@ -1,7 +1,7 @@
 import type { Group } from "@/features/groups/types";
 
 import { memberFromRow, type MemberQueryRow } from "./member-from-row";
-import { getDisplayStatus, getStatusLabel, visibleNote } from "./status-display";
+import { getDisplayStatus, getStatusLabel, radarStatusText, visibleNote } from "./status-display";
 import type { Member } from "./types";
 
 // One person on the radar, with every group of yours they're in. Someone who shares two groups
@@ -85,7 +85,8 @@ export function validFilter(filter: RadarFilter, groups: Group[]): RadarFilter {
 }
 
 // The one small line about you under the radar's headline (#74): your note if you set one,
-// otherwise your status. The hint after it comes from myRadarHint.
+// otherwise your status, as briefly as your friends' rows (#127). The hint after it comes from
+// myRadarHint.
 export function myRadarLine(me: Member, now: Date): string {
   const status = getDisplayStatus(me, now);
   if (status === "hidden") {
@@ -98,7 +99,7 @@ export function myRadarLine(me: Member, now: Date): string {
   if (status === "unknown") {
     return "You: no update for 12 hours";
   }
-  const label = getStatusLabel(me, now);
+  const label = status === "at_uni" ? radarStatusText(me) : getStatusLabel(me, now);
   return `You: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
 }
 

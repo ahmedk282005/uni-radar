@@ -1,6 +1,8 @@
 import {
   getDisplayStatus,
   getStatusLabel,
+  radarStatusText,
+  shortBuildingName,
   sortMembers,
   visibleNote,
 } from "./status-display";
@@ -88,6 +90,29 @@ describe("getStatusLabel", () => {
   test("stale 'at uni' shows 'Unknown', not the old building", () => {
     const member = makeMember({ building: "D", updatedAt: hoursBefore(13) });
     expect(getStatusLabel(member, NOW)).toBe("Unknown");
+  });
+});
+
+describe("radarStatusText", () => {
+  test("only says at uni, and where if they share it: no time, no date", () => {
+    // Arrived yesterday: the group page shows the date, the radar doesn't (#127).
+    const since = new Date(2026, 9, 22, 9, 12);
+    expect(radarStatusText(makeMember({ since }))).toBe("At uni");
+    expect(radarStatusText(makeMember({ since, building: "I" }))).toBe("At uni · Mensa (I)");
+    expect(radarStatusText(makeMember({ since, building: "K" }))).toBe("At uni · Building K");
+  });
+});
+
+describe("shortBuildingName", () => {
+  test("drops 'the' and starts with a capital", () => {
+    expect(shortBuildingName("I")).toBe("Mensa (I)");
+    expect(shortBuildingName("J")).toBe("Library (J)");
+    expect(shortBuildingName("H")).toBe("Audimax I (H)");
+    expect(shortBuildingName("C/D")).toBe("Building C/D");
+  });
+
+  test("a building this app version doesn't know is still shown", () => {
+    expect(shortBuildingName("Z")).toBe("Building Z");
   });
 });
 
