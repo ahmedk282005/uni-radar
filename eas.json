@@ -36,6 +36,14 @@
       "autoIncrement": true,
       "channel": "production"
     },
+    "ipad-testing": {
+      "extends": "production",
+      "distribution": "internal",
+      "ios": {
+        "distribution": "internal"
+      },
+      "autoIncrement": false
+    },
     "ios-simulator": {
       "extends": "preview",
       "ios": {
