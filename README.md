@@ -67,7 +67,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 💡 | Three short tips on the radar after joining, plus a "How Uni Radar works" page in Settings | ✅ |
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
 | ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
-| 🏛️ | **Which building** (opt-in, Android): "near the Mensa (I)", worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
+| 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | 🚧 needs new APK |
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | 🧪 being tested |
 | 🔔 | **"Tell me when Lena arrives"**: a bell next to each friend on the group page, only for friends who turned on "Tell friends when I arrive" (they see who follows them and can keep single people out); once per arrival, never where | 🧪 being tested |
