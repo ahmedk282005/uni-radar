@@ -64,6 +64,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   at 12:30", phones with notifications on) with the same two buttons, which answer without
   opening the app (#24)
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
+- **Usual uni days** (#120): Settings → Profile has Mon–Fri buttons for the days you're usually
+  at uni, saved on each tap. A group's member list shows "Usually Tue, Thu" (all five: "Usually
+  every weekday") under the status line; nothing when none are picked. Typed by hand, never
+  worked out from detection, so it's no location history; ghost mode doesn't hide it, since it
+  says nothing about where you are now. Not on the radar (yet)
 - **Done when:** a status change appears on another device without restarting the app
 
 ### F3b — Notifications (milestone 4, Android until the iPhone app)
@@ -153,7 +158,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 | Table | Columns | Notes |
 |---|---|---|
-| `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at` | One per user |
+| `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at`, `usual_days` (weekdays 1–5, sorted, empty = not set) | One per user. `usual_days` (#120) is typed by hand in Settings and written only through `set_usual_days()`; ghost mode doesn't hide it |
 | `groups` | `id`, `name`, `invite_code` (unique), `created_by`, `created_at` | |
 | `group_members` | `group_id`, `user_id`, `joined_at` | Primary key (group_id, user_id) |
 | `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at` | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note outside "at uni" |
@@ -186,7 +191,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 2. **Location permission explainer** → system permission dialogs
 3. **Join or create group** (invite code)
 4. **Who's at uni** — main list (default screen)
-5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
+5. **Settings** — ghost mode, detection, appearance, display name, usual uni days, sign out, delete account
 6. **Mensa** — today's menu and the rest of the week (#28)
 7. **Wallet** — library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more

@@ -35,6 +35,7 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
       {kind === "extras" && <Badge icon={{ ios: "sparkles", android: "auto_awesome" }} />}
       {kind === "mensa" && <Badge icon={{ ios: "fork.knife", android: "restaurant" }} />}
       {kind === "wallet" && <WalletArt />}
+      {kind === "usual-days" && <Badge icon={{ ios: "calendar", android: "event" }} />}
     </View>
   );
 }

@@ -1,3 +1,5 @@
+import type { Weekday } from "@/features/usual-days/usual-days";
+
 // Same three values as the `presence.status` column in the database (see docs/SPEC.md).
 export type PresenceStatus = "at_uni" | "not_at_uni" | "hidden";
 
@@ -22,4 +24,7 @@ export type Member = {
   // deletes it when the person leaves; the app hides one from before today (status-display.ts).
   note: string | null;
   noteSetAt: Date | null;
+  // The weekdays they're usually at uni, picked by hand (#120). Only the group page loads them,
+  // so it's optional: the radar's query leaves it out.
+  usualDays?: Weekday[];
 };

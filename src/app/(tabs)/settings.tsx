@@ -17,6 +17,7 @@ import { AppearanceRow } from "@/features/settings/AppearanceRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
 import { CAN_ASK_FOR_SUPPORT, SupportRow } from "@/features/settings/SupportRow";
 import { StatusLinkRow } from "@/features/status-link/StatusLinkRow";
+import { UsualDaysRow } from "@/features/usual-days/UsualDaysRow";
 import { VersionRow } from "@/features/updates/VersionRow";
 import { WhatsNewRow } from "@/features/whats-new/WhatsNewRow";
 import { IS_WEB } from "@/lib/platform";
@@ -63,6 +64,8 @@ export default function Settings() {
       </Section>
       <Section title="Profile">
         <DisplayNameRow userId={userId} />
+        <Divider />
+        <UsualDaysRow userId={userId} />
       </Section>
       <Section title="Account">
         <SignOutButton />
