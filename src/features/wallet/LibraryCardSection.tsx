@@ -7,6 +7,7 @@ import { Barcode } from "@/components/ui/Barcode";
 import { FORMAT_LABELS, type BarcodeFormat } from "@/components/ui/barcode-pattern";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { InfoCard } from "@/components/ui/InfoCard";
 import { Sheet } from "@/components/ui/Sheet";
 import { TextField } from "@/components/ui/TextField";
 import { confirmAction } from "@/lib/dialogs";
@@ -14,22 +15,20 @@ import { haptic } from "@/lib/haptics";
 import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
-import { cardFromTyped } from "./library-card";
+import { cardFromTyped, needsNumberCheck } from "./library-card";
 import { loadLibraryCard, removeLibraryCard, saveLibraryCard, type LibraryCard } from "./library-card-storage";
-import { ScanCardModal } from "./ScanCardModal";
 import { ShowCardModal } from "./ShowCardModal";
 
-// The TUB library card on the Wallet tab: add it once (scan or type), then tap it at the desk.
+// The TUB library card on the Wallet tab: type its number in once, then tap it at the desk.
+// No camera scanning any more (#124): it saved wrong numbers.
 export function LibraryCardSection({ userId }: { userId: string }) {
   const [card, setCard] = useState<LibraryCard | null>(() => loadLibraryCard(userId));
-  const [isScanning, setIsScanning] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [isShowing, setIsShowing] = useState(false);
 
-  function save(number: string, format: BarcodeFormat, isTyped: boolean) {
-    const saved: LibraryCard = { userId, number, format, isTyped, addedAt: new Date().toISOString() };
-    saveLibraryCard(saved);
-    setCard(saved);
+  function save(updated: LibraryCard) {
+    saveLibraryCard(updated);
+    setCard(updated);
   }
 
   function confirmRemove() {
@@ -48,25 +47,30 @@ export function LibraryCardSection({ userId }: { userId: string }) {
   return (
     <>
       {card === null ? (
-        <EmptyCard onScan={() => setIsScanning(true)} onType={() => setIsTyping(true)} />
+        <EmptyCard onType={() => setIsTyping(true)} />
       ) : (
-        <SavedCard card={card} onShow={() => setIsShowing(true)} onRemove={confirmRemove} />
+        <>
+          {needsNumberCheck(card) && (
+            <View style={styles.check}>
+              <InfoCard
+                title="Check the number"
+                text="The old scanner often read cards wrong. Does this number match the one on your card?"
+                tone="warning"
+                primary={{ label: "Type it in", onPress: () => setIsTyping(true) }}
+                secondary={{ label: "It matches", onPress: () => save({ ...card, isChecked: true }) }}
+              />
+            </View>
+          )}
+          <SavedCard card={card} onShow={() => setIsShowing(true)} onRemove={confirmRemove} />
+        </>
       )}
-      {isScanning && (
-        <ScanCardModal
-          onClose={() => setIsScanning(false)}
-          onCard={({ number, format }) => {
-            setIsScanning(false);
-            save(number, format, false);
-          }}
-        />
-      )}
+      {/* Also replaces an old scanned card: typing the number in is how to correct it. */}
       <TypeNumberSheet
         isOpen={isTyping}
         onClose={() => setIsTyping(false)}
         onNumber={(number, format) => {
           setIsTyping(false);
-          save(number, format, true);
+          save({ userId, number, format, isTyped: true, addedAt: new Date().toISOString() });
         }}
       />
       {isShowing && card !== null && <ShowCardModal card={card} onClose={() => setIsShowing(false)} />}
@@ -74,7 +78,7 @@ export function LibraryCardSection({ userId }: { userId: string }) {
   );
 }
 
-function EmptyCard({ onScan, onType }: { onScan: () => void; onType: () => void }) {
+function EmptyCard({ onType }: { onType: () => void }) {
   const { colors } = useTheme();
   return (
     <Card>
@@ -87,17 +91,8 @@ function EmptyCard({ onScan, onType }: { onScan: () => void; onType: () => void 
           <AppText variant="heading">Add your library card</AppText>
         </View>
       </View>
-      <View style={styles.actions}>
-        {/* The web version has no scanner: reading barcodes there needs extra code from
-            another server (see the wallet notes in docs/DECISIONS.md). */}
-        {!IS_WEB && <Button title="Scan card" onPress={onScan} style={styles.actionButton} />}
-        <Button
-          title="Type the number"
-          variant={IS_WEB ? "primary" : "plain"}
-          onPress={onType}
-          style={styles.actionButton}
-        />
-      </View>
+      {/* Full width, like "Choose PDF" under it: one way in, so one big button. */}
+      <Button title="Type the number" onPress={onType} style={styles.firstButton} />
     </Card>
   );
 }
@@ -208,8 +203,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   emptyHeader: { flexDirection: "row", alignItems: "center", gap: 14 },
   emptyIcon: { width: 48, height: 48, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  actions: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 16 },
-  actionButton: { minHeight: 44, paddingHorizontal: 16 },
+  firstButton: { marginTop: 16 },
+  check: { marginBottom: 12 },
   cardFace: {
     alignItems: "center",
     gap: 8,

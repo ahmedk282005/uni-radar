@@ -114,8 +114,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 ### F7 — Wallet: library card and enrollment certificate (#104, #106)
 - Its own tab, Groups · Mensa · Radar · **Wallet** · Settings (owner's pick over a row in Settings),
   which puts the round Radar button back in the middle
-- **Library card** (#104): scan the barcode on the TUB card once (Android and iPhone app; typed in
-  on the web version), the app redraws it (same format as the card; typed numbers as Code 128);
+- **Library card** (#104): type in the number under the barcode on the TUB card once, the app
+  draws it as a Code 128 barcode (no camera scanning since #124: it saved wrong numbers; cards
+  saved with it keep their format and ask to be checked against the plastic card);
   "Show at the desk" fills the screen with the barcode on white, turns the brightness all the way
   up (phones, from 1.1.0) and keeps the screen on
 - **Enrollment certificate** (#106): pick the PDF once (the Immatrikulationsbescheinigung from the
