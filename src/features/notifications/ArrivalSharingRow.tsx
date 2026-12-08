@@ -3,12 +3,21 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { sharingCaption } from "./arrival-alerts";
 import { fetchMySharing, setMySharing } from "./arrival-alerts-api";
 import { WhoMayFollowSheet } from "./WhoMayFollowSheet";
+
+const INFO = {
+  title: "Tell friends when I arrive",
+  text: [
+    "Friends in your groups can then tap the bell next to your name on a group's page to get a notification when you arrive at uni. They only learn that you arrived, never where.",
+    "“Choose who may follow you” lets you leave single friends out. Turning this off stops it for everyone.",
+  ],
+};
 
 type ArrivalSharingRowProps = {
   userId: string;
@@ -55,12 +64,14 @@ export function ArrivalSharingRow({ userId }: ArrivalSharingRowProps) {
     load();
   }
 
+  const caption = sharing === null ? null : sharingCaption(sharing.isAllowed, sharing.followerNames);
+
   return (
     <View style={styles.row}>
       <View style={styles.line}>
         <View style={styles.text}>
-          <AppText variant="bodyStrong">Tell friends when I arrive</AppText>
-          {sharing !== null && <AppText variant="caption">{sharingCaption(sharing.isAllowed, sharing.followerNames)}</AppText>}
+          <TitleWithInfo title="Tell friends when I arrive" tuck info={INFO} />
+          {caption !== null && <AppText variant="caption">{caption}</AppText>}
         </View>
         {(sharing === null || isBusy) && error === null && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
         <Toggle
@@ -85,9 +96,11 @@ export function ArrivalSharingRow({ userId }: ArrivalSharingRowProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { padding: 16, alignItems: "flex-start" },
+  // Less padding than other rows: the title line brings 11 pt of its own above and below, the
+  // room its ⓘ's touch area needs (TitleWithInfo `tuck`).
+  row: { paddingHorizontal: 16, paddingVertical: 5, alignItems: "flex-start" },
   line: { flexDirection: "row", alignItems: "center", alignSelf: "stretch" },
-  text: { flex: 1, paddingRight: 8, gap: 2 },
+  text: { flex: 1, paddingRight: 8, paddingVertical: 11, gap: 2 },
   spinner: { marginRight: 8 },
-  error: { marginTop: 8 },
+  error: { marginBottom: 11 },
 });

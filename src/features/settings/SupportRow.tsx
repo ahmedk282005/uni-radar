@@ -32,7 +32,7 @@ export function SupportRow() {
     >
       <View style={styles.text}>
         <AppText variant="bodyStrong">Support Uni Radar</AppText>
-        <AppText variant="caption">Free and without ads. If you'd like to say thanks, a coffee via PayPal is welcome.</AppText>
+        <AppText variant="caption">Say thanks with a coffee via PayPal.</AppText>
       </View>
       <Icon name={{ ios: "arrow.up.right", android: "open_in_new" }} size={18} color={colors.textMuted} />
     </Pressable>

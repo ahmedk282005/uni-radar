@@ -3,6 +3,7 @@ import { ActivityIndicator, Linking, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { showMessage } from "@/lib/dialogs";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -15,10 +16,12 @@ type NotificationsRowProps = {
   userId: string;
 };
 
-const CAPTIONS: Record<NotificationsState, string> = {
-  on: "On for this phone. You can send yourself a test.",
-  off: "Off. Turn on to hear about plans and friends. Nothing about where you are is sent.",
-  blocked: "Your phone's settings block notifications from Uni Radar. Allow them there.",
+const INFO = {
+  title: "Notifications",
+  text: [
+    "Hear about plans, pings, and friends you follow arriving at uni. Nothing about where you are is sent.",
+    "The switch is for this phone only. Once it's on, you can send yourself a test.",
+  ],
 };
 
 // Settings → Notifications: opt in on this phone (#23).
@@ -38,9 +41,9 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
   if (!PUSH_SUPPORTED) {
     // The web version, i.e. iPhones for now. Guidance where it's needed, not on the download page.
     return (
-      <View style={styles.row}>
+      <View style={styles.webRow}>
         <AppText variant="bodyStrong">Notifications</AppText>
-        <AppText variant="caption">Coming with the iPhone app. The web version can't send them.</AppText>
+        <AppText variant="caption">Coming with the iPhone app.</AppText>
       </View>
     );
   }
@@ -83,8 +86,9 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
     <View style={styles.row}>
       <View style={styles.line}>
         <View style={styles.text}>
-          <AppText variant="bodyStrong">Notifications</AppText>
-          {state !== null && <AppText variant="caption">{CAPTIONS[state]}</AppText>}
+          <TitleWithInfo title="Notifications" tuck info={INFO} />
+          {/* Only a problem gets a line; what notifications do is behind the ⓘ (#117). */}
+          {state === "blocked" && <AppText variant="caption">Blocked in your phone's settings.</AppText>}
         </View>
         {(state === null || isBusy) && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
         <Toggle
@@ -109,10 +113,13 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { padding: 16, alignItems: "flex-start" },
+  webRow: { padding: 16, gap: 2 },
+  // Less padding than other rows: the title line brings 11 pt of its own above and below, the
+  // room its ⓘ's touch area needs (TitleWithInfo `tuck`).
+  row: { paddingHorizontal: 16, paddingVertical: 5, alignItems: "flex-start" },
   line: { flexDirection: "row", alignItems: "center", alignSelf: "stretch" },
-  text: { flex: 1, paddingRight: 8, gap: 2 },
+  text: { flex: 1, paddingRight: 8, paddingVertical: 11, gap: 2 },
   spinner: { marginRight: 8 },
-  settingsButton: { marginTop: 8 },
-  error: { marginTop: 8 },
+  settingsButton: { marginBottom: 11 },
+  error: { marginBottom: 11 },
 });

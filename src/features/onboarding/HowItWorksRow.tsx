@@ -17,7 +17,6 @@ export function HowItWorksRow() {
     >
       <View style={styles.text}>
         <AppText variant="bodyStrong">How Uni Radar works</AppText>
-        <AppText variant="caption">Colours, notes, plans, privacy, and the tips again.</AppText>
       </View>
       <Icon name={{ ios: "chevron.right", android: "chevron_right" }} size={18} color={colors.textMuted} />
     </Pressable>

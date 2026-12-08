@@ -46,7 +46,13 @@ export function DetectionCard() {
     return (
       <InfoCard
         title="Turn on automatic detection"
-        text="Your status then changes by itself when you arrive at campus and when you leave. No position ever leaves your phone."
+        info={{
+          title: "Automatic detection",
+          text: [
+            "Your status changes by itself when you arrive at campus and when you leave, even with the app closed.",
+            "Your phone only works out whether you're on campus. No position ever leaves your phone.",
+          ],
+        }}
         primary={{ label: "Turn on", onPress: () => router.push("/location-permission") }}
         secondary={{
           label: "Not now",
@@ -66,8 +72,8 @@ export function DetectionCard() {
         title="Automatic detection is paused"
         text={
           state === "location-off"
-            ? "Your phone's location is off, so your status isn't updated."
-            : `Location access is no longer "${ALWAYS_ALLOW}", so your status isn't updated.`
+            ? "Your phone's location is off."
+            : `Location access is no longer "${ALWAYS_ALLOW}".`
         }
         primary={{ label: "Fix in Settings", onPress: () => router.navigate("/settings") }}
       />

@@ -62,10 +62,12 @@ export function NotificationsCard({ userId }: NotificationsCardProps) {
   return (
     <InfoCard
       title="Turn on notifications"
-      text={
-        error ??
-        "Find out when friends make a plan or want to meet up. Only about Uni Radar, and never where you are."
-      }
+      // Only an error shows on the card itself; what notifications are is behind the ⓘ (#117).
+      text={error ?? undefined}
+      info={{
+        title: "Notifications",
+        text: "Find out when friends make a plan or want to meet up. Only about Uni Radar, and never where you are.",
+      }}
       primary={{ label: isBusy ? "Turning on…" : "Turn on", onPress: isBusy ? () => {} : turnOn }}
       secondary={{ label: "Not now", onPress: notNow }}
     />

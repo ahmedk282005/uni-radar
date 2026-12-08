@@ -79,7 +79,6 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
   return (
     <View style={styles.row}>
       <AppText variant="bodyStrong">Your name</AppText>
-      <AppText variant="caption">What your friends see on the radar.</AppText>
       <View style={styles.line}>
         <TextField
           style={styles.input}
@@ -109,7 +108,9 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
 const styles = StyleSheet.create({
   row: { padding: 16, gap: 2 },
   line: { marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10 },
-  input: { flex: 1 },
+  // minWidth 0: on the web a text field is otherwise at least as wide as its default size and
+  // pushes "Save" out of the card.
+  input: { flex: 1, minWidth: 0 },
   loading: { marginTop: 8, alignSelf: "flex-start" },
   errorBox: { marginTop: 8, alignItems: "flex-start" },
   message: { marginTop: 6 },

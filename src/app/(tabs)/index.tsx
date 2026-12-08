@@ -231,7 +231,7 @@ export default function Radar() {
           <Card>
             <AppText variant="heading">It's quiet in here</AppText>
             <AppText variant="caption" style={styles.cardText}>
-              Nobody else is in your group yet. Send your friends the invite code and you'll see them here.
+              Invite friends to see them here.
             </AppText>
             <Button
               title="Invite friends"

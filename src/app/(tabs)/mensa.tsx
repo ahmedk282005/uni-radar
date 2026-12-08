@@ -3,14 +3,26 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
-import { Card, SectionTitle } from "@/components/ui/Card";
+import { SectionTitle } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
+import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { MealCard } from "@/features/mensa/MealCard";
 import { dayChipLabel, dayTitle, defaultDayKey, splitMeals, upcomingDays } from "@/features/mensa/menu";
 import { SidesCard } from "@/features/mensa/SidesCard";
 import { useMensaMenu } from "@/features/mensa/use-mensa-menu";
 import { formatDayTime } from "@/lib/time";
 import { useTheme } from "@/theme/ThemeProvider";
+
+// Where the menu comes from and what the codes mean: once a paragraph under the menu, now behind
+// the ⓘ next to "Mensa Harburg" (#117). The allergy reminder also sits in each dish's details.
+const MENU_INFO = {
+  title: "About the menu",
+  text: [
+    "The Mensa Harburg at Denickestraße 22. Prices are student prices.",
+    "The menu comes from OpenMensa, which reads the Studierendenwerk Hamburg's website.",
+    "Codes like Mi or GlW (under “Allergens and labels”) are the Studierendenwerk's allergen and additive marks. Dishes can change on the day, so with an allergy, check at the counter.",
+  ],
+};
 
 // Today's menu at the Mensa Harburg (#28), with the rest of the week one tap away. Its own tab
 // (owner's pick) rather than a card on the radar, so the radar stays about who's at uni.
@@ -88,11 +100,11 @@ export default function Mensa() {
         </ScrollView>
       )}
 
-      <View>
+      <View style={styles.header}>
         <AppText variant="title" accessibilityRole="header">
           {dayTitle(shownDay.date)}
         </AppText>
-        <AppText variant="caption">Mensa Harburg (Denickestraße 22) · student prices</AppText>
+        <TitleWithInfo title="Mensa Harburg · student prices" variant="caption" tuck info={MENU_INFO} />
       </View>
 
       {error !== null && fetchedAt !== null && (
@@ -113,14 +125,6 @@ export default function Mensa() {
           <SidesCard meals={sides} />
         </View>
       )}
-
-      <Card>
-        <AppText variant="caption">
-          Menu from OpenMensa, read from the Studierendenwerk Hamburg's website. The codes (like Mi or GlW)
-          are the Studierendenwerk's allergen and additive marks. Dishes can change on the day, so with an
-          allergy, check at the counter.
-        </AppText>
-      </Card>
     </ScrollView>
   );
 }
@@ -129,6 +133,9 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 16 },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 },
   centerText: { textAlign: "center" },
+  // The ⓘ's 44 pt touch area reaches 11 pt below the caption (TitleWithInfo `tuck`): padding
+  // keeps that inside this view, where touches arrive, and the negative margin keeps the spacing.
+  header: { paddingBottom: 11, marginBottom: -11 },
   // Reaches the screen edges so chips scroll out of view instead of being cut at the margin.
   chipScroller: { marginHorizontal: -20 },
   chips: { gap: 8, paddingHorizontal: 20 },

@@ -4,6 +4,7 @@ import { ActivityIndicator, AppState, Linking, StyleSheet, View } from "react-na
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { ALWAYS_ALLOW } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -16,11 +17,20 @@ import {
 } from "./campus-detection";
 import type { DetectionState } from "./detection-state";
 
-const HINTS: Record<DetectionState, string> = {
-  off: "Updates your status when you arrive at or leave campus.",
-  on: "On. Your status updates when you arrive at or leave campus.",
+// Only a problem gets a line under the title; what detection does is behind the ⓘ (#117).
+const HINTS: Record<DetectionState, string | null> = {
+  off: null,
+  on: null,
   "needs-permission": `Paused: Uni Radar needs location access set to "${ALWAYS_ALLOW}".`,
   "location-off": "Paused: your phone's location is off.",
+};
+
+const INFO = {
+  title: "Automatic detection",
+  text: [
+    "Your status changes by itself when you arrive at the TUHH campus and when you leave, even with the app closed.",
+    "Your phone only works out whether you're on campus. Your position never leaves it.",
+  ],
 };
 
 const CHECK_ERROR = "Couldn't check automatic detection.";
@@ -83,8 +93,8 @@ export function AutoDetectBar() {
     <View style={styles.bar}>
       <View style={styles.row}>
         <View style={styles.text}>
-          <AppText variant="bodyStrong">Automatic detection</AppText>
-          {state !== null && <AppText variant="caption">{HINTS[state]}</AppText>}
+          <TitleWithInfo title="Automatic detection" tuck info={INFO} />
+          {state !== null && HINTS[state] !== null && <AppText variant="caption">{HINTS[state]}</AppText>}
         </View>
         {(state === null || isBusy) && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
         <Toggle
@@ -107,10 +117,12 @@ export function AutoDetectBar() {
 }
 
 const styles = StyleSheet.create({
-  bar: { padding: 16 },
+  // Less padding than other rows: the title line brings 11 pt of its own above and below, the
+  // room its ⓘ's touch area needs (TitleWithInfo `tuck`).
+  bar: { paddingHorizontal: 16, paddingVertical: 5 },
   row: { flexDirection: "row", alignItems: "center" },
-  text: { flex: 1, gap: 2, paddingRight: 8 },
+  text: { flex: 1, gap: 2, paddingRight: 8, paddingVertical: 11 },
   spinner: { marginRight: 8 },
-  settingsButton: { marginTop: 12 },
-  error: { marginTop: 8 },
+  settingsButton: { marginTop: 1, marginBottom: 11 },
+  error: { marginBottom: 11 },
 });

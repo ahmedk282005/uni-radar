@@ -22,20 +22,18 @@ describe("bellLabel", () => {
 });
 
 describe("sharingCaption", () => {
-  it("explains the switch while it's off", () => {
-    expect(sharingCaption(false, [])).toContain("never where");
+  it("says nothing while it's off (the explanation is behind the ⓘ)", () => {
+    expect(sharingCaption(false, [])).toBeNull();
+    // Followers left over from before it was turned off count for nothing.
+    expect(sharingCaption(false, ["Lena"])).toBeNull();
   });
 
   it("says when nobody follows yet", () => {
-    expect(sharingCaption(true, [])).toContain("Nobody has asked yet");
+    expect(sharingCaption(true, [])).toBe("Nobody follows you yet.");
   });
 
   it("names who follows you, alphabetically", () => {
-    expect(sharingCaption(true, ["Lena"])).toBe(
-      "On. Lena gets a notification when you arrive. Only that you arrived, never where.",
-    );
-    expect(sharingCaption(true, ["Mia", "Jonas", "Lena"])).toBe(
-      "On. Jonas, Lena and Mia get a notification when you arrive. Only that you arrived, never where.",
-    );
+    expect(sharingCaption(true, ["Lena"])).toBe("Lena follows you.");
+    expect(sharingCaption(true, ["Mia", "Jonas", "Lena"])).toBe("Jonas, Lena and Mia follow you.");
   });
 });

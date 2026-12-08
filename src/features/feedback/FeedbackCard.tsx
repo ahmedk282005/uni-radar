@@ -22,7 +22,6 @@ export function FeedbackCard() {
     <>
       <InfoCard
         title="Uni Radar is in beta"
-        text="Any and all feedback or features you'd like are greatly appreciated."
         primary={{ label: "Send feedback", onPress: () => setIsOpen(true) }}
         secondary={{
           label: "Close",
