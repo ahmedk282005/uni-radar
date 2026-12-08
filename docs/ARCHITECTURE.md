@@ -163,9 +163,9 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
   whenever it lags far behind the latest update.
 - **Version numbers** (`MAJOR.MINOR.PATCH`): each over-the-air update gets the next patch number
   (1.1.0 → 1.1.1), each build that has to be installed the next minor (1.1.3 → 1.2.0).
-  `scripts/version.js` writes the number into `app.json` and, on the Mac that publishes, claims
-  the git tag `vX.Y.Z` before anything is built or published, so two releases can't take the
-  same number. The number isn't
+  `scripts/version.js` writes the number into `app.json`; when that merges, the "Tag release"
+  workflow tags the commit `vX.Y.Z`, and the update or build is made from exactly that tag. A tag
+  exists only once, so two releases can't take the same number. The number isn't
   part of the runtime fingerprint, so raising it never cuts installed apps off from updates.
 - **Database change**: new migration → tested locally (`npm run test:db`) → `db push` to the
   live project.
