@@ -42,6 +42,13 @@ Every step that changes something live needs the user's OK in this conversation.
      TestFlight builds expire after 90 days: make a new one before that.
      It shares `version` with the APK: a rebuild before the 90 days keeps the number (the
      build number counts itself).
+     Before any iOS build: all Expo packages on one SDK patch line (`npx expo install --fix`
+     after changing `expo`); a mixed line crashed build 4 at launch (see DECISIONS, Dec 8).
+     Test devices without TestFlight (ad hoc, profile `ipad-testing`): the device owner opens the
+     link from `npx eas-cli@latest device:create`, then `npx eas-cli@latest build:resign
+     --platform ios --target-profile ipad-testing --source-profile ipad-testing`, tick every
+     device, and share the NEW build's install link. A re-sign only adds devices; it can't fix
+     a crash.
    - Refresh the friends' APK whenever the JS inside it lags far behind the latest update: new
      installs start on the APK's own screens until the update arrives (APKs built before #81:
      until their second start).

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Uni Radar",
     "slug": "uni-radar",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "uniradar",
@@ -73,6 +73,17 @@
           "cameraPermission": "Uni Radar uses the camera only to scan a friend's group invite QR code. The picture stays on your phone.",
           "microphonePermission": false,
           "recordAudioAndroid": false
+        }
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "usePrecompiledModules": false
+          }
         }
       ],
       "./plugins/with-work-manager-keep-rules",
