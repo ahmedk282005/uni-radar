@@ -15,7 +15,7 @@ export async function fetchCampusCount(): Promise<CampusCount> {
   return count;
 }
 
-// Settings → Privacy → "Count me in the campus number" (on unless turned off).
+// Settings → Privacy → "Count me on campus" (on unless turned off).
 export async function fetchCountedOnCampus(userId: string): Promise<boolean> {
   const { data, error } = await supabase
     .from("profiles")

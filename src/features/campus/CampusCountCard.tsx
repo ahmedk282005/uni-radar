@@ -2,27 +2,37 @@ import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Card } from "@/components/ui/Card";
+import { TitleWithInfo } from "@/components/ui/InfoButton";
 
-import { campusCountLabel, campusCountText, type CampusCount } from "./campus-count";
+import { CAMPUS_NUMBER_INFO, campusCountLabel, campusCountText, type CampusCount } from "./campus-count";
 
 type CampusCountCardProps = {
   // null until the first answer arrived.
   count: CampusCount | null;
   error: string | null;
+  // The picture on the "What's new" card: the same card, without an ⓘ to tap.
+  decorative?: boolean;
 };
 
 // "CAMPUS RIGHT NOW · 37 Uni Radar users at TUHH" on the radar (#100): everyone at TUHH using the
-// app, not just your friends, nobody named. Also drawn as the picture of its "What's new" card.
-export function CampusCountCard({ count, error }: CampusCountCardProps) {
+// app, not just your friends, nobody named. What it counts is behind the ⓘ (#117).
+export function CampusCountCard({ count, error, decorative = false }: CampusCountCardProps) {
+  if (count === null && error === null) {
+    // Before the first answer the radar shows its own spinner.
+    return null;
+  }
+
+  const title = decorative ? (
+    <AppText variant="label">Campus right now</AppText>
+  ) : (
+    <TitleWithInfo title="Campus right now" variant="label" tuck info={CAMPUS_NUMBER_INFO} />
+  );
+
   if (count === null) {
-    // Before the first answer the radar shows its own spinner; after a failed one, say so here.
-    if (error === null) {
-      return null;
-    }
     return (
       <Card>
-        <AppText variant="label">Campus right now</AppText>
-        <AppText variant="caption" style={styles.footer}>
+        {title}
+        <AppText variant="caption" style={styles.error}>
           {error}
         </AppText>
       </Card>
@@ -32,23 +42,18 @@ export function CampusCountCard({ count, error }: CampusCountCardProps) {
   const { amount, line } = campusCountText(count);
   return (
     <Card>
-      {/* One sentence for screen readers instead of three separate bits. */}
-      <View accessible accessibilityLabel={campusCountLabel(count)}>
-        <AppText variant="label">Campus right now</AppText>
-        <View style={styles.numberRow}>
-          {amount !== null && (
-            <AppText variant="hero" tone="primary">
-              {amount}
-            </AppText>
-          )}
-          <AppText variant={amount === null ? "heading" : "body"} tone={amount === null ? "default" : "muted"} style={styles.line}>
-            {line}
+      {title}
+      {/* One sentence for screen readers instead of two separate bits. */}
+      <View accessible accessibilityLabel={campusCountLabel(count)} style={styles.numberRow}>
+        {amount !== null && (
+          <AppText variant="hero" tone="primary">
+            {amount}
           </AppText>
-        </View>
+        )}
+        <AppText variant={amount === null ? "heading" : "body"} tone={amount === null ? "default" : "muted"} style={styles.line}>
+          {line}
+        </AppText>
       </View>
-      <AppText variant="caption" style={styles.footer}>
-        Nobody named · fewer than 5 shows as “a few”
-      </AppText>
     </Card>
   );
 }
@@ -56,5 +61,5 @@ export function CampusCountCard({ count, error }: CampusCountCardProps) {
 const styles = StyleSheet.create({
   numberRow: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: 10, marginTop: 6 },
   line: { flexShrink: 1 },
-  footer: { marginTop: 6 },
+  error: { marginTop: 6 },
 });

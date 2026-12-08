@@ -66,9 +66,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Campus number** (#100) right under the headline: "CAMPUS RIGHT NOW · 37 Uni Radar users at
   TUHH", everyone at uni who uses the app, not just your friends, nobody named. Rounded in the
   database: "Nobody on campus yet" / "A few" (1–4) / the number from 5 on. Never counts ghost
-  mode or a stale status; everyone else is counted unless they turn off "Count me in the campus
-  number" (Settings → Privacy, on by default). Refreshed with the radar and every 2 minutes
-  while it's open; no history
+  mode or a stale status; everyone else is counted unless they turn off "Count me on campus"
+  (Settings → Privacy, on by default). Refreshed with the radar and every 2 minutes while it's
+  open; no history. What it counts is explained behind the ⓘ next to "Campus right now"
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
 
@@ -161,7 +161,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 | Table | Columns | Notes |
 |---|---|---|
-| `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at`, `arrival_alerts_allowed`, `counted_on_campus` | One per user. `counted_on_campus` (default true) = "Count me in the campus number"; the number itself comes from `campus_count()`, which reads `presence` and returns only `none` / `few` / the number from 5 on |
+| `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at`, `arrival_alerts_allowed`, `counted_on_campus` | One per user. `counted_on_campus` (default true) = "Count me on campus"; the number itself comes from `campus_count()`, which reads `presence` and returns only `none` / `few` / the number from 5 on |
 | `groups` | `id`, `name`, `invite_code` (unique), `created_by`, `created_at` | |
 | `group_members` | `group_id`, `user_id`, `joined_at` | Primary key (group_id, user_id) |
 | `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at` | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note outside "at uni" |

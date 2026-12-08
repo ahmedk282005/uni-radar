@@ -11,7 +11,7 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
   },
   {
     title: "Campus number",
-    text: "The card under the radar counts everyone using Uni Radar who is at TUHH right now, not just your friends. Nobody is named, fewer than 5 shows as “a few”, and ghost mode is never counted. To leave yourself out, turn off “Count me in the campus number” in Settings → Privacy.",
+    text: "The card under the radar counts everyone using Uni Radar who is at TUHH right now, not just your friends. Nobody is named, fewer than 5 shows as “a few”, and ghost mode is never counted. To leave yourself out, turn off “Count me on campus” in Settings → Privacy.",
   },
   {
     title: "Your status",

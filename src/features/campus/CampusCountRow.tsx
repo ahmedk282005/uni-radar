@@ -3,16 +3,18 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { fetchCountedOnCampus, setCountedOnCampus } from "./campus-api";
+import { CAMPUS_NUMBER_INFO } from "./campus-count";
 
 type CampusCountRowProps = {
   userId: string;
 };
 
-// Settings → Privacy → "Count me in the campus number" (#100). On by default (the owner's pick,
+// Settings → Privacy → "Count me on campus" (#100). On by default (the owner's pick,
 // so the number means something from day one); ghost mode is never counted either way.
 export function CampusCountRow({ userId }: CampusCountRowProps) {
   const { colors } = useTheme();
@@ -49,19 +51,16 @@ export function CampusCountRow({ userId }: CampusCountRowProps) {
     <View style={styles.row}>
       <View style={styles.line}>
         <View style={styles.text}>
-          <AppText variant="bodyStrong">Count me in the campus number</AppText>
-          <AppText variant="caption">
-            {isOn === false
-              ? "Off. You're left out of the number on the radar."
-              : "Adds you to the campus number. Nobody sees your name."}
-          </AppText>
+          <TitleWithInfo title="Count me on campus" tuck info={CAMPUS_NUMBER_INFO} />
+          {/* Only the state that isn't the default stays visible (#117). */}
+          {isOn === false && <AppText variant="caption">Off: you're not counted.</AppText>}
         </View>
         {(isOn === null || isSaving) && error === null && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
         <Toggle
           value={isOn ?? false}
           onValueChange={handleChange}
           disabled={isOn === null || isSaving}
-          accessibilityLabel="Count me in the campus number"
+          accessibilityLabel="Count me on campus"
         />
       </View>
       {error !== null && (
@@ -77,9 +76,11 @@ export function CampusCountRow({ userId }: CampusCountRowProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { padding: 16 },
+  // Like the ghost mode row: the title line brings 11 pt of its own above and below, the room
+  // its ⓘ's touch area needs (TitleWithInfo `tuck`).
+  row: { paddingHorizontal: 16, paddingVertical: 5 },
   line: { flexDirection: "row", alignItems: "center" },
-  text: { flex: 1, paddingRight: 8, gap: 2 },
+  text: { flex: 1, paddingRight: 8, paddingVertical: 11, gap: 2 },
   spinner: { marginRight: 8 },
-  errorBox: { marginTop: 8, alignItems: "flex-start" },
+  errorBox: { marginBottom: 11, alignItems: "flex-start" },
 });

@@ -1,3 +1,5 @@
+import type { InfoText } from "@/components/ui/InfoButton";
+
 // The campus number (#100): how many Uni Radar users are at TUHH right now. The database rounds
 // it (supabase/migrations/…_campus_count.sql), so the app only ever gets "nobody", "a few" or a
 // number of 5 or more, never the exact small number.
@@ -47,3 +49,14 @@ export function campusCountLabel(count: CampusCount): string {
   const { amount, line } = campusCountText(count);
   return `Campus right now: ${amount === null ? line : `${amount} ${line}`}`;
 }
+
+// Behind the ⓘ on the radar card and next to the Settings switch (#117: explanations go there,
+// not under the card).
+export const CAMPUS_NUMBER_INFO: InfoText = {
+  title: "Campus number",
+  text: [
+    "How many people using Uni Radar are at TUHH right now, not just your friends.",
+    "Nobody is named, fewer than 5 shows as “a few” so nobody can be singled out, and ghost mode is never counted.",
+    "To leave yourself out, turn off “Count me on campus” in Settings → Privacy.",
+  ],
+};
