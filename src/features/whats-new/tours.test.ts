@@ -72,12 +72,12 @@ describe("cardsFor", () => {
   });
 });
 
-describe("the Mensa, Wallet and campus number tour", () => {
+describe("the Mensa and Wallet tour", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-08");
 
-  it("shows both new tabs and the campus number everywhere", () => {
+  it("shows both new tabs everywhere", () => {
     for (const platform of PLATFORMS) {
-      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["mensa", "wallet", "campus"]);
+      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["mensa", "wallet"]);
     }
   });
 
@@ -86,6 +86,17 @@ describe("the Mensa, Wallet and campus number tour", () => {
     const android = tour && cardsFor(tour, "android").find((card) => card.id === "wallet");
     expect(web?.text).toContain("Type");
     expect(android?.text).toContain("Scan");
+  });
+});
+
+describe("the campus number tour", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-08c");
+
+  it("shows the campus card everywhere, after the Mensa and Wallet tour", () => {
+    for (const platform of PLATFORMS) {
+      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["campus"]);
+    }
+    expect(TOURS.findIndex((t) => t.id === "2026-12-08c")).toBeGreaterThan(TOURS.findIndex((t) => t.id === "2026-12-08"));
   });
 });
 

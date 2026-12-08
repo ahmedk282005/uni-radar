@@ -121,7 +121,7 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    // The Mensa tab (#28), the Wallet tab (#104, #106) and the campus number (#100), Dec 8, 2026.
+    // The Mensa tab (#28) and the Wallet tab (#104, #106), Dec 8, 2026.
     id: "2026-12-08",
     // About when this tour was written; the update reaches friends after the owner's test.
     since: "2026-12-08T12:00:00Z",
@@ -140,6 +140,15 @@ export const TOURS: Tour[] = [
         webText:
           "Type your TUB library card number into the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on this phone, never uploaded.",
       },
+    ],
+  },
+  {
+    // The campus number (#100). Its own tour: the Dec 8 tour above already reached friends, and a
+    // phone never shows a tour again once it has seen it.
+    id: "2026-12-08c",
+    // About when this tour was written; move it to when the update ships if that's much later.
+    since: "2026-12-08T19:00:00Z",
+    cards: [
       {
         id: "campus",
         art: "campus",
