@@ -175,10 +175,6 @@ export default function Radar() {
   const view = buildRadarView(members, groups, shownFilter, userId, now);
   const filteredGroup = groups.find((group) => group.id === shownFilter);
   const names = new Map(members.map((member) => [member.id, member.displayName]));
-  const groupNamesOf = (member: RadarMember) =>
-    shownFilter === "all" && groups.length > 1
-      ? groups.filter((g) => member.groupIds.includes(g.id)).map((g) => g.name).join(", ")
-      : null;
 
   const headline = filteredGroup === undefined ? radarHeadline(view.here.length) : `${view.here.length} at uni`;
 
@@ -258,7 +254,6 @@ export default function Radar() {
                       <FriendRow
                         member={member}
                         now={now}
-                        groupNames={groupNamesOf(member)}
                         onPing={() => setPingFriend({ id: member.id, name: member.displayName })}
                       />
                     </AnimatedListItem>

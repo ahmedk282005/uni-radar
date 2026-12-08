@@ -3,11 +3,10 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
-import { formatDayTime } from "@/lib/time";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import type { RadarMember } from "./radar";
-import { nearBuilding, visibleNote } from "./status-display";
+import { radarStatusText, shortBuildingName, visibleNote } from "./status-display";
 
 // Arrivals this recent get a "just arrived" tag: the radar should feel alive.
 const JUST_ARRIVED_MS = 15 * 60 * 1000;
@@ -15,24 +14,17 @@ const JUST_ARRIVED_MS = 15 * 60 * 1000;
 type FriendRowProps = {
   member: RadarMember;
   now: Date;
-  // "Mathe II", shown only in the "All" view where it isn't obvious.
-  groupNames: string | null;
   // Opens "Ping Lena" (#26): a wave or "Coffee?" as one notification.
   onPing: () => void;
 };
 
-// A friend who is at uni: who, since when, from which group, and their note.
-export function FriendRow({ member, now, groupNames, onPing }: FriendRowProps) {
+// A friend who is at uni: who, where if they share it, and their note. Nothing more (#127): a
+// glance at the radar should be enough, and since when is on the group page.
+export function FriendRow({ member, now, onPing }: FriendRowProps) {
   const { colors } = useTheme();
   const note = visibleNote(member, now);
   const justArrived = now.getTime() - member.since.getTime() < JUST_ARRIVED_MS;
-  const details = [
-    `since ${formatDayTime(member.since, now)}`,
-    member.building === null ? null : nearBuilding(member.building),
-    groupNames,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const where = member.building === null ? "" : `, ${shortBuildingName(member.building)}`;
 
   return (
     <View style={styles.row}>
@@ -40,7 +32,7 @@ export function FriendRow({ member, now, groupNames, onPing }: FriendRowProps) {
       <View
         style={styles.who}
         accessible
-        accessibilityLabel={`${member.displayName}, at uni ${details}${note ? `. Note: ${note}` : ""}`}
+        accessibilityLabel={`${member.displayName}, at uni${where}${note ? `. Note: ${note}` : ""}`}
       >
         <Avatar userId={member.id} name={member.displayName} isHere />
         <View style={styles.text}>
@@ -57,7 +49,7 @@ export function FriendRow({ member, now, groupNames, onPing }: FriendRowProps) {
             )}
           </View>
           <AppText variant="caption" numberOfLines={1}>
-            {details}
+            {radarStatusText(member)}
           </AppText>
           {note !== null && (
             <View style={[styles.note, { backgroundColor: colors.surfaceMuted }]}>

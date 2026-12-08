@@ -46,12 +46,14 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   groups is counted once. Chips ("All 3 · Lerngruppe 2 · Mathe II 2") narrow it to one group;
   the app always opens on "All", and there are no chips with only one group.
   (Planned: Everyone · Friends · My groups instead, see F8.)
-- "At uni now": latest arrival first, "since 09:12 · group", their note. Only friends at uni are
-  on the radar (on "All" and every chip); who is in a group is on the Groups tab
+- "At uni now": latest arrival first, one short line ("At uni", or "At uni · Mensa (I)" for
+  people who share their building) and their note. No arrival time, date or group names (#127):
+  since when someone is here is on the group page. Only friends at uni are on the radar (on "All"
+  and every chip); who is in a group is on the Groups tab
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
   opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
   current chip) sit on the rings, evenly spaced by order of arrival, never by where they are; more
-  than six → "+3". Under it the headline and one line about you ("You: at uni since 09:12 · tap
+  than six → "+3". Under it the headline and one line about you ("You: at uni · Mensa (I) · tap
   your circle to change", or "· tap to add a note" while at uni without a note). A slow sweep while someone is here. Friends who arrive pop up, those who leave shrink away and
   the others move along the rings to their new places; rows in "At uni now", plans and a group's
   member list fade in and out while the rest slides (#66). No motion at all with Reduce Motion /
@@ -84,7 +86,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
-- Shown as "near the Mensa (I)" / "near building K"; if the reading is too imprecise or between two buildings, no building (only "At uni")
+- Shown as "Mensa (I)" / "Building K" on the radar and "near the Mensa (I)" / "near building K" on the group page; if the reading is too imprecise or between two buildings, no building (only "At uni")
 - **Done when:** in a test walk across campus the estimated building is correct most of the time
 
 ### F5 — Privacy controls and onboarding
