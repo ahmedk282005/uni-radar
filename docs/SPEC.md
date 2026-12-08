@@ -93,7 +93,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** with ghost mode on, friends see "Hidden" and no updates are sent
 
 ### F6 — Mensa menu (#28)
-- Its own tab, Groups · **Mensa** · Radar · Settings (owner's pick over a card on the radar)
+- Its own tab, Groups · **Mensa** · Radar · Wallet · Settings (owner's pick over a card on the radar)
 - Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745), the other
   days of the week as chips ("Today · Tomorrow · Thu · Fri"); after 15:00 it opens on the next day
 - Main dishes as cards (counter, name, student price, Vegan/Vegetarian), the pasta and vegetable
@@ -102,6 +102,19 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Fetched by the phone (or browser) itself, no server of ours involved; kept on the phone, reloaded
   when an hour old; "No menu right now" / "No menu for the next days" when there's nothing to show
 - **Done when:** the tab shows the same dishes as the Mensa's own menu on a normal weekday
+
+### F7 — Wallet: library card and enrollment certificate (#104, #106)
+- Its own tab, Groups · Mensa · Radar · **Wallet** · Settings (owner's pick over a row in Settings),
+  which puts the round Radar button back in the middle
+- **Library card** (#104): scan the barcode on the TUB card once (Android and iPhone app; typed in
+  on the web version), the app redraws it (same format as the card; typed numbers as Code 128);
+  "Show at the desk" fills the screen with the barcode on white and keeps the screen on
+- **Enrollment certificate** (#106, with the next APK): pick the PDF once, open it full screen
+- **Phone only** (owner's pick): never uploaded, per account on the phone, removed with "Delete
+  account"; a new phone means adding them again
+- Limits: older laser scanners can't read phone screens; the Open Library door may need the chip
+  on the plastic card
+- **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ## 6. Detection design
 
@@ -173,8 +186,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
 6. **Mensa** — today's menu and the rest of the week (#28)
-7. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more
-8. **What's new** — after an update, a few swipeable cards with the newest features, shown once
+7. **Wallet** — library card barcode to show at the desk (#104), enrollment certificate (#106)
+8. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more
+9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)
 
 ## 11. Platform notes

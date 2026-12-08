@@ -13,11 +13,11 @@ export const unstable_settings = {
   anchor: "index",
 };
 
-// The main part of the app, for people in at least one group: Groups · Mensa · Radar · Settings,
-// with the radar as a raised round button. New campus features (student ID, calendar, …) get
-// their own tab here, like the Mensa menu (#28, owner's pick over a card on the radar). The
-// Mensa sits left of the radar so that one more campus tab on the right puts the radar back in
-// the middle; with four tabs it's third.
+// The main part of the app, for people in at least one group: Groups · Mensa · Radar · Wallet ·
+// Settings, with the radar as a raised round button in the middle. New campus features get
+// their own tab here, like the Mensa menu (#28, owner's pick over a card on the radar) and the
+// Wallet (owner's pick over a row in Settings: it's shown at a counter, so one tap away). Five
+// is the most a tab bar holds; a further campus feature goes inside one of these tabs.
 export default function TabsLayout() {
   const { colors } = useTheme();
   // Once after an update: the newest features as a few cards, over the radar (#87).
@@ -70,6 +70,15 @@ export default function TabsLayout() {
               name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }}
               focused={focused}
             />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="wallet"
+        options={{
+          title: "Wallet",
+          tabBarIcon: ({ color }) => (
+            <TabIcon name={{ ios: "wallet.pass", android: "wallet" }} color={color} />
           ),
         }}
       />
