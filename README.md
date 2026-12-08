@@ -57,6 +57,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 📳 | Light vibration on taps, a "done" buzz when your status or a group is saved (Android's own touch feedback, so it follows the phone's setting) | ✅ |
 | 🌗 | Light and dark mode (follows the phone, or pick one in Settings), TUHH-inspired turquoise | ✅ |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you | ✅ |
+| 🏫 | **Campus number**: "37 Uni Radar users at TUHH" under the radar, nobody named, rounded inside the database ("a few" under 5), never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from all groups; nothing is sent while it's on, from any code path | ✅ |
@@ -87,6 +88,9 @@ where you are — not just that it promises not to look.
 - **Ghost mode wins.** When hidden, no updates are sent from any code path. The database
   additionally refuses a building for anyone who isn't `at_uni`, so a hidden user can't leak one
   even through a bug.
+- **Strangers only ever get a number.** The campus number counts everyone at uni, but the
+  database hands out only a rounded total ("a few" under 5, so nobody can be singled out),
+  never a name, and keeps no history of it.
 - **Stale data is labelled, not trusted.** An "at uni" older than 12 hours is shown as
   *Unknown* (e.g. the phone died on campus).
 - **EU hosting** (Supabase, Frankfurt).
@@ -165,6 +169,7 @@ src/
   features/
     auth/ groups/ presence/ account/ settings/
     plans/             # group plans: posting, answers, cards
+    campus/            # the campus number on the radar and its Settings switch
     geofence/          # circles, background task, sync with retries, diagnostics log
     building/          # which campus building the phone is in (on the phone only)
     mensa/             # Mensa menu from OpenMensa: reading the feed, which day to show, cache
