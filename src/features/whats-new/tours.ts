@@ -8,7 +8,7 @@ import type { SymbolViewProps } from "expo-symbols";
 export type TourPlatform = "android" | "ios" | "web";
 
 // Which picture sits at the top of a card (drawn in TourArt.tsx in the app's own style).
-export type TourArtKind = "radar" | "plans" | "notification" | "qr" | "extras";
+export type TourArtKind = "radar" | "plans" | "notification" | "qr" | "extras" | "mensa" | "wallet";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -117,6 +117,29 @@ export const TOURS: Tour[] = [
         ],
         // On the web only the first line would be left, too little for a card of its own.
         platforms: ["android", "ios"],
+      },
+    ],
+  },
+  {
+    // The Mensa tab (#28) and the Wallet tab (#104, #106), Dec 8, 2026. The campus number
+    // (#100) adds its card to this same tour when it ships.
+    id: "2026-12-08",
+    // About when this tour was written; the update reaches friends after the owner's test.
+    since: "2026-12-08T12:00:00Z",
+    cards: [
+      {
+        id: "mensa",
+        art: "mensa",
+        title: "Today's Mensa menu",
+        text: "The new Mensa tab shows today's dishes at the TUHH Mensa with student prices, and the rest of the week is one tap away. Allergens sit under “Allergens and labels” on each dish.",
+      },
+      {
+        id: "wallet",
+        art: "wallet",
+        title: "Library card on your phone",
+        text: "Scan your TUB library card once in the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on your phone, never uploaded.",
+        webText:
+          "Type your TUB library card number into the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on this phone, never uploaded.",
       },
     ],
   },
