@@ -19,29 +19,36 @@ Every step that changes something live needs the user's OK in this conversation.
    Two channels: the maintainer's phone is on `preview`, friends' APK and the iPhone
    TestFlight build on `production`. Updates use `--platform all`, so iPhones get them too
    (an update only reaches builds with the same runtime, so publishing iOS is harmless).
+   Every release gets the next version number first (`node scripts/version.js` shows where
+   things stand): same runtime → next patch (1.1.0 → 1.1.1), new runtime → next minor
+   (1.1.3 → 1.2.0), major only when the user decides. Write it with
+   `node scripts/version.js bump patch|minor` in the PR you publish from (or a tiny PR of its
+   own), merge, then claim it with `node scripts/version.js tag` on that master commit. The tag
+   `vX.Y.Z` is a lock: if another thread was faster the command stops, so bump again on fresh
+   master. Build and publish from exactly the tagged commit; on the Mac:
+   `git fetch origin --tags && git worktree add --detach /tmp/uni-radar-ota vX.Y.Z`.
    - Same → over-the-air update. Maintainer's phone first:
-     `npx eas-cli@latest update --channel preview --environment preview --platform all -m "<what changed>"`.
+     `npx eas-cli@latest update --channel preview --environment preview --platform all -m "X.Y.Z: <what changed>"`.
      Once the user has checked it on their phone (one app start; phones without #81 yet need two) and says OK, promote that
-     exact update to friends:
-     `npx eas-cli@latest update:republish --channel preview --destination-channel production --platform all -m "<what changed>"`.
-   - Different → new APKs. First raise `version` in `app.json` through a PR to `master`, so
-     both APKs are built with it: the middle number for a new APK (1.1.0 → 1.2.0), the last
-     one for an APK that only fixes or refreshes something (1.1.0 → 1.1.1). OTA updates never
-     change it; Settings shows them by date. The build number (`versionCode`) counts itself.
-     Then maintainer first:
+     exact update to friends (it keeps its number, so friends may jump from 1.1.0 to 1.1.2):
+     `npx eas-cli@latest update:republish --channel preview --destination-channel production --platform all -m "X.Y.Z: <what changed>"`.
+   - Different → new APKs, with the next minor number (above), so both APKs and the iPhone
+     build come from the same tagged commit. The build number (`versionCode`/`buildNumber`)
+     counts itself. Then maintainer first:
      `npx eas-cli@latest build --platform android --profile preview` (installed by hand on the
      maintainer's phone), then after their OK
      `npx eas-cli@latest build --platform android --profile production` and
-     `bash scripts/release-android.sh <apk> "<notes>"` (newest GitHub release; the download
-     page and the NFC sticker link to it; it stops if this version was already released, i.e.
-     the number wasn't raised). Check a release build starts (R8). Both builds come
-     from the same commit, so they share the runtime and the republish above reaches both.
+     `bash scripts/release-android.sh <apk> "<notes>"` in that same checkout (newest GitHub
+     release under the tag `vX.Y.Z`; the download page and the NFC sticker link to it; it stops
+     if this number was already released or belongs to other code). Check a release build
+     starts (R8). Both builds come from the same commit, so they share the runtime and the
+     republish above reaches both.
    - iPhone native change → `npx eas-cli@latest build --platform ios --profile production --auto-submit`
      (the maintainer runs it: Apple login), then in App Store Connect → TestFlight the build goes
      to the internal group (maintainer's iPad) and, after their OK, to the external "Friends" group.
      TestFlight builds expire after 90 days: make a new one before that.
-     It shares `version` with the APK: a rebuild before the 90 days keeps the number (the
-     build number counts itself).
+     It shares the version number with the APK: a rebuild of the same tagged commit keeps it,
+     a rebuild with newer code (same runtime) gets the next patch number.
      Before any iOS build: all Expo packages on one SDK patch line (`npx expo install --fix`
      after changing `expo`); a mixed line crashed build 4 at launch (see DECISIONS, Dec 8).
      Test devices without TestFlight (ad hoc, profile `ipad-testing`): the device owner opens the
@@ -51,7 +58,8 @@ Every step that changes something live needs the user's OK in this conversation.
      a crash.
    - Refresh the friends' APK whenever the JS inside it lags far behind the latest update: new
      installs start on the APK's own screens until the update arrives (APKs built before #81:
-     until their second start).
+     until their second start). Same runtime, so build it from the newest update's tag (same
+     code, same number) or give newer code the next patch number.
 4. **Web version:** pushing `master` publishes the download page and `/app` via
    `.github/workflows/pages.yml`. Watch `gh run list --branch master` until green.
 5. **Wrap up:** README current, issues closed (`Fixes #n`), a `docs/DECISIONS.md` line if
