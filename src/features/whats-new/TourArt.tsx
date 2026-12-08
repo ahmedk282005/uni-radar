@@ -39,7 +39,7 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
       {kind === "campus" && (
         // The real card with a made-up number.
         <View style={styles.column}>
-          <CampusCountCard count={{ kind: "number", people: 37 }} error={null} decorative />
+          <CampusCountCard count={37} error={null} decorative />
         </View>
       )}
     </View>

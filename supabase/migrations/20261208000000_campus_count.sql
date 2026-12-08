@@ -4,13 +4,13 @@
 -- Rules, all here:
 --   - counts people whose status is "at uni" and fresh (refreshed in the last 12 hours, like the
 --     radar). Ghost mode is the status "hidden", so it is never counted;
---   - everyone at uni is counted unless they turned off "Count me in the campus number" in
---     Settings (profiles.counted_on_campus, on by default: the owner's pick, so the number means
---     something from day one);
---   - rounded in here: 0 → none, 1–4 → few, 5 or more → the number. The exact small number never
---     leaves the database, so nobody can single out the one person who's there at 7 am;
+--   - everyone at uni is counted unless they turned off "Count me on campus" in Settings
+--     (profiles.counted_on_campus, on by default: the owner's pick, so the number means something
+--     from day one);
+--   - the exact number, also when it's small (the owner's pick, Dec 8, after being told that "1"
+--     can give away who it is when you know where your friend went);
 --   - worked out live from presence, nothing stored: no history, no "busier than usual";
---   - nobody is ever named.
+--   - nobody is ever named: only the total leaves the database.
 
 
 -- ===========================================================================
@@ -20,8 +20,8 @@
 alter table public.profiles
   add column counted_on_campus boolean not null default true;
 
--- Only you can change yours (the existing "update their own profile" policy). People in your
--- groups can read it like the rest of your profile; it says nothing about where you are.
+-- Only you can change yours (the existing "update their own profile" policy). People who can see
+-- your profile can read it like the rest of it; it says nothing about where you are.
 grant update (counted_on_campus) on table public.profiles to authenticated;
 
 
@@ -29,37 +29,29 @@ grant update (counted_on_campus) on table public.profiles to authenticated;
 -- 2. The number
 -- ===========================================================================
 
--- One row, always: `bucket` is none, few or number, and `people` is only filled in for number.
--- SECURITY DEFINER because RLS only lets you read the presence of people in your groups; this
--- function reads everyone's but only ever hands out the rounded total.
+-- How many people are counted right now (0 or more, never NULL).
+-- SECURITY DEFINER because RLS only lets you read the presence of people you may see; this
+-- function reads everyone's but only ever hands out the total.
 create function public.campus_count()
-returns table (bucket text, people integer)
+returns integer
 language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
-declare
-  here integer;
 begin
   if (select auth.uid()) is null then
     raise exception 'You must be signed in.' using errcode = '42501';
   end if;
 
-  select count(*)::integer into here
-  from public.presence p
-  join public.profiles pr on pr.id = p.user_id
-  where p.status = 'at_uni'
-    and p.updated_at > now() - interval '12 hours'
-    and pr.counted_on_campus;
-
-  if here = 0 then
-    return query select 'none'::text, null::integer;
-  elsif here < 5 then
-    return query select 'few'::text, null::integer;
-  else
-    return query select 'number'::text, here;
-  end if;
+  return (
+    select count(*)::integer
+    from public.presence p
+    join public.profiles pr on pr.id = p.user_id
+    where p.status = 'at_uni'
+      and p.updated_at > now() - interval '12 hours'
+      and pr.counted_on_campus
+  );
 end;
 $$;
 

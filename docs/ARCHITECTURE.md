@@ -122,8 +122,8 @@ The same load asks `campus_count()` for the campus number (#100), and the radar 
 every 2 minutes while it's open. That SQL function reads everyone's `presence` (row-level
 security would only show your groups, so it runs with its owner's rights), counts who is at uni
 with a fresh status, isn't hidden and hasn't turned off "Count me on campus"
-(`profiles.counted_on_campus`), and hands out only "none", "few" (1–4) or the number from 5 on.
-Nothing is stored and no name leaves the database.
+(`profiles.counted_on_campus`), and hands out only that total. Nothing is stored and no name
+leaves the database.
 
 **Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
 today, stores the plan and marks them as "in". The app then asks the `plan-notify` Edge

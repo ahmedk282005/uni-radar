@@ -1,4 +1,4 @@
--- The campus number (#100): who is counted, how it's rounded, and who may ask.
+-- The campus number (#100): who is counted, and who may ask.
 -- Six people (a–f) who may be at uni; g is a stranger in no group, who must get the same number.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -18,9 +18,9 @@ create function pg_temp.act_as(uid uuid) returns void language sql as $$
   set local role authenticated;
 $$;
 
--- What the app gets, as one text: "none", "few" or "number 5".
-create function pg_temp.campus() returns text language sql as $$
-  select bucket || coalesce(' ' || people, '') from public.campus_count();
+-- What the app gets: the number of people counted right now.
+create function pg_temp.campus() returns integer language sql as $$
+  select public.campus_count();
 $$;
 grant execute on function pg_temp.campus() to authenticated;
 
@@ -37,36 +37,36 @@ select ok(has_function_privilege('authenticated', 'public.campus_count()', 'exec
 select ok((select bool_and(counted_on_campus) from public.profiles), 'everyone is counted unless they turn it off');
 
 select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
-select is(pg_temp.campus(), 'none', 'nobody at uni: none, and no number');
+select is(pg_temp.campus(), 0, 'nobody at uni: 0');
 
 reset role;
 select pg_temp.at_uni('a');
 select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
-select is(pg_temp.campus(), 'few', 'one person at uni is only "a few"');
+select is(pg_temp.campus(), 1, 'one person at uni: 1 (the exact number, the owner''s pick)');
 
 reset role;
 select pg_temp.at_uni('b', 'c', 'd');
 select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
-select is(pg_temp.campus(), 'few', 'four people are still "a few": the exact small number never leaves the database');
+select is(pg_temp.campus(), 4, 'four people: 4');
 
 reset role;
 select pg_temp.at_uni('e');
 select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
-select is(pg_temp.campus(), 'number 5', 'from five on, the number itself');
+select is(pg_temp.campus(), 5, 'five people: 5');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
-select is(pg_temp.campus(), 'number 5', 'the same number for someone who is counted themselves');
+select is(pg_temp.campus(), 5, 'the same number for someone who is counted themselves');
 
 -- f is in ghost mode: never counted.
 reset role;
 update public.presence set status = 'hidden' where user_id = '00000000-0000-0000-0000-00000000000f';
 select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
-select is(pg_temp.campus(), 'number 5', 'ghost mode is never counted');
+select is(pg_temp.campus(), 5, 'ghost mode is never counted');
 
--- e goes into ghost mode too: down to four, so "a few" again.
+-- e goes into ghost mode too: down to four.
 reset role;
 update public.presence set status = 'hidden' where user_id = '00000000-0000-0000-0000-00000000000e';
 select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
-select is(pg_temp.campus(), 'few', 'someone going into ghost mode drops out of the number');
+select is(pg_temp.campus(), 4, 'someone going into ghost mode drops out of the number');
 
 -- Back to five, then d's status goes stale (no refresh for 12 hours, like on the radar).
 reset role;
@@ -75,7 +75,7 @@ alter table public.presence disable trigger user;
 update public.presence set updated_at = now() - interval '13 hours' where user_id = '00000000-0000-0000-0000-00000000000d';
 alter table public.presence enable trigger user;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
-select is(pg_temp.campus(), 'few', 'a stale "at uni" is not counted');
+select is(pg_temp.campus(), 4, 'a stale "at uni" is not counted');
 
 -- d is back (fresh), then c turns the switch off.
 reset role;
@@ -86,7 +86,7 @@ reset role;
 select is((select counted_on_campus from public.profiles where id = '00000000-0000-0000-0000-00000000000c'), false,
   'you can turn your own switch off');
 select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
-select is(pg_temp.campus(), 'few', 'someone who turned the switch off is not counted');
+select is(pg_temp.campus(), 4, 'someone who turned the switch off is not counted');
 
 -- Nobody can switch someone else off.
 select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
@@ -98,7 +98,7 @@ select is((select counted_on_campus from public.profiles where id = '00000000-00
 -- Turning it back on counts you again.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
 update public.profiles set counted_on_campus = true where id = '00000000-0000-0000-0000-00000000000c';
-select is(pg_temp.campus(), 'number 5', 'turning the switch back on counts you again');
+select is(pg_temp.campus(), 5, 'turning the switch back on counts you again');
 
 -- Without a login (no user in the token) it refuses, even for the signed-in role.
 select set_config('request.jwt.claims', '{"role":"authenticated"}', true);

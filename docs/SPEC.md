@@ -64,8 +64,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   at 12:30", phones with notifications on) with the same two buttons, which answer without
   opening the app (#24)
 - **Campus number** (#100) right under the headline: "CAMPUS RIGHT NOW · 37 Uni Radar users at
-  TUHH", everyone at uni who uses the app, not just your friends, nobody named. Rounded in the
-  database: "Nobody on campus yet" / "A few" (1–4) / the number from 5 on. Never counts ghost
+  TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
+  (owner's pick, also when it's small), "Nobody on campus yet" for 0. Never counts ghost
   mode or a stale status; everyone else is counted unless they turn off "Count me on campus"
   (Settings → Privacy, on by default). Refreshed with the radar and every 2 minutes while it's
   open; no history. What it counts is explained behind the ⓘ next to "Campus right now"
@@ -153,15 +153,15 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 3. **Campus-only.** Outside the geofence, the app knows nothing about where you are
 4. **Opt-in and visible.** Joining is voluntary; ghost mode is one tap away
 5. **Only your groups and the friends you accepted.** Database row-level security ensures only members of your groups and friends you accepted can read your status; a pending friend request shares nothing but names.
-   The only thing about strangers anyone sees is the campus number (#100): a rounded total
-   ("a few" under 5), never a name, worked out live and never stored
+   The only thing about strangers anyone sees is the campus number (#100): a total, never a
+   name, worked out live and never stored
 6. Use Supabase's **EU region** (Frankfurt) — DSGVO-friendly
 
 ## 8. Data model (Supabase / Postgres)
 
 | Table | Columns | Notes |
 |---|---|---|
-| `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at`, `arrival_alerts_allowed`, `counted_on_campus` | One per user. `counted_on_campus` (default true) = "Count me on campus"; the number itself comes from `campus_count()`, which reads `presence` and returns only `none` / `few` / the number from 5 on |
+| `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at`, `arrival_alerts_allowed`, `counted_on_campus` | One per user. `counted_on_campus` (default true) = "Count me on campus"; the number itself comes from `campus_count()`, which reads `presence` and returns only the total |
 | `groups` | `id`, `name`, `invite_code` (unique), `created_by`, `created_at` | |
 | `group_members` | `group_id`, `user_id`, `joined_at` | Primary key (group_id, user_id) |
 | `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at` | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note outside "at uni" |
