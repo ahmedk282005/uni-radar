@@ -8,6 +8,7 @@ import { DisplayNameRow } from "@/features/account/DisplayNameRow";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useSession } from "@/features/auth/SessionProvider";
 import { BuildingSharingRow } from "@/features/building/BuildingSharingRow";
+import { CampusCountRow } from "@/features/campus/CampusCountRow";
 import { FeedbackRow } from "@/features/feedback/FeedbackRow";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { ArrivalSharingRow } from "@/features/notifications/ArrivalSharingRow";
@@ -40,6 +41,8 @@ export default function Settings() {
     >
       <Section title="Privacy">
         <GhostModeRow userId={userId} />
+        <Divider />
+        <CampusCountRow userId={userId} />
       </Section>
       <Section title="Notifications">
         <NotificationsRow userId={userId} />

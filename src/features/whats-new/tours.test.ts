@@ -72,12 +72,12 @@ describe("cardsFor", () => {
   });
 });
 
-describe("the Mensa and Wallet tour", () => {
+describe("the Mensa, Wallet and campus number tour", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-08");
 
-  it("shows both new tabs everywhere", () => {
+  it("shows both new tabs and the campus number everywhere", () => {
     for (const platform of PLATFORMS) {
-      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["mensa", "wallet"]);
+      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["mensa", "wallet", "campus"]);
     }
   });
 
