@@ -154,6 +154,8 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 - **JS-only change** (screens, texts, logic): `eas update` to `preview` → checked on the
   maintainer's phone → `eas update:republish` to `production` → friends get it the next time they
   open the app (the loading screen waits a few seconds for it) or come back to it after a break.
+  Whenever a new version is downloaded but the app didn't switch to it by itself, a "New version
+  ready · Restart" banner offers it (#114).
 - **Native change** (new library, permission): new EAS builds (`preview` for the maintainer,
   `production` for friends) → `release-android.sh` with the `production` APK → friends download
   again from the page.
@@ -170,3 +172,5 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 - **Database change**: new migration → tested locally (`npm run test:db`) → `db push` to the
   live project.
 - **Download page** (and the iPhone web app, once finished): push to `master` → GitHub Pages publishes it.
+  An open web app notices a changed app within minutes (it compares its scripts with the newest
+  `index.html`) and shows the same "New version ready · Restart" banner (#114).

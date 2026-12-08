@@ -4,6 +4,7 @@ import {
   MAX_RELOADS_PER_LAUNCH,
   MIN_AWAY_MS,
   MIN_BETWEEN_CHECKS_MS,
+  offersRestart,
   startupStep,
 } from "./update-timing";
 
@@ -84,5 +85,29 @@ describe("mayApplyOnReturn", () => {
 
   it("stops restarting after a few restarts in a row", () => {
     expect(mayApplyOnReturn({ ...back, restartCount: MAX_RELOADS_PER_LAUNCH })).toBe(false);
+  });
+});
+
+describe("offersRestart", () => {
+  const ready = { isUpdatePending: true, isRestarting: false, isBusy: false, restartCount: 0 };
+
+  it("offers a restart as soon as a new version is downloaded", () => {
+    expect(offersRestart(ready)).toBe(true);
+  });
+
+  it("says nothing while the running version is the newest", () => {
+    expect(offersRestart({ ...ready, isUpdatePending: false })).toBe(false);
+  });
+
+  it("disappears once the switch has begun", () => {
+    expect(offersRestart({ ...ready, isRestarting: true })).toBe(false);
+  });
+
+  it("doesn't offer to interrupt a password reset or email confirmation", () => {
+    expect(offersRestart({ ...ready, isBusy: true })).toBe(false);
+  });
+
+  it("stops offering after a few restarts in a row", () => {
+    expect(offersRestart({ ...ready, restartCount: MAX_RELOADS_PER_LAUNCH })).toBe(false);
   });
 });

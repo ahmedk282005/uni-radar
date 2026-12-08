@@ -11,7 +11,7 @@ import { isCheckDue, mayApplyOnReturn, MAX_STARTUP_WAIT_MS, startupStep } from "
 
 // Off in development builds (they load JS from Metro) and in lab builds. The web version always
 // loads the newest files from GitHub Pages, so it has nothing to switch to.
-const IS_ACTIVE = Updates.isEnabled && !IS_WEB;
+export const IS_ACTIVE = Updates.isEnabled && !IS_WEB;
 
 // When this copy of the JS began: a cold start, a start in the background (a geofence event) or
 // the restart into a new version. Stands in for "last check" until there has been one.
@@ -158,7 +158,8 @@ function downloadNewVersion(): Promise<boolean> {
 }
 
 // Restarts the JS with the new version. Resolves to false if the restart couldn't start.
-async function switchToNewVersion(colors: ThemeColors): Promise<boolean> {
+// Also what the "Restart" button of the update banner does.
+export async function switchToNewVersion(colors: ThemeColors): Promise<boolean> {
   // The phone remembers the last link that opened the app, even across this restart. Every link
   // has been dealt with by now (we never restart while one is new or in use), so forget it, or
   // the new version would open an old password-reset link again.

@@ -64,3 +64,26 @@ export function mayApplyOnReturn(state: ReturnState): boolean {
     state.restartCount < MAX_RELOADS_PER_LAUNCH
   );
 }
+
+type BannerState = {
+  // A new version is downloaded and waits for a restart.
+  isUpdatePending: boolean;
+  // The switch has already begun (at start, after a break or from the banner itself).
+  isRestarting: boolean;
+  // A password-reset or email-confirmation link is being used.
+  isBusy: boolean;
+  restartCount: number;
+};
+
+// Whether to offer "New version ready · Restart" (#114). The automatic switch above only happens
+// at moments nobody notices; whenever a new version is ready but wasn't used at such a moment
+// (slow download at start, a short break, found only after coming back), people are told instead
+// of having to close and reopen the app.
+export function offersRestart(state: BannerState): boolean {
+  return (
+    state.isUpdatePending &&
+    !state.isRestarting &&
+    !state.isBusy &&
+    state.restartCount < MAX_RELOADS_PER_LAUNCH
+  );
+}
