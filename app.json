@@ -75,6 +75,17 @@
           "recordAudioAndroid": false
         }
       ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "usePrecompiledModules": false
+          }
+        }
+      ],
       "./plugins/with-work-manager-keep-rules",
       "./plugins/with-phone-architectures"
     ],
