@@ -1,0 +1,41 @@
+# Tags every new version number that lands on master: vX.Y.Z on the commit that raised
+# `version` in app.json (docs/DECISIONS.md, #112). Cloud sessions can't create tags (their GitHub
+# proxy refuses), so merging the PR with the new number is what claims it (owner's OK, Dec 8);
+# the update or build is then made from exactly that tag. Pushes that leave the number alone
+# tag nothing.
+name: Tag release
+
+on:
+  push:
+    branches: [master]
+    paths: [app.json]
+
+# Only this workflow may write, and only to push the tag.
+permissions:
+  contents: write
+
+# One at a time, so two quick merges can't race for the same tag.
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Whole history and tags: the script compares with app.json before this push and checks
+          # that the commit is on master.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Tag the new version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # An annotated tag records who made it.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/version.js tag-bump "$BEFORE"
