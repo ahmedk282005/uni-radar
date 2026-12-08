@@ -62,7 +62,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 👻 | **Ghost mode**: hide from all groups; nothing is sent while it's on, from any code path | ✅ |
 | 🧑‍🤝‍🧑 | Several groups, each with a page listing everyone in it and their status; rename, new invite code, leave; delete account | ✅ |
 | 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
-| 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart | ✅ |
+| 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app (or the web version) is open | ✅ |
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Uni Radar works" page in Settings | ✅ |
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
