@@ -12,8 +12,10 @@
 // `version` in app.json holds the number of the newest release (or of the one about to go out).
 // Every release gets a git tag vX.Y.Z on the commit it was made from. The tag is also the lock:
 // GitHub refuses a second tag with the same name, so two threads publishing at the same time
-// can't both claim 1.1.1. Claim the tag *before* building or publishing, on the Mac that
-// publishes: cloud sessions can't create tags (their GitHub proxy refuses).
+// can't both claim 1.1.1. Merging a new number to master claims it: the "Tag release" workflow
+// (.github/workflows/tag-release.yml) runs `tag-bump` and tags that commit, because cloud
+// sessions can't create tags (their GitHub proxy refuses). By hand, `tag` does the same on the Mac.
+// Build or publish from exactly the tag: anything merged after it is in the next number.
 //
 //   node scripts/version.js                 app.json's number and the newest release
 //   node scripts/version.js bump patch      next number for an OTA update, written to app.json
@@ -21,6 +23,8 @@
 //   node scripts/version.js bump major      next big number (owner's decision), written to app.json
 //   node scripts/version.js tag [commit]    claims vX.Y.Z on GitHub for a commit on master
 //                                           (default HEAD; the number is read from that commit)
+//   node scripts/version.js tag-bump <before>   the workflow's step: tags HEAD if this push
+//                                           changed the number (compared with <before>)
 //
 // Changing `version` never changes the runtime fingerprint, so installed apps keep receiving
 // updates (@expo/fingerprint skips version, versionCode and buildNumber).
@@ -201,7 +205,10 @@ function show() {
         `new build ${formatVersion(nextVersion(current, newest, "minor"))}`,
     );
   } else {
-    console.log("next:            tag this number (on the Mac) before building or publishing: node scripts/version.js tag <commit>");
+    console.log(
+      "next:            tag it: a PR that raises the number is tagged when it merges (Tag release " +
+        "workflow); a number already on master is tagged on the Mac: node scripts/version.js tag <commit>",
+    );
   }
 }
 
@@ -222,7 +229,7 @@ function bump(kind) {
     fail("Couldn't write the new number into app.json.");
   }
   fs.writeFileSync(APP_JSON, updated);
-  console.log(`app.json: ${formatVersion(current)} → ${formatVersion(next)}. Merge it, then claim it on the Mac: \`node scripts/version.js tag <commit>\`.`);
+  console.log(`app.json: ${formatVersion(current)} → ${formatVersion(next)}. Merging it tags the merge commit (Tag release workflow); publish from that tag.`);
 }
 
 function tag(commitish = "HEAD") {
@@ -252,9 +259,25 @@ function tag(commitish = "HEAD") {
     run("git", ["push", "origin", `refs/tags/${name}`]);
   } catch (error) {
     run("git", ["tag", "--delete", name]);
-    fail(`GitHub refused ${name} (taken a moment ago, or no permission to push tags: cloud sessions can't, the Mac can): ${String(error.stderr ?? error).trim()}`);
+    fail(`GitHub refused ${name} (taken a moment ago, or no permission to push tags: cloud sessions can't, the Mac and the workflow can): ${String(error.stderr ?? error).trim()}`);
   }
   console.log(`Tagged ${name} on ${commit.slice(0, 7)}. Build or publish from exactly this commit.`);
+}
+
+// Run by the "Tag release" workflow after every push to master that touches app.json.
+function tagBump(before) {
+  const now = versionOf(run("git", ["show", "HEAD:app.json"]), "app.json");
+  let previous = null;
+  try {
+    previous = parseVersion(JSON.parse(run("git", ["show", `${before}:app.json`])).expo?.version ?? "");
+  } catch {
+    // No earlier commit to compare with (first push of the branch): treat the number as new.
+  }
+  if (previous && compareVersions(previous, now) === 0) {
+    console.log(`app.json changed, but the number is still ${formatVersion(now)}: nothing to tag.`);
+    return;
+  }
+  tag("HEAD");
 }
 
 if (require.main === module) {
@@ -265,8 +288,10 @@ if (require.main === module) {
     bump(argument);
   } else if (command === "tag") {
     tag(argument);
+  } else if (command === "tag-bump") {
+    tagBump(argument);
   } else {
-    fail("Usage: node scripts/version.js [bump patch|minor|major | tag [commit]]");
+    fail("Usage: node scripts/version.js [bump patch|minor|major | tag [commit] | tag-bump <before>]");
   }
 }
 
