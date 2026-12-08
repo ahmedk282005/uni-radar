@@ -109,7 +109,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Library card** (#104): scan the barcode on the TUB card once (Android and iPhone app; typed in
   on the web version), the app redraws it (same format as the card; typed numbers as Code 128);
   "Show at the desk" fills the screen with the barcode on white and keeps the screen on
-- **Enrollment certificate** (#106, with the next APK): pick the PDF once, open it full screen
+- **Enrollment certificate** (#106): pick the PDF once (the Immatrikulationsbescheinigung from the
+  TUHH portal), open it in the phone's own PDF viewer (a new tab on the web version)
 - **Phone only** (owner's pick): never uploaded, per account on the phone, removed with "Delete
   account"; a new phone means adding them again
 - Limits: older laser scanners can't read phone screens; the Open Library door may need the chip
