@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { removeLibraryCard } from "@/features/wallet/library-card-storage";
 import { confirmAction } from "@/lib/dialogs";
 
 import { deleteMyAccount } from "./account-api";
@@ -16,7 +17,7 @@ export function DeleteAccountButton() {
     confirmAction({
       title: "Delete your account?",
       message:
-        "Your name, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too. This can't be undone.",
+        "Your name, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too, and so is the wallet on this phone. This can't be undone.",
       confirmLabel: "Delete",
       isDestructive: true,
       onConfirm: handleDelete,
@@ -33,6 +34,8 @@ export function DeleteAccountButton() {
       setIsDeleting(false);
       return;
     }
+    // The wallet never reached our server, so it's removed here, on the phone.
+    removeLibraryCard();
     try {
       await signOutHere();
     } catch {
