@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { removeCertificate } from "@/features/wallet/certificate-file";
 import { removeLibraryCard } from "@/features/wallet/library-card-storage";
 import { confirmAction } from "@/lib/dialogs";
 
@@ -36,6 +37,7 @@ export function DeleteAccountButton() {
     }
     // The wallet never reached our server, so it's removed here, on the phone.
     removeLibraryCard();
+    await removeCertificate().catch(() => {});
     try {
       await signOutHere();
     } catch {

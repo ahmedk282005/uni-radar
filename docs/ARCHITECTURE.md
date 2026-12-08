@@ -31,7 +31,8 @@ For the reasons behind each choice, see the decisions log in `CLAUDE.md`.
 
  The Mensa tab reads the menu straight from OpenMensa (openmensa.org, a free public menu API
  fed from the Studierendenwerk Hamburg's website): phone → OpenMensa, no Supabase involved.
- The Wallet tab (library card) never talks to any server: it lives in the phone's storage.
+ The Wallet tab (library card, enrollment certificate PDF) never talks to any server: it lives in
+ the phone's storage (the web version: the browser's storage).
 
  Behind the scenes (not involved while people use the app):
  - GitHub: the code, automatic tests (CI), the download page (Pages), APK files (Releases)
