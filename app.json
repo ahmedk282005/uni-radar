@@ -29,7 +29,8 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.RECEIVE_BOOT_COMPLETED"
-      ]
+      ],
+      "blockedPermissions": ["android.permission.WRITE_SETTINGS"]
     },
     "web": {
       "output": "single",
@@ -70,7 +71,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Uni Radar uses the camera only to scan a friend's group invite QR code. The picture stays on your phone.",
+          "cameraPermission": "Uni Radar uses the camera only to scan a friend's group invite QR code or the barcode on your library card. The picture stays on your phone.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
