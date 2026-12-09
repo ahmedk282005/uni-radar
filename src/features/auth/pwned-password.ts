@@ -1,6 +1,8 @@
+import { strings } from "@/lib/i18n/strings";
 import { withTimeout } from "@/lib/with-timeout";
 
 import { sha1Hex } from "./sha1";
+import { authStrings } from "./strings";
 
 // Leaked-password check with the free Have I Been Pwned "Pwned Passwords" service. Supabase
 // has this built in, but only on its paid plan, so the app asks the service itself when a
@@ -36,5 +38,6 @@ export async function isPasswordLeaked(password: string): Promise<boolean> {
   }
 }
 
-export const LEAKED_PASSWORD_MESSAGE =
-  "This password has shown up in a data leak on another website, so it's easy to guess. Please choose a different one.";
+export function leakedPasswordMessage(): string {
+  return strings(authStrings).passwordPwned;
+}

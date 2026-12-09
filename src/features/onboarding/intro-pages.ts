@@ -1,6 +1,9 @@
 import type { SymbolViewProps } from "expo-symbols";
 
+import { strings } from "@/lib/i18n/strings";
 import { ALWAYS_ALLOW, IS_WEB } from "@/lib/platform";
+
+import { onboardingStrings } from "./strings";
 
 export type IntroPage = {
   icon: SymbolViewProps["name"];
@@ -8,23 +11,25 @@ export type IntroPage = {
   text: string;
 };
 
-// The welcome pages, in order. Plain data so the wording is easy to find and change.
-export const INTRO_PAGES: IntroPage[] = [
+// The welcome pages, in order. A function so the texts are in the current language; the wording
+// itself is in strings.ts.
+export function introPages(): IntroPage[] {
+  const s = strings(onboardingStrings);
+  return [
   {
     icon: { ios: "dot.radiowaves.left.and.right", android: "radar" },
-    title: "Who's at uni right now?",
-    text: "Campus Radar shows which of your friends are on the TUHH campus, so you know who's around for lunch, the library or a coffee.",
+    title: s.introWhoTitle,
+    text: s.introWhoText,
   },
   {
     icon: { ios: "lock.shield", android: "shield_lock" },
-    title: "Your position stays on your phone",
-    text: 'Your phone only works out "on campus or not". Friends see "At uni", "Not at uni" or "Hidden", nothing more, and there is no history. Ghost mode hides you whenever you like.',
+    title: s.introPrivacyTitle,
+    text: s.introPrivacyText,
   },
   {
     icon: { ios: "location.circle", android: "where_to_vote" },
-    title: "Automatic, if you want",
-    text: IS_WEB
-      ? "On iPhone, the Shortcuts app can change your status when you arrive and leave. Campus Radar shows you how after signing in. You can also switch your status by hand."
-      : `Turn on automatic detection and your status changes when you arrive and leave, even with the app closed. It needs location access "${ALWAYS_ALLOW}". You can also switch your status by hand.`,
+    title: s.introAutoTitle,
+    text: IS_WEB ? s.introAutoTextWeb : s.introAutoText(ALWAYS_ALLOW),
   },
-];
+  ];
+}

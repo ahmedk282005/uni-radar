@@ -1,3 +1,7 @@
+import { strings } from "@/lib/i18n/strings";
+
+import { authStrings } from "./strings";
+
 // Links from Supabase's emails end up in the app as
 //   uniradar://reset-password#access_token=…&refresh_token=…&type=recovery   (Android)
 //   https://…/uni-radar/app/reset-password#access_token=…                     (web)
@@ -18,25 +22,24 @@ type LinkSpec = {
   // Supabase's `type` parameter that the tokens must carry.
   types: readonly string[];
   // What to tell the person when the link is unusable.
-  expiredMessage: string;
-  brokenMessage: string;
+  // Functions, so the text is in the language of the moment the link is opened.
+  expiredMessage: () => string;
+  brokenMessage: () => string;
 };
 
 const RECOVERY: LinkSpec = {
   path: "reset-password",
   types: ["recovery"],
-  expiredMessage:
-    "This link has expired or was already used. Ask for a new one on the sign-in screen (Forgot password?).",
-  brokenMessage: "This link didn't work. Ask for a new one on the sign-in screen (Forgot password?).",
+  expiredMessage: () => strings(authStrings).resetLinkExpired,
+  brokenMessage: () => strings(authStrings).resetLinkBroken,
 };
 
 const CONFIRMATION: LinkSpec = {
   path: "confirm-email",
   // "signup" for a new account; "email" is what newer Supabase versions send for the same email.
   types: ["signup", "email"],
-  expiredMessage:
-    "This link has expired or was already used. If you already confirmed, just sign in. Otherwise sign in to get a new link.",
-  brokenMessage: "This link didn't work. Sign in to get a new confirmation link.",
+  expiredMessage: () => strings(authStrings).confirmLinkExpired,
+  brokenMessage: () => strings(authStrings).confirmLinkBroken,
 };
 
 function isLinkTo(url: string, path: string): boolean {
@@ -71,13 +74,13 @@ function parseLink(url: string, spec: LinkSpec): EmailLink | null {
 
   if (params.error !== undefined || params.error_code !== undefined) {
     const code = params.error_code ?? params.error;
-    return { kind: "problem", message: code === "otp_expired" ? spec.expiredMessage : spec.brokenMessage };
+    return { kind: "problem", message: code === "otp_expired" ? spec.expiredMessage() : spec.brokenMessage() };
   }
   if (params.access_token && params.refresh_token && spec.types.includes(params.type ?? "")) {
     return { kind: "tokens", accessToken: params.access_token, refreshToken: params.refresh_token };
   }
   // Opened the path without a usable link (e.g. typed by hand, or a cut-off link).
-  return { kind: "problem", message: spec.brokenMessage };
+  return { kind: "problem", message: spec.brokenMessage() };
 }
 
 function splitOnce(text: string, separator: string): [string, string | undefined] {

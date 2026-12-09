@@ -10,6 +10,7 @@ import { TextField } from "@/components/ui/TextField";
 
 import { EmailNotConfirmedError, signIn, signUp } from "@/features/auth/auth-api";
 import { handOverEmail } from "@/features/auth/email-handoff";
+import { authStrings } from "@/features/auth/strings";
 import {
   MAX_DISPLAY_NAME_LENGTH,
   MIN_PASSWORD_LENGTH,
@@ -18,10 +19,14 @@ import {
   validatePassword,
 } from "@/features/auth/validation";
 import { useOnboarding, type AuthMode } from "@/features/onboarding/OnboardingProvider";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 export default function SignIn() {
   const { colors } = useTheme();
+  const s = useStrings(authStrings);
+  const common = useStrings(commonStrings);
   const router = useRouter();
   // Opens with the form picked on the last welcome page.
   const { startMode } = useOnboarding();
@@ -75,7 +80,7 @@ export default function SignIn() {
         openCheckInbox("sign-in");
         return;
       }
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
     } finally {
       setIsSubmitting(false);
     }
@@ -92,17 +97,17 @@ export default function SignIn() {
         Campus Radar
       </AppText>
       <AppText variant="hero" style={[styles.center, styles.title]} accessibilityRole="header">
-        {isSignUp ? "Create your account" : "Welcome back"}
+        {isSignUp ? s.createYourAccount : s.welcomeBack}
       </AppText>
       <AppText variant="body" tone="muted" style={[styles.center, styles.subtitle]}>
-        See which of your friends are at TUHH right now.
+        {s.tagline}
       </AppText>
 
       <View style={styles.fields}>
         {isSignUp && (
           <TextField
-            label="Your name"
-            placeholder="Shown to your friends, e.g. Lena"
+            label={s.yourName}
+            placeholder={s.yourNamePlaceholder}
             value={displayName}
             onChangeText={setDisplayName}
             autoComplete="name"
@@ -110,8 +115,8 @@ export default function SignIn() {
           />
         )}
         <TextField
-          label="Email"
-          placeholder="you@example.com"
+          label={common.email}
+          placeholder={common.emailPlaceholder}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -119,8 +124,8 @@ export default function SignIn() {
           keyboardType="email-address"
         />
         <PasswordField
-          label="Password"
-          placeholder={isSignUp ? `At least ${MIN_PASSWORD_LENGTH} characters` : "Your password"}
+          label={s.password}
+          placeholder={isSignUp ? s.passwordPlaceholderNew(MIN_PASSWORD_LENGTH) : s.passwordPlaceholder}
           value={password}
           onChangeText={setPassword}
           autoCapitalize="none"
@@ -129,7 +134,7 @@ export default function SignIn() {
         />
         {!isSignUp && (
           <Button
-            title="Forgot password?"
+            title={s.forgotPassword}
             variant="plain"
             onPress={() => {
               handOverEmail(email);
@@ -147,9 +152,9 @@ export default function SignIn() {
         </AppText>
       )}
 
-      <Button title={isSignUp ? "Create account" : "Sign in"} onPress={handleSubmit} loading={isSubmitting} />
+      <Button title={isSignUp ? s.createAccount : s.signIn} onPress={handleSubmit} loading={isSubmitting} />
       <Button
-        title={isSignUp ? "Already have an account? Sign in" : "No account yet? Create one"}
+        title={isSignUp ? s.switchToSignIn : s.switchToSignUp}
         variant="plain"
         onPress={switchMode}
         disabled={isSubmitting}

@@ -4,6 +4,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { startConfirmedSession } from "./auth-api";
 import { forgetLinkInAddressBar } from "./PasswordRecoveryProvider";
 import { parseConfirmationLink } from "./recovery-link";
+import { strings } from "@/lib/i18n/strings";
+import { authStrings } from "./strings";
 
 type ConfirmationState = {
   // True from opening a "confirm your email" link until it signed the person in, or until they
@@ -57,7 +59,7 @@ export function EmailConfirmationProvider({ children }: { children: ReactNode })
       // (a system pop-up didn't match it); its button calls finish(), which hands over to the
       // normal screens (group setup or the radar).
       .then(() => setIsConfirmed(true))
-      .catch((e: unknown) => setProblem(e instanceof Error ? e.message : "This link didn't work."))
+      .catch((e: unknown) => setProblem(e instanceof Error ? e.message : strings(authStrings).linkDidNotWork))
       .finally(() => setIsStarting(false));
   }, [url, handledUrl]);
 

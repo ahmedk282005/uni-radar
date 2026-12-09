@@ -10,12 +10,17 @@ import { StatusScreen } from "@/components/ui/StatusScreen";
 import { setNewPassword } from "@/features/auth/auth-api";
 import { forgetLinkInAddressBar, usePasswordRecovery } from "@/features/auth/PasswordRecoveryProvider";
 import { MIN_PASSWORD_LENGTH, validatePassword } from "@/features/auth/validation";
+import { authStrings } from "@/features/auth/strings";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // Where the link from the reset email lands. The root layout allows only this screen until the
 // new password is saved or the person cancels (PasswordRecoveryProvider).
 export default function ResetPassword() {
   const { colors } = useTheme();
+  const s = useStrings(authStrings);
+  const common = useStrings(commonStrings);
   const { isStarting, problem, finish, cancel } = usePasswordRecovery();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +49,7 @@ export default function ResetPassword() {
       // calls finish(), and the root layout then shows the radar (or group setup).
       setIsSaved(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
       setIsSaving(false);
     }
   }
@@ -61,7 +66,7 @@ export default function ResetPassword() {
     return (
       <View style={[styles.centered, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <AppText tone="muted">Checking your link…</AppText>
+        <AppText tone="muted">{s.checkingLink}</AppText>
       </View>
     );
   }
@@ -70,9 +75,9 @@ export default function ResetPassword() {
     return (
       <StatusScreen
         tone="done"
-        title="Password changed"
-        text="You're signed in with your new password."
-        button={{ label: "Continue", onPress: finish }}
+        title={s.passwordChanged}
+        text={s.passwordChangedText}
+        button={{ label: common.continue, onPress: finish }}
       />
     );
   }
@@ -81,9 +86,9 @@ export default function ResetPassword() {
     return (
       <StatusScreen
         tone="problem"
-        title="Link not working"
+        title={s.linkNotWorking}
         text={problem}
-        button={{ label: "Back to sign in", onPress: handleCancel }}
+        button={{ label: common.backToSignIn, onPress: handleCancel }}
       />
     );
   }
@@ -95,12 +100,12 @@ export default function ResetPassword() {
       keyboardShouldPersistTaps="handled"
     >
       <AppText variant="title" accessibilityRole="header">
-        Choose a new password
+        {s.chooseNewPassword}
       </AppText>
 
       <PasswordField
-        label="New password"
-        placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+        label={s.newPassword}
+        placeholder={s.passwordPlaceholderNew(MIN_PASSWORD_LENGTH)}
         value={password}
         onChangeText={setPassword}
         autoCapitalize="none"
@@ -112,8 +117,8 @@ export default function ResetPassword() {
           {error}
         </AppText>
       )}
-      <Button title="Save new password" onPress={handleSave} loading={isSaving} style={styles.button} />
-      <Button title="Cancel" variant="plain" onPress={handleCancel} disabled={isSaving} />
+      <Button title={s.saveNewPassword} onPress={handleSave} loading={isSaving} style={styles.button} />
+      <Button title={common.cancel} variant="plain" onPress={handleCancel} disabled={isSaving} />
     </KeyboardScrollView>
   );
 }

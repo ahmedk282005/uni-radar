@@ -1,10 +1,12 @@
 import * as Linking from "expo-linking";
 
+import { strings } from "@/lib/i18n/strings";
 import { IS_WEB } from "@/lib/platform";
 import { supabase } from "@/lib/supabase";
 
 import { getAuthErrorMessage } from "./auth-errors";
-import { isPasswordLeaked, LEAKED_PASSWORD_MESSAGE } from "./pwned-password";
+import { isPasswordLeaked, leakedPasswordMessage } from "./pwned-password";
+import { authStrings } from "./strings";
 
 // supabase-js returns { data, error } instead of throwing. These wrappers throw an Error
 // whose message can be shown to the user as-is, so screens just use try/catch
@@ -19,7 +21,7 @@ export type SignUpResult = "signed-in" | "confirm-email";
 
 export async function signUp(email: string, password: string, displayName: string): Promise<SignUpResult> {
   if (await isPasswordLeaked(password)) {
-    throw new Error(LEAKED_PASSWORD_MESSAGE);
+    throw new Error(leakedPasswordMessage());
   }
   const { data, error } = await supabase.auth.signUp({
     email: email.trim(),
@@ -95,7 +97,7 @@ export async function signOut(): Promise<void> {
 export async function getSignedInUserId(): Promise<string | null> {
   const { data, error } = await supabase.auth.getSession();
   if (error) {
-    throw new Error("Couldn't check the sign-in (offline?)");
+    throw new Error(strings(authStrings).couldNotCheckSignIn);
   }
   return data.session?.user.id ?? null;
 }
@@ -133,7 +135,7 @@ export async function startRecoverySession(accessToken: string, refreshToken: st
 
 export async function setNewPassword(password: string): Promise<void> {
   if (await isPasswordLeaked(password)) {
-    throw new Error(LEAKED_PASSWORD_MESSAGE);
+    throw new Error(leakedPasswordMessage());
   }
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
