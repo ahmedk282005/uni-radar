@@ -141,7 +141,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** with ghost mode on, friends see "Hidden" and no updates are sent
 
 ### F6 — Mensa menu (#28)
-- Its own tab, Groups · **Mensa** · Radar · Wallet · Settings (owner's pick over a card on the radar)
+- Its own tab at first (owner's pick over a card on the radar); since #217 the **Mensa** part of the
+  Campus tab, Groups · **Campus** · Radar · Wallet · Settings
 - Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745), the other
   days of the week as chips ("Today · Tomorrow · Thu · Fri"); after 15:00 it opens on the next day
 - Main dishes as cards (counter, name, student price, Vegan/Vegetarian), the pasta and vegetable
@@ -152,7 +153,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** the tab shows the same dishes as the Mensa's own menu on a normal weekday
 
 ### F7 — Wallet: library card and enrollment certificate (#104, #106)
-- Its own tab, Groups · Mensa · Radar · **Wallet** · Settings (owner's pick over a row in Settings),
+- Its own tab, Groups · Campus · Radar · **Wallet** · Settings (owner's pick over a row in Settings),
   which puts the round Radar button back in the middle
 - **Library card** (#104): type in the number under the barcode on the TUB card once, the app
   draws it as a Code 128 barcode (no camera scanning since #124: it saved wrong numbers; cards
@@ -165,6 +166,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   account"; a new phone means adding them again
 - Limits: older laser scanners can't read phone screens; the Open Library door may need the chip
   on the plastic card
+- **Stud.IP and TUNE** (#228) at the top of the tab (owner's pick, the tab keeps its name): two
+  buttons that open Stud.IP's "My courses" and TUNE's start page in the phone's browser, where
+  students are already signed in; Campus Radar never asks for or sees a TUHH password
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ### F8 — Everyone on campus (milestone 7, being built)
@@ -199,14 +203,18 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   buildings, and no stranger's name, id or arrival time ever reaches their app
 
 ### F9 — Campus events (milestone 9, being built)
-- "This week at TUHH": events for and by students (AStA, Fachschaften) from the AStA's public
+- "Coming up at TUHH": events for and by students (AStA, Fachschaften) from the AStA's public
   calendar, which the server reads at most once an hour (the `import-events` Edge Function, started
   when someone opens the events); the weekly AStA newsletter's items follow (#218)
 - **"I'm going"** on each event: your groups and friends see your name, everyone else only a number
   ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers. Nothing to
   do with detection or location
-- Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events and Mensa; and one line
-  on the radar, only when friends are going to something today
+- Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events and Mensa as two
+  chips (it opens on whichever you used last); and one line on the radar ("Lena and Jonas are going
+  to Uni-Quiz"), only when friends are going to something today. A tap on it opens the events
+- Events by day (Today, Tomorrow, then the date), each with its time ("18:00–20:00", "Now · until
+  20:00", "All day"), place, who's going and "I'm going"; a tap opens the details with the
+  AStA's text and a link to the event's page
 - No history: events and who was going are deleted a day after the event
 - **Done when:** this week's AStA events show up without anyone typing them in, and friends see
   each other's "I'm going"
@@ -292,8 +300,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97)
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, app lock, detection, appearance, display name, sign out, delete account
-6. **Mensa** — today's menu and the rest of the week (#28)
-7. **Wallet** — library card barcode to show at the desk (#104), enrollment certificate (#106)
+6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
+   of the week (#28)
+7. **Wallet** — Stud.IP and TUNE buttons (#228), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)

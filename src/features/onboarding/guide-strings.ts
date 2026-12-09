@@ -29,9 +29,12 @@ export const guideStrings = defineStrings({
     plansTitle: "Plans",
     plansText:
       "“New plan” (next to Plans on the radar) asks one group who's up for Mensa, coffee or studying, now or a bit later. Friends answer “I'm in” or “Not today”. A plan disappears an hour after its time.",
+    eventsTitle: "Events",
+    eventsText:
+      "Campus → Events shows what's on at TUHH, from the AStA's public calendar. Tap “I'm going” and your groups and friends see your name there (everyone else only sees how many are going). When some of them are going to something today, the radar says so in one line. Events and who was going are deleted a day after the event.",
     mensaTitle: "Mensa",
     mensaText:
-      "The Mensa tab shows today's menu at the Mensa Harburg with student prices, and the rest of the week one tap away. After 15:00 it opens on tomorrow. Tap “Allergens and labels” under a dish for the details, and check at the counter if you have an allergy.",
+      "Campus → Mensa shows today's menu at the Mensa Harburg with student prices, and the rest of the week one tap away. After 15:00 it opens on tomorrow. Tap “Allergens and labels” under a dish for the details, and check at the counter if you have an allergy.",
     groupsTitle: "Groups and friends",
     groupsText:
       "You only see people who share a group with you, or who are your friends. Share a group's invite code from the Groups tab; anyone in a group can rename it or make a new code. For someone outside your groups, tap “Add a friend” there and share your friend code: they get a request, and once they accept, you both see each other. Either of you can remove the other at any time.",
@@ -67,9 +70,12 @@ export const guideStrings = defineStrings({
     plansTitle: "Pläne",
     plansText:
       "„Neuer Plan“ (neben „Pläne“ auf dem Radar) fragt eine Gruppe, wer Lust auf Mensa, Kaffee oder Lernen hat, jetzt oder etwas später. Freunde antworten „Bin dabei“ oder „Heute nicht“. Ein Plan verschwindet eine Stunde nach seiner Uhrzeit.",
+    eventsTitle: "Events",
+    eventsText:
+      "Campus → Events zeigt, was an der TUHH los ist, aus dem öffentlichen Kalender des AStA. Tipp auf „Ich bin dabei“, dann sehen deine Gruppen und Freunde dort deinen Namen (alle anderen nur, wie viele dabei sind). Wenn welche von ihnen heute zu etwas gehen, steht das in einer Zeile auf dem Radar. Events und wer dabei war werden einen Tag nach dem Event gelöscht.",
     mensaTitle: "Mensa",
     mensaText:
-      "Der Tab „Mensa“ zeigt den heutigen Speiseplan der Mensa Harburg mit Studierendenpreisen, den Rest der Woche einen Tipp entfernt. Ab 15 Uhr öffnet er mit morgen. Tipp unter einem Gericht auf „Allergene und Kennzeichen“ für die Details und frag bei einer Allergie an der Ausgabe nach.",
+      "Campus → Mensa zeigt den heutigen Speiseplan der Mensa Harburg mit Studierendenpreisen, den Rest der Woche einen Tipp entfernt. Ab 15 Uhr öffnet er mit morgen. Tipp unter einem Gericht auf „Allergene und Kennzeichen“ für die Details und frag bei einer Allergie an der Ausgabe nach.",
     groupsTitle: "Gruppen und Freunde",
     groupsText:
       "Du siehst nur Leute, die mit dir in einer Gruppe sind oder deine Freunde sind. Teil den Einladungscode einer Gruppe im Tab „Gruppen“; alle in einer Gruppe können sie umbenennen oder einen neuen Code erstellen. Für jemanden außerhalb deiner Gruppen tipp dort auf „Freund hinzufügen“ und teil deinen Freundescode: Die Person bekommt eine Anfrage, und sobald sie annimmt, seht ihr euch gegenseitig. Ihr könnt euch jederzeit wieder entfernen.",

@@ -15,6 +15,7 @@ export function howItWorks(): HowItWorksSection[] {
     { title: s.statusTitle, text: IS_WEB ? s.statusTextWeb : s.statusText },
     { title: s.notesTitle, text: s.notesText },
     { title: s.plansTitle, text: s.plansText },
+    { title: s.eventsTitle, text: s.eventsText },
     { title: s.mensaTitle, text: s.mensaText },
     { title: s.groupsTitle, text: s.groupsText },
     { title: s.privacyTitle, text: IS_WEB ? s.privacyTextWeb : s.privacyText },

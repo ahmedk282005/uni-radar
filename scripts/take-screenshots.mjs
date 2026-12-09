@@ -90,7 +90,7 @@ try {
   // no time zone). Chrome takes a fixed-offset zone such as Etc/GMT-5 (= UTC+5).
   await send("Emulation.setTimezoneOverride", { timezoneId: ZONE });
 
-  // The Mensa tab asks OpenMensa for the menu: answer it here with made-up dishes for today and
+  // The Mensa (Campus tab) asks OpenMensa for the menu: answer it here with made-up dishes for today and
   // the next days (prices and tags in OpenMensa's own shape).
   await send("Fetch.enable", { patterns: [{ urlPattern: "https://openmensa.org/*" }] });
   ws.addEventListener("message", (e) => {
@@ -132,6 +132,8 @@ try {
       localStorage.setItem("uni-radar.whats-new-seen", ${JSON.stringify(newestTour)});
       localStorage.setItem("uni-radar.wallet.library-card", ${JSON.stringify(libraryCard)});
       localStorage.setItem("uni-radar.appearance", "${appearance}");
+      // The Campus tab opens on the part used last: the Mensa for the README picture.
+      localStorage.setItem("uni-radar.campus-part", "mensa");
     })()`);
     await send("Page.navigate", { url: `${APP}${path}` });
     await sleep(5000);
@@ -191,7 +193,7 @@ try {
     sql(`delete from private.friendships where status = 'pending'`);
     await open("/campus-map", appearance);
     await shot(`campus-map-${appearance}`);
-    await open("/mensa", appearance);
+    await open("/campus", appearance);
     await shot(`mensa-${appearance}`);
     await open("/wallet", appearance);
     await shot(`wallet-${appearance}`);

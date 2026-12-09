@@ -19,11 +19,10 @@ export const unstable_settings = {
 };
 
 // The main part of the app, for people with a group, a friend or a friend request (#97):
-// Groups · Mensa · Radar · Wallet · Settings, with the radar as a raised round button in the
-// middle. New campus features get their own tab here, like the Mensa menu (#28, owner's pick
-// over a card on the radar) and the Wallet (owner's pick over a row in Settings: it's shown at
-// a counter, so one tap away). Five is the most a tab bar holds; a further campus feature goes
-// inside one of these tabs.
+// Groups · Campus · Radar · Wallet · Settings, with the radar as a raised round button in the
+// middle. Campus holds the events (#217) and the Mensa menu (#28, its own tab before), the
+// Wallet is its own tab (owner's pick over a row in Settings: it's shown at a counter, so one
+// tap away). Five is the most a tab bar holds; a further campus feature goes inside Campus.
 export default function TabsLayout() {
   const { colors } = useTheme();
   const s = useStrings(navigationStrings);
@@ -64,11 +63,11 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="mensa"
+        name="campus"
         options={{
-          title: s.mensa,
+          title: s.campus,
           tabBarIcon: ({ color }) => (
-            <TabIcon name={{ ios: "fork.knife", android: "restaurant" }} color={color} />
+            <TabIcon name={{ ios: "building.columns", android: "account_balance" }} color={color} />
           ),
         }}
       />
