@@ -112,8 +112,9 @@ describe("myRadarLine", () => {
     groupIds: [1],
   };
 
-  it("says since when you're at uni", () => {
-    expect(myRadarLine(me, NOW)).toMatch(/^You: at uni since \d\d:\d\d$/);
+  it("says you're at uni, and where if you share it, without the time (#127)", () => {
+    expect(myRadarLine(me, NOW)).toBe("You: at uni");
+    expect(myRadarLine({ ...me, building: "I" }, NOW)).toBe("You: at uni · Mensa (I)");
   });
 
   it("shows your note instead, if you set one today", () => {

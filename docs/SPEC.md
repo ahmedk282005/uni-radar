@@ -14,9 +14,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 ## 3. Non-goals (for the MVP)
 
-- Live map with exact positions
+- Live map with exact positions (the campus map, F8, shows how many people are in each building, never where one person is)
 - Location history or statistics
-- Public profiles or finding strangers
+- Public profiles or finding strangers (Everyone, F8, shows people you don't know only as numbers and anonymous emojis)
 - Chat (we already have WhatsApp)
 - Support for universities other than TUHH
 
@@ -45,12 +45,15 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Everyone from all your groups at once, the answer first: "3 friends at uni". A person in two
   groups is counted once. Chips ("All 3 · Lerngruppe 2 · Mathe II 2") narrow it to one group;
   the app always opens on "All", and there are no chips with only one group.
-- "At uni now": latest arrival first, "since 09:12 · group", their note. Only friends at uni are
-  on the radar (on "All" and every chip); who is in a group is on the Groups tab
+  (Planned: Everyone · Friends · My groups instead, see F8.)
+- "At uni now": latest arrival first, one short line ("At uni", or "At uni · Mensa (I)" for
+  people who share their building) and their note. No arrival time, date or group names (#127):
+  since when someone is here is on the group page. Only friends at uni are on the radar (on "All"
+  and every chip); who is in a group is on the Groups tab
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
   opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
   current chip) sit on the rings, evenly spaced by order of arrival, never by where they are; more
-  than six → "+3". Under it the headline and one line about you ("You: at uni since 09:12 · tap
+  than six → "+3". Under it the headline and one line about you ("You: at uni · Mensa (I) · tap
   your circle to change", or "· tap to add a note" while at uni without a note). A slow sweep while someone is here. Friends who arrive pop up, those who leave shrink away and
   the others move along the rings to their new places; rows in "At uni now", plans and a group's
   member list fade in and out while the rest slides (#66). No motion at all with Reduce Motion /
@@ -89,7 +92,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
-- Shown as "near the Mensa (I)" / "near building K"; if the reading is too imprecise or between two buildings, no building (only "At uni")
+- Shown as "Mensa (I)" / "Building K" on the radar and "near the Mensa (I)" / "near building K" on the group page; if the reading is too imprecise or between two buildings, no building (only "At uni")
 - **Done when:** in a test walk across campus the estimated building is correct most of the time
 
 ### F5 — Privacy controls and onboarding
@@ -124,6 +127,27 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   on the plastic card
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
+### F8 — Everyone on campus (milestone 7, planned)
+- The radar's filters, from wide to close: **Everyone · Friends · My groups** (#126). Everyone is every
+  Uni Radar user at uni at TUHH, Friends only mutual friends, My groups can be narrowed to one group.
+  Replaces "All" plus one chip per group
+- In Everyone nobody is named: people you don't know appear as an emoji (#122), people you already see
+  (friends, your groups) as themselves
+- **Campus map** of TUHH in the app's style (#125): the total on campus and, zoomed in, how many people
+  are in each building (#123), worked out on the phone like F4, so only a building id is sent. No dots
+  for single people. Drawn from the OpenStreetMap outlines in the app, credited on the map
+- **On by default**, the building count included, with one Settings switch to leave Everyone (#100);
+  ghost mode always leaves it, and a status older than 12 h isn't counted
+- **Exact numbers**, also below 5 (owner's choice; the risk of giving someone away was raised and accepted)
+- People outside your groups and friends only ever get numbers and emojis: never a name, user id or
+  arrival time
+- TUHH only
+- Still open (Dec 8): a random emoji per day or one each person picks (#122), where the map goes (#125),
+  whether friends see your building by default (#123), the campus number card now or with the map
+  (#100), and whether "on by default" fits GDPR's privacy-by-default rule (#100)
+- **Done when:** someone with no friends on campus sees how many people are there and in which
+  buildings, and no stranger's name, id or arrival time ever reaches their app
+
 ## 6. Detection design
 
 ### Campus geofence
@@ -141,6 +165,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Store the buildings' outlines (OpenStreetMap, in the app, not the database): neighbours are only 4–15 m apart, so outlines beat centre points
 - A reading counts only with accuracy ≤ 30 m: inside an outline → that building; outside → the nearest one if ≤ 20 m away and ≥ 5 m nearer than the next; otherwise no building (thresholds to tune after the test walk, #27)
 - Coordinates are used **only on the device** to compute the building; only the building name is sent
+- Planned (F8): for the campus map's count per building, the phone works out the building by default
+  for everyone in Everyone; whether friends then see it too is still open (#123)
 
 ### Later options (not MVP)
 - One-tap manual location ("Library", "Mensa") that clears on leaving campus
@@ -152,9 +178,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 2. **No history.** One row per user with the current state, overwritten on update
 3. **Campus-only.** Outside the geofence, the app knows nothing about where you are
 4. **Opt-in and visible.** Joining is voluntary; ghost mode is one tap away
-5. **Only your groups and the friends you accepted.** Database row-level security ensures only members of your groups and friends you accepted can read your status; a pending friend request shares nothing but names.
-   The only thing about strangers anyone sees is the campus number (#100): a total, never a
-   name, worked out live and never stored
+5. **Only your groups and the friends you accepted.** Database row-level security ensures only members of your groups and friends you accepted can read your status; a pending friend request shares nothing but names. Everyone else only gets numbers and an anonymous emoji (F8, planned), never your name.
+   Today that is only the campus number (#100): a total, worked out live and never stored
 6. Use Supabase's **EU region** (Frankfurt) — DSGVO-friendly
 
 ## 8. Data model (Supabase / Postgres)
@@ -214,7 +239,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 Planned work lives in [GitHub Issues](https://github.com/ahmedk282005/uni-radar/issues),
 grouped into [milestones](https://github.com/ahmedk282005/uni-radar/milestones), each with a
 goal: 1 Beta-ready · 2 Easy to use · 3 iPhone app · 4 Notifications · 5 Campus app ·
-6 One-to-one friends.
+6 One-to-one friends · 7 Everyone on campus.
 Open product questions (e.g. how precisely to show where on campus someone is) are issues too.
 Done so far: sections 5–11 above, plus the 2026-12 redesign (all-groups radar with filter
 chips, notes, plans, light/dark mode in TUHH-inspired colours).

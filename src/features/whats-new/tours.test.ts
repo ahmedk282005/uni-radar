@@ -90,13 +90,13 @@ describe("the Mensa and Wallet tour", () => {
 });
 
 describe("the campus number tour", () => {
-  const tour = TOURS.find((t) => t.id === "2026-12-08c");
+  const tour = TOURS.find((t) => t.id === "2026-12-09");
 
   it("shows the campus card everywhere, after the Mensa and Wallet tour", () => {
     for (const platform of PLATFORMS) {
       expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["campus"]);
     }
-    expect(TOURS.findIndex((t) => t.id === "2026-12-08c")).toBeGreaterThan(TOURS.findIndex((t) => t.id === "2026-12-08"));
+    expect(TOURS.findIndex((t) => t.id === "2026-12-09")).toBeGreaterThan(TOURS.findIndex((t) => t.id === "2026-12-08"));
   });
 });
 

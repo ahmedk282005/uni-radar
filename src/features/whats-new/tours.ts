@@ -145,9 +145,10 @@ export const TOURS: Tour[] = [
   {
     // The campus number (#100). Its own tour: the Dec 8 tour above already reached friends, and a
     // phone never shows a tour again once it has seen it.
-    id: "2026-12-08c",
-    // About when this tour was written; move it to when the update ships if that's much later.
-    since: "2026-12-08T19:00:00Z",
+    id: "2026-12-09",
+    // Just after this update ships (night of Dec 8–9): an account made in between would see the
+    // card once more, which beats missing it.
+    since: "2026-12-09T06:00:00Z",
     cards: [
       {
         id: "campus",
