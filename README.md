@@ -82,6 +82,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Campus Radar works" page in Settings | ✅ |
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
+| 📥 | **Download my data** (Settings → Account): everything the server keeps about you as one readable JSON file, saved to a folder (Android) or shared (iPhone); one database function that only ever returns your own data | 🧪 being tested |
 | 📄 | Privacy policy in English and German ([privacy.html](https://ahmedk282005.github.io/uni-radar/privacy.html), [datenschutz.html](https://ahmedk282005.github.io/uni-radar/datenschutz.html)), linked from Settings → About and sign-up; asked once before you appear in Everyone | ✅ |
 | 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise; a card on the radar now and then (never more than every two weeks, three times at most) asks people who keep it off to turn it on | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | ✅ |

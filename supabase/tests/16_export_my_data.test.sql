@@ -85,6 +85,8 @@ select is((select jsonb_array_length(a_data -> 'plans_created') from t_export), 
 select is((select a_data -> 'plan_answers' -> 0 ->> 'plan' from t_export), 'Lernen', 'the answer a gave');
 select is((select a_data -> 'arrival_alerts_you_follow' -> 0 ->> 'name' from t_export), 'B',
   'whom a follows');
+select is((select a_data -> 'arrival_alerts_following_you' -> 0 ->> 'name' from t_export), 'B',
+  'who follows a (the app shows it too)');
 select is((select a_data -> 'arrival_alert_blocks' -> 0 ->> 'name' from t_export), 'C', 'whom a blocked');
 select is((select a_data -> 'pings_received' -> 0 ->> 'from' from t_export), 'B', 'the ping a got');
 select ok((select jsonb_array_length(a_data -> 'feedback') = 1
@@ -105,8 +107,7 @@ select is((select a_data -> 'push_tokens' -> 0 ->> 'token' from t_export), 'Expo
   'push tokens only shortened');
 select ok((select not (a_data::text like '%00000000-0000-0000-0000-00000000000b%') from t_export),
   'no other person''s id');
-select is((select jsonb_array_length(a_data -> 'arrival_alerts_you_follow') from t_export), 1,
-  'not who follows a (b does, the app doesn''t show it)');
+
 
 -- z gets only z.
 select is((select z_data #>> '{account,email}' from t_export), 'z@test.local', 'z gets z''s account');
