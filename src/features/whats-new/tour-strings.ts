@@ -69,6 +69,10 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
     title: "Dein Stundenplan im Wallet",
     text: "Füge einmal deinen Stundenplan aus TUNE hinzu, dann zeigt das Wallet deine Vorlesungen und Gruppenübungen Tag für Tag, nur auf deinem Handy. Ein Tipp auf einen Kurs öffnet deine Kurse in Stud.IP mit den Dateien. Auch Stud.IP und TUNE haben dort jetzt Knöpfe.",
   },
+  "mensa-ratings": {
+    title: "Bewerte die Mensa",
+    text: "In der Mensa gegessen? Gib dem Gericht von heute 1 bis 5 Sterne unter Campus → Mensa. Alle sehen den Durchschnitt, niemand sieht, wer wie bewertet hat. Kommt ein Gericht wieder, steht dabei, wie es beim letzten Mal ankam.",
+  },
 };
 
 // The card in German, or as it is when a translation is missing (tours.test.ts catches that).
