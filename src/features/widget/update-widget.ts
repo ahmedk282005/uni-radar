@@ -41,8 +41,9 @@ export async function refreshWidgetInBackground(): Promise<void> {
       return;
     }
     const groups = await withTimeout(fetchMyGroups(), REQUEST_TIMEOUT_MS, OFFLINE);
+    // Groups and friends (#98), loaded the way the radar loads them.
     const members = await withTimeout(
-      fetchRadarMembers(groups.map((group) => group.id)),
+      fetchRadarMembers(groups.map((group) => group.id), userId),
       REQUEST_TIMEOUT_MS,
       OFFLINE,
     );

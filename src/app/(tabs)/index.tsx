@@ -11,6 +11,9 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { useCampusCount } from "@/features/campus/use-campus-count";
 import { FeedbackCard } from "@/features/feedback/FeedbackCard";
+import { namesList } from "@/features/friends/friend-list";
+import { FriendRequestCards } from "@/features/friends/FriendRequestCards";
+import { useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { GroupFilter } from "@/features/groups/GroupFilter";
@@ -54,6 +57,7 @@ export default function Radar() {
   const { groups } = useMyGroups();
   const { session } = useSession();
   const { tipsSeen } = useOnboarding();
+  const { friends, outgoing, reload: reloadFriends } = useMyFriends();
   const userId = session?.user.id ?? null;
   // The campus number (#100): everyone at TUHH, not just friends. Loads with the radar below.
   const campus = useCampusCount();
@@ -77,18 +81,24 @@ export default function Radar() {
   const plansY = useRef(0);
 
   const hasNoFriends = members.length <= 1;
+  // Plans belong to groups, so someone with only friends (#98) has no Plans section.
+  const showsPlans = !hasNoFriends && groups.length > 0;
   // Which tips have their target on screen (#16): the Plans section only exists with friends.
-  const tipTargets = new Set<TipId>(hasNoFriends ? ["you", "here"] : ["you", "here", "plan"]);
+  const tipTargets = new Set<TipId>(showsPlans ? ["you", "here", "plan"] : ["you", "here"]);
   const shownTip = currentTip(tipsSeen, tipTargets)?.id ?? null;
   const previousTip = useRef(shownTip);
 
   const groupIds = groups.map((group) => group.id);
   const groupKey = groupIds.join(",");
+  // Changes when a friend is added or removed, here, on the Groups tab or by the other person (#98).
+  // The ids, not the list: the friends provider hands over a new list on every reload.
+  const friendKey = friends.map((friend) => friend.id).join(",");
 
   async function load() {
     const request = ++latestRequest.current;
     const [membersResult, plansResult] = await Promise.allSettled([
-      fetchRadarMembers(groupIds),
+      // Your groups and your friends (#98); without a group, just you and your friends.
+      fetchRadarMembers(groupIds, userId),
       fetchPlans(groupIds),
       campus.refresh(),
     ]);
@@ -118,11 +128,11 @@ export default function Radar() {
     }
   }
 
-  // Again whenever you join or leave a group.
+  // Again whenever you join or leave a group, or your friends change.
   useEffect(() => {
     setIsLoading(true);
     load().finally(() => setIsLoading(false));
-  }, [groupKey]);
+  }, [groupKey, friendKey]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60 * 1000);
@@ -156,6 +166,7 @@ export default function Radar() {
 
   async function handleRefresh() {
     setIsRefreshing(true);
+    reloadFriends();
     await load();
     setIsRefreshing(false);
   }
@@ -179,7 +190,8 @@ export default function Radar() {
     );
   }
 
-  const shownFilter = validFilter(filter, groups);
+  const hasFriends = members.some((member) => member.isFriend);
+  const shownFilter = validFilter(filter, groups, hasFriends);
   const view = buildRadarView(members, groups, shownFilter, userId, now);
   const filteredGroup = groups.find((group) => group.id === shownFilter);
   const names = new Map(members.map((member) => [member.id, member.displayName]));
@@ -213,15 +225,20 @@ export default function Radar() {
 
         <GroupFilter
           groups={groups}
+          hasFriends={hasFriends}
           filter={shownFilter}
           onChange={setFilter}
           allCount={view.hereCount.all}
+          friendsCount={view.hereCount.friends}
           countByGroup={view.hereCount.byGroup}
         />
 
         <CoachTip id="here" visible={tipTargets} />
 
         <CampusCountCard count={campus.count} error={campus.error} />
+
+        {/* "Jonas wants to be friends", answered right here (#97). */}
+        <FriendRequestCards />
 
         {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
         {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
@@ -235,9 +252,16 @@ export default function Radar() {
 
         {hasNoFriends ? (
           <Card>
-            <AppText variant="heading">It's quiet in here</AppText>
+            {/* Someone who only sent friend requests sees who they're waiting for (#97). */}
+            <AppText variant="heading">
+              {outgoing.length > 0
+                ? `Waiting for ${namesList(outgoing.map((request) => request.displayName))}`
+                : "It's quiet in here"}
+            </AppText>
             <AppText variant="caption" style={styles.cardText}>
-              Invite friends to see them here.
+              {outgoing.length > 0
+                ? "Once they accept, you see each other here."
+                : "Invite friends to see them here."}
             </AppText>
             <Button
               title="Invite friends"
@@ -274,8 +298,8 @@ export default function Radar() {
           </View>
         )}
 
-        {/* Right below the friends, "+ New plan" in its heading (#73). Plans need someone to see them. */}
-        {!hasNoFriends && (
+        {/* Right below the friends, "+ New plan" in its heading (#73). Plans need someone to see them, and a group. */}
+        {showsPlans && (
           <View onLayout={(event) => (plansY.current = event.nativeEvent.layout.y)}>
             <PlansSection
               plans={plans}

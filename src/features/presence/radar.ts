@@ -4,12 +4,14 @@ import { memberFromRow, type MemberQueryRow } from "./member-from-row";
 import { getDisplayStatus, getStatusLabel, radarStatusText, visibleNote } from "./status-display";
 import type { Member } from "./types";
 
-// One person on the radar, with every group of yours they're in. Someone who shares two groups
-// with you is still one person and is counted once.
-export type RadarMember = Member & { groupIds: number[] };
+// One person on the radar, with every group of yours they're in and whether they're your friend
+// (#98). Someone who shares two groups with you, or a group and a friendship, is still one person
+// and is counted once.
+export type RadarMember = Member & { groupIds: number[]; isFriend: boolean };
 
-// "all" = everyone from all your groups; a number = one group's id.
-export type RadarFilter = "all" | number;
+// "all" = everyone from your groups and your friends; "friends" = only your friends; a number =
+// one group's id.
+export type RadarFilter = "all" | "friends" | number;
 
 // One row of the radar query: a membership plus the member's profile and presence.
 export type MembershipRow = MemberQueryRow & { group_id: number };
@@ -28,10 +30,33 @@ export function mergeMemberships(rows: MembershipRow[]): RadarMember[] {
     }
     const member = memberFromRow(row);
     if (member !== null) {
-      byId.set(row.user_id, { ...member, groupIds: [row.group_id] });
+      byId.set(row.user_id, { ...member, groupIds: [row.group_id], isFriend: false });
     }
   }
   return [...byId.values()];
+}
+
+// Your friends join the people from your groups (#98). `friendIds` are all your friends; `others`
+// are the people no group brought in (friends you share no group with, and you when you're in no
+// group), with their status. A friend who is also in one of your groups is marked, not added twice.
+export function addFriends(members: RadarMember[], friendIds: ReadonlySet<string>, others: Member[]): RadarMember[] {
+  const merged = members.map((member) => ({ ...member, isFriend: friendIds.has(member.id) }));
+  const known = new Set(merged.map((member) => member.id));
+  for (const person of others) {
+    if (!known.has(person.id)) {
+      known.add(person.id);
+      merged.push({ ...person, groupIds: [], isFriend: friendIds.has(person.id) });
+    }
+  }
+  return merged;
+}
+
+// The people who come from somewhere other than your groups: friends without a shared group, and
+// you if no group brought you in. Their status is loaded with one extra request.
+export function idsNotInGroups(members: RadarMember[], friendIds: ReadonlySet<string>, myId: string | null): string[] {
+  const known = new Set(members.map((member) => member.id));
+  const wanted = myId === null ? [...friendIds] : [myId, ...friendIds];
+  return [...new Set(wanted)].filter((id) => !known.has(id));
 }
 
 export type RadarView = {
@@ -40,8 +65,9 @@ export type RadarView = {
   // Friends at uni in the filter, the latest arrival first: a new arrival shows up on top.
   // Nobody else is on the radar (#72): who is in a group at all is on the Groups tab.
   here: RadarMember[];
-  // How many friends are at uni: everyone together, and per group. You don't count yourself.
-  hereCount: { all: number; byGroup: Map<number, number> };
+  // How many friends are at uni: everyone together, your friends, and per group. You don't count
+  // yourself.
+  hereCount: { all: number; friends: number; byGroup: Map<number, number> };
 };
 
 // Everything the radar screen shows, worked out in one place so it can be tested without a
@@ -55,7 +81,8 @@ export function buildRadarView(
 ): RadarView {
   const friends = members.filter((member) => member.id !== myId);
   const isHere = (member: RadarMember) => getDisplayStatus(member, now) === "at_uni";
-  const inFilter = (member: RadarMember) => filter === "all" || member.groupIds.includes(filter);
+  const inFilter = (member: RadarMember) =>
+    filter === "all" || (filter === "friends" ? member.isFriend : member.groupIds.includes(filter));
 
   const byGroup = new Map<number, number>();
   for (const group of groups) {
@@ -67,7 +94,11 @@ export function buildRadarView(
     here: friends
       .filter((m) => isHere(m) && inFilter(m))
       .sort((a, b) => b.since.getTime() - a.since.getTime()),
-    hereCount: { all: friends.filter(isHere).length, byGroup },
+    hereCount: {
+      all: friends.filter(isHere).length,
+      friends: friends.filter((m) => isHere(m) && m.isFriend).length,
+      byGroup,
+    },
   };
 }
 
@@ -79,9 +110,27 @@ export function radarHeadline(count: number): string {
   return count === 1 ? "1 friend at uni" : `${count} friends at uni`;
 }
 
-// A filter that points at a group you've left falls back to everyone.
-export function validFilter(filter: RadarFilter, groups: Group[]): RadarFilter {
-  return filter === "all" || groups.some((group) => group.id === filter) ? filter : "all";
+// A filter that points at a group you've left, or "friends" after your last friend is gone,
+// falls back to everyone.
+export function validFilter(filter: RadarFilter, groups: Group[], hasFriends: boolean): RadarFilter {
+  if (filter === "all") {
+    return filter;
+  }
+  if (filter === "friends") {
+    return hasFriends ? filter : "all";
+  }
+  return groups.some((group) => group.id === filter) ? filter : "all";
+}
+
+// The chips under the radar: All · Friends · each group. "Friends" only once you have one (#98).
+// None at all with fewer than two to choose from besides "All": a filter with one option is
+// clutter.
+export function radarFilters(groups: Group[], hasFriends: boolean): RadarFilter[] {
+  const narrower: RadarFilter[] = groups.map((group) => group.id);
+  if (hasFriends) {
+    narrower.unshift("friends");
+  }
+  return narrower.length < 2 ? [] : ["all", ...narrower];
 }
 
 // The one small line about you under the radar's headline (#74): your note if you set one,

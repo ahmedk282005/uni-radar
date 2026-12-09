@@ -42,9 +42,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** walking onto campus with the app closed updates my status on a friend's phone within ~2 minutes, on both an iPhone and an Android phone
 
 ### F3 — Who's at uni (main screen: the radar)
-- Everyone from all your groups at once, the answer first: "3 friends at uni". A person in two
-  groups is counted once. Chips ("All 3 · Lerngruppe 2 · Mathe II 2") narrow it to one group;
-  the app always opens on "All", and there are no chips with only one group.
+- Everyone from all your groups and your friends at once, the answer first: "3 friends at uni".
+  A person in two groups, or a friend who is also in one of your groups, is counted once. Chips
+  ("All 3 · Friends 1 · Lerngruppe 2 · Mathe II 2") narrow it to your friends or one group; the
+  app always opens on "All", "Friends" only appears once you have one, and there are no chips with
+  only one of them (#98).
   (Planned: Everyone · Friends · My groups instead, see F8.)
 - "At uni now": latest arrival first, one short line ("At uni", or "At uni · Mensa (I)" for
   people who share their building) and their note. No arrival time, date or group names (#127):
@@ -80,7 +82,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Plans** (#24): see F3
 - **"Tell me when Lena arrives"** (#25): Lena turns on "Tell friends when I arrive" (off by
   default) and sees who follows her; she can keep single people out ("Who may follow you"), and
-  they only see that it isn't on. Friends then tap the bell next to her name on a group page.
+  they only see that it isn't on. Friends then tap the bell next to her name on a group page or
+  in the Friends list on the Groups tab.
   "Lena is at uni" when her status goes from "not at uni" to "at uni" (detection, iPhone link or
   the switch; leaving ghost mode doesn't count), at most once per arrival and not again within
   2 hours; dropped if not sent within 10 minutes or if she left or went ghost meanwhile
@@ -88,7 +91,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   choices (Wave, Coffee?, Mensa?, Study together?); one tap sends one notification,
   "☕ Jonas: Coffee?" / "Jonas saw you're at uni." No free text (not a chat). Only to friends
   who are at uni right now (so never to someone in ghost mode), at most one per friend every
-  10 minutes and 10 an hour. The web version can send pings too
+  10 minutes and 10 an hour.
 - **Friend requests** (#99): "Jonas wants to be friends on Uni Radar" / "Nothing is shared until
   you say yes." Tapping it opens the Groups tab with the request on top; no Accept button in the
   notification (sharing your status shouldn't be one accidental tap on the lock screen). Once per
@@ -126,7 +129,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "Show at the desk" fills the screen with the barcode on white, turns the brightness all the way
   up (phones, from 1.1.0) and keeps the screen on
 - **Enrollment certificate** (#106): pick the PDF once (the Immatrikulationsbescheinigung from the
-  TUHH portal), open it in the phone's own PDF viewer (a new tab on the web version)
+  TUHH portal), open it in the phone's own PDF viewer
 - **Phone only** (owner's pick): never uploaded, per account on the phone, removed with "Delete
   account"; a new phone means adding them again
 - Limits: older laser scanners can't read phone screens; the Open Library door may need the chip
@@ -240,16 +243,16 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 1. **Welcome / sign in**
 2. **Location permission explainer** → system permission dialogs
-3. **Join or create group** (invite code)
+3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97)
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
 6. **Mensa** — today's menu and the rest of the week (#28)
 7. **Wallet** — library card barcode to show at the desk (#104), enrollment certificate (#106)
-8. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more
+8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)
 10. **New version ready** — a banner at the top of any screen with "Restart" when a new version
-    is waiting, in the app and the web version (#114)
+    is waiting (#114)
 11. **Home-screen widget** (Android) — "3 friends at uni" outside the app (F9, #29)
 
 ## 11. Platform notes

@@ -8,7 +8,16 @@ import type { SymbolViewProps } from "expo-symbols";
 export type TourPlatform = "android" | "ios" | "web";
 
 // Which picture sits at the top of a card (drawn in TourArt.tsx in the app's own style).
-export type TourArtKind = "radar" | "plans" | "notification" | "qr" | "extras" | "mensa" | "wallet" | "campus";
+export type TourArtKind =
+  | "radar"
+  | "plans"
+  | "notification"
+  | "qr"
+  | "extras"
+  | "mensa"
+  | "wallet"
+  | "campus"
+  | "friends";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -30,6 +39,9 @@ export type TourCard = {
   action?: "turn-on-notifications";
   // Only on these platforms; everywhere if left out.
   platforms?: TourPlatform[];
+  // The tour this card already came in. A phone that showed that tour (or a newer one) skips the
+  // card here; a phone that missed it gets it now.
+  firstIn?: string;
 };
 
 export type Tour = {
@@ -41,6 +53,15 @@ export type Tour = {
   // "what's new" would be nothing new to them.
   since: string;
   cards: TourCard[];
+};
+
+// The campus number's card (#100), in two tours: its own and the friends tour after it (there
+// with `firstIn`, so it isn't shown twice).
+const CAMPUS_CARD: TourCard = {
+  id: "campus",
+  art: "campus",
+  title: "Who's on campus",
+  text: "Under the radar you now see how many Uni Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
 };
 
 // Oldest first; only the last one is ever shown by itself.
@@ -150,12 +171,22 @@ export const TOURS: Tour[] = [
     // Just after this update ships (night of Dec 8–9): an account made in between would see the
     // card once more, which beats missing it.
     since: "2026-12-09T06:00:00Z",
+    cards: [CAMPUS_CARD],
+  },
+  {
+    // One-to-one friends (#97), the update after the campus number (1.1.5). Only the newest tour
+    // shows by itself, so a phone that never opened 1.1.5 would miss the campus card: it comes
+    // again here, and phones that already showed it skip it.
+    id: "2026-12-09b",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T06:00:00Z",
     cards: [
+      { ...CAMPUS_CARD, firstIn: "2026-12-09" },
       {
-        id: "campus",
-        art: "campus",
-        title: "Who's on campus",
-        text: "Under the radar you now see how many Uni Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
+        id: "friends",
+        art: "friends",
+        title: "Friends, no group needed",
+        text: "Someone outside your groups? Open Groups, tap “+\u00A0Add a friend” and share your friend code, link or QR code. They get a request and decide. Once they accept, you both see when the other is at uni.",
       },
     ],
   },
@@ -175,9 +206,12 @@ function isFor(platforms: TourPlatform[] | undefined, platform: TourPlatform): b
   return platforms === undefined || platforms.includes(platform);
 }
 
-export function cardsFor(tour: Tour, platform: TourPlatform): ShownCard[] {
+// `seenId`: the newest tour this phone had shown before this one opened (null: none, or opened
+// from Settings, which shows every card).
+export function cardsFor(tour: Tour, platform: TourPlatform, seenId: string | null = null): ShownCard[] {
   return tour.cards
     .filter((card) => isFor(card.platforms, platform))
+    .filter((card) => card.firstIn === undefined || seenId === null || seenId < card.firstIn)
     .map((card) => ({
       id: card.id,
       art: card.art,
@@ -214,5 +248,5 @@ export function tourToShow(
   if (Date.parse(accountCreatedAt) >= Date.parse(tour.since)) {
     return null;
   }
-  return cardsFor(tour, platform).length > 0 ? tour : null;
+  return cardsFor(tour, platform, seenId).length > 0 ? tour : null;
 }

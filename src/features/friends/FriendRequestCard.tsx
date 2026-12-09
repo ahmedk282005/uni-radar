@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+
+import { AppText } from "@/components/ui/AppText";
+import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
+import { haptic } from "@/lib/haptics";
+import { useTheme } from "@/theme/ThemeProvider";
+
+import { useMyFriends } from "./MyFriendsProvider";
+import type { FriendRequest } from "./types";
+
+// "Jonas wants to be friends on Uni Radar" with Accept / Not now, on the Groups tab and the
+// radar (#97). "Not now" is silent: Jonas keeps seeing "Request sent" until it expires.
+export function FriendRequestCard({ request }: { request: FriendRequest }) {
+  const { colors } = useTheme();
+  const { answerRequest } = useMyFriends();
+  const [busy, setBusy] = useState<"accept" | "decline" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function answer(accept: boolean) {
+    setBusy(accept ? "accept" : "decline");
+    setError(null);
+    try {
+      await answerRequest(request.personId, accept);
+      haptic(accept ? "success" : "tap");
+      // The card disappears with the request, so there's nothing to reset.
+    } catch (e) {
+      haptic("error");
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setBusy(null);
+    }
+  }
+
+  return (
+    <View style={[styles.card, { backgroundColor: colors.accentSoft, borderColor: colors.border }]}>
+      <View style={styles.who} accessible accessibilityLabel={`${request.displayName} wants to be friends on Uni Radar`}>
+        <Avatar userId={request.personId} name={request.displayName} size={40} />
+        <View style={styles.text}>
+          <AppText variant="bodyStrong" numberOfLines={1}>
+            {request.displayName}
+          </AppText>
+          <AppText variant="caption" tone="default">
+            wants to be friends on Uni Radar
+          </AppText>
+        </View>
+      </View>
+      {error !== null && (
+        <AppText variant="caption" tone="danger" style={styles.error}>
+          {error}
+        </AppText>
+      )}
+      <View style={styles.buttons}>
+        <Button
+          title="Accept"
+          onPress={() => answer(true)}
+          loading={busy === "accept"}
+          disabled={busy !== null}
+          style={styles.flex}
+          accessibilityLabel={`Accept ${request.displayName}'s friend request`}
+        />
+        <Button
+          title="Not now"
+          variant="secondary"
+          onPress={() => answer(false)}
+          loading={busy === "decline"}
+          disabled={busy !== null}
+          style={styles.flex}
+          accessibilityLabel={`Not now for ${request.displayName}'s friend request`}
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 16, gap: 12 },
+  who: { flexDirection: "row", alignItems: "center", gap: 14 },
+  text: { flex: 1, gap: 2 },
+  error: { marginTop: -4 },
+  buttons: { flexDirection: "row", gap: 10 },
+  flex: { flex: 1 },
+});

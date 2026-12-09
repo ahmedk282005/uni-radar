@@ -1,13 +1,17 @@
 import {
+  addFriends,
   buildRadarView,
+  idsNotInGroups,
   mergeMemberships,
   myRadarHint,
   myRadarLine,
+  radarFilters,
   radarHeadline,
   validFilter,
   type MembershipRow,
   type RadarMember,
 } from "./radar";
+import type { Member } from "./types";
 
 const NOW = new Date("2026-12-04T11:42:00Z");
 
@@ -82,6 +86,109 @@ describe("buildRadarView", () => {
   });
 });
 
+// Friends (#98): Mia shares a group with you and is a friend too; Jonas and Sara share no group.
+function person(id: string, name: string, status: "at_uni" | "not_at_uni" | "hidden", since: string): Member {
+  return {
+    id,
+    displayName: name,
+    status,
+    building: null,
+    since: new Date(since),
+    updatedAt: new Date(since),
+    note: null,
+    noteSetAt: null,
+  };
+}
+
+const friendIds = new Set(["mia", "jonas", "sara"]);
+const jonas = person("jonas", "Jonas", "at_uni", "2026-12-04T11:20:00Z");
+const sara = person("sara", "Sara", "not_at_uni", "2026-12-04T07:00:00Z");
+
+describe("addFriends", () => {
+  const fromGroups = mergeMemberships(rows);
+
+  it("marks friends from your groups and adds the others once", () => {
+    const members = addFriends(fromGroups, friendIds, [jonas, sara]);
+    expect(members.map((m) => m.id)).toEqual(["me", "lena", "mia", "ali", "tom", "emma", "finn", "jonas", "sara"]);
+    expect(members.find((m) => m.id === "mia")).toMatchObject({ isFriend: true, groupIds: [1, 2] });
+    expect(members.find((m) => m.id === "jonas")).toMatchObject({ isFriend: true, groupIds: [] });
+    expect(members.find((m) => m.id === "lena")?.isFriend).toBe(false);
+    expect(members.find((m) => m.id === "me")?.isFriend).toBe(false);
+  });
+
+  it("doesn't add someone twice who also came from a group", () => {
+    const mia = person("mia", "Mia", "at_uni", "2026-12-04T10:31:00Z");
+    const members = addFriends(fromGroups, friendIds, [mia, jonas]);
+    expect(members.filter((m) => m.id === "mia")).toHaveLength(1);
+  });
+
+  it("brings you in when you're in no group, without making you your own friend", () => {
+    const me = person("me", "Ahmed", "at_uni", "2026-12-04T09:00:00Z");
+    const members = addFriends([], friendIds, [me, jonas]);
+    expect(members.map((m) => [m.id, m.isFriend])).toEqual([
+      ["me", false],
+      ["jonas", true],
+    ]);
+  });
+});
+
+describe("idsNotInGroups", () => {
+  const fromGroups = mergeMemberships(rows);
+
+  it("asks only for friends no group brought in", () => {
+    expect(idsNotInGroups(fromGroups, friendIds, "me")).toEqual(["jonas", "sara"]);
+  });
+
+  it("asks for you too when you're in no group", () => {
+    expect(idsNotInGroups([], friendIds, "me")).toEqual(["me", "mia", "jonas", "sara"]);
+    expect(idsNotInGroups([], new Set(), "me")).toEqual(["me"]);
+  });
+});
+
+describe("buildRadarView with friends", () => {
+  const members = addFriends(mergeMemberships(rows), friendIds, [jonas, sara]);
+
+  it("counts a friend who is also in your groups once", () => {
+    const view = buildRadarView(members, [lern, mathe], "all", "me", NOW);
+    // Mia, Ali, Lena from the groups (Mia is a friend too), plus Jonas.
+    expect(view.hereCount.all).toBe(4);
+    expect(view.hereCount.friends).toBe(2);
+    expect(view.here.map((m) => m.displayName)).toEqual(["Jonas", "Mia", "Ali", "Lena"]);
+  });
+
+  it("shows only friends at uni on the Friends chip", () => {
+    const view = buildRadarView(members, [lern, mathe], "friends", "me", NOW);
+    expect(view.here.map((m) => m.displayName)).toEqual(["Jonas", "Mia"]);
+  });
+
+  it("keeps friends without a shared group off a group's chip", () => {
+    const view = buildRadarView(members, [lern, mathe], 1, "me", NOW);
+    expect(view.here.map((m) => m.displayName)).toEqual(["Mia", "Lena"]);
+    expect(view.hereCount.byGroup.get(1)).toBe(2);
+  });
+
+  it("works with friends and no group at all", () => {
+    const me = person("me", "Ahmed", "not_at_uni", "2026-12-04T07:00:00Z");
+    const view = buildRadarView(addFriends([], friendIds, [me, jonas]), [], "all", "me", NOW);
+    expect(view.me?.displayName).toBe("Ahmed");
+    expect(view.here.map((m) => m.displayName)).toEqual(["Jonas"]);
+    expect(view.hereCount).toEqual({ all: 1, friends: 1, byGroup: new Map() });
+  });
+});
+
+describe("radarFilters", () => {
+  it("shows no chips with only one way to narrow it down", () => {
+    expect(radarFilters([lern], false)).toEqual([]);
+    expect(radarFilters([], true)).toEqual([]);
+  });
+
+  it("puts Friends right after All, once you have one", () => {
+    expect(radarFilters([lern], true)).toEqual(["all", "friends", 1]);
+    expect(radarFilters([lern, mathe], true)).toEqual(["all", "friends", 1, 2]);
+    expect(radarFilters([lern, mathe], false)).toEqual(["all", 1, 2]);
+  });
+});
+
 describe("radarHeadline", () => {
   it("leads with the answer", () => {
     expect(radarHeadline(0)).toBe("Nobody at uni yet");
@@ -92,9 +199,14 @@ describe("radarHeadline", () => {
 
 describe("validFilter", () => {
   it("falls back to everyone after leaving the filtered group", () => {
-    expect(validFilter(2, [lern, mathe])).toBe(2);
-    expect(validFilter(2, [lern])).toBe("all");
-    expect(validFilter("all", [])).toBe("all");
+    expect(validFilter(2, [lern, mathe], false)).toBe(2);
+    expect(validFilter(2, [lern], false)).toBe("all");
+    expect(validFilter("all", [], false)).toBe("all");
+  });
+
+  it("falls back to everyone once your last friend is gone", () => {
+    expect(validFilter("friends", [lern], true)).toBe("friends");
+    expect(validFilter("friends", [lern], false)).toBe("all");
   });
 });
 
@@ -110,6 +222,7 @@ describe("myRadarLine", () => {
     note: null,
     noteSetAt: null,
     groupIds: [1],
+    isFriend: false,
   };
 
   it("says you're at uni, and where if you share it, without the time (#127)", () => {

@@ -1,6 +1,6 @@
 ---
 name: release
-description: Ship Uni Radar changes to phones and the web — live database migrations, over-the-air updates, new Android APKs and iPhone (TestFlight) builds, web version. Use when the user asks to ship, release, publish or deploy.
+description: Ship Uni Radar changes to phones — live database migrations, over-the-air updates, new Android APKs and iPhone (TestFlight) builds, the download page. Use when the user asks to ship, release, publish or deploy.
 ---
 
 # Release
@@ -63,8 +63,10 @@ Every step that changes something live needs the user's OK in this conversation.
      installs start on the APK's own screens until the update arrives (APKs built before #81:
      until their second start). Same runtime, so build it from the newest update's tag (same
      code, same number) or give newer code the next patch number.
-4. **Web version:** pushing `master` publishes the download page and `/app` via
-   `.github/workflows/pages.yml`. Watch `gh run list --branch master` until green.
+4. **Download page:** a push to `master` that changes `site/` publishes it (and the `/app` page
+   that forwards old web-version links to the app) via `.github/workflows/pages.yml`. Watch
+   `gh run list --branch master` until green. There is no web version of the app any more
+   (retired Dec 9, 2026).
 5. **Wrap up:** README current, issues closed (`Fixes #n`), a `docs/DECISIONS.md` line if
    something was decided, and exact steps for the user to test it on their phone
    (an OTA update shows up on the first open, or after coming back from a 5+ minute break;

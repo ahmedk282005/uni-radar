@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { DeleteAccountButton } from "@/features/account/DeleteAccountButton";
+import { AddFriendSheet } from "@/features/friends/AddFriendSheet";
+import { useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { CreateGroupForm } from "@/features/groups/CreateGroupForm";
 import { InviteQrButton } from "@/features/groups/InviteQrButton";
 import { JoinGroupForm } from "@/features/groups/JoinGroupForm";
@@ -14,10 +16,13 @@ import { shareInvite } from "@/features/groups/share-invite";
 import type { Group } from "@/features/groups/types";
 import { useTheme } from "@/theme/ThemeProvider";
 
-// Shown to signed-in users who aren't in a group yet.
+// Shown to signed-in users who have nobody to see yet: no group, no friend, no friend request.
+// Joining or creating a group, or sending a friend request (#97), moves them on to the radar.
 export default function GroupSetup() {
   const { colors } = useTheme();
   const { addGroup } = useMyGroups();
+  const { error: friendsError, reload: reloadFriends } = useMyFriends();
+  const [isAddingFriend, setIsAddingFriend] = useState(false);
   // Set right after creating, so the new code is shown before moving on to the radar.
   const [createdGroup, setCreatedGroup] = useState<Group | null>(null);
 
@@ -53,13 +58,30 @@ export default function GroupSetup() {
           Find your people
         </AppText>
         <AppText tone="muted" style={styles.intro}>
-          Uni Radar works inside private groups. Join your friends' group with their code, or create
-          a new one.
+          Join your friends' group with their code, create a new one, or add a single friend.
         </AppText>
 
         <View style={styles.forms}>
           <JoinGroupForm onJoined={addGroup} />
           <CreateGroupForm onCreated={setCreatedGroup} />
+          {/* A couple needs no "group of two" (#97). Sending a request moves on to the radar,
+              which says who you're waiting for. */}
+          <Card>
+            <AppText variant="heading">Just one friend?</AppText>
+            <AppText variant="caption" style={styles.cardText}>
+              No group needed: add them with their friend code.
+            </AppText>
+            <Button title="Add a friend" variant="secondary" onPress={() => setIsAddingFriend(true)} style={styles.cardButton} />
+          </Card>
+          {/* Friends who couldn't be loaded may be why you're here instead of on the radar. */}
+          {friendsError !== null && (
+            <View style={styles.friendsError}>
+              <AppText variant="caption" style={styles.flex}>
+                {friendsError}
+              </AppText>
+              <Button title="Try again" variant="plain" onPress={reloadFriends} />
+            </View>
+          )}
         </View>
 
         {/* Settings is only reachable with a group (see the root layout), so this is the place
@@ -68,6 +90,7 @@ export default function GroupSetup() {
           <DeleteAccountButton />
         </Card>
       </KeyboardScrollView>
+      <AddFriendSheet isOpen={isAddingFriend} onClose={() => setIsAddingFriend(false)} />
     </View>
   );
 }
@@ -79,6 +102,10 @@ const styles = StyleSheet.create({
   center: { textAlign: "center" },
   intro: { marginTop: 8, marginBottom: 24 },
   forms: { gap: 12 },
+  cardText: { marginTop: 4 },
+  cardButton: { marginTop: 14 },
+  friendsError: { flexDirection: "row", alignItems: "center" },
+  flex: { flex: 1 },
   deleteAccount: { marginTop: 24 },
   code: { marginVertical: 12, fontSize: 40, lineHeight: 48, fontWeight: "800", letterSpacing: 8 },
   buttons: { alignSelf: "stretch", gap: 10, marginBottom: 4 },

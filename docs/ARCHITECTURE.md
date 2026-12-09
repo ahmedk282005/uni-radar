@@ -1,16 +1,16 @@
 # How Uni Radar works
 
 What runs where, who hosts it, and what happens when someone arrives at campus.
-For the reasons behind each choice, see the decisions log in `CLAUDE.md`.
+For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`.
 
 ## The pieces
 
 ```
  ┌──────────── your friends' phones ───────────┐
- │  Android app (APK)        iPhone: web app   │
- │  - screens                 + Shortcuts      │
- │  - geofencing (Android     automations      │
- │    watches 2 circles)                       │
+ │  Android (APK) and iPhone app (TestFlight)  │
+ │  - one codebase: screens for both           │
+ │  - geofencing (the phone watches            │
+ │    2 circles)                               │
  │  - stores login, log,                       │
  │    unsent status                            │
  └────────┬───────────────────────┬────────────┘
@@ -25,14 +25,14 @@ For the reasons behind each choice, see the decisions log in `CLAUDE.md`.
  │  - Row-level security: who may read/write   │
  │  - Data API: the app's requests become SQL  │
  │  - Realtime: pushes status changes live     │
- │  - Edge Functions: status links (iPhone),   │
- │    push notifications (via Expo push)       │
+ │  - Edge Functions: push notifications       │
+ │    (via Expo push), old Shortcuts links     │
  └─────────────────────────────────────────────┘
 
  The Mensa tab reads the menu straight from OpenMensa (openmensa.org, a free public menu API
  fed from the Studierendenwerk Hamburg's website): phone → OpenMensa, no Supabase involved.
  The Wallet tab (library card, enrollment certificate PDF) never talks to any server: it lives in
- the phone's storage (the web version: the browser's storage).
+ the phone's storage.
 
  Behind the scenes (not involved while people use the app):
  - GitHub: the code, automatic tests (CI), the download page (Pages), APK files (Releases)
@@ -50,8 +50,10 @@ a table rule (row-level security) or a small SQL function in `supabase/migration
 | Supabase | yours (project "uni-radar") | all user data | free plan |
 | Expo | yours (`ahmeddkhamiss`) | build machines, update hosting | free plan |
 | GitHub | yours (`ahmedk282005`) | code, tests, download page, APKs | free (public repo) |
+| Apple Developer Program | yours | the iPhone app's signing, TestFlight, push key | 99 USD a year |
+| Firebase | yours (project "Uni Radar") | only the Android push key (FCM), uploaded to Expo; no data | free |
 
-Keys: the **publishable key** is inside the app and the web page. It's public by design: by
+Keys: the **publishable key** is inside the app. It's public by design: by
 itself it can't read anything, every request is checked against the row-level security rules.
 The **secret key** bypasses those rules; it only exists inside Supabase (the Edge Function
 uses it) and never in the app or in Git.
@@ -77,6 +79,11 @@ policies use, include each other, so the radar, Realtime updates, pings and arri
 like in a shared group. "Not now" is stored as declined but shown to the sender as still
 waiting; unaccepted requests expire after 14 days and a daily `pg_cron` job deletes them.
 `remove_friend()` ends it for both at once.
+The app keeps the lists in `MyFriendsProvider` and loads them again every minute while it's open,
+when it comes back to the foreground and on pull-to-refresh: the friendship tables are private,
+so Realtime can't announce a new request. A friend link is the invite page (`/uni-radar/app/`) with
+`?friend=CODE`, kept on the phone through sign-up like a group invite (`?join=`), then a sheet
+asks before sending. Anyone with a group, a friend or an open request gets past the start screen.
 
 **An Android user arrives at campus (app closed).**
 1. Android itself (Google Play services) watches two circles around the campus: 300 m and 450 m.
@@ -89,14 +96,16 @@ waiting; unaccepted requests expire after 14 days and a daily `pg_cron` job dele
 5. Leaving the outer circle does the same with "not at uni". Two circles instead of one stop
    the status flickering at the edge.
 6. "Not at uni" → "at uni" is an arrival: a trigger notes it in `private.arrivals` (one row per
-   person, overwritten). The app then calls the `arrival-notify` Edge Function (the iPhone
-   `status-link` function does the same itself), and `claim_arrival_notifications()` hands out
+   person, overwritten). The app then calls the `arrival-notify` Edge Function (the
+   `status-link` function of the old Shortcuts links does the same itself), and `claim_arrival_notifications()` hands out
    each arrival once, to friends who tapped the bell next to the person's name, if that person
    allows it, hasn't kept them out and is still at uni. "Lena is at uni", never where.
 
-**An iPhone user arrives (web version).** iOS's Shortcuts app watches the campus itself and
-runs the automation, which opens the person's secret status link. The `status-link` Edge
-Function checks the link and sets their status. Same result, no app needed.
+**Someone with the old Shortcuts automations arrives.** Before the iPhone app, iPhones used a
+web version of the app (retired Dec 9, 2026): iOS's Shortcuts app watched the campus and ran an
+automation that opened the person's secret status link, and the `status-link` Edge Function
+checked the link and set their status. Links made back then still work until they're turned off
+(#137); no new ones can be made.
 
 **A notification is sent.** A phone that turned notifications on in Settings registers its
 Expo push token (`register_push_token`, stored in `private.push_tokens`, unreadable by apps).
@@ -112,10 +121,11 @@ or nothing when the reading is too imprecise or between two buildings. The posit
 never stored or sent. Leaving campus, ghost mode or the manual switch removes the building.
 
 **Someone opens the radar.** The app asks the Data API for the members of all their groups
-with their statuses and notes, plus the current plans of those groups. Row-level security only
-returns people who share a group with them or are their friends, and plans of their own groups. The phone merges
-people who are in several groups, counts them per group for the chips, and hides notes from
-before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
+with their statuses and notes, their friends (`my_friends()`), and the current plans of those
+groups; friends who share no group with them get their status from one more request. Row-level
+security only returns people who share a group with them or are their friends, and plans of
+their own groups. The phone merges people who are in several groups or both a friend and a group
+member, counts them per group and for the Friends chip, and hides notes from before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
 campus).
 
 The same load asks `campus_count()` for the campus number (#100), and the radar asks again
@@ -183,7 +193,9 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
   ready · Restart" banner offers it (#114).
 - **Native change** (new library, permission): new EAS builds (`preview` for the maintainer,
   `production` for friends) → `release-android.sh` with the `production` APK → friends download
-  again from the page.
+  again from the page. The iPhone app gets a new build the same way (`eas build --platform ios
+  --profile production --auto-submit`), which lands in TestFlight; the exact steps are in the
+  `release` skill (`.claude/skills/release/SKILL.md`).
 - **Fresh APK when updates pile up**: a new install starts with the JS inside its APK. APKs with
   the update check from #81 switch to the latest update during their first start if it arrives
   within a few seconds (older APKs only on their second start), so the APK is still rebuilt
@@ -196,6 +208,8 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
   part of the runtime fingerprint, so raising it never cuts installed apps off from updates.
 - **Database change**: new migration → tested locally (`npm run test:db`) → `db push` to the
   live project.
-- **Download page** (and the iPhone web app, once finished): push to `master` → GitHub Pages publishes it.
-  An open web app notices a changed app within minutes (it compares its scripts with the newest
-  `index.html`) and shows the same "New version ready · Restart" banner (#114).
+- **Download page**: a push to `master` that changes `site/` → GitHub Pages publishes it. Under
+  `/app` (the web version's old address) a small page forwards links to the app: invite and
+  friend QR codes and links (`?join=K7QX3M` → `uniradar://?join=K7QX3M`, `?friend=` the same,
+  with the code shown for people without the app) and the email links (`/app/reset-password`, `/app/confirm-email`, tokens passed on);
+  anything else there says "Uni Radar is an app now" with TestFlight and the APK.

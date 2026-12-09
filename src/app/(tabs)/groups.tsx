@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Card";
 import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { useSession } from "@/features/auth/SessionProvider";
+import { FriendsSection } from "@/features/friends/FriendsSection";
 import { CreateGroupForm } from "@/features/groups/CreateGroupForm";
 import { GroupCard } from "@/features/groups/GroupCard";
 import { summarizeGroup } from "@/features/groups/group-summary";
@@ -37,7 +38,7 @@ export default function Groups() {
   async function load() {
     const request = ++latestRequest.current;
     try {
-      const result = await fetchRadarMembers(groups.map((group) => group.id));
+      const result = await fetchRadarMembers(groups.map((group) => group.id), userId);
       if (request !== latestRequest.current) return;
       setMembers(result);
       setNow(new Date());
@@ -83,7 +84,11 @@ export default function Groups() {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <SectionTitle title="Your groups" />
+      {/* Friends first (#97): requests waiting for an answer belong at the top. */}
+      <FriendsSection />
+
+      {/* With only friends there are no groups to list yet; "Add a group" below still is. */}
+      {groups.length > 0 && <SectionTitle title="Your groups" />}
       <View style={styles.cards}>
         {groups.map((group) => (
           <GroupCard

@@ -1,12 +1,15 @@
 # Publishes site/ to GitHub Pages: the download page (the NFC sticker's link) and, under /app,
-# the web version of the app for iPhones (built here by scripts/build-web.sh).
-# Only site/ goes online, nothing else from the repo.
-name: Download page and web app
+# the page that sends old web-version links (invite QR codes, email links) on to the app.
+# The web version itself was retired on Dec 9, 2026 (docs/DECISIONS.md). Only site/ goes
+# online, nothing else from the repo.
+name: Download page
 
 on:
-  # Any change on master can change the web app, so every push rebuilds it.
   push:
     branches: [master]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,20 +32,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - run: npm ci
-
-      # The publishable key and URL are public by design (they end up in the page anyway);
-      # they live in the repository's Actions variables so they aren't in the code.
-      - name: Build the web app
-        run: bash scripts/build-web.sh
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      # GitHub Pages answers unknown paths with the site's 404.html. The /app page in its place
+      # makes /uni-radar/app/reset-password and /app/confirm-email (and old bookmarks) land there.
+      - name: Send unknown paths to the /app page
+        run: cp site/app/index.html site/404.html
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

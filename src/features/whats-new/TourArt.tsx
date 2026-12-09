@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Barcode } from "@/components/ui/Barcode";
 import { QrCode } from "@/components/ui/QrCode";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
-import { WEB_APP_URL } from "@/features/groups/invite-link";
+import { DOWNLOAD_PAGE_URL } from "@/features/groups/share-invite";
 import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
 import { Sweep } from "@/features/presence/RadarCircle";
 import { useReduceMotion } from "@/lib/reduce-motion";
@@ -42,6 +42,7 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
           <CampusCountCard count={37} error={null} decorative />
         </View>
       )}
+      {kind === "friends" && <FriendsArt />}
     </View>
   );
 }
@@ -211,13 +212,13 @@ function NotificationMock({ title, text, actions = [] }: { title: string; text: 
   );
 }
 
-// A QR code like the one on a group's page. It holds the web version's start page, not an
-// invite: scanning the picture must never put anyone into a group.
+// A QR code like the one on a group's page. It holds the download page, not an invite:
+// scanning the picture must never put anyone into a group.
 function QrArt() {
   const { colors } = useTheme();
   return (
     <View style={[styles.qrCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <QrCode value={WEB_APP_URL} size={150} accessibilityLabel="" />
+      <QrCode value={DOWNLOAD_PAGE_URL} size={150} accessibilityLabel="" />
       <AppText variant="caption" tone="default" style={styles.bold}>
         Join “Lerngruppe”
       </AppText>
@@ -237,6 +238,39 @@ function WalletArt() {
       <AppText variant="caption" tone="default" style={styles.bold}>
         TUB library card
       </AppText>
+    </View>
+  );
+}
+
+// A friend request card like the one on the Groups tab and the radar (#97).
+function FriendsArt() {
+  const { colors } = useTheme();
+  const jonas = SAMPLE_FRIENDS[1];
+  return (
+    <View style={styles.column}>
+      <View style={[styles.card, { backgroundColor: colors.accentSoft, borderColor: colors.border }]}>
+        <View style={styles.requestTop}>
+          <Avatar userId={jonas.id} name={jonas.name} size={40} />
+          <View style={styles.flex}>
+            <AppText variant="bodyStrong">{jonas.name}</AppText>
+            <AppText variant="caption" tone="default">
+              wants to be friends on Uni Radar
+            </AppText>
+          </View>
+        </View>
+        <View style={styles.answers}>
+          <View style={[styles.pill, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+            <AppText variant="caption" tone="onPrimary" style={styles.bold}>
+              Accept
+            </AppText>
+          </View>
+          <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <AppText variant="caption" tone="default" style={styles.bold}>
+              Not now
+            </AppText>
+          </View>
+        </View>
+      </View>
     </View>
   );
 }
@@ -288,4 +322,5 @@ const styles = StyleSheet.create({
   qrCard: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 14, alignItems: "center", gap: 8 },
   barcodeBox: { borderRadius: 12, paddingVertical: 10 },
   badge: { alignItems: "center", justifyContent: "center" },
+  requestTop: { flexDirection: "row", alignItems: "center", gap: 12 },
 });

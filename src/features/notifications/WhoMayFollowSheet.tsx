@@ -23,8 +23,8 @@ function personCaption(person: SharingPerson): string {
   return person.isFollowing ? "Follows you" : "Can follow you";
 }
 
-// Settings → "Who may follow you" (#25, the owner's idea): everyone in your groups, each with a
-// switch. Off keeps that person from getting a notification when you arrive and ends their
+// Settings → "Who may follow you" (#25, the owner's idea): everyone in your groups and your
+// friends (#98), each with a switch. Off keeps that person from getting a notification when you arrive and ends their
 // follow. They see the same as when your main switch is off, never that you chose them.
 export function WhoMayFollowSheet({ isOpen, onClose, userId }: WhoMayFollowSheetProps) {
   const { colors } = useTheme();
@@ -78,7 +78,7 @@ export function WhoMayFollowSheet({ isOpen, onClose, userId }: WhoMayFollowSheet
       {people === null ? (
         error === null && <ActivityIndicator color={colors.primary} style={styles.loading} />
       ) : people.length === 0 ? (
-        <AppText variant="caption">Nobody else is in your groups yet.</AppText>
+        <AppText variant="caption">No friends or group members yet.</AppText>
       ) : (
         <View>
           {people.map((person, index) => (

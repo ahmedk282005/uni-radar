@@ -7,7 +7,7 @@ export type HowItWorksSection = { title: string; text: string };
 export const HOW_IT_WORKS: HowItWorksSection[] = [
   {
     title: "Who's at uni",
-    text: "The radar shows who from all your groups is at uni right now: on the rings around you, and listed below, latest arrival first. Friends who aren't there don't show up; the Groups tab shows who is in each group. A status that hasn't been refreshed for 12 hours counts as “Unknown” rather than at uni (for example when a phone died on campus).",
+    text: "The radar shows who from all your groups and your friends is at uni right now: on the rings around you, and listed below, latest arrival first. The chips under it narrow it down to your friends or one group. Friends who aren't there don't show up; the Groups tab shows who is in each group. A status that hasn't been refreshed for 12 hours counts as “Unknown” rather than at uni (for example when a phone died on campus).",
   },
   {
     title: "Campus number",
@@ -32,8 +32,8 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
     text: "The Mensa tab shows today's menu at the Mensa Harburg with student prices, and the rest of the week one tap away. After 15:00 it opens on tomorrow. Tap “Allergens and labels” under a dish for the details, and check at the counter if you have an allergy.",
   },
   {
-    title: "Groups",
-    text: "You only see people who share a group with you. Share a group's invite code from the Groups tab; anyone in a group can rename it or make a new code.",
+    title: "Groups and friends",
+    text: "You only see people who share a group with you, or who are your friends. Share a group's invite code from the Groups tab; anyone in a group can rename it or make a new code. For someone outside your groups, tap “Add a friend” there and share your friend code: they get a request, and once they accept, you both see each other. Either of you can remove the other at any time.",
   },
   {
     title: "Privacy",
