@@ -56,7 +56,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`), shown as cards with faces and "2 at uni now", and a ready-made invite message with the download link | ✅ |
 | 🔳 | **QR invites**: show a group's QR code; friends scan it with *Scan QR code* in the app, or with the phone's Camera app (opens a page with the code and an *Open in Campus Radar* button); an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
 | 🤝 | **Friends without a group**: send a request with someone's friend code, link or QR (no search by name); once they accept, you see each other like in a group of two. Requests show on the Groups tab and the radar, "Not now" stays silent, either side can remove the other. A couple needs no group at all | 🧪 being tested |
-| 📡 | **Radar** across all your groups and friends: you in the middle of a round radar with friends at uni on its rings, "3 friends at uni" first, everyone counted once, chips with your friends' and each group's count to narrow it down | ✅ |
+| 📡 | **Radar**: you in the middle of a round radar with people at uni on its rings, the answer first ("10 people at uni"), everyone counted once; chips **Everyone · Friends · My groups** (narrowed to one group in a second row), each with its count | ✅ |
 | 🍽️ | **Mensa tab**: today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
@@ -66,6 +66,8 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🌗 | Light and dark mode (follows the phone, or pick one in Settings), TUHH-inspired turquoise | ✅ |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you, or friends you accepted | ✅ |
 | 🏫 | **Campus number**: "37 Campus Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
+| 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); pick your avatar or leave Everyone in Settings | 🚧 in progress |
+| 🗺️ | **Campus map**: "Map" on the campus card opens TUHH drawn in the app's colours from the OpenStreetMap outlines, with how many people are in each building right now (numbers only, no dots); pinch, drag, double tap, tap a building for its name | 🚧 in progress |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
@@ -97,8 +99,9 @@ where you are — not just that it promises not to look.
 - **Ghost mode wins.** When hidden, no updates are sent from any code path. The database
   additionally refuses a building for anyone who isn't `at_uni`, so a hidden user can't leak one
   even through a bug.
-- **Strangers only ever get a number.** The campus number counts everyone at uni, but the
-  database hands out only the total, never a name, and keeps no history of it.
+- **Strangers only ever get numbers and avatars.** Everyone and the campus number include
+  people you don't know, but the database hands out only an animal avatar per person and totals,
+  never a name, user id or arrival time, and keeps no history of them.
 - **Stale data is labelled, not trusted.** An "at uni" older than 12 hours is shown as
   *Unknown* (e.g. the phone died on campus).
 - **EU hosting** (Supabase, Frankfurt).
@@ -178,6 +181,8 @@ src/
     auth/ groups/ friends/ presence/ account/ settings/
     plans/             # group plans: posting, answers, cards
     campus/            # the campus number on the radar and its Settings switch
+    everyone/          # Everyone: avatars of people you don't know, your own avatar
+    campus-map/        # the TUHH map: building shapes, zoom and drag maths, numbers per building
     geofence/          # circles, background task, sync with retries, diagnostics log
     building/          # which campus building the phone is in (on the phone only)
     mensa/             # Mensa menu from OpenMensa: reading the feed, which day to show, cache
@@ -194,6 +199,7 @@ supabase/
   tests/               # pgTAP row-level security tests
   functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
+assets/campus-map/     # building pictures for the map (scripts/render-campus-map.mjs draws them)
 site/                  # download page, and app/: forwards old web-version links to the app (GitHub Pages)
 docs/                  # spec, architecture, decisions, geofence lab results
 ```

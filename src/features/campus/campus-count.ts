@@ -34,6 +34,6 @@ export const CAMPUS_NUMBER_INFO: InfoText = {
   text: [
     "How many people using Campus Radar are at TUHH right now, not just your friends.",
     "Nobody is named, and ghost mode is never counted.",
-    "To leave yourself out, turn off “Count me on campus” in Settings → Privacy.",
+    "To leave yourself out, turn off “Show me in Everyone” in Settings → Privacy.",
   ],
 };

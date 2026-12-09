@@ -42,16 +42,17 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** walking onto campus with the app closed updates my status on a friend's phone within ~2 minutes, on both an iPhone and an Android phone
 
 ### F3 — Who's at uni (main screen: the radar)
-- Everyone from all your groups and your friends at once, the answer first: "3 friends at uni".
-  A person in two groups, or a friend who is also in one of your groups, is counted once. Chips
-  ("All 3 · Friends 1 · Lerngruppe 2 · Mathe II 2") narrow it to your friends or one group; the
-  app always opens on "All", "Friends" only appears once you have one, and there are no chips with
-  only one of them (#98).
-  (Planned: Everyone · Friends · My groups instead, see F8.)
+- Who is at uni, the answer first: "10 people at uni". Three chips, from wide to close (#126):
+  **Everyone** (your groups and friends by name plus everyone else at TUHH as avatars, F8),
+  **Friends** (mutual friends only) and **My groups** (everyone from your groups; with two or more
+  groups a second row narrows it: "All groups · Lerngruppe 2 · Mathe II 1"). Each chip keeps its
+  count, all three are always there, and the app always opens on Everyone. A person in two groups,
+  or a friend who is also in one of your groups, is counted once. Friends without any friends, or
+  My groups without a group, show a card with a button to the Groups tab instead of a list
 - "At uni now": latest arrival first, one short line ("At uni", or "At uni · Mensa (I)" for
   people who share their building) and their note. No arrival time, date or group names (#127):
-  since when someone is here is on the group page. Only friends at uni are on the radar (on "All"
-  and every chip); who is in a group is on the Groups tab
+  since when someone is here is on the group page. Only people at uni are on the radar (on every
+  chip); who is in a group is on the Groups tab
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
   opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
   current chip) sit on the rings, evenly spaced by order of arrival, never by where they are; more
@@ -64,15 +65,15 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   hidden after midnight
 - **Plans** ("Mensa in 20 min"): right below the friends, started from "+ New plan" in the Plans
   heading (the only plan button),
-  posted to one group (picked when posting from "All"), answered with "I'm in" / "Not today",
+  posted to one group (picked when posting from anywhere but one group's chip), answered with "I'm in" / "Not today",
   gone an hour after their time. The rest of the group gets a notification ("Jonas asked: Mensa
   at 12:30", phones with notifications on) with the same two buttons, which answer without
   opening the app (#24)
 - **Campus number** (#100) right under the headline: "CAMPUS RIGHT NOW · 37 Campus Radar users at
   TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
   (owner's pick, also when it's small), "Nobody on campus yet" for 0. Never counts ghost
-  mode or a stale status; everyone else is counted unless they turn off "Count me on campus"
-  (Settings → Privacy, on by default). Refreshed with the radar and every 2 minutes while it's
+  mode or a stale status; everyone else is counted unless they turn off "Show me in Everyone"
+  (Settings → Privacy, on by default; "Count me on campus" before #122). Refreshed with the radar and every 2 minutes while it's
   open; no history. What it counts is explained behind the ⓘ next to "Campus right now"
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
@@ -136,17 +137,24 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   on the plastic card
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
-### F8 — Everyone on campus (milestone 7, planned)
-- The radar's filters, from wide to close: **Everyone · Friends · My groups** (#126). Everyone is every
-  Campus Radar user at uni at TUHH, Friends only mutual friends, My groups can be narrowed to one group.
-  Replaces "All" plus one chip per group; the round radar stays for all three, and it opens on Everyone
+### F8 — Everyone on campus (milestone 7, being built)
+- The radar's filters, from wide to close: **Everyone · Friends · My groups** (#126, built). Everyone is
+  every Campus Radar user at uni at TUHH, Friends only mutual friends, My groups can be narrowed to one
+  group. Replaces "All" plus one chip per group; the round radar stays for all three, and it opens on
+  Everyone (details in F3)
 - In Everyone nobody is named: people you don't know appear as an **avatar**, an emoji (#122), people you
   already see (friends, your groups) as themselves. Everyone gets a random avatar and can change it in
-  Settings
-- **Campus map** of TUHH that matches the app's look (#125), opened from the Radar tab: the total on
-  campus and, zoomed in, how many people are in each building (#123), worked out on the phone like F4,
-  so only a building id is sent. No dots for single people. Drawn from the OpenStreetMap outlines in the
-  app, credited on the map
+  Settings → Privacy → "Your avatar" (36 animals, no free text). On the radar the avatars sit on the
+  rings after the people you know ("+n" over six); in "At uni now" they're one line ("🐢 🐧 🐱 +4 ·
+  7 people you don't know"). Sorted by avatar, never by arrival. The headline counts both ("10 people
+  at uni"). Refreshed like the campus number (not live: Realtime only sees people you know)
+- **Campus map** of TUHH that matches the app's look (#125), opened full screen with "Map" on the
+  campus card on the radar: the total on top ("11 people at TUHH right now", "4 somewhere on campus"),
+  every building as its real shape, busy ones in green with their number. Pinch to zoom, drag, double
+  tap to zoom in or back out, tap a building for its name and number. Building ids are worked out on
+  the phone like F4, so only an id is sent. No dots for single people. Drawn from the OpenStreetMap
+  outlines in the app, credited on the map ("© OpenStreetMap contributors", links to the licence).
+  Refreshed like the campus number (on open, on return, every 2 minutes)
 - **On by default**, with one Settings switch to leave Everyone (#100); ghost mode always leaves it, and
   a status older than 12 h isn't counted. "Show my building" is on by default too (friends see your
   building, the map counts it); turned off, the map counts you as "somewhere on campus"
@@ -198,7 +206,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 | Table | Columns | Notes |
 |---|---|---|
-| `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at`, `arrival_alerts_allowed`, `counted_on_campus` | One per user. `counted_on_campus` (default true) = "Count me on campus"; the number itself comes from `campus_count()`, which reads `presence` and returns only the total |
+| `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at`, `arrival_alerts_allowed`, `counted_on_campus` | One per user. `counted_on_campus` (default true) = "Show me in Everyone" ("Count me on campus" before #122); the number itself comes from `campus_count()`, which reads `presence` and returns only the total |
+| `private.everyone_avatars` | `user_id` (PK), `avatar` (one of 36 animals), `updated_at` | Everyone's avatar (#122), random at sign-up. Not readable from the app: only `my_everyone_avatar()` / `set_my_everyone_avatar()` for your own, and `everyone_at_uni()`, which returns only the avatars of people at uni you don't know (no id, name or time). `campus_counts()` gives the campus map's number per building (#125) |
 | `groups` | `id`, `name`, `invite_code` (unique), `created_by`, `created_at` | |
 | `group_members` | `group_id`, `user_id`, `joined_at` | Primary key (group_id, user_id) |
 | `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at` | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note outside "at uni" |

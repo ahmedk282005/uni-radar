@@ -6,6 +6,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Barcode } from "@/components/ui/Barcode";
 import { QrCode } from "@/components/ui/QrCode";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
+import { CampusMapPicture } from "@/features/campus-map/CampusMap";
+import { EmojiAvatar } from "@/features/everyone/EmojiAvatar";
 import { DOWNLOAD_PAGE_URL } from "@/features/groups/share-invite";
 import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
 import { Sweep } from "@/features/presence/RadarCircle";
@@ -22,6 +24,15 @@ const SAMPLE_FRIENDS = [
   { id: "tour-mia", name: "Mia" },
   { id: "tour-paul", name: "Paul" },
 ];
+
+// Two friends and three people you don't know, as Everyone shows them (#122).
+const SAMPLE_STRANGERS = ["🦊", "🐼", "🦉"];
+// Made-up numbers for the campus map picture (#125).
+const SAMPLE_BUILDINGS: ReadonlyMap<string, number> = new Map([
+  ["I", 7],
+  ["J", 4],
+  ["K", 2],
+]);
 
 // The picture at the top of a "What's new" card: a small copy of the real thing in the app's
 // colours (light and dark), so people recognise it on the radar afterwards. Decoration only:
@@ -43,6 +54,8 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
         </View>
       )}
       {kind === "friends" && <FriendsArt />}
+      {kind === "everyone" && <RadarArt strangers={SAMPLE_STRANGERS} />}
+      {kind === "map" && <CampusMapPicture width={280} height={RADAR} byBuilding={SAMPLE_BUILDINGS} />}
     </View>
   );
 }
@@ -55,13 +68,15 @@ const FACE_BORDER = 3;
 const ME = 62;
 
 // You in the middle, ringed in "at uni" green, four friends on the rings, placed exactly like
-// the real radar places them (radar-layout.ts), and the same turning sweep.
-function RadarArt() {
+// the real radar places them (radar-layout.ts), and the same turning sweep. With `strangers`:
+// two of the friends, then those avatars, like the radar on Everyone.
+function RadarArt({ strangers = [] }: { strangers?: string[] }) {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const center = RADAR / 2;
   const radius = { outer: OUTER, middle: MIDDLE };
   const outerFace = FACE + FACE_BORDER * 2;
+  const friends = strangers.length === 0 ? SAMPLE_FRIENDS : SAMPLE_FRIENDS.slice(0, 2);
 
   return (
     <View style={{ width: RADAR, height: RADAR }}>
@@ -82,15 +97,15 @@ function RadarArt() {
           ]}
         />
       ))}
-      {radarSlots(SAMPLE_FRIENDS.length).map((slot) => {
+      {radarSlots(friends.length + strangers.length).map((slot) => {
         if (slot.kind !== "friend") {
           return null;
         }
-        const friend = SAMPLE_FRIENDS[slot.index];
+        const friend = friends[slot.index] as (typeof friends)[number] | undefined;
         const point = pointOnRing(slot.angle, radius[slot.ring]);
         return (
           <View
-            key={friend.id}
+            key={friend?.id ?? `stranger-${slot.index}`}
             style={[
               styles.face,
               {
@@ -103,7 +118,11 @@ function RadarArt() {
               },
             ]}
           >
-            <Avatar userId={friend.id} name={friend.name} size={FACE} />
+            {friend !== undefined ? (
+              <Avatar userId={friend.id} name={friend.name} size={FACE} />
+            ) : (
+              <EmojiAvatar avatar={strangers[slot.index - friends.length]} size={FACE} />
+            )}
           </View>
         );
       })}

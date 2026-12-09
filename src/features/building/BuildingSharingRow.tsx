@@ -17,6 +17,7 @@ const INFO = {
   text: [
     "While you're at uni, friends see which campus building you're in, for example “near the Mensa (I)”.",
     "Your phone works it out and only sends the building, never your position. Needs automatic detection.",
+    "The campus map then counts you in that building's number, without your name.",
   ],
 };
 

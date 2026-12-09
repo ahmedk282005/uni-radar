@@ -9,6 +9,7 @@ import { SignOutButton } from "@/features/account/SignOutButton";
 import { useSession } from "@/features/auth/SessionProvider";
 import { BuildingSharingRow } from "@/features/building/BuildingSharingRow";
 import { CampusCountRow } from "@/features/campus/CampusCountRow";
+import { AvatarRow } from "@/features/everyone/AvatarRow";
 import { FeedbackRow } from "@/features/feedback/FeedbackRow";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { ArrivalSharingRow } from "@/features/notifications/ArrivalSharingRow";
@@ -43,6 +44,8 @@ export default function Settings() {
         <GhostModeRow userId={userId} />
         <Divider />
         <CampusCountRow userId={userId} />
+        <Divider />
+        <AvatarRow />
       </Section>
       <Section title="Notifications">
         <NotificationsRow userId={userId} />

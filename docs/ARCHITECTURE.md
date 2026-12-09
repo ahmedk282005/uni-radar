@@ -131,9 +131,29 @@ campus).
 The same load asks `campus_count()` for the campus number (#100), and the radar asks again
 every 2 minutes while it's open. That SQL function reads everyone's `presence` (row-level
 security would only show your groups, so it runs with its owner's rights), counts who is at uni
-with a fresh status, isn't hidden and hasn't turned off "Count me on campus"
-(`profiles.counted_on_campus`), and hands out only that total. Nothing is stored and no name
-leaves the database.
+with a fresh status, isn't hidden and hasn't turned off "Show me in Everyone"
+(`profiles.counted_on_campus`, "Count me on campus" before #122), and hands out only that total.
+Nothing is stored and no name leaves the database.
+
+Everyone (#122) works the same way: the same load asks `everyone_at_uni()`, which returns one row
+per person in that count whom you can't already see (not you, not your groups, not your friends,
+via `private.my_people_ids()`), with nothing but their avatar from `private.everyone_avatars`,
+sorted by avatar rather than arrival. The radar puts those avatars after the people you know, on
+the rings and as one line in "At uni now", only on the Everyone chip. Avatars are handed out at
+random when a profile is created (a trigger), changed only through `set_my_everyone_avatar()`,
+which accepts only the 36 animals in `private.everyone_avatar_choices()`; the app's copy of that
+list (`src/features/everyone/avatars.ts`) is checked against the migration by a unit test.
+`campus_counts()` gives the campus map (#125) the same people counted per building id the app
+knows, with everyone else as "somewhere on campus".
+
+The campus map (#125) draws without a map library or SVG (both would need a new app install):
+`scripts/render-campus-map.mjs` turns each outline in `src/constants/campus-buildings.ts` into a
+white-on-transparent PNG (4 pixels per metre, north up) in `assets/campus-map/`, and the app tints
+them with the theme's colours (`Image tintColor`), so light and dark mode share the pictures and
+they ship in an over-the-air update. `map-geometry.ts` places them (metres from a fixed point on
+campus) and finds where each number goes (the point deepest inside the outline); `map-view.ts`
+holds the pinch, drag and double-tap maths as plain functions with tests, run on the UI thread by
+Reanimated. A unit test checks that the pictures still match the outlines.
 
 **Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
 today, stores the plan and marks them as "in". The app then asks the `plan-notify` Edge
