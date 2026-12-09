@@ -82,3 +82,16 @@ export function starsAfterTap(myStars: number | null, tapped: number): number {
 export function canRate(dayKey: string, now: Date): boolean {
   return dayKey === dateKey(now);
 }
+
+// On a later day's menu, today's ratings are history too: "Last time" then counts them with the
+// earlier days' (the averages are already rounded, so this one may be off by 0.1 at most).
+export function asLastTime(rating: DishRating): DishRating {
+  const today = rating.todayAverage !== null ? rating.todayAverage * rating.todayCount : 0;
+  const earlier = rating.earlierAverage !== null ? rating.earlierAverage * rating.earlierCount : 0;
+  const count = rating.todayCount + rating.earlierCount;
+  return {
+    ...NO_RATING,
+    earlierAverage: count > 0 ? Math.round(((today + earlier) / count) * 10) / 10 : null,
+    earlierCount: count,
+  };
+}

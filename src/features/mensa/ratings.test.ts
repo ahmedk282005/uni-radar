@@ -1,4 +1,4 @@
-import { canRate, NO_RATING, parseRatings, starsAfterTap, withMyStars, type DishRating } from "./ratings";
+import { asLastTime, canRate, NO_RATING, parseRatings, starsAfterTap, withMyStars, type DishRating } from "./ratings";
 import { mensaStrings } from "./strings";
 
 const en = mensaStrings.en;
@@ -88,5 +88,15 @@ describe("rating texts", () => {
     expect(de.ratings(1)).toBe("1 Bewertung");
     expect(de.ratings(7)).toBe("7 Bewertungen");
     expect(de.ratingLabel("4,3", 1)).toContain("einer Person");
+  });
+});
+
+describe("asLastTime", () => {
+  it("counts today's ratings as history on a later day's menu", () => {
+    expect(asLastTime(rated({ todayAverage: 4, todayCount: 2, myStars: 4, earlierAverage: 3, earlierCount: 2 }))).toEqual(
+      rated({ earlierAverage: 3.5, earlierCount: 4 }),
+    );
+    expect(asLastTime(rated({ todayAverage: 5, todayCount: 1 }))).toEqual(rated({ earlierAverage: 5, earlierCount: 1 }));
+    expect(asLastTime(NO_RATING)).toEqual(NO_RATING);
   });
 });

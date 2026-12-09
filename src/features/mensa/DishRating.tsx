@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
@@ -6,7 +6,7 @@ import { haptic } from "@/lib/haptics";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
-import { MAX_STARS, starsAfterTap, type DishRating as Rating } from "./ratings";
+import { asLastTime, MAX_STARS, starsAfterTap, type DishRating as Rating } from "./ratings";
 import { mensaStrings } from "./strings";
 
 const STARS = Array.from({ length: MAX_STARS }, (_, index) => index + 1);
@@ -23,7 +23,8 @@ type DishRatingProps = {
 // nobody has rated it today), and on today's menu five stars to give your own.
 export function DishRating({ dishTitle, rating, canRate, onRate }: DishRatingProps) {
   const s = useStrings(mensaStrings);
-  const summary = ratingSummary(rating, s);
+  // A later day's dish can't be rated yet; what people said today is "last time" for it.
+  const summary = ratingSummary(canRate ? rating : asLastTime(rating), s);
   if (summary === null && !canRate) {
     return null;
   }
@@ -46,9 +47,25 @@ export function DishRating({ dishTitle, rating, canRate, onRate }: DishRatingPro
   );
 }
 
+// A filled star in front of the average.
 function SmallStar() {
+  return <StarIcon isFilled size={14} />;
+}
+
+// iOS draws a filled star with SF Symbols. Material Symbols (Android, web) only come outlined
+// in this app's icon font, so a filled star there is the ★ character instead: an outline and a
+// filled star have to differ in shape, not only in colour.
+function StarIcon({ isFilled, size }: { isFilled: boolean; size: number }) {
   const { colors } = useTheme();
-  return <Icon name={{ ios: "star.fill", android: "star" }} size={14} color={colors.primary} />;
+  const color = isFilled ? colors.primary : colors.textMuted;
+  if (isFilled && Platform.OS !== "ios") {
+    return (
+      <AppText style={[styles.glyph, { color, fontSize: size * 1.15, lineHeight: size * 1.3 }]} accessible={false}>
+        ★
+      </AppText>
+    );
+  }
+  return <Icon name={isFilled ? { ios: "star.fill", android: "star" } : { ios: "star", android: "star" }} size={size} color={color} />;
 }
 
 type MensaStrings = (typeof mensaStrings)["en"];
@@ -84,7 +101,6 @@ function StarPicker({
   myStars: number | null;
   onRate: (stars: number) => void;
 }) {
-  const { colors } = useTheme();
   const s = useStrings(mensaStrings);
   return (
     <View style={styles.picker}>
@@ -109,11 +125,7 @@ function StarPicker({
               accessibilityHint={isMine ? s.starHint : undefined}
               style={({ pressed }) => [styles.star, pressed && styles.pressed]}
             >
-              <Icon
-                name={isFilled ? { ios: "star.fill", android: "star" } : { ios: "star", android: "star_border" }}
-                size={26}
-                color={isFilled ? colors.primary : colors.textMuted}
-              />
+              <StarIcon isFilled={isFilled} size={26} />
             </Pressable>
           );
         })}
@@ -130,4 +142,5 @@ const styles = StyleSheet.create({
   stars: { flexDirection: "row" },
   star: { width: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.6 },
+  glyph: { textAlign: "center" },
 });
