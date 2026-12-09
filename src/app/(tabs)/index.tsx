@@ -35,6 +35,7 @@ import { RadarCircle } from "@/features/presence/RadarCircle";
 import { StatusSheet } from "@/features/presence/StatusSheet";
 import { useLivePresence } from "@/features/presence/use-live-presence";
 import { IphoneSetupCard } from "@/features/status-link/IphoneSetupCard";
+import { showFriendsOnWidget } from "@/features/widget/update-widget";
 import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -98,6 +99,8 @@ export default function Radar() {
       if (me !== undefined) {
         rememberGhostMode(me.status === "hidden");
       }
+      // The home-screen widget (Android, #29) shows the same count, as of now.
+      showFriendsOnWidget(membersResult.value, userId, new Date());
     } else {
       // The list we have stays, so a failed refresh doesn't wipe it.
       setError(LOAD_ERROR);
