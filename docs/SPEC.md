@@ -148,10 +148,13 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   rings after the people you know ("+n" over six); in "At uni now" they're one line ("🐢 🐧 🐱 +4 ·
   7 people you don't know"). Sorted by avatar, never by arrival. The headline counts both ("10 people
   at uni"). Refreshed like the campus number (not live: Realtime only sees people you know)
-- **Campus map** of TUHH that matches the app's look (#125), opened from the Radar tab: the total on
-  campus and, zoomed in, how many people are in each building (#123), worked out on the phone like F4,
-  so only a building id is sent. No dots for single people. Drawn from the OpenStreetMap outlines in the
-  app, credited on the map
+- **Campus map** of TUHH that matches the app's look (#125), opened full screen with "Map" on the
+  campus card on the radar: the total on top ("11 people at TUHH right now", "4 somewhere on campus"),
+  every building as its real shape, busy ones in green with their number. Pinch to zoom, drag, double
+  tap to zoom in or back out, tap a building for its name and number. Building ids are worked out on
+  the phone like F4, so only an id is sent. No dots for single people. Drawn from the OpenStreetMap
+  outlines in the app, credited on the map ("© OpenStreetMap contributors", links to the licence).
+  Refreshed like the campus number (on open, on return, every 2 minutes)
 - **On by default**, with one Settings switch to leave Everyone (#100); ghost mode always leaves it, and
   a status older than 12 h isn't counted. "Show my building" is on by default too (friends see your
   building, the map counts it); turned off, the map counts you as "somewhere on campus"

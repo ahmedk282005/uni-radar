@@ -160,6 +160,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
         <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
         <Stack.Screen name="iphone-setup" options={{ title: "Automatic on iPhone" }} />
         <Stack.Screen name="how-it-works" options={{ title: "How Campus Radar works" }} />
+        <Stack.Screen name="campus-map" options={{ title: "TUHH campus" }} />
         <Stack.Screen name="whats-new" options={{ headerShown: false, animation: "fade_from_bottom" }} />
       </Stack.Protected>
       <Stack.Protected guard={!isUsingLink && isSignedIn && !hasPeople}>

@@ -146,6 +146,15 @@ list (`src/features/everyone/avatars.ts`) is checked against the migration by a 
 `campus_counts()` gives the campus map (#125) the same people counted per building id the app
 knows, with everyone else as "somewhere on campus".
 
+The campus map (#125) draws without a map library or SVG (both would need a new app install):
+`scripts/render-campus-map.mjs` turns each outline in `src/constants/campus-buildings.ts` into a
+white-on-transparent PNG (4 pixels per metre, north up) in `assets/campus-map/`, and the app tints
+them with the theme's colours (`Image tintColor`), so light and dark mode share the pictures and
+they ship in an over-the-air update. `map-geometry.ts` places them (metres from a fixed point on
+campus) and finds where each number goes (the point deepest inside the outline); `map-view.ts`
+holds the pinch, drag and double-tap maths as plain functions with tests, run on the UI thread by
+Reanimated. A unit test checks that the pictures still match the outlines.
+
 **Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
 today, stores the plan and marks them as "in". The app then asks the `plan-notify` Edge
 Function to tell the group; `claim_plan_notification()` lets each plan notify once, only when
