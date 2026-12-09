@@ -261,9 +261,12 @@ node scripts/version.js tag <commit>  # tag a master commit by hand (the workflo
 |---|---|
 | ✅ | Auth, private groups with invite codes, row-level security |
 | ✅ | Live "who's at uni" with automatic background geofencing |
-| ✅ | Ghost mode, several groups, tutorial, download page, iPhone web version |
+| ✅ | Ghost mode, several groups, tutorial, download page |
 | ✅ | iPhone app on TestFlight, replacing the web version (retired Dec 9, 2026) |
 | ✅ | Redesign: all-groups radar, notes, plans, light/dark mode |
+| ✅ | Notifications (milestone 4): plans, "tell me when she arrives", quick pings |
+| ✅ | Mensa menu and Wallet tabs, campus number, QR invites, "What's new" cards |
+| 🧪 | In testing: friends without a group, which building |
 
 Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 [issues](https://github.com/ahmedk282005/uni-radar/issues):
@@ -273,7 +276,7 @@ Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 | 1 | Beta-ready | Friends install, sign up, recover accounts and send feedback without help |
 | 2 | Easy to use | A new friend understands the radar and posts a plan unaided |
 | 3 | iPhone app | TestFlight app with automatic detection, replacing the web version |
-| 4 | Notifications | Plans, opt-in arrivals and quick pings as push notifications |
+| 4 | Notifications | Plans, opt-in arrivals and quick pings as push notifications (done) |
 | 5 | Campus app | Where on campus, Mensa menu, widgets, more TUHH features |
 | 6 | One-to-one friends | Friends outside your groups, and couples without a group of two |
 | 7 | Everyone on campus | Everyone at uni as anonymous avatars, and a TUHH map showing how many people are in each building |
