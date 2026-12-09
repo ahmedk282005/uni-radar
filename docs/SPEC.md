@@ -62,6 +62,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   the others move along the rings to their new places; rows in "At uni now", plans and a group's
   member list fade in and out while the rest slides (#66). No motion at all with Reduce Motion /
   "Remove animations"
+- **"I'm free"** (#221): in your status sheet while at uni, one tap on 30 min / 1 hour / 2 hours.
+  Friends see "free till 13:30" on your row (it replaces "just arrived") and a small cup on your
+  face on the radar; your own line says "You: free till 13:30". Ends by itself, with "Not free
+  anymore", or on leaving campus / going ghost. People in Everyone never see it
 - **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and
   hidden after midnight
 - **Plans** ("Mensa in 20 min"): right below the friends, started from "+ New plan" in the Plans
@@ -100,6 +104,22 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   notification (sharing your status shouldn't be one accidental tap on the lock screen). Once per
   request, and not again for a new request from the same person within 14 days (taking a request
   back and sending it again doesn't ring their phone twice); at most 10 an hour per sender
+
+- **Mensa at 11:00** (#219): opt-in in Settings → Notifications, per phone. On days the menu has
+  dishes, "🍽 Today at the Mensa: Schnitzel mit Pommes" / "Also: Linsencurry · Kürbissuppe" at
+  11:00, with a **"Who's coming to lunch?"** button that opens the app on "+ New plan" filled with
+  "Mensa" in an hour (nothing is posted without a tap). A local notification: the phone sets it
+  from the menu it already loads (OpenMensa), on every app open for the days the menu covers, so
+  no server is involved; no menu (weekend, holiday, closed) = no reminder. Not "3 friends at uni"
+  yet: that isn't known in advance (would need a server push at 11:00)
+
+- **Happy hour** (#220): opt-in in Settings → Notifications, with chips for the places (both
+  when turned on). "🥗 Happy hour at the Cafeteria in 15 min" / "From 15:15: salad, pasta and
+  vegetable bars, desserts and soups for half the price", and Café insgrüne's snacks with
+  toppings. Times per weekday and closures are data in the app (`reminders/happy-hour.ts`, from
+  stwhh.de), Hamburg's public holidays are worked out; set 14 days ahead, also a local
+  notification. Cafeteria: 15:15 (Fri 14:45), 15 minutes before food ends, until the owner has
+  checked on site whether it's before 16:00 instead
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
@@ -244,7 +264,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `private.everyone_avatars` | `user_id` (PK), `avatar` (one of 36 animals), `updated_at` | Everyone's avatar (#122), random at sign-up. Not readable from the app: only `my_everyone_avatar()` / `set_my_everyone_avatar()` for your own, and `everyone_at_uni()`, which returns only the avatars of people at uni you don't know (no id, name or time). `campus_counts()` gives the campus map's number per building (#125) |
 | `groups` | `id`, `name`, `invite_code` (unique), `created_by`, `created_at` | |
 | `group_members` | `group_id`, `user_id`, `joined_at` | Primary key (group_id, user_id) |
-| `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at` | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note outside "at uni" |
+| `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at`, `free_until` (nullable) | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note and `free_until` outside "at uni" (and a passed `free_until`). `free_until` is only set through `set_free(minutes)` (30, 60, 120, or 0 to end it) |
 | `plans` | `id`, `group_id`, `created_by`, `title` (≤ 40), `starts_at`, `created_at` | Visible to the group until an hour after `starts_at`, then deleted (`pg_cron`, every 15 min) |
 | `plan_answers` | `plan_id`, `user_id`, `answer` (`in` \| `out`), `answered_at` | Written only through `answer_plan()` |
 | `arrival_alerts` | `follower_id`, `friend_id`, `created_at` | "Tell me when X arrives" (#25): only while the friend allows it (`profiles.arrival_alerts_allowed`) and hasn't blocked you (`arrival_alert_blocks`, readable only by whoever blocks). Written only through `set_arrival_alert()` / `set_arrival_block()` |

@@ -41,7 +41,7 @@ export async function fetchPeople(ids: string[]): Promise<Member[]> {
   }
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, display_name, presence(status, building, status_since, updated_at, note, note_set_at)")
+    .select("id, display_name, presence(status, building, status_since, updated_at, note, note_set_at, free_until)")
     .in("id", ids)
     .overrideTypes<PersonRow[], { merge: false }>();
 
@@ -87,7 +87,7 @@ async function fetchMemberships(groupIds: number[]): Promise<MembershipRow[]> {
   const { data, error } = await supabase
     .from("group_members")
     .select(
-      "group_id, user_id, profiles(display_name, presence(status, building, status_since, updated_at, note, note_set_at))",
+      "group_id, user_id, profiles(display_name, presence(status, building, status_since, updated_at, note, note_set_at, free_until))",
     )
     .in("group_id", groupIds)
     .overrideTypes<MembershipRow[], { merge: false }>();

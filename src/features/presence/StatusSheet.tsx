@@ -10,10 +10,11 @@ import { chooseStatus, type StatusChoice } from "@/features/settings/choose-stat
 import { haptic } from "@/lib/haptics";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
+import { formatTime } from "@/lib/time";
 import { useTheme } from "@/theme/ThemeProvider";
 
-import { MAX_NOTE_LENGTH, setMyNote } from "./my-status";
-import { visibleNote } from "./status-display";
+import { FREE_MINUTES, MAX_NOTE_LENGTH, setMyFree, setMyNote, type FreeMinutes } from "./my-status";
+import { visibleFreeUntil, visibleNote } from "./status-display";
 import { presenceStrings } from "./strings";
 import type { Member } from "./types";
 
@@ -37,12 +38,12 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
     { value: "not_at_uni", title: s.notAtUni, text: s.notAtUniText },
     { value: "hidden", title: s.ghostModeTitle, text: s.ghostModeText },
   ];
-  const [busy, setBusy] = useState<StatusChoice | "note" | null>(null);
+  const [busy, setBusy] = useState<StatusChoice | "note" | FreeMinutes | "notFree" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const savedNote = visibleNote(me, now);
   const [note, setNote] = useState(savedNote ?? "");
 
-  async function run(what: StatusChoice | "note", action: () => Promise<void>) {
+  async function run(what: NonNullable<typeof busy>, action: () => Promise<void>) {
     setBusy(what);
     setError(null);
     try {
@@ -60,6 +61,7 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
 
   const isAtUni = me.status === "at_uni";
   const noteChanged = note.trim() !== (savedNote ?? "");
+  const freeUntil = visibleFreeUntil(me, now);
 
   return (
     <Sheet
@@ -99,8 +101,45 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
         })}
       </View>
 
+      {/* "I'm free" (#221): one tap, ends by itself. Above the note, because it's the quicker one. */}
       {isAtUni && (
-        <View style={styles.noteBox}>
+        <View style={styles.section}>
+          <AppText variant="heading">{s.imFree}</AppText>
+          {freeUntil === null ? (
+            <View style={styles.freeChoices}>
+              {FREE_MINUTES.map((minutes) => (
+                <Button
+                  key={minutes}
+                  title={s.freeFor(minutes)}
+                  accessibilityLabel={s.freeForLabel(minutes)}
+                  variant="secondary"
+                  style={styles.flex}
+                  disabled={busy !== null}
+                  loading={busy === minutes}
+                  onPress={() => run(minutes, () => setMyFree(minutes))}
+                />
+              ))}
+            </View>
+          ) : (
+            <View style={[styles.freeNow, { backgroundColor: colors.accentSoft }]}>
+              <AppText variant="bodyStrong" tone="primary" style={styles.flex}>
+                {s.youreFreeTill(formatTime(freeUntil))}
+              </AppText>
+              <Button
+                title={s.notFreeAnymore}
+                variant="secondary"
+                disabled={busy !== null}
+                loading={busy === "notFree"}
+                onPress={() => run("notFree", () => setMyFree(null))}
+              />
+            </View>
+          )}
+          <AppText variant="caption">{s.imFreeText}</AppText>
+        </View>
+      )}
+
+      {isAtUni && (
+        <View style={styles.section}>
           <AppText variant="heading">{s.noteForFriends}</AppText>
           <TextField
             value={note}
@@ -168,7 +207,9 @@ const styles = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   radioDot: { width: 10, height: 10, borderRadius: 5 },
   choiceText: { flex: 1 },
-  noteBox: { marginTop: 14, gap: 10 },
+  section: { marginTop: 14, gap: 10 },
+  freeChoices: { flexDirection: "row", gap: 10 },
+  freeNow: { flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 14, paddingRight: 6, paddingVertical: 6, borderRadius: 16 },
   ideas: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   noteActions: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },

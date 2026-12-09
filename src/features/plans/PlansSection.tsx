@@ -27,13 +27,33 @@ type PlansSectionProps = {
   onChanged: () => Promise<void>;
   // The coach tip that explains "+ New plan", drawn right under the heading.
   tip?: ReactNode;
+  // "lunch" when the app was opened from "Who's coming to lunch?" under the 11:00 Mensa reminder
+  // (#219): "+ New plan" opens with Mensa in an hour, ready to post.
+  startWith?: "lunch" | null;
+  // Called when that sheet closes, so it doesn't open again.
+  onStartHandled?: () => void;
 };
+
+// A lunch plan made from the 11:00 reminder starts in an hour: 12:00, when most people go.
+const LUNCH_PLAN_MINUTES = 60;
 
 // Current plans of the shown groups: the step from "who's here" to actually meeting up. New
 // plans start from "+ New plan" next to the heading (#73): friends come first on the radar, so
 // the button sits with the plans instead of above everyone. It's the only plan button (#83):
 // a second one in the empty card was one too many.
-export function PlansSection({ plans, groups, filter, now, myId, names, error, onChanged, tip }: PlansSectionProps) {
+export function PlansSection({
+  plans,
+  groups,
+  filter,
+  now,
+  myId,
+  names,
+  error,
+  onChanged,
+  tip,
+  startWith = null,
+  onStartHandled,
+}: PlansSectionProps) {
   const s = useStrings(planStrings);
   const [isComposing, setIsComposing] = useState(false);
   // Plans belong to groups: only a group's chip narrows them down. Everyone, Friends and My groups
@@ -45,6 +65,13 @@ export function PlansSection({ plans, groups, filter, now, myId, names, error, o
   const groupName = (id: number) => groups.find((group) => group.id === id)?.name ?? null;
   const canPlan = groups.length > 0;
   const startPlan = () => setIsComposing(true);
+  // Worked out while drawing rather than copied into state, so the sheet opens with the radar.
+  // "Mensa" is the same word in both languages (and one of the plan ideas).
+  const isLunchRequested = startWith === "lunch" && canPlan && !isComposing;
+  const closeComposer = () => {
+    setIsComposing(false);
+    onStartHandled?.();
+  };
 
   return (
     <View>
@@ -82,13 +109,14 @@ export function PlansSection({ plans, groups, filter, now, myId, names, error, o
         )}
       </View>
       {/* Created when opened, so it starts empty and on the filtered group every time. */}
-      {isComposing && (
+      {(isComposing || isLunchRequested) && (
         <NewPlanSheet
           isOpen
-          onClose={() => setIsComposing(false)}
+          onClose={closeComposer}
           groups={groups}
           initialGroupId={groupId ?? groups[0].id}
-          initialTitle=""
+          initialTitle={isLunchRequested ? s.idea2 : ""}
+          initialMinutes={isLunchRequested ? LUNCH_PLAN_MINUTES : 0}
           onPosted={onChanged}
         />
       )}

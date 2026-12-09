@@ -227,7 +227,7 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
+| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, until when you're free ("I'm free", while at uni), current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
 | Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent, the widget's number and "Updated" time (Android) | names on the widget |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |

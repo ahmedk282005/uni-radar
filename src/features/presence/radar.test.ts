@@ -100,6 +100,7 @@ function person(id: string, name: string, status: "at_uni" | "not_at_uni" | "hid
     updatedAt: new Date(since),
     note: null,
     noteSetAt: null,
+    freeUntil: null,
   };
 }
 
@@ -266,6 +267,7 @@ describe("myRadarLine", () => {
     updatedAt: new Date("2026-12-04T11:00:00Z"),
     note: null,
     noteSetAt: null,
+    freeUntil: null,
     groupIds: [1],
     isFriend: false,
   };
@@ -277,6 +279,12 @@ describe("myRadarLine", () => {
 
   it("shows your note instead, if you set one today", () => {
     expect(myRadarLine({ ...me, note: "library, 2nd floor", noteSetAt: NOW }, NOW)).toBe("You: “library, 2nd floor”");
+  });
+
+  it("says you're free first, even with a note (#221)", () => {
+    const freeUntil = new Date(NOW.getTime() + 30 * 60 * 1000);
+    expect(myRadarLine({ ...me, freeUntil, note: "library", noteSetAt: NOW }, NOW)).toMatch(/^You: free till \d\d:\d\d$/);
+    expect(myRadarLine({ ...me, freeUntil: new Date(NOW.getTime() - 60 * 1000) }, NOW)).toBe("You: at uni");
   });
 
   it("covers the other states", () => {

@@ -15,6 +15,7 @@ function member(id: string, name: string, groupIds: number[], atUni: boolean, si
     updatedAt: since,
     note: null,
     noteSetAt: null,
+    freeUntil: null,
     groupIds,
     isFriend: false,
   };

@@ -43,6 +43,7 @@ describe("memberFromRow", () => {
       updatedAt: new Date("2026-10-24T10:30:00.000Z"),
       note: null,
       noteSetAt: null,
+      freeUntil: null,
     });
   });
 
@@ -58,12 +59,14 @@ describe("memberFromRow", () => {
           updated_at: "2026-10-24T09:12:00+00:00",
           note: "library till 3",
           note_set_at: "2026-10-24T09:30:00.123456+00:00",
+          free_until: "2026-10-24T10:00:00.5+00:00",
         },
       },
     };
     const member = memberFromRow(withNote);
     expect(member?.note).toBe("library till 3");
     expect(member?.noteSetAt?.toISOString()).toBe("2026-10-24T09:30:00.123Z");
+    expect(member?.freeUntil?.toISOString()).toBe("2026-10-24T10:00:00.500Z");
   });
 
   test("keeps a missing building as null", () => {

@@ -69,6 +69,22 @@ export async function setMyNote(userId: string, note: string | null): Promise<vo
   }
 }
 
+// "I'm free" for these many minutes (#221). The database accepts exactly these.
+export const FREE_MINUTES = [30, 60, 120] as const;
+export type FreeMinutes = (typeof FREE_MINUTES)[number];
+
+// Tells friends you're free from now for `minutes`, or with null that you're not free any more.
+// Only works while at uni: the server says when nothing changed, and the error says why.
+export async function setMyFree(minutes: FreeMinutes | null): Promise<void> {
+  const { data, error } = await supabase.rpc("set_free", { minutes: minutes ?? 0 });
+  if (error || typeof data !== "boolean") {
+    throw new Error(strings(presenceStrings).saveFreeError);
+  }
+  if (!data) {
+    throw new Error(strings(presenceStrings).freeOnlyAtUni);
+  }
+}
+
 // Automatic detection: an arrival or departure.
 export function saveCampusStatus(userId: string, status: SharedStatus): Promise<StatusWriteResult> {
   return updateOwnPresence(userId, { status, building: null }, null);

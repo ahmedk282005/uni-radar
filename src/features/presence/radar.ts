@@ -1,8 +1,9 @@
 import type { Group } from "@/features/groups/types";
 import { strings } from "@/lib/i18n/strings";
+import { formatTime } from "@/lib/time";
 
 import { memberFromRow, type MemberQueryRow } from "./member-from-row";
-import { getDisplayStatus, getStatusLabel, radarStatusText, visibleNote } from "./status-display";
+import { getDisplayStatus, getStatusLabel, radarStatusText, visibleFreeUntil, visibleNote } from "./status-display";
 import { presenceStrings } from "./strings";
 import type { Member } from "./types";
 
@@ -165,14 +166,18 @@ export function filterHeadline(filter: RadarFilter, known: number, strangers: nu
   return typeof filter === "number" ? strings(presenceStrings).countAtUni(known) : radarHeadline(known);
 }
 
-// The one small line about you under the radar's headline (#74): your note if you set one,
-// otherwise your status, as briefly as your friends' rows (#127). The hint after it comes from
+// The one small line about you under the radar's headline (#74): that you're free (#221), else
+// your note if you set one, otherwise your status, as briefly as your friends' rows (#127). The hint after it comes from
 // myRadarHint.
 export function myRadarLine(me: Member, now: Date): string {
   const s = strings(presenceStrings);
   const status = getDisplayStatus(me, now);
   if (status === "hidden") {
     return s.ghostNobodySees;
+  }
+  const freeUntil = visibleFreeUntil(me, now);
+  if (freeUntil !== null) {
+    return s.youFree(formatTime(freeUntil));
   }
   const note = visibleNote(me, now);
   if (note !== null) {
