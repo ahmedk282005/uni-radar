@@ -131,4 +131,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { checkUptime };
+module.exports = { checkUptime, DOWNLOAD_PAGE, APK };
