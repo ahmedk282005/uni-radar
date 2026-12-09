@@ -1,6 +1,6 @@
 import * as Linking from "expo-linking";
 
-import { strings } from "@/lib/i18n/strings";
+import { currentLanguage, strings } from "@/lib/i18n/strings";
 import { IS_WEB } from "@/lib/platform";
 import { supabase } from "@/lib/supabase";
 
@@ -29,7 +29,8 @@ export async function signUp(email: string, password: string, displayName: strin
     options: {
       // Ends up in auth.users.raw_user_meta_data, where the database trigger
       // (private.handle_new_user) reads it to create the profile.
-      data: { display_name: displayName.trim() },
+      // The language is for the confirmation email below, which is written in it (#155).
+      data: { display_name: displayName.trim(), language: currentLanguage() },
       emailRedirectTo: emailLinkRedirectUrl("confirm-email"),
     },
   });

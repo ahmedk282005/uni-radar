@@ -8,9 +8,11 @@ export const NOTIFICATION_TASK = "notification-buttons";
 // Sent by the server with plan notifications (supabase/functions/plan-notify).
 export const PLAN_CATEGORY = "plan";
 
-export const PLAN_BUTTONS: readonly { identifier: string; buttonTitle: string; answer: PlanAnswer }[] = [
-  { identifier: "plan-in", buttonTitle: "I'm in", answer: "in" },
-  { identifier: "plan-out", buttonTitle: "Not today", answer: "out" },
+// The words on the buttons are in notifications/strings.ts (buttonImIn, buttonNotToday), because
+// they follow the app's language (#155).
+export const PLAN_BUTTONS: readonly { identifier: string; answer: PlanAnswer }[] = [
+  { identifier: "plan-in", answer: "in" },
+  { identifier: "plan-out", answer: "out" },
 ];
 
 export type PlanButtonPress = {

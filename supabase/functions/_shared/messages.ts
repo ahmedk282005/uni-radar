@@ -8,6 +8,15 @@ const MINUTE_MS = 60 * 1000;
 
 export type NotificationText = { title: string; body: string };
 
+// The languages notifications are written in (#155): the app's own two. Each phone says which one
+// it wants when it registers for notifications (private.push_tokens.language); anything else
+// counts as English. Every message function below takes the language last, English by default.
+export type MessageLanguage = "en" | "de";
+
+export function messageLanguage(value: unknown): MessageLanguage {
+  return value === "de" ? "de" : "en";
+}
+
 // "09:05" in German time.
 export function clockTime(at: Date): string {
   return new Intl.DateTimeFormat("de-DE", {
@@ -26,9 +35,15 @@ export function planMessage(plan: {
   title: string;
   startsAt: Date;
   now: Date;
+  language?: MessageLanguage;
 }): NotificationText {
   // Posted for "Now" (or a minute or two late): the time would only be confusing.
   const isNow = plan.startsAt.getTime() - plan.now.getTime() < 2 * MINUTE_MS;
+  if (plan.language === "de") {
+    // "Jonas fragt: Mensa um 12:30" / "Lerngruppe · Bist du dabei?"
+    const wann = isNow ? "jetzt" : `um ${clockTime(plan.startsAt)}`;
+    return { title: `${plan.posterName} fragt: ${plan.title} ${wann}`, body: `${plan.groupName} · Bist du dabei?` };
+  }
   const when = isNow ? "now" : `at ${clockTime(plan.startsAt)}`;
   return {
     title: `${plan.posterName} asked: ${plan.title} ${when}`,
@@ -43,7 +58,10 @@ export function planExpiry(startsAt: Date): Date {
 
 // "Lena is at uni" / "You asked to hear when Lena arrives." Only that she arrived, never where;
 // the second line reminds people why they get this (they may have forgotten the bell).
-export function arrivalMessage(name: string): NotificationText {
+export function arrivalMessage(name: string, language: MessageLanguage = "en"): NotificationText {
+  if (language === "de") {
+    return { title: `${name} ist an der Uni`, body: `Du wolltest wissen, wann ${name} ankommt.` };
+  }
   return { title: `${name} is at uni`, body: `You asked to hear when ${name} arrives.` };
 }
 
@@ -61,16 +79,25 @@ export function isPingKind(value: unknown): value is PingKind {
   return typeof value === "string" && (PING_KINDS as readonly string[]).includes(value);
 }
 
-const PING_TITLES: Record<PingKind, (name: string) => string> = {
-  wave: (name) => `👋 ${name} waves at you`,
-  coffee: (name) => `☕ ${name}: Coffee?`,
-  mensa: (name) => `🍽️ ${name}: Mensa?`,
-  study: (name) => `📚 ${name}: Study together?`,
+const PING_TITLES: Record<MessageLanguage, Record<PingKind, (name: string) => string>> = {
+  en: {
+    wave: (name) => `👋 ${name} waves at you`,
+    coffee: (name) => `☕ ${name}: Coffee?`,
+    mensa: (name) => `🍽️ ${name}: Mensa?`,
+    study: (name) => `📚 ${name}: Study together?`,
+  },
+  de: {
+    wave: (name) => `👋 ${name} winkt dir zu`,
+    coffee: (name) => `☕ ${name}: Kaffee?`,
+    mensa: (name) => `🍽️ ${name}: Mensa?`,
+    study: (name) => `📚 ${name}: Zusammen lernen?`,
+  },
 };
 
 // "☕ Jonas: Coffee?" / "Jonas saw you're at uni." Nothing about where either of them is.
-export function pingMessage(kind: PingKind, senderName: string): NotificationText {
-  return { title: PING_TITLES[kind](senderName), body: `${senderName} saw you're at uni.` };
+export function pingMessage(kind: PingKind, senderName: string, language: MessageLanguage = "en"): NotificationText {
+  const body = language === "de" ? `${senderName} hat gesehen, dass du an der Uni bist.` : `${senderName} saw you're at uni.`;
+  return { title: PING_TITLES[language][kind](senderName), body };
 }
 
 // A ping is about right now: after 30 minutes it's no use any more.
@@ -81,11 +108,24 @@ export function pingExpiry(now: Date): Date {
 // "Jonas wants to be friends on Campus Radar" / "Nothing is shared until you say yes." (#99). The
 // second line answers the first worry ("can they see me now?"). The answer happens in the app,
 // never on the notification, so no buttons.
-export function friendRequestMessage(senderName: string): NotificationText {
+export function friendRequestMessage(senderName: string, language: MessageLanguage = "en"): NotificationText {
+  if (language === "de") {
+    return {
+      title: `${senderName} möchte auf Campus Radar mit dir befreundet sein`,
+      body: "Es wird nichts geteilt, bis du Ja sagst.",
+    };
+  }
   return { title: `${senderName} wants to be friends on Campus Radar`, body: "Nothing is shared until you say yes." };
 }
 
 // A request waits 14 days for an answer (#96), so the notification is worth delivering until then.
 export function friendRequestExpiry(now: Date): Date {
   return new Date(now.getTime() + 14 * 24 * 60 * MINUTE_MS);
+}
+
+// Settings → Notifications → "Send a test": says the same in the phone's language.
+export function testMessage(language: MessageLanguage = "en"): NotificationText {
+  return language === "de"
+    ? { title: "Campus Radar", body: "Mitteilungen funktionieren. Hier hörst du von deinen Freunden." }
+    : { title: "Campus Radar", body: "Notifications work. You'll hear from your friends here." };
 }
