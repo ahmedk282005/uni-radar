@@ -1,5 +1,9 @@
 import { defineStrings } from "@/lib/i18n/strings";
 
+import type { HappyHourPlace } from "./happy-hour";
+
+const PLACE_NAMES: Record<HappyHourPlace, string> = { cafeteria: "Cafeteria", insgruene: "Café insgrüne" };
+
 // Reminders the phone schedules for itself (#219, #220): no server involved.
 export const reminderStrings = defineStrings({
   en: {
@@ -19,6 +23,20 @@ export const reminderStrings = defineStrings({
     mensaTitle: (dish: string) => `🍽 Today at the Mensa: ${dish}`,
     mensaAlso: (dishes: string) => `Also: ${dishes}`,
     whosComingToLunch: "Who's coming to lunch?",
+
+    // Settings → Notifications → happy hour (#220)
+    happyHour: "Happy hour",
+    happyHourInfo1:
+      "15 minutes before happy hour, a reminder: in the last 15 minutes before closing, the Studierendenwerk sells some things for half the price.",
+    happyHourInfo2:
+      "Cafeteria Harburg (Denickestraße): salad, pasta and vegetable bars, desserts and soups. Café insgrüne (Eißendorfer Straße): snacks with toppings. Weekdays only, not on holidays or when they're closed. Your phone sets these itself; nothing is sent anywhere.",
+    placeName: (place: HappyHourPlace) => PLACE_NAMES[place],
+    happyHourTitle: (place: HappyHourPlace) =>
+      place === "cafeteria" ? "🥗 Happy hour at the Cafeteria in 15 min" : "🥪 Happy hour at Café insgrüne in 15 min",
+    happyHourBody: (place: HappyHourPlace, time: string) =>
+      place === "cafeteria"
+        ? `From ${time}: salad, pasta and vegetable bars, desserts and soups for half the price.`
+        : `From ${time}: snacks with toppings for half the price.`,
   },
   de: {
     mensaReminder: "Mensa um 11:00",
@@ -34,5 +52,18 @@ export const reminderStrings = defineStrings({
     mensaTitle: (dish) => `🍽 Heute in der Mensa: ${dish}`,
     mensaAlso: (dishes) => `Außerdem: ${dishes}`,
     whosComingToLunch: "Wer kommt mit essen?",
+
+    happyHour: "Happy Hour",
+    happyHourInfo1:
+      "15 Minuten vor der Happy Hour eine Erinnerung: In den letzten 15 Minuten vor Schluss verkauft das Studierendenwerk manches zum halben Preis.",
+    happyHourInfo2:
+      "Cafeteria Harburg (Denickestraße): Salat-, Pasta- und Gemüsebar, Desserts und Suppen. Café insgrüne (Eißendorfer Straße): belegte Snacks. Nur an Wochentagen, nicht an Feiertagen oder wenn geschlossen ist. Dein Handy stellt sie selbst, es wird nichts verschickt.",
+    placeName: (place) => PLACE_NAMES[place],
+    happyHourTitle: (place) =>
+      place === "cafeteria" ? "🥗 Happy Hour in der Cafeteria in 15 Min." : "🥪 Happy Hour im Café insgrüne in 15 Min.",
+    happyHourBody: (place, time) =>
+      place === "cafeteria"
+        ? `Ab ${time}: Salat-, Pasta- und Gemüsebar, Desserts und Suppen zum halben Preis.`
+        : `Ab ${time}: belegte Snacks zum halben Preis.`,
   },
 });
