@@ -253,5 +253,6 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 - **Download page**: a push to `master` that changes `site/` → GitHub Pages publishes it. Under
   `/app` (the web version's old address) a small page forwards links to the app: invite and
   friend QR codes and links (`?join=K7QX3M` → `uniradar://?join=K7QX3M`, `?friend=` the same,
-  with the code shown for people without the app) and the email links (`/app/reset-password`, `/app/confirm-email`, tokens passed on);
+  with the code shown for people without the app; a shared plan adds `#plan=Mensa&at=…Z` after
+  the `#`, which browsers never send to a server, and the page passes it on to the app) and the email links (`/app/reset-password`, `/app/confirm-email`, tokens passed on);
   anything else there says "Campus Radar is an app now" with TestFlight and the APK.

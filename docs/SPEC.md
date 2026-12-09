@@ -69,7 +69,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   posted to one group (picked when posting from anywhere but one group's chip), answered with "I'm in" / "Not today",
   gone an hour after their time. The rest of the group gets a notification ("Jonas asked: Mensa
   at 12:30", phones with notifications on) with the same two buttons, which answer without
-  opening the app (#24)
+  opening the app (#24). **Share** on a plan (#225, any member) sends "Mensa at 12:30, come
+  along!" with a link and the group's invite code through the phone's share menu, in the
+  sender's language. The link opens a small page with the plan's title and time (never who's in)
+  and "Open in Campus Radar"; in the app, "Join this group?" then shows the plan, or "You're
+  already in …" with "Show plan". A plan that's over makes it a plain invite
 - **Campus number** (#100) right under the headline: "CAMPUS RIGHT NOW · 37 Campus Radar users at
   TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
   (owner's pick, also when it's small), "Nobody on campus yet" for 0. Never counts ghost
