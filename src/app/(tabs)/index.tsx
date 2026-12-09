@@ -14,6 +14,8 @@ import { FeedbackCard } from "@/features/feedback/FeedbackCard";
 import { namesList } from "@/features/friends/friend-list";
 import { FriendRequestCards } from "@/features/friends/FriendRequestCards";
 import { useMyFriends } from "@/features/friends/MyFriendsProvider";
+import { StrangersRow } from "@/features/everyone/StrangersRow";
+import { useStrangersAtUni } from "@/features/everyone/use-strangers-at-uni";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { GroupFilter } from "@/features/groups/GroupFilter";
@@ -31,6 +33,7 @@ import { FriendRow } from "@/features/presence/FriendRow";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
 import {
   buildRadarView,
+  everyoneHeadline,
   radarHeadline,
   validFilter,
   type RadarFilter,
@@ -46,9 +49,10 @@ import { useTheme } from "@/theme/ThemeProvider";
 const LOAD_ERROR = "Couldn't load your friends. Check your connection and try again.";
 const PLANS_ERROR = "Couldn't load plans. Pull down to try again.";
 
-// The radar: everyone from all your groups who is at uni, the answer first, and nobody else
-// (#72: who is in a group is on the Groups tab). Chips narrow it to one group; the app always
-// opens on "All", so a filter can never hide friends unnoticed.
+// The radar: who is at uni, the answer first, and nobody else (#72: who is in a group is on the
+// Groups tab). It opens on Everyone (#122): your groups and friends by name, everyone else at TUHH
+// as an avatar. Chips narrow it to your friends or one group; the app always opens on Everyone,
+// so a filter can never hide friends unnoticed.
 export default function Radar() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -60,6 +64,8 @@ export default function Radar() {
   const userId = session?.user.id ?? null;
   // The campus number (#100): everyone at TUHH, not just friends. Loads with the radar below.
   const campus = useCampusCount();
+  // Everyone at uni you don't know, as avatars (#122). Loads with the radar too.
+  const strangers = useStrangersAtUni();
 
   const [members, setMembers] = useState<RadarMember[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -100,6 +106,7 @@ export default function Radar() {
       fetchRadarMembers(groupIds, userId),
       fetchPlans(groupIds),
       campus.refresh(),
+      strangers.refresh(),
     ]);
     if (request !== latestRequest.current) {
       return;
@@ -193,7 +200,15 @@ export default function Radar() {
   const filteredGroup = groups.find((group) => group.id === shownFilter);
   const names = new Map(members.map((member) => [member.id, member.displayName]));
 
-  const headline = filteredGroup === undefined ? radarHeadline(view.here.length) : `${view.here.length} at uni`;
+  // People you don't know only ever show on Everyone (#122), as avatars after your friends.
+  const isEveryone = shownFilter === "all";
+  const strangersShown = isEveryone ? strangers.avatars : [];
+
+  const headline = isEveryone
+    ? everyoneHeadline(view.here.length, strangersShown.length)
+    : filteredGroup === undefined
+      ? radarHeadline(view.here.length)
+      : `${view.here.length} at uni`;
 
   return (
     <>
@@ -214,6 +229,7 @@ export default function Radar() {
         <RadarCircle
           me={view.me}
           friends={view.here}
+          avatars={strangersShown}
           headline={headline}
           now={now}
           onPressMe={() => setIsStatusOpen(true)}
@@ -225,7 +241,7 @@ export default function Radar() {
           hasFriends={hasFriends}
           filter={shownFilter}
           onChange={setFilter}
-          allCount={view.hereCount.all}
+          allCount={view.hereCount.all + strangers.avatars.length}
           friendsCount={view.hereCount.friends}
           countByGroup={view.hereCount.byGroup}
         />
@@ -247,13 +263,50 @@ export default function Radar() {
           </AppText>
         )}
 
-        {hasNoFriends ? (
+        {(!hasNoFriends || strangersShown.length > 0) && (
+          <View>
+            <SectionTitle title="At uni now" />
+            {/* One card for all, so the first friend fades in where "Nobody here yet" was (#66). */}
+            <Card padded={false}>
+              <AnimatedList>
+                {view.here.length === 0 && strangersShown.length === 0 && (
+                  <AnimatedListItem key="nobody" style={styles.nobody}>
+                    <AppText variant="body" tone="muted">
+                      Nobody here yet.
+                    </AppText>
+                  </AnimatedListItem>
+                )}
+                {view.here.map((member, index) => (
+                  <AnimatedListItem key={member.id}>
+                    {index > 0 && <Divider inset={74} />}
+                    <FriendRow
+                      member={member}
+                      now={now}
+                      onPing={() => setPingFriend({ id: member.id, name: member.displayName })}
+                    />
+                  </AnimatedListItem>
+                ))}
+                {/* Everyone else in one line: avatars and a number, never names (#122). */}
+                {strangersShown.length > 0 && (
+                  <AnimatedListItem key="strangers">
+                    {view.here.length > 0 && <Divider inset={16} />}
+                    <StrangersRow avatars={strangersShown} />
+                  </AnimatedListItem>
+                )}
+              </AnimatedList>
+            </Card>
+          </View>
+        )}
+
+        {hasNoFriends && (
           <Card>
             {/* Someone who only sent friend requests sees who they're waiting for (#97). */}
             <AppText variant="heading">
               {outgoing.length > 0
                 ? `Waiting for ${namesList(outgoing.map((request) => request.displayName))}`
-                : "It's quiet in here"}
+                : strangersShown.length > 0
+                  ? "See your friends by name"
+                  : "It's quiet in here"}
             </AppText>
             <AppText variant="caption" style={styles.cardText}>
               {outgoing.length > 0
@@ -266,33 +319,6 @@ export default function Radar() {
               onPress={() => (groups.length === 1 ? shareInvite(groups[0]) : router.navigate("/groups"))}
             />
           </Card>
-        ) : (
-          <View>
-            <SectionTitle title="At uni now" />
-            {/* One card for both, so the first friend fades in where "Nobody here yet" was (#66). */}
-            <Card padded={false}>
-              <AnimatedList>
-                {view.here.length === 0 ? (
-                  <AnimatedListItem key="nobody" style={styles.nobody}>
-                    <AppText variant="body" tone="muted">
-                      Nobody here yet.
-                    </AppText>
-                  </AnimatedListItem>
-                ) : (
-                  view.here.map((member, index) => (
-                    <AnimatedListItem key={member.id}>
-                      {index > 0 && <Divider inset={74} />}
-                      <FriendRow
-                        member={member}
-                        now={now}
-                        onPing={() => setPingFriend({ id: member.id, name: member.displayName })}
-                      />
-                    </AnimatedListItem>
-                  ))
-                )}
-              </AnimatedList>
-            </Card>
-          </View>
         )}
 
         {/* Right below the friends, "+ New plan" in its heading (#73). Plans need someone to see them, and a group. */}

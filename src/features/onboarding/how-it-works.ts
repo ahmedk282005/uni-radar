@@ -10,8 +10,8 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
     text: "The radar shows who from all your groups and your friends is at uni right now: on the rings around you, and listed below, latest arrival first. The chips under it narrow it down to your friends or one group. Friends who aren't there don't show up; the Groups tab shows who is in each group. A status that hasn't been refreshed for 12 hours counts as “Unknown” rather than at uni (for example when a phone died on campus).",
   },
   {
-    title: "Campus number",
-    text: "The card under the radar counts everyone using Campus Radar who is at TUHH right now, not just your friends. Nobody is named, and ghost mode is never counted. To leave yourself out, turn off “Count me on campus” in Settings → Privacy.",
+    title: "Everyone",
+    text: "The radar opens on Everyone: who is at TUHH right now, not just your friends. People you know show with their name, everyone else as an animal avatar, never a name. The card under the radar counts them all; ghost mode is never counted. Pick your avatar, or leave Everyone, in Settings → Privacy.",
   },
   {
     title: "Your status",

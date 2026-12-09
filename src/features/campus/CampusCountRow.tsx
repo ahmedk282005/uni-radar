@@ -7,15 +7,17 @@ import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { useTheme } from "@/theme/ThemeProvider";
 
+import { EVERYONE_INFO } from "@/features/everyone/everyone";
+
 import { fetchCountedOnCampus, setCountedOnCampus } from "./campus-api";
-import { CAMPUS_NUMBER_INFO } from "./campus-count";
 
 type CampusCountRowProps = {
   userId: string;
 };
 
-// Settings → Privacy → "Count me on campus" (#100). On by default (the owner's pick,
-// so the number means something from day one); ghost mode is never counted either way.
+// Settings → Privacy → "Show me in Everyone" (#122; "Count me on campus" in #100, same switch).
+// On by default (the owner's pick, Dec 8–9): people who don't know you see your avatar, never your
+// name, and you're counted on campus. Off, you're neither. Ghost mode is never in either way.
 export function CampusCountRow({ userId }: CampusCountRowProps) {
   const { colors } = useTheme();
   // null until loaded.
@@ -51,16 +53,16 @@ export function CampusCountRow({ userId }: CampusCountRowProps) {
     <View style={styles.row}>
       <View style={styles.line}>
         <View style={styles.text}>
-          <TitleWithInfo title="Count me on campus" tuck info={CAMPUS_NUMBER_INFO} />
+          <TitleWithInfo title="Show me in Everyone" tuck info={EVERYONE_INFO} />
           {/* Only the state that isn't the default stays visible (#117). */}
-          {isOn === false && <AppText variant="caption">Off: you're not counted.</AppText>}
+          {isOn === false && <AppText variant="caption">Off: only your groups and friends see you.</AppText>}
         </View>
         {(isOn === null || isSaving) && error === null && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
         <Toggle
           value={isOn ?? false}
           onValueChange={handleChange}
           disabled={isOn === null || isSaving}
-          accessibilityLabel="Count me on campus"
+          accessibilityLabel="Show me in Everyone"
         />
       </View>
       {error !== null && (

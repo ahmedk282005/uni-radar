@@ -16,6 +16,7 @@ import Reanimated, {
 
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
+import { EmojiAvatar } from "@/features/everyone/EmojiAvatar";
 import { haptic } from "@/lib/haptics";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -29,6 +30,9 @@ type RadarCircleProps = {
   me: RadarMember | undefined;
   // Friends at uni in the current filter, latest arrival first (the same order as the list).
   friends: RadarMember[];
+  // On Everyone (#122): the people at uni you don't know, as avatars, after the friends. Sorted by
+  // avatar by the database, never by arrival.
+  avatars?: string[];
   // "3 friends at uni", under the circle.
   headline: string;
   now: Date;
@@ -60,7 +64,7 @@ const SWEEP_OUT = FadeOut.duration(400).reduceMotion(ReduceMotion.Never);
 // The top of the radar (#74): you in the middle, ringed in your status colour, friends at uni
 // on the rings around you. Tap your circle to change your status. Friends' places only follow
 // the order of arrival (radar-layout.ts): it must never look like a map.
-export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCircleProps) {
+export function RadarCircle({ me, friends, avatars = [], headline, now, onPressMe }: RadarCircleProps) {
   function pressMe() {
     haptic("tap");
     onPressMe();
@@ -75,7 +79,10 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
   const face = Math.round(FACE * scale);
   const meSize = Math.round(ME * scale);
 
-  const isLive = friends.length > 0;
+  const isLive = friends.length + avatars.length > 0;
+  // Stable keys for the avatars, so one that stays doesn't pop out and in again on a refresh:
+  // the second 🦊 is "🦊2".
+  const avatarKeys = keysForAvatars(avatars);
   const reduceMotion = useReduceMotion();
 
   const status = me === undefined ? null : getDisplayStatus(me, now);
@@ -123,7 +130,7 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
             />
           ))}
           <LayoutAnimationConfig skipEntering>
-            {radarSlots(friends.length).map((slot) => {
+            {radarSlots(friends.length + avatars.length).map((slot) => {
               const place = { angle: slot.angle, radius: radius[slot.ring], center, size: face + FACE_BORDER * 2 };
               if (slot.kind === "more") {
                 return (
@@ -131,6 +138,14 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
                     <AppText variant="caption" tone="default" style={styles.more}>
                       +{slot.count}
                     </AppText>
+                  </RadarFace>
+                );
+              }
+              if (slot.index >= friends.length) {
+                const index = slot.index - friends.length;
+                return (
+                  <RadarFace key={avatarKeys[index]} {...place} style={{ borderColor: colors.background }}>
+                    <EmojiAvatar avatar={avatars[index]} size={face} />
                   </RadarFace>
                 );
               }
@@ -182,6 +197,16 @@ export function RadarCircle({ me, friends, headline, now, onPressMe }: RadarCirc
       )}
     </View>
   );
+}
+
+// "🦊", "🐼", "🦊" → "🦊1", "🐼1", "🦊2".
+function keysForAvatars(avatars: string[]): string[] {
+  const seen = new Map<string, number>();
+  return avatars.map((avatar) => {
+    const count = (seen.get(avatar) ?? 0) + 1;
+    seen.set(avatar, count);
+    return `avatar-${avatar}${count}`;
+  });
 }
 
 type RadarFaceProps = {
