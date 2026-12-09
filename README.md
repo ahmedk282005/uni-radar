@@ -50,7 +50,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🔳 | **QR invites**: show a group's QR code; iPhones scan it with the Camera app (opens the web version), Android with *Scan QR code* in the app; an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
 | 📡 | **Radar** across all your groups: you in the middle of a round radar with friends at uni on its rings, "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
 | 🍽️ | **Mensa tab**: today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
-| 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, scanned once with the camera (or typed in on the web version), shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
+| 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
 | 🍽️ | **Plans** for one group ("Mensa in 20 min · I'm in / Not today"), gone an hour after their time | ✅ |
 | ✨ | Friends pop up on the radar and slide along its rings as others come and go; new rows and plans fade in. All of it off with the phone's "Remove animations" / Reduce Motion | ✅ |
@@ -73,6 +73,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | 🧪 being tested |
 | 🔔 | **"Tell me when Lena arrives"**: a bell next to each friend on the group page, only for friends who turned on "Tell friends when I arrive" (they see who follows them and can keep single people out); once per arrival, never where | 🧪 being tested |
 | 🔔 | **Quick pings**: a wave button next to each friend at uni sends one notification, 👋 Wave, ☕ Coffee?, 🍽️ Mensa? or 📚 Study together? (no free text; at most one per friend every 10 minutes) | 🧪 being tested |
+| 🔔 | **Friend requests**: "Jonas wants to be friends on Uni Radar"; tapping it opens Groups with the request on top (no Accept button on the lock screen; once per person in 14 days) | 🚧 in progress |
 
 ## Privacy by design
 
@@ -172,7 +173,7 @@ src/
     geofence/          # circles, background task, sync with retries, diagnostics log
     building/          # which campus building the phone is in (on the phone only)
     mensa/             # Mensa menu from OpenMensa: reading the feed, which day to show, cache
-    wallet/            # library card (scan or type, full-screen barcode) and enrollment certificate PDF, phone only
+    wallet/            # library card (typed in, full-screen barcode) and enrollment certificate PDF, phone only
     status-link/       # iPhone Shortcuts links
     notifications/     # push opt-in, token registration, buttons under notifications
     onboarding/ updates/
@@ -183,7 +184,7 @@ src/
 supabase/
   migrations/          # schema, RLS policies, triggers, RPC functions
   tests/               # pgTAP row-level security tests
-  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival notifications, pings
+  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 site/                  # download page (GitHub Pages)
 docs/                  # spec, architecture, decisions, geofence lab results

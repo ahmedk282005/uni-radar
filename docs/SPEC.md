@@ -89,6 +89,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "☕ Jonas: Coffee?" / "Jonas saw you're at uni." No free text (not a chat). Only to friends
   who are at uni right now (so never to someone in ghost mode), at most one per friend every
   10 minutes and 10 an hour. The web version can send pings too
+- **Friend requests** (#99): "Jonas wants to be friends on Uni Radar" / "Nothing is shared until
+  you say yes." Tapping it opens the Groups tab with the request on top; no Accept button in the
+  notification (sharing your status shouldn't be one accidental tap on the lock screen). Once per
+  request, and not again for a new request from the same person within 14 days (taking a request
+  back and sending it again doesn't ring their phone twice); at most 10 an hour per sender
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
@@ -115,8 +120,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 ### F7 — Wallet: library card and enrollment certificate (#104, #106)
 - Its own tab, Groups · Mensa · Radar · **Wallet** · Settings (owner's pick over a row in Settings),
   which puts the round Radar button back in the middle
-- **Library card** (#104): scan the barcode on the TUB card once (Android and iPhone app; typed in
-  on the web version), the app redraws it (same format as the card; typed numbers as Code 128);
+- **Library card** (#104): type in the number under the barcode on the TUB card once, the app
+  draws it as a Code 128 barcode (no camera scanning since #124: it saved wrong numbers; cards
+  saved with it keep their format and ask to be checked against the plastic card);
   "Show at the desk" fills the screen with the barcode on white, turns the brightness all the way
   up (phones, from 1.1.0) and keeps the screen on
 - **Enrollment certificate** (#106): pick the PDF once (the Immatrikulationsbescheinigung from the

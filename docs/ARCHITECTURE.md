@@ -142,6 +142,16 @@ be pinged), at most one ping per friend every 10 minutes and 10 an hour, and not
 `private.pings` for those limits; a `pg_cron` job deletes rows older than an hour. The friend's
 phone shows "☕ Jonas: Coffee?", never a place.
 
+**Someone sends a friend request.** When `send_friend_request()` answers "pending", the app calls
+the `friend-request-notify` Edge Function with the other person's id.
+`claim_friend_request_notification()` checks that the caller sent that person a request in the
+last 10 minutes that still waits for an answer, that this sender hasn't notified them in the last
+14 days and hasn't sent 10 such notifications this hour, and notes it in
+`private.friend_request_notifications` (a `pg_cron` job deletes rows older than 14 days). Their
+phone shows "Jonas wants to be friends on Uni Radar"; tapping it opens the Groups tab, where the
+request waits with Accept / Not now. The function answers the sender the same whether anything was
+sent, so they learn nothing about the other phone.
+
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.
 

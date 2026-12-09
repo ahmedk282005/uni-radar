@@ -81,11 +81,12 @@ describe("the Mensa and Wallet tour", () => {
     }
   });
 
-  it("says the web version types the library card number in (no camera scanning there)", () => {
-    const web = tour && cardsFor(tour, "web").find((card) => card.id === "wallet");
-    const android = tour && cardsFor(tour, "android").find((card) => card.id === "wallet");
-    expect(web?.text).toContain("Type");
-    expect(android?.text).toContain("Scan");
+  it("says to type the library card number in everywhere (no camera scanning, #124)", () => {
+    for (const platform of PLATFORMS) {
+      const wallet = tour && cardsFor(tour, platform).find((card) => card.id === "wallet");
+      expect(wallet?.text).toContain("Type");
+      expect(wallet?.text).not.toContain("Scan");
+    }
   });
 });
 

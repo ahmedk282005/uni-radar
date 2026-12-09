@@ -1,4 +1,4 @@
-import { barcodeShape, formatFromScan, normalizeScannedText, type BarcodeFormat } from "./barcode-pattern";
+import { barcodeShape, type BarcodeFormat } from "./barcode-pattern";
 
 // The bars as "1" (dark) and "0" (light) modules.
 function modules(format: BarcodeFormat, text: string): string {
@@ -78,32 +78,5 @@ describe("barcodeShape", () => {
     expect(barcodeShape("codabar", "A12X4B")).toBeNull();
     expect(barcodeShape("code128", "ümlaut")).toBeNull();
     expect(barcodeShape("code128", "")).toBeNull();
-  });
-});
-
-describe("formatFromScan", () => {
-  it("understands the names Android and iPhones report", () => {
-    expect(formatFromScan("code39")).toBe("code39");
-    expect(formatFromScan("org.iso.Code39Mod43")).toBe("code39");
-    expect(formatFromScan("itf14")).toBe("itf");
-    expect(formatFromScan("interleaved2of5")).toBe("itf");
-    expect(formatFromScan("upc_a")).toBe("ean13");
-    expect(formatFromScan("codabar")).toBe("codabar");
-  });
-
-  it("has no format for 2D codes", () => {
-    expect(formatFromScan("qr")).toBeNull();
-    expect(formatFromScan("pdf417")).toBeNull();
-  });
-});
-
-describe("normalizeScannedText", () => {
-  it("turns a 12-digit UPC-A into the EAN-13 it is drawn as", () => {
-    expect(normalizeScannedText("ean13", "036000291452")).toBe("0036000291452");
-    expect(barcodeShape("ean13", normalizeScannedText("ean13", "036000291452"))).not.toBeNull();
-  });
-
-  it("trims stray spaces", () => {
-    expect(normalizeScannedText("code39", " 12345 ")).toBe("12345");
   });
 });

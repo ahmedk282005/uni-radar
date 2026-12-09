@@ -476,7 +476,8 @@
     "push-test": { "verify_jwt": false },
     "plan-notify": { "verify_jwt": false },
     "arrival-notify": { "verify_jwt": false },
-    "ping": { "verify_jwt": false }
+    "ping": { "verify_jwt": false },
+    "friend-request-notify": { "verify_jwt": false }
   },
 
   "edge_runtime": {

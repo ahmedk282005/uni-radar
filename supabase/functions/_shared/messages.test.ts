@@ -2,6 +2,8 @@ import {
   arrivalExpiry,
   arrivalMessage,
   clockTime,
+  friendRequestExpiry,
+  friendRequestMessage,
   isPingKind,
   pingExpiry,
   pingMessage,
@@ -81,5 +83,18 @@ describe("pingMessage", () => {
 
   it("expires after half an hour", () => {
     expect(pingExpiry(NOON).toISOString()).toBe("2026-12-07T11:30:00.000Z");
+  });
+});
+
+describe("friendRequestMessage", () => {
+  it("says who asked and that nothing is shared yet", () => {
+    expect(friendRequestMessage("Jonas")).toEqual({
+      title: "Jonas wants to be friends on Uni Radar",
+      body: "Nothing is shared until you say yes.",
+    });
+  });
+
+  it("lasts as long as the request: 14 days", () => {
+    expect(friendRequestExpiry(NOON).toISOString()).toBe("2026-12-21T11:00:00.000Z");
   });
 });
