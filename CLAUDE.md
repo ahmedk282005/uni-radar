@@ -84,6 +84,7 @@ npx expo run:android           # dev build on a device/emulator (emulator: -Prea
 npx tsc --noEmit               # type-check
 npm run lint                   # ESLint (errors fail CI)
 npm test                       # unit tests (Jest)
+npx deno@2 check supabase/functions/*/index.ts   # type-check Edge Functions (CI does it too)
 npm run db:start               # local Supabase in Docker (colima start first)
 npm run test:db                # RLS tests (pgTAP) on the local database
 npx supabase migration new <name>   # new migration
