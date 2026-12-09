@@ -210,7 +210,7 @@ supabase/
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 assets/campus-map/     # building pictures for the map (scripts/render-campus-map.mjs draws them)
 site/                  # download page, and app/: forwards old web-version links to the app (GitHub Pages)
-docs/                  # spec, architecture, decisions, geofence lab results
+docs/                  # spec, architecture, decisions, operations (monitoring, backups, incidents), geofence lab results
 ```
 
 ## Getting started
@@ -306,7 +306,8 @@ Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 | 6 | One-to-one friends | Friends outside your groups, and couples without a group of two |
 | 7 | Everyone on campus | Everyone at uni as anonymous avatars, and a TUHH map showing how many people are in each building |
 
-How it all fits together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Emulator test
+How it all fits together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). How it's run
+(monitoring, backups, incidents): [`docs/OPERATIONS.md`](docs/OPERATIONS.md). Emulator test
 results: [`docs/geofence-lab.md`](docs/geofence-lab.md).
 
 ## How this was built
