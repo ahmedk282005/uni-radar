@@ -8,9 +8,10 @@ import { InfoCard } from "@/components/ui/InfoCard";
 import { useStrings } from "@/lib/i18n/strings";
 
 import { afterDismissal, shouldShowBuildingPrompt } from "./building-prompt";
-import { isBuildingSharingOn, loadPromptRecord, setBuildingSharing, storePromptRecord } from "./building-storage";
+import { loadPromptRecord, setBuildingSharing, storePromptRecord } from "./building-storage";
 import { buildingStrings } from "./strings";
 import { updateBuilding } from "./update-building";
+import { useBuildingSharing } from "./use-building-sharing";
 
 type BuildingPromptCardProps = {
   userId: string;
@@ -24,17 +25,16 @@ export function BuildingPromptCard({ userId }: BuildingPromptCardProps) {
   const s = useStrings(buildingStrings);
   const [detection, setDetection] = useState<DetectionState | null>(null);
   const [record, setRecord] = useState(() => loadPromptRecord(userId));
-  // Re-read when coming back from Settings, where sharing may have been turned on.
-  const [isSharingOn, setIsSharingOn] = useState(() => isBuildingSharingOn(userId));
+  // Follows the Settings switch too, so turning it on there hides the card.
+  const isSharingOn = useBuildingSharing(userId);
 
   useFocusEffect(
     useCallback(() => {
-      setIsSharingOn(isBuildingSharingOn(userId));
       checkDetection()
         .then(setDetection)
         // Not worth an error on the radar; Settings shows the full state.
         .catch(() => setDetection(null));
-    }, [userId]),
+    }, []),
   );
 
   if (!shouldShowBuildingPrompt({ isSharingOn, isGhostModeOn: isGhostModeOnHere(), detection, record, now: new Date() })) {
@@ -43,7 +43,6 @@ export function BuildingPromptCard({ userId }: BuildingPromptCardProps) {
 
   function turnOn() {
     setBuildingSharing(userId, true);
-    setIsSharingOn(true);
     // Shares the building at once when on campus. Never throws; a failure is retried with the
     // next detection check, like the switch in Settings.
     void updateBuilding();

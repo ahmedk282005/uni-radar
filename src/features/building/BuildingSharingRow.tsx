@@ -7,7 +7,8 @@ import { useStrings } from "@/lib/i18n/strings";
 import { buildingStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
-import { isBuildingSharingOn, setBuildingSharing } from "./building-storage";
+import { setBuildingSharing } from "./building-storage";
+import { useBuildingSharing } from "./use-building-sharing";
 import { updateBuilding } from "./update-building";
 
 type BuildingSharingRowProps = {
@@ -19,12 +20,11 @@ type BuildingSharingRowProps = {
 export function BuildingSharingRow({ userId }: BuildingSharingRowProps) {
   const { colors } = useTheme();
   const s = useStrings(buildingStrings);
-  const [isOn, setIsOn] = useState(() => isBuildingSharingOn(userId));
+  const isOn = useBuildingSharing(userId);
   const [isBusy, setIsBusy] = useState(false);
 
   async function handleChange(value: boolean) {
     setBuildingSharing(userId, value);
-    setIsOn(value);
     setIsBusy(true);
     // Turning it on shares the building at once (when on campus); turning it off removes it.
     // Never throws; anything not saved is retried with the next detection check.
