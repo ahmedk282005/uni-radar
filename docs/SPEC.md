@@ -49,8 +49,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   count, all three are always there, and the app always opens on Everyone. A person in two groups,
   or a friend who is also in one of your groups, is counted once. Friends without any friends, or
   My groups without a group, show a card with a button to the Groups tab instead of a list
-- "At uni now": latest arrival first, one short line ("At uni", or "At uni · Mensa (I)" for
-  people who share their building) and their note. No arrival time, date or group names (#127):
+- "At uni now": latest arrival first, the name, a short line with the building ("Mensa (I)") only
+  for people who share it, a green "just arrived" tag (first 15 minutes) beside the building, and
+  their note. No "At uni" line (the heading says it, #202). No arrival time, date or group names (#127):
   since when someone is here is on the group page. Only people at uni are on the radar (on every
   chip); who is in a group is on the Groups tab
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
@@ -188,6 +189,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Coordinates are used **only on the device** to compute the building; only the building name is sent
 - Planned (F8, #123): "Show my building" on by default, so friends see your building and the campus
   map can count it, once the test walk (#27) shows it's accurate enough
+- Until then (#202): a card on the radar asks people who keep it off to turn it on, only while
+  automatic detection is on (it can't work otherwise) and never in ghost mode. "Not now" hides it for
+  two weeks; after the third "Not now" it never returns. Settings keeps the switch
 
 ### Later options (not MVP)
 - One-tap manual location ("Library", "Mensa") that clears on leaving campus

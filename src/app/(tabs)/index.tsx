@@ -8,6 +8,7 @@ import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { useSession } from "@/features/auth/SessionProvider";
+import { BuildingPromptCard } from "@/features/building/BuildingPromptCard";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { useCampusCount } from "@/features/campus/use-campus-count";
 import { StrangersRow } from "@/features/everyone/StrangersRow";
@@ -261,6 +262,8 @@ export default function Radar() {
         <FriendRequestCards />
 
         {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
+        {/* Now and then, for people who keep "Show my building" off (#202). */}
+        {!IS_WEB && userId !== null && <BuildingPromptCard userId={userId} />}
         {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
         {!IS_WEB && !hasNoFriends && userId !== null && <NotificationsCard userId={userId} />}
 

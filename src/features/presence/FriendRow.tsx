@@ -7,7 +7,7 @@ import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import type { RadarMember } from "./radar";
-import { radarStatusText, shortBuildingName, visibleNote } from "./status-display";
+import { shortBuildingName, visibleNote } from "./status-display";
 import { presenceStrings } from "./strings";
 
 // Arrivals this recent get a "just arrived" tag: the radar should feel alive.
@@ -21,7 +21,8 @@ type FriendRowProps = {
 };
 
 // A friend who is at uni: who, where if they share it, and their note. Nothing more (#127): a
-// glance at the radar should be enough, and since when is on the group page.
+// glance at the radar should be enough, and since when is on the group page. No "At uni" line:
+// the list is headed "At uni now" (#202).
 export function FriendRow({ member, now, onPing }: FriendRowProps) {
   const { colors } = useTheme();
   const s = useStrings(presenceStrings);
@@ -39,21 +40,27 @@ export function FriendRow({ member, now, onPing }: FriendRowProps) {
       >
         <Avatar userId={member.id} name={member.displayName} isHere />
         <View style={styles.text}>
-          <View style={styles.nameLine}>
-            <AppText variant="bodyStrong" numberOfLines={1} style={styles.name}>
-              {member.displayName}
-            </AppText>
-            {justArrived && (
-              <View style={[styles.tag, { backgroundColor: colors.hereSoft }]}>
-                <AppText variant="caption" tone="here" style={styles.tagText}>
-                  {s.justArrived}
-                </AppText>
-              </View>
-            )}
-          </View>
-          <AppText variant="caption" numberOfLines={1}>
-            {radarStatusText(member)}
+          <AppText variant="bodyStrong" numberOfLines={1}>
+            {member.displayName}
           </AppText>
+          {/* The tag sits with the building, not next to the name: beside a long name it was
+              squeezed until its text was cut off (#202). Nothing to show means no second line. */}
+          {(justArrived || where !== null) && (
+            <View style={styles.detailLine}>
+              {justArrived && (
+                <View style={[styles.tag, { backgroundColor: colors.hereSoft }]}>
+                  <AppText variant="caption" tone="here" numberOfLines={1} style={styles.tagText}>
+                    {s.justArrived}
+                  </AppText>
+                </View>
+              )}
+              {where !== null && (
+                <AppText variant="caption" numberOfLines={1} style={styles.where}>
+                  {where}
+                </AppText>
+              )}
+            </View>
+          )}
           {note !== null && (
             <View style={[styles.note, { backgroundColor: colors.surfaceMuted }]}>
               <AppText variant="caption" tone="default" numberOfLines={2}>
@@ -82,9 +89,10 @@ const styles = StyleSheet.create({
   ping: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.6 },
   text: { flex: 1, minHeight: 44, justifyContent: "center" },
-  nameLine: { flexDirection: "row", alignItems: "center", gap: 8 },
-  name: { flexShrink: 1 },
-  tag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  detailLine: { flexDirection: "row", alignItems: "center", gap: 8 },
+  // flexShrink 0: the tag keeps its full width, the building gives way if the line is too long.
+  tag: { flexShrink: 0, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  where: { flexShrink: 1 },
   tagText: { fontSize: 12, lineHeight: 16, fontWeight: "700" },
   note: {
     alignSelf: "flex-start",
