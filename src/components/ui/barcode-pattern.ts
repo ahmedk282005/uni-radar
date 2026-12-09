@@ -2,8 +2,8 @@
 // (src/features/wallet). Written here instead of using a barcode library: each format is a short
 // table, and a library would be one more dependency for a few lines (like qr-matrix.ts).
 //
-// Only the formats that plastic cards use. The app redraws a card in the format its camera
-// found, so a scanner at the desk sees the same kind of barcode as on the plastic card.
+// Only the formats that plastic cards use. Typed numbers are drawn as Code 128; the others are
+// for cards saved with the old camera scanner (removed in #124), which kept the card's format.
 
 export type BarcodeFormat = "code128" | "code39" | "codabar" | "itf" | "ean13" | "ean8";
 
@@ -26,37 +26,6 @@ export const FORMAT_LABELS: Record<BarcodeFormat, string> = {
   ean8: "EAN-8",
 };
 
-// The camera reports the format with expo-camera's names, which differ a little between Android
-// (ML Kit) and iPhones (AVFoundation). null = a format we can't redraw (QR codes and the like).
-export function formatFromScan(type: string): BarcodeFormat | null {
-  switch (type.toLowerCase()) {
-    case "code128":
-    case "org.iso.code128":
-      return "code128";
-    case "code39":
-    case "code39mod43":
-    case "org.iso.code39":
-    case "org.iso.code39mod43":
-      return "code39";
-    case "codabar":
-      return "codabar";
-    case "itf14":
-    case "interleaved2of5":
-    case "org.ansi.interleaved2of5":
-    case "org.gs1.itf14":
-      return "itf";
-    case "ean13":
-    case "upc_a":
-    case "org.gs1.ean-13":
-      return "ean13";
-    case "ean8":
-    case "org.gs1.ean-8":
-      return "ean8";
-    default:
-      return null;
-  }
-}
-
 // The bars for `text` in `format`, or null when the format can't hold that text (e.g. letters
 // in an EAN code).
 export function barcodeShape(format: BarcodeFormat, text: string): BarcodeShape | null {
@@ -77,16 +46,6 @@ export function barcodeShape(format: BarcodeFormat, text: string): BarcodeShape 
     case "ean8":
       return fromModules(ean8Modules(text), 7);
   }
-}
-
-// What the camera gave us for an EAN-13 can also be a UPC-A code (12 digits): the same bars
-// with a 0 in front.
-export function normalizeScannedText(format: BarcodeFormat, text: string): string {
-  const trimmed = text.trim();
-  if (format === "ean13" && /^\d{12}$/.test(trimmed)) {
-    return `0${trimmed}`;
-  }
-  return trimmed;
 }
 
 // Widths alternate bar, gap, bar, … starting with a bar.

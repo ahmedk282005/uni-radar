@@ -1,33 +1,11 @@
-import {
-  barcodeShape,
-  formatFromScan,
-  normalizeScannedText,
-  type BarcodeFormat,
-} from "@/components/ui/barcode-pattern";
+import { barcodeShape, type BarcodeFormat } from "@/components/ui/barcode-pattern";
 
 // A typed-in number is drawn as Code 128: the one format practically every barcode scanner
 // reads out of the box. The library's system only receives the number the scanner reads, not
-// which kind of barcode it came from. A scanned card keeps its own format instead, so the
-// desk sees exactly what the plastic card shows.
+// which kind of barcode it came from.
 export const TYPED_FORMAT: BarcodeFormat = "code128";
 
 export type CardInput = { ok: true; number: string; format: BarcodeFormat } | { ok: false; message: string };
-
-// What the camera found, checked before saving: only barcodes we can draw again exactly.
-export function cardFromScan(type: string, data: string): CardInput {
-  const format = formatFromScan(type);
-  if (format === null) {
-    return {
-      ok: false,
-      message: "That's not the kind of barcode a library card has. Point the camera at the bars on your card.",
-    };
-  }
-  const number = normalizeScannedText(format, data);
-  if (barcodeShape(format, number) === null) {
-    return { ok: false, message: "Uni Radar can't redraw this barcode. Try typing the number instead." };
-  }
-  return { ok: true, number, format };
-}
 
 // A number typed in by hand. Spaces are left out: cards often print the number in groups
 // ("1234 5678"), but the barcode holds it without them. Letters become capitals, as printed on
@@ -43,4 +21,12 @@ export function cardFromTyped(text: string): CardInput {
     return { ok: false, message: "Use only the letters and digits printed under the barcode." };
   }
   return { ok: true, number, format: TYPED_FORMAT };
+}
+
+// Cards saved with the camera scanner (removed in #124) may hold a wrong number: it saved the
+// first thing it read, and a blurry frame can read as a different, still valid-looking number.
+// They stay (nobody loses their card), but ask to be checked until their owner types the
+// number in or says it matches the plastic card.
+export function needsNumberCheck(card: { isTyped: boolean; isChecked?: boolean }): boolean {
+  return !card.isTyped && card.isChecked !== true;
 }

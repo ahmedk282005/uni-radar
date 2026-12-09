@@ -3,7 +3,7 @@ import "@/lib/install-local-storage";
 import type { BarcodeFormat } from "@/components/ui/barcode-pattern";
 
 // The library card lives on this phone only (owner's choice): never sent to our server, so a
-// new phone means scanning it again. It remembers whose it is, so another account signed in on
+// new phone means typing it in again. It remembers whose it is, so another account signed in on
 // the same phone never sees it; signing back in brings it back. Deleting the account removes it.
 const CARD_KEY = "uni-radar.wallet.library-card";
 
@@ -12,8 +12,11 @@ export type LibraryCard = {
   // Exactly what the barcode holds (and what the desk scanner reads).
   number: string;
   format: BarcodeFormat;
-  // Typed in rather than scanned: the format is our pick, not the plastic card's.
+  // Typed in. false = saved with the camera scanner, removed in #124 because it often read the
+  // wrong number; such a card keeps the format the camera found.
   isTyped: boolean;
+  // An old scanned card whose owner said the number matches the plastic card (#124).
+  isChecked?: boolean;
   addedAt: string;
 };
 

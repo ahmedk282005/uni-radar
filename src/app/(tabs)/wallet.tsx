@@ -15,9 +15,7 @@ const STAYS_HERE = IS_WEB
 const LIBRARY_CARD_INFO = {
   title: "Library card",
   text: [
-    IS_WEB
-      ? "Type in the number under the barcode on your TUB library card once. Then show it at the desk or self-checkout instead of the plastic card."
-      : "Scan the barcode on your TUB library card once. Then show it at the desk or self-checkout instead of the plastic card.",
+    "Type in the number under the barcode on your TUB library card once. Then show it at the desk or self-checkout instead of the plastic card.",
     STAYS_HERE,
   ],
 };

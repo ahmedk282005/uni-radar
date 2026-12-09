@@ -137,7 +137,8 @@ export const TOURS: Tour[] = [
         id: "wallet",
         art: "wallet",
         title: "Library card on your phone",
-        text: "Scan your TUB library card once in the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on your phone, never uploaded.",
+        // Typed in everywhere since #124 (the camera scanner saved wrong numbers).
+        text: "Type your TUB library card number into the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on your phone, never uploaded.",
         webText:
           "Type your TUB library card number into the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on this phone, never uploaded.",
       },
