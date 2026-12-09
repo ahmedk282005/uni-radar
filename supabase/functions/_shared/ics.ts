@@ -106,20 +106,28 @@ function unescapeText(value: string): string {
   return value.replace(/\\([nN,;\\])/g, (_, c: string) => (c === "n" || c === "N" ? "\n" : c));
 }
 
-// Some calendars put HTML into descriptions: keep the words, lose the tags.
+// Some calendars put HTML into descriptions: keep the words, lose the tags. The app shows the
+// result as plain text (never as HTML), but tags are still removed until none are left, so a
+// nested one like "<scr<b>ipt>" can't survive, and entities are decoded in one pass, so
+// "&amp;lt;" stays "&lt;" instead of turning into "<".
+const ENTITIES: Record<string, string> = { nbsp: " ", lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" };
+
+function withoutTags(html: string): string {
+  let text = html;
+  let before: string;
+  do {
+    before = text;
+    text = text.replace(/<[^<>]*>/g, "");
+  } while (text !== before);
+  return text;
+}
+
 function plainText(value: string): string {
   let text = value;
   if (/<[a-z][^>]*>/i.test(text)) {
-    text = text
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
-      .replace(/<[^>]+>/g, "")
-      .replace(/&nbsp;/g, " ")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&amp;/g, "&");
+    text = withoutTags(
+      text.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h[1-6])>/gi, "\n"),
+    ).replace(/&(nbsp|lt|gt|quot|#39|amp);/g, (_, name: string) => ENTITIES[name]);
   }
   return text
     .split("\n")

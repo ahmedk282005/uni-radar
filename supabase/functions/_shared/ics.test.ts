@@ -113,6 +113,19 @@ describe("parseCalendar: text", () => {
     expect(event.url).toBe("https://example.org/quiz");
   });
 
+  it("removes nested tags completely and decodes entities only once", () => {
+    const [event] = parseCalendar(
+      calendar([
+        "UID:nested",
+        "SUMMARY:Quiz",
+        "DTSTART:20261210T170000Z",
+        "DESCRIPTION:<p>Bring <scr<b>ipt>snacks</p><p>a &amp;lt; b</p>",
+      ]),
+      ALL,
+    );
+    expect(event.description).toBe("Bring snacks\na &lt; b");
+  });
+
   it("prefers the URL property and ignores links that aren't web links", () => {
     const [good, bad] = parseCalendar(
       calendar(
