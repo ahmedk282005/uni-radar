@@ -104,14 +104,38 @@ describe("the campus number tour", () => {
 describe("the friends tour", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-09b");
 
-  it("brings the campus card again, then friends, as the newest tour", () => {
-    for (const platform of PLATFORMS) {
-      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["campus", "friends"]);
-    }
+  it("is the newest tour, with the campus card again for phones that missed it", () => {
     expect(TOURS[TOURS.length - 1]).toBe(tour);
-    // Friends get the campus number and friends in one promotion and only see the newest tour.
+    for (const platform of PLATFORMS) {
+      // Opened from Settings, or on a phone that never showed the campus tour: both cards.
+      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["campus", "friends"]);
+      expect(tour && cardsFor(tour, platform, "2026-12-08").map((card) => card.id)).toEqual(["campus", "friends"]);
+      // Already showed the campus tour (1.1.5): just friends.
+      expect(tour && cardsFor(tour, platform, "2026-12-09").map((card) => card.id)).toEqual(["friends"]);
+    }
     expect(tourToShow(TOURS, "2026-12-08", OLD_ACCOUNT, "web")?.id).toBe("2026-12-09b");
     expect(tourToShow(TOURS, "2026-12-09", OLD_ACCOUNT, "android")?.id).toBe("2026-12-09b");
+    expect(tourToShow(TOURS, "2026-12-09b", OLD_ACCOUNT, "android")).toBeNull();
+  });
+});
+
+describe("cards that came before (firstIn)", () => {
+  const card = (id: string, firstIn?: string) => ({ id, art: "radar" as const, title: id, text: "Text", firstIn });
+  const tours: Tour[] = [
+    { id: "2027-01-10", since: "2027-01-10T00:00:00Z", cards: [card("a")] },
+    { id: "2027-01-12", since: "2027-01-12T00:00:00Z", cards: [card("a", "2027-01-10"), card("b")] },
+  ];
+
+  it("are skipped only on phones that showed that tour or a newer one", () => {
+    expect(cardsFor(tours[1], "android", null).map((c) => c.id)).toEqual(["a", "b"]);
+    expect(cardsFor(tours[1], "android", "2026-12-09").map((c) => c.id)).toEqual(["a", "b"]);
+    expect(cardsFor(tours[1], "android", "2027-01-10").map((c) => c.id)).toEqual(["b"]);
+  });
+
+  it("don't make a tour of only repeats open by itself", () => {
+    const onlyRepeat: Tour[] = [tours[0], { ...tours[1], cards: [card("a", "2027-01-10")] }];
+    expect(tourToShow(onlyRepeat, "2027-01-10", OLD_ACCOUNT, "android")).toBeNull();
+    expect(tourToShow(onlyRepeat, null, OLD_ACCOUNT, "android")?.id).toBe("2027-01-12");
   });
 });
 

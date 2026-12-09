@@ -1,4 +1,4 @@
-import { Redirect, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   ScrollView,
@@ -24,8 +24,10 @@ export default function WhatsNew() {
   const { colors } = useTheme();
   const router = useRouter();
   const reduceMotion = useReduceMotion();
+  // Set when it opens by itself after an update: skip cards that phone already saw (`firstIn`).
+  const { seen } = useLocalSearchParams<{ seen?: string }>();
   const tour = latestTour();
-  const cards = tour === null ? [] : cardsFor(tour, TOUR_PLATFORM);
+  const cards = tour === null ? [] : cardsFor(tour, TOUR_PLATFORM, typeof seen === "string" ? seen : null);
   // Measured, not the window's width: on a laptop the web version is a phone-sized column.
   const [pageWidth, setPageWidth] = useState(0);
   const [index, setIndex] = useState(0);

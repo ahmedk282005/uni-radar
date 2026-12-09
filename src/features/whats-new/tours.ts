@@ -39,6 +39,9 @@ export type TourCard = {
   action?: "turn-on-notifications";
   // Only on these platforms; everywhere if left out.
   platforms?: TourPlatform[];
+  // The tour this card already came in. A phone that showed that tour (or a newer one) skips the
+  // card here; a phone that missed it gets it now.
+  firstIn?: string;
 };
 
 export type Tour = {
@@ -52,7 +55,8 @@ export type Tour = {
   cards: TourCard[];
 };
 
-// The campus number's card (#100), in two tours: its own and the friends tour after it.
+// The campus number's card (#100), in two tours: its own and the friends tour after it (there
+// with `firstIn`, so it isn't shown twice).
 const CAMPUS_CARD: TourCard = {
   id: "campus",
   art: "campus",
@@ -170,14 +174,14 @@ export const TOURS: Tour[] = [
     cards: [CAMPUS_CARD],
   },
   {
-    // One-to-one friends (#97), the update after the campus number. The campus card comes again:
-    // only the newest tour is ever shown, and friends get both updates in one promotion, so
-    // without it they'd never see the campus card. (The owner's phone sees it twice.)
+    // One-to-one friends (#97), the update after the campus number (1.1.5). Only the newest tour
+    // shows by itself, so a phone that never opened 1.1.5 would miss the campus card: it comes
+    // again here, and phones that already showed it skip it.
     id: "2026-12-09b",
     // About when this tour was written; move it to the shipping time if that's much later.
     since: "2026-12-09T06:00:00Z",
     cards: [
-      CAMPUS_CARD,
+      { ...CAMPUS_CARD, firstIn: "2026-12-09" },
       {
         id: "friends",
         art: "friends",
@@ -202,9 +206,12 @@ function isFor(platforms: TourPlatform[] | undefined, platform: TourPlatform): b
   return platforms === undefined || platforms.includes(platform);
 }
 
-export function cardsFor(tour: Tour, platform: TourPlatform): ShownCard[] {
+// `seenId`: the newest tour this phone had shown before this one opened (null: none, or opened
+// from Settings, which shows every card).
+export function cardsFor(tour: Tour, platform: TourPlatform, seenId: string | null = null): ShownCard[] {
   return tour.cards
     .filter((card) => isFor(card.platforms, platform))
+    .filter((card) => card.firstIn === undefined || seenId === null || seenId < card.firstIn)
     .map((card) => ({
       id: card.id,
       art: card.art,
@@ -241,5 +248,5 @@ export function tourToShow(
   if (Date.parse(accountCreatedAt) >= Date.parse(tour.since)) {
     return null;
   }
-  return cardsFor(tour, platform).length > 0 ? tour : null;
+  return cardsFor(tour, platform, seenId).length > 0 ? tour : null;
 }
