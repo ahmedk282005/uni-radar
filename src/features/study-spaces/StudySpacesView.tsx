@@ -5,20 +5,22 @@ import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { useCampusCounts } from "@/features/campus-map/use-campus-counts";
-import { ReportSheet } from "@/features/study-spaces/ReportSheet";
-import type { StudyRoomId } from "@/features/study-spaces/rooms";
-import { studySpacesStrings } from "@/features/study-spaces/strings";
-import { studySpacesInfo, summarizeReports } from "@/features/study-spaces/study-spaces";
-import { StudySpacesList } from "@/features/study-spaces/StudySpacesList";
-import { useStudySpaces } from "@/features/study-spaces/use-study-spaces";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
+import { ReportSheet } from "./ReportSheet";
+import type { StudyRoomId } from "./rooms";
+import { studySpacesStrings } from "./strings";
+import { studySpacesInfo, summarizeReports } from "./study-spaces";
+import { StudySpacesList } from "./StudySpacesList";
+import { useStudySpaces } from "./use-study-spaces";
+
 // Study spaces live (#222): how full the learning rooms are right now, from quick anonymous
-// reports by students, next to the campus map's number of people per building. Opened from the
-// campus map.
-export default function StudySpacesScreen() {
+// reports by students, next to the campus map's number of people per building. The third part
+// of the Campus tab (owner, Dec 9), next to Events and Mensa; "Study spaces" on the campus map
+// opens it too.
+export function StudySpacesView() {
   const { colors } = useTheme();
   const s = useStrings(studySpacesStrings);
   const common = useStrings(commonStrings);
@@ -82,5 +84,5 @@ export default function StudySpacesScreen() {
 const styles = StyleSheet.create({
   centered: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14, padding: 24 },
   centerText: { textAlign: "center" },
-  content: { padding: 16, gap: 14, paddingBottom: 40 },
+  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 14 },
 });
