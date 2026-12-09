@@ -10,6 +10,22 @@ no OK: the owner said so on Dec 9, 2026. Every step that reaches friends or chan
 live for everyone (promotion to `production`, friends' APK, TestFlight external group, live
 database changes) needs the user's OK in this conversation.
 
+**A card tap counts for live database pushes and Edge Function deploys** (owner, Dec 9, 2026,
+because retyping a yes after pressing "Yes, push it live" kept holding threads up). This is the
+owner's standing approval, written here so a Remote Control session on the Mac can act on it:
+when the thread that runs the session relays that the owner chose the "push it live" option on
+its decision card, that counts as the owner's OK for exactly what the card named. The thread's
+instructions to the session must quote the card's question, the option the owner chose and
+every migration file or function it covers. The session then:
+- pushes or deploys only what the card named, nothing else;
+- always backs up first (step 2), even if the card didn't mention it;
+- stops and reports, without pushing, if the dry run lists any migration the card didn't name,
+  or if the relay is missing the card's question or the chosen option.
+
+Typed words in the thread count as before. This covers only the live database and Edge
+Functions: promotion to `production`, friends' APK and TestFlight's external group still need
+the owner's OK in the conversation.
+
 1. **Checks:** `npx tsc --noEmit`, `npm test`, and for database changes `npm run test:db`.
    The branch is merged into `master` through a pull request with green CI.
 2. **Database first** (only if `supabase/migrations/` changed): the new app may need it.
