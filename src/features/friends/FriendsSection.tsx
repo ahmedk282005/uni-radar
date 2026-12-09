@@ -14,6 +14,9 @@ import { useArrivalBells } from "@/features/notifications/use-arrival-bells";
 import { getDisplayStatus, type DisplayStatus } from "@/features/presence/status-display";
 import { haptic } from "@/lib/haptics";
 import type { ThemeColors } from "@/theme/colors";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
+import { friendStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { AddFriendSheet } from "./AddFriendSheet";
@@ -34,16 +37,18 @@ const DOT_COLOR: Record<DisplayStatus, keyof ThemeColors> = {
   unknown: "unknown",
 };
 
-export const FRIENDS_INFO = {
-  title: "Friends",
-  text: "You and a friend see each other like people in a group of two: status, note and building if it's shared. Add someone with their friend code, link or QR code; they get a request and decide. Either of you can remove the other at any time, and ghost mode hides you from friends too.",
-};
+export function friendsInfo() {
+  const s = strings(friendStrings);
+  return { title: s.friends, text: s.friendsInfo };
+}
 
 // The Friends part of the Groups tab (#97): requests for you to answer, requests you sent, and
 // your friends with their status, updated live. Tapping a row opens remove / take back; the bell
 // next to a friend is "Tell me when Lena arrives", like on a group page (#98).
 export function FriendsSection() {
   const { colors } = useTheme();
+  const s = useStrings(friendStrings);
+  const common = useStrings(commonStrings);
   const { session } = useSession();
   const { friends, incoming, outgoing, isLoading, error, reload } = useMyFriends();
   const statuses = useFriendStatuses(friends.map((friend) => friend.id));
@@ -56,9 +61,9 @@ export function FriendsSection() {
   return (
     <>
       <SectionTitle
-        title={friends.length > 0 ? `Friends · ${friends.length}` : "Friends"}
-        info={FRIENDS_INFO}
-        action={<PillButton title="Add a friend" onPress={() => setIsAdding(true)} />}
+        title={friends.length > 0 ? s.friendsCount(friends.length) : s.friends}
+        info={friendsInfo()}
+        action={<PillButton title={s.addAFriend} onPress={() => setIsAdding(true)} />}
       />
       <View style={styles.list}>
         {incoming.map((request) => (
@@ -74,9 +79,9 @@ export function FriendsSection() {
                   <PersonRow
                     id={request.personId}
                     name={request.displayName}
-                    line="Request sent"
+                    line={s.requestSent}
                     status={null}
-                    hint="Opens take back request"
+                    hint={s.opensTakeBack}
                     onPress={() =>
                       setSelected({ kind: "outgoing", id: request.personId, name: request.displayName, sentAt: request.sentAt })
                     }
@@ -95,7 +100,7 @@ export function FriendsSection() {
                       name={friend.displayName}
                       line={statusText}
                       status={member === undefined ? null : getDisplayStatus(member, statuses.loadedAt)}
-                      hint="Opens remove friend"
+                      hint={s.opensRemove}
                       onPress={() =>
                         setSelected({
                           kind: "friend",
@@ -124,10 +129,10 @@ export function FriendsSection() {
         ) : incoming.length === 0 ? (
           <Card>
             {isLoading ? (
-              <ActivityIndicator color={colors.primary} accessibilityLabel="Loading friends" />
+              <ActivityIndicator color={colors.primary} accessibilityLabel={s.loadingFriends} />
             ) : (
               <AppText variant="body" tone="muted">
-                No friends added yet.
+                {s.noFriendsYet}
               </AppText>
             )}
           </Card>
@@ -138,7 +143,7 @@ export function FriendsSection() {
               {error ?? statuses.error}
             </AppText>
             <Button
-              title="Try again"
+              title={common.retry}
               variant="plain"
               onPress={() => {
                 reload();

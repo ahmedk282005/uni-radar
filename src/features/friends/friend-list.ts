@@ -1,6 +1,8 @@
 import { isSameDay } from "@/lib/time";
 
 import type { Friend, FriendRequest } from "./types";
+import { strings } from "@/lib/i18n/strings";
+import { friendStrings } from "./strings";
 
 // Who gets past the start screen (#97): anyone with a group, a friend, or an open request either
 // way. A couple needs no "group of two", someone who just sent a request sees on the radar who
@@ -22,10 +24,11 @@ export function namesList(names: string[]): string {
   if (names.length <= 1) {
     return names[0] ?? "";
   }
+  const s = strings(friendStrings);
   if (names.length === 2) {
-    return `${names[0]} and ${names[1]}`;
+    return s.twoNames(names[0], names[1]);
   }
-  return `${names[0]}, ${names[1]} and ${names.length - 2} more`;
+  return s.namesAndMore(names[0], names[1], names.length - 2);
 }
 
 // After a request is answered or taken back, until the next load from the server confirms it.
@@ -42,5 +45,10 @@ export function withFriend(friends: Friend[], friend: Friend): Friend[] {
 
 // "today" or "8.12." (day.month., the German way, like the rest of the app's dates).
 export function dayText(at: Date, now: Date): string {
-  return isSameDay(at, now) ? "today" : `${at.getDate()}.${at.getMonth() + 1}.`;
+  return isSameDay(at, now) ? "today" : shortDate(at);
+}
+
+// "8.12.", the German way of writing a day, used in both languages.
+export function shortDate(at: Date): string {
+  return `${at.getDate()}.${at.getMonth() + 1}.`;
 }

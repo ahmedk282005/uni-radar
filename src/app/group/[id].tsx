@@ -7,15 +7,17 @@ import { Button } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { TextField } from "@/components/ui/TextField";
-
+import { GroupMembers } from "@/features/groups/GroupMembers";
 import { leaveGroup, newInviteCode, renameGroup } from "@/features/groups/groups-api";
-import { InviteQrButton } from "@/features/groups/InviteQrButton";
 import { MAX_GROUP_NAME_LENGTH, validateGroupName } from "@/features/groups/invite-code";
+import { InviteQrButton } from "@/features/groups/InviteQrButton";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
-import { GroupMembers } from "@/features/groups/GroupMembers";
+import { groupStrings } from "@/features/groups/strings";
 import { useGroupMembers } from "@/features/groups/use-group-members";
 import { confirmAction } from "@/lib/dialogs";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // One group: who is in it, its invite code, its name, and leaving it. Any member may rename it or
@@ -24,6 +26,8 @@ export default function GroupDetail() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
+  const s = useStrings(groupStrings);
+  const common = useStrings(commonStrings);
   const { groups, updateGroup, removeGroup } = useMyGroups();
   const group = groups.find((g) => g.id === Number(id)) ?? null;
 
@@ -39,7 +43,7 @@ export default function GroupDetail() {
   if (group === null) {
     return (
       <View style={[styles.centered, { backgroundColor: colors.background }]}>
-        <AppText tone="muted">You're not in this group.</AppText>
+        <AppText tone="muted">{s.notInGroup}</AppText>
       </View>
     );
   }
@@ -58,7 +62,7 @@ export default function GroupDetail() {
       const renamed = await renameGroup(current.id, name);
       updateGroup(renamed);
       setName(renamed.name);
-      setMessage({ text: "Name saved.", isError: false });
+      setMessage({ text: s.nameSaved, isError: false });
     } catch (e) {
       setMessage({ text: errorText(e), isError: true });
     } finally {
@@ -68,9 +72,9 @@ export default function GroupDetail() {
 
   function confirmNewCode() {
     confirmAction({
-      title: "Make a new invite code?",
-      message: "The current code stops working. Friends already in the group stay in it.",
-      confirmLabel: "New code",
+      title: s.newCodeTitle,
+      message: s.newCodeMessage,
+      confirmLabel: s.newCode,
       onConfirm: handleNewCode,
     });
   }
@@ -80,7 +84,7 @@ export default function GroupDetail() {
     setMessage(null);
     try {
       updateGroup(await newInviteCode(current.id));
-      setMessage({ text: "New code ready. The old one no longer works.", isError: false });
+      setMessage({ text: s.newCodeReady, isError: false });
     } catch (e) {
       setMessage({ text: errorText(e), isError: true });
     } finally {
@@ -91,11 +95,11 @@ export default function GroupDetail() {
   function confirmLeave() {
     const isLast = memberCount === 1;
     confirmAction({
-      title: `Leave "${current.name}"?`,
+      title: s.leaveTitle(current.name),
       message: isLast
-        ? "You're the only member, so the group is deleted."
-        : "Your friends in this group won't see you any more. You can join again with the invite code.",
-      confirmLabel: isLast ? "Leave and delete" : "Leave",
+        ? s.leaveLastMessage
+        : s.leaveMessage,
+      confirmLabel: isLast ? s.leaveAndDelete : s.leave,
       isDestructive: true,
       onConfirm: handleLeave,
     });
@@ -126,18 +130,18 @@ export default function GroupDetail() {
 
       <GroupMembers {...memberList} />
 
-      <SectionTitle title="Invite code" />
+      <SectionTitle title={s.inviteCode} />
       <Card>
-        <AppText style={[styles.code, { color: colors.primary }]} selectable accessibilityLabel={`Invite code ${current.inviteCode.split("").join(" ")}`}>
+        <AppText style={[styles.code, { color: colors.primary }]} selectable accessibilityLabel={s.inviteCodeLabel(current.inviteCode.split("").join(" "))}>
           {current.inviteCode}
         </AppText>
         <AppText variant="caption" style={styles.center}>
-          Friends enter this code in the app, or scan the QR code.
+          {s.enterOrScan}
         </AppText>
         <View style={styles.actions}>
-          <Button title="Share code" onPress={() => shareInvite(current)} style={styles.flex} />
+          <Button title={s.shareCode} onPress={() => shareInvite(current)} style={styles.flex} />
           <Button
-            title="New code"
+            title={s.newCode}
             variant="secondary"
             onPress={confirmNewCode}
             loading={busy === "code"}
@@ -148,7 +152,7 @@ export default function GroupDetail() {
         <InviteQrButton group={current} />
       </Card>
 
-      <SectionTitle title="Name" />
+      <SectionTitle title={s.name} />
       <Card>
         <View style={styles.nameRow}>
           <TextField
@@ -160,10 +164,10 @@ export default function GroupDetail() {
             }}
             maxLength={MAX_GROUP_NAME_LENGTH}
             onSubmitEditing={handleRename}
-            accessibilityLabel="Group name"
+            accessibilityLabel={s.groupName}
           />
           <Button
-            title="Save"
+            title={common.save}
             variant="secondary"
             onPress={handleRename}
             loading={busy === "rename"}
@@ -179,7 +183,7 @@ export default function GroupDetail() {
       )}
 
       <Button
-        title="Leave group"
+        title={s.leaveGroup}
         variant="danger"
         onPress={confirmLeave}
         loading={busy === "leave"}
@@ -191,7 +195,7 @@ export default function GroupDetail() {
 }
 
 function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : "Something went wrong.";
+  return e instanceof Error ? e.message : strings(commonStrings).somethingWentWrong;
 }
 
 const styles = StyleSheet.create({

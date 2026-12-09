@@ -10,10 +10,13 @@ import { ArrivalBell } from "@/features/notifications/ArrivalBell";
 import { useArrivalBells, type ArrivalBells } from "@/features/notifications/use-arrival-bells";
 import { getDisplayStatus, type DisplayStatus } from "@/features/presence/status-display";
 import type { Member } from "@/features/presence/types";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import type { ThemeColors } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { memberStatusText, orderGroupMembers } from "./member-list";
+import { groupStrings } from "./strings";
 import type { GroupMembersState } from "./use-group-members";
 
 const AVATAR_SIZE = 40;
@@ -32,6 +35,8 @@ const DOT_COLOR: Record<DisplayStatus, keyof ThemeColors> = {
 // Who is in the group, on the group's page. The radar only shows who is at uni (#72), so this is
 // the one place to see everyone in a group.
 export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersState) {
+  const s = useStrings(groupStrings);
+  const common = useStrings(commonStrings);
   const { colors } = useTheme();
   const { session } = useSession();
   const myId = session?.user.id ?? null;
@@ -42,18 +47,18 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
 
   return (
     <>
-      <SectionTitle title={ordered === null ? "Members" : `Members · ${ordered.length}`} />
+      <SectionTitle title={ordered === null ? s.members : s.membersCount(ordered.length)} />
       <Card padded={false}>
         {ordered === null ? (
           <View style={styles.placeholder}>
             {error === null ? (
-              <ActivityIndicator color={colors.primary} accessibilityLabel="Loading members" />
+              <ActivityIndicator color={colors.primary} accessibilityLabel={s.loadingMembers} />
             ) : (
               <>
                 <AppText variant="caption" style={styles.center}>
                   {error}
                 </AppText>
-                <Button title="Try again" variant="plain" onPress={retry} />
+                <Button title={common.retry} variant="plain" onPress={retry} />
               </>
             )}
           </View>
@@ -69,7 +74,7 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
             {ordered.length === 1 && (
               <AnimatedListItem key="alone">
                 <AppText variant="caption" style={styles.alone}>
-                  Just you so far. Share the invite code below so your friends can join.
+                  {s.justYouShare}
                 </AppText>
               </AnimatedListItem>
             )}
@@ -81,7 +86,7 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
           <AppText variant="caption" style={styles.flex}>
             {error}
           </AppText>
-          <Button title="Try again" variant="plain" onPress={retry} />
+          <Button title={common.retry} variant="plain" onPress={retry} />
         </View>
       )}
     </>
@@ -91,6 +96,7 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
 type MemberRowProps = { member: Member; isMe: boolean; now: Date; bells: ArrivalBells };
 
 function MemberRow({ member, isMe, now, bells }: MemberRowProps) {
+  const s = useStrings(groupStrings);
   const { colors } = useTheme();
   const status = getDisplayStatus(member, now);
   const statusText = memberStatusText(member, now);
@@ -102,7 +108,7 @@ function MemberRow({ member, isMe, now, bells }: MemberRowProps) {
       <View
         style={styles.who}
         accessible
-        accessibilityLabel={`${member.displayName}${isMe ? " (you)" : ""}, ${statusText}`}
+        accessibilityLabel={s.memberLabel(member.displayName, isMe, statusText)}
       >
         <Avatar userId={member.id} name={member.displayName} size={AVATAR_SIZE} />
         <View style={styles.text}>
@@ -113,7 +119,7 @@ function MemberRow({ member, isMe, now, bells }: MemberRowProps) {
             {isMe && (
               <View style={[styles.tag, { backgroundColor: colors.surfaceMuted }]}>
                 <AppText variant="caption" style={styles.tagText}>
-                  you
+                  {s.you}
                 </AppText>
               </View>
             )}

@@ -7,9 +7,13 @@ import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { confirmAction } from "@/lib/dialogs";
 import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
+import { isSameDay } from "@/lib/time";
 
-import { dayText } from "./friend-list";
+import { shortDate } from "./friend-list";
 import { useMyFriends } from "./MyFriendsProvider";
+import { friendStrings } from "./strings";
 
 // Who the sheet is about: a friend, or someone you sent a request to.
 export type FriendSheetPerson =
@@ -19,6 +23,8 @@ export type FriendSheetPerson =
 // Tapping someone in the Friends list (#97): remove a friend (after a confirmation), or take back
 // a request you sent. Both end at once on both sides.
 export function FriendSheet({ person, onClose }: { person: FriendSheetPerson | null; onClose: () => void }) {
+  const s = useStrings(friendStrings);
+  const common = useStrings(commonStrings);
   const { removeFriend } = useMyFriends();
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +43,7 @@ export function FriendSheet({ person, onClose }: { person: FriendSheetPerson | n
       close();
     } catch (e) {
       haptic("error");
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
     } finally {
       setIsBusy(false);
     }
@@ -48,16 +54,16 @@ export function FriendSheet({ person, onClose }: { person: FriendSheetPerson | n
     person === null
       ? undefined
       : person.kind === "friend"
-        ? [person.statusText, person.since === null ? null : `Friends since ${dayText(person.since, now)}`]
+        ? [person.statusText, person.since === null ? null : s.friendsSince(shortDate(person.since), isSameDay(person.since, now))]
             .filter(Boolean)
             .join(" · ")
-        : `Request sent ${dayText(person.sentAt, now)}. ${person.name} decides; nothing is shared until they say yes.`;
+        : s.requestSentOn(shortDate(person.sentAt), isSameDay(person.sentAt, now), person.name);
 
   function confirmRemove(id: string, name: string) {
     confirmAction({
-      title: `Remove ${name}?`,
-      message: `You and ${name} stop seeing each other. You can add each other again with a friend code.`,
-      confirmLabel: "Remove",
+      title: s.removeTitle(name),
+      message: s.removeMessage(name),
+      confirmLabel: s.remove,
       isDestructive: true,
       onConfirm: () => remove(id),
     });
@@ -76,13 +82,13 @@ export function FriendSheet({ person, onClose }: { person: FriendSheetPerson | n
           )}
           {person.kind === "friend" ? (
             <Button
-              title="Remove friend"
+              title={s.removeFriend}
               variant="danger"
               onPress={() => confirmRemove(person.id, person.name)}
               loading={isBusy}
             />
           ) : (
-            <Button title="Take back request" variant="danger" onPress={() => remove(person.id)} loading={isBusy} />
+            <Button title={s.takeBackRequest} variant="danger" onPress={() => remove(person.id)} loading={isBusy} />
           )}
         </View>
       )}

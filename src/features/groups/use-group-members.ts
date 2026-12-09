@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { fetchMembers } from "@/features/presence/fetch-members";
 import type { Member } from "@/features/presence/types";
 import { useLivePresence } from "@/features/presence/use-live-presence";
+import { strings } from "@/lib/i18n/strings";
+
+import { groupStrings } from "./strings";
 
 export type GroupMembersState = {
   // null until the first load worked.
@@ -40,7 +43,7 @@ export function useGroupMembers(groupId: number | null): GroupMembersState {
       setError(null);
     } catch (loadError) {
       if (request !== latestRequest.current) return;
-      setError(loadError instanceof Error ? loadError.message : "Couldn't load the members.");
+      setError(loadError instanceof Error ? loadError.message : strings(groupStrings).couldNotLoadMembers);
     }
   }
 

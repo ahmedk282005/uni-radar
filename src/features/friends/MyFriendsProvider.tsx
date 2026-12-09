@@ -14,6 +14,8 @@ import {
 } from "./friends-api";
 import { incomingRequests, outgoingRequests, withFriend, withoutRequest } from "./friend-list";
 import type { Friend, FriendRequest, SentRequest } from "./types";
+import { strings } from "@/lib/i18n/strings";
+import { friendStrings } from "./strings";
 
 // Friendships have no live updates (their tables are private, and Realtime only sends rows the
 // app may read), so the lists are loaded again this often while the app is open, and whenever
@@ -78,7 +80,7 @@ export function MyFriendsProvider({ children }: { children: ReactNode }) {
         if (!isCurrent) {
           return;
         }
-        const error = e instanceof Error ? e.message : "Couldn't load your friends.";
+        const error = e instanceof Error ? e.message : strings(friendStrings).couldNotLoadFriends;
         setLoaded((previous) =>
           previous !== null && previous.forUserId === userId
             ? { ...previous, error }

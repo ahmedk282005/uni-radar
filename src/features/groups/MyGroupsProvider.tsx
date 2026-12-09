@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { useSession } from "@/features/auth/SessionProvider";
+import { strings } from "@/lib/i18n/strings";
 
-import { fetchMyGroups } from "./groups-api";
 import { replaceGroup } from "./group-list";
+import { fetchMyGroups } from "./groups-api";
+import { groupStrings } from "./strings";
 import type { Group } from "./types";
 
 type MyGroupsState = {
@@ -55,7 +57,7 @@ export function MyGroupsProvider({ children }: { children: ReactNode }) {
       })
       .catch((e: unknown) => {
         if (isCurrent) {
-          const message = e instanceof Error ? e.message : "Couldn't load your groups.";
+          const message = e instanceof Error ? e.message : strings(groupStrings).couldNotLoadGroups;
           setLoaded({ forUserId: userId, groups: [], error: message });
         }
       });

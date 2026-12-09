@@ -6,10 +6,12 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { getDisplayStatus } from "@/features/presence/status-display";
 import { haptic } from "@/lib/haptics";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { groupHereLabel, type GroupSummary } from "./group-summary";
 import { shareInvite } from "./share-invite";
+import { groupStrings } from "./strings";
 import type { Group } from "./types";
 
 type GroupCardProps = {
@@ -26,6 +28,7 @@ const FACE_SIZE = 32;
 // One group on the Groups tab: who's in it (faces, friends at uni first), how many are at uni,
 // and a one-tap invite. Tapping the card opens the group (members, code, rename, leave).
 export function GroupCard({ group, summary, now, onOpen }: GroupCardProps) {
+  const s = useStrings(groupStrings);
   const { colors } = useTheme();
   const label = summary === null ? null : groupHereLabel(summary);
   const isAnyoneHere = summary !== null && summary.hereCount > 0;
@@ -40,7 +43,7 @@ export function GroupCard({ group, summary, now, onOpen }: GroupCardProps) {
         style={({ pressed }) => [styles.top, pressed && { backgroundColor: colors.surfaceMuted }]}
         accessibilityRole="button"
         accessibilityLabel={label === null ? group.name : `${group.name}, ${label}`}
-        accessibilityHint="Members, invite code, rename, leave"
+        accessibilityHint={s.cardHint}
       >
         <View style={styles.titleRow}>
           <AppText variant="bodyStrong" style={styles.flex} numberOfLines={1}>
@@ -96,13 +99,13 @@ export function GroupCard({ group, summary, now, onOpen }: GroupCardProps) {
 
       <View style={[styles.bottom, { borderTopColor: colors.border }]}>
         <AppText variant="caption" tone="muted" style={styles.flex}>
-          Invite code {group.inviteCode}
+          {s.inviteCodeValue(group.inviteCode)}
         </AppText>
         <Button
-          title="Invite friends"
+          title={s.inviteFriends}
           variant="plain"
           onPress={() => shareInvite(group)}
-          accessibilityLabel={`Invite friends to ${group.name}`}
+          accessibilityLabel={s.inviteFriendsTo(group.name)}
         />
       </View>
     </View>
