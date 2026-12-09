@@ -1,4 +1,4 @@
-import { parseCalendar } from "./ics";
+import { germanOffsetMs, parseCalendar } from "./ics";
 
 // A calendar around some VEVENT lines, with Windows line breaks like most servers send.
 function calendar(...events: string[][]): string {
@@ -284,5 +284,61 @@ describe("parseCalendar: repeating events", () => {
       ALL,
     );
     expect(events.map((e) => e.uid)).toEqual(["odd"]);
+  });
+});
+
+describe("germanOffsetMs", () => {
+  // What Node's full Intl says German time is at that instant, as an offset from UTC.
+  function intlOffsetMs(utcMs: number): number {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Berlin",
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).formatToParts(new Date(utcMs));
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+    return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute")) - utcMs;
+  }
+
+  it("matches the time zone database every hour around each switch, 2024 to 2035", () => {
+    for (let year = 2024; year <= 2035; year++) {
+      for (const month of [3, 10]) {
+        const start = Date.UTC(year, month - 1, 24);
+        for (let ms = start; ms < start + 9 * 24 * 3600 * 1000; ms += 3600 * 1000) {
+          expect([new Date(ms).toISOString(), germanOffsetMs(ms)]).toEqual([new Date(ms).toISOString(), intlOffsetMs(ms)]);
+        }
+      }
+    }
+  });
+
+  it("is UTC+1 in winter and UTC+2 in summer", () => {
+    expect(germanOffsetMs(Date.UTC(2026, 11, 10, 12))).toBe(3600 * 1000);
+    expect(germanOffsetMs(Date.UTC(2027, 6, 1, 12))).toBe(2 * 3600 * 1000);
+    // 2027's switches: 28 March and 31 October, at 01:00 UTC.
+    expect(germanOffsetMs(Date.UTC(2027, 2, 28, 0, 59))).toBe(3600 * 1000);
+    expect(germanOffsetMs(Date.UTC(2027, 2, 28, 1, 0))).toBe(2 * 3600 * 1000);
+    expect(germanOffsetMs(Date.UTC(2027, 9, 31, 0, 59))).toBe(2 * 3600 * 1000);
+    expect(germanOffsetMs(Date.UTC(2027, 9, 31, 1, 0))).toBe(3600 * 1000);
+  });
+
+  it("reads German times without Intl (the phone's engine has only basic support)", () => {
+    const real = Intl.DateTimeFormat;
+    // Any use of Intl would now throw.
+    (Intl as { DateTimeFormat: unknown }).DateTimeFormat = function broken() {
+      throw new Error("no Intl here");
+    };
+    try {
+      const [summer] = parseCalendar(
+        calendar(["UID:s", "SUMMARY:Summer", "DTSTART;TZID=Europe/Berlin:20270701T180000", "DTEND:20270701T200000"]),
+        ALL,
+      );
+      expect(iso(summer.startsAt)).toBe("2027-07-01T16:00:00.000Z");
+      expect(iso(summer.endsAt)).toBe("2027-07-01T18:00:00.000Z");
+    } finally {
+      (Intl as { DateTimeFormat: unknown }).DateTimeFormat = real;
+    }
   });
 });

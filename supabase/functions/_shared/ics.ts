@@ -182,8 +182,26 @@ function formatterFor(zone: string): Intl.DateTimeFormat | null {
   }
 }
 
+// German time without Intl: CET (UTC+1), and CEST (UTC+2) from the last Sunday of March to the
+// last Sunday of October, switching at 01:00 UTC (the EU rule since 1996). The phone reads TUNE
+// timetables with this file too (#227), and Hermes (the app's JavaScript engine) only has basic
+// Intl support, so the one zone that matters here doesn't depend on it.
+function lastSundayUtc(year: number, month: number): number {
+  const lastDay = new Date(Date.UTC(year, month, 0));
+  return Date.UTC(year, month - 1, lastDay.getUTCDate() - lastDay.getUTCDay(), 1);
+}
+
+export function germanOffsetMs(utcMs: number): number {
+  const year = new Date(utcMs).getUTCFullYear();
+  const summer = utcMs >= lastSundayUtc(year, 3) && utcMs < lastSundayUtc(year, 10);
+  return (summer ? 2 : 1) * 60 * 60 * 1000;
+}
+
 // How far `zone` is ahead of UTC at the instant `utcMs`.
 function zoneOffsetMs(zone: string, utcMs: number): number {
+  if (zone === DEFAULT_ZONE) {
+    return germanOffsetMs(utcMs);
+  }
   const formatter = formatterFor(zone) ?? (formatterFor(DEFAULT_ZONE) as Intl.DateTimeFormat);
   const whole = Math.floor(utcMs / 1000) * 1000;
   const parts = formatter.formatToParts(new Date(whole));
@@ -237,7 +255,7 @@ const WEEKDAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
 
 function usableZone(tzid: string | undefined): string {
   const zone = tzid?.replace(/^\//, "").trim();
-  return zone && formatterFor(zone) ? zone : DEFAULT_ZONE;
+  return zone && zone !== DEFAULT_ZONE && formatterFor(zone) ? zone : DEFAULT_ZONE;
 }
 
 // One DTSTART/DTEND/EXDATE/RECURRENCE-ID value.
