@@ -121,8 +121,7 @@ describe("the friends tour", () => {
 describe("the Everyone tour", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-09c");
 
-  it("is the newest tour, with the friends card again for phones that missed it", () => {
-    expect(TOURS[TOURS.length - 1]).toBe(tour);
+  it("has the friends card again for phones that missed it", () => {
     for (const platform of PLATFORMS) {
       expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["friends", "everyone", "map"]);
       // Never opened 1.1.8 (friends): its card comes now.
@@ -130,9 +129,28 @@ describe("the Everyone tour", () => {
       // Already showed the friends tour: only the new cards.
       expect(tour && cardsFor(tour, platform, "2026-12-09b").map((card) => card.id)).toEqual(["everyone", "map"]);
     }
-    expect(tourToShow(TOURS, "2026-12-09", OLD_ACCOUNT, "android")?.id).toBe("2026-12-09c");
-    expect(tourToShow(TOURS, "2026-12-09b", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-09c");
-    expect(tourToShow(TOURS, "2026-12-09c", OLD_ACCOUNT, "android")).toBeNull();
+  });
+});
+
+describe("the events tour", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-09d");
+
+  it("is the newest tour, with the earlier Dec 9 cards again for phones that missed them", () => {
+    expect(TOURS[TOURS.length - 1]).toBe(tour);
+    for (const platform of PLATFORMS) {
+      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["friends", "everyone", "map", "events"]);
+      // Never opened 1.1.13 (Everyone): its cards come now.
+      expect(tour && cardsFor(tour, platform, "2026-12-09b").map((card) => card.id)).toEqual([
+        "everyone",
+        "map",
+        "events",
+      ]);
+      // Already showed the Everyone tour: only the events.
+      expect(tour && cardsFor(tour, platform, "2026-12-09c").map((card) => card.id)).toEqual(["events"]);
+    }
+    expect(tourToShow(TOURS, "2026-12-09b", OLD_ACCOUNT, "android")?.id).toBe("2026-12-09d");
+    expect(tourToShow(TOURS, "2026-12-09c", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-09d");
+    expect(tourToShow(TOURS, "2026-12-09d", OLD_ACCOUNT, "android")).toBeNull();
   });
 });
 

@@ -23,7 +23,8 @@ export type TourArtKind =
   | "campus"
   | "friends"
   | "everyone"
-  | "map";
+  | "map"
+  | "events";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -68,6 +69,22 @@ const CAMPUS_CARD: TourCard = {
   art: "campus",
   title: "Who's on campus",
   text: "Under the radar you now see how many Campus Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
+};
+
+// Everyone (#122, #126) and the campus map (#125), in the Everyone tour and again in the events
+// tour after it.
+const EVERYONE_CARD: TourCard = {
+  id: "everyone",
+  art: "everyone",
+  title: "Everyone at TUHH",
+  text: "The radar now opens on Everyone: who's at TUHH right now. People you know show by name, the rest as animal avatars, never named. Friends and My groups narrow it down. Pick your avatar, or leave Everyone, in Settings → Privacy.",
+};
+
+const MAP_CARD: TourCard = {
+  id: "map",
+  art: "map",
+  title: "The campus map",
+  text: "Tap “Map” on the campus card under the radar to see how many people are in each TUHH building right now. Numbers only, nobody named. You count in a building when “Show my building” is on (Settings → Location).",
 };
 
 // One-to-one friends (#97), in the friends tour and again in the Everyone tour after it.
@@ -208,17 +225,26 @@ export const TOURS: Tour[] = [
     since: "2026-12-09T08:00:00Z",
     cards: [
       { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
+      EVERYONE_CARD,
+      MAP_CARD,
+    ],
+  },
+  {
+    // Campus events (#217): the Mensa tab became Campus, with Events from the AStA's calendar,
+    // "I'm going", and one line on the radar when friends are going to something today. Brings
+    // the friends, Everyone and map cards again for phones that never opened 1.1.13.
+    id: "2026-12-09d",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T13:00:00Z",
+    cards: [
+      { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
+      { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
+      { ...MAP_CARD, firstIn: "2026-12-09c" },
       {
-        id: "everyone",
-        art: "everyone",
-        title: "Everyone at TUHH",
-        text: "The radar now opens on Everyone: who's at TUHH right now. People you know show by name, the rest as animal avatars, never named. Friends and My groups narrow it down. Pick your avatar, or leave Everyone, in Settings → Privacy.",
-      },
-      {
-        id: "map",
-        art: "map",
-        title: "The campus map",
-        text: "Tap “Map” on the campus card under the radar to see how many people are in each TUHH building right now. Numbers only, nobody named. You count in a building when “Show my building” is on (Settings → Location).",
+        id: "events",
+        art: "events",
+        title: "What's on at TUHH",
+        text: "The Mensa tab is now Campus: Events shows what's on at TUHH from the AStA's calendar, and the Mensa menu is one tap away. Tap “I'm going” so your friends see it. When friends are going to something today, the radar tells you.",
       },
     ],
   },

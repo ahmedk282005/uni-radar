@@ -6,22 +6,24 @@ import { Button } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
-import { MealCard } from "@/features/mensa/MealCard";
-import { dayChipLabel, dayTitle, defaultDayKey, splitMeals, upcomingDays } from "@/features/mensa/menu";
-import { SidesCard } from "@/features/mensa/SidesCard";
-import { mensaStrings } from "@/features/mensa/strings";
-import { useMensaMenu } from "@/features/mensa/use-mensa-menu";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
 import { formatDayTime } from "@/lib/time";
 import { useTheme } from "@/theme/ThemeProvider";
 
+import { MealCard } from "./MealCard";
+import { dayChipLabel, dayTitle, defaultDayKey, splitMeals, upcomingDays } from "./menu";
+import { SidesCard } from "./SidesCard";
+import { mensaStrings } from "./strings";
+import { useMensaMenu } from "./use-mensa-menu";
+
 // Where the menu comes from and what the codes mean: once a paragraph under the menu, now behind
 // the ⓘ next to "Mensa Harburg" (#117). The allergy reminder also sits in each dish's details.
 
 // Today's menu at the Mensa Harburg (#28), with the rest of the week one tap away. Its own tab
-// (owner's pick) rather than a card on the radar, so the radar stays about who's at uni.
-export default function Mensa() {
+// at first (owner's pick over a card on the radar); since the events (#217) the Mensa part of
+// the Campus tab.
+export function MensaView() {
   const { colors } = useTheme();
   const s = useStrings(mensaStrings);
   const common = useStrings(commonStrings);

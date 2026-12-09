@@ -18,6 +18,9 @@ import { namesList } from "@/features/friends/friend-list";
 import { FriendRequestCards } from "@/features/friends/FriendRequestCards";
 import { useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { friendStrings } from "@/features/friends/strings";
+import { rememberCampusPart } from "@/features/events/campus-part";
+import { FriendsGoingCard } from "@/features/events/FriendsGoingCard";
+import { useFriendsGoingToday } from "@/features/events/use-friends-going-today";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
@@ -73,6 +76,8 @@ export default function Radar() {
   const campus = useCampusCount();
   // Everyone at uni you don't know, as avatars (#122). Loads with the radar too.
   const strangers = useStrangersAtUni();
+  // One line when some of your people are going to an event today (#217). Loads with the radar.
+  const eventsToday = useFriendsGoingToday();
 
   const [members, setMembers] = useState<RadarMember[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -114,6 +119,7 @@ export default function Radar() {
       fetchPlans(groupIds),
       campus.refresh(),
       strangers.refresh(),
+      eventsToday.refresh(),
     ]);
     if (request !== latestRequest.current) {
       return;
@@ -259,6 +265,14 @@ export default function Radar() {
         <CoachTip id="here" visible={tipTargets} />
 
         <CampusCountCard count={campus.count} error={campus.error} onOpenMap={() => router.push("/campus-map")} />
+
+        <FriendsGoingCard
+          today={eventsToday.today}
+          onOpen={() => {
+            rememberCampusPart("events");
+            router.navigate("/campus");
+          }}
+        />
 
         {/* "Jonas wants to be friends", answered right here (#97). */}
         <FriendRequestCards />
