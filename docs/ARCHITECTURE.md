@@ -202,6 +202,15 @@ deleted. "I'm going" goes through `set_event_going()`. The app reads `event_goin
 of your groups and friends (row-level security hides everyone else) and `event_going_counts()` for
 the number. A nightly `pg_cron` job deletes events a day after they end, with who was going.
 
+**Someone rates a Mensa dish (#245).** On today's menu the app calls `rate_mensa_dish(dish,
+stars)` with the name it shows (OpenMensa's name without the allergen codes); the server sets the
+day itself (Europe/Berlin), so only today's dishes can be rated, and keeps one row per person,
+day and dish in `private.mensa_ratings` (0 stars deletes it, at most 30 dishes a day).
+`mensa_dish_ratings(dishes)` returns, for the dishes on screen, today's average and count, your
+own stars and the earlier days' average and count, never who. An hourly pg_cron job
+(`fold-mensa-ratings`) moves every earlier day's ratings into `private.mensa_dish_totals` (dish
+name, star sum, count; no people, no dates) and deletes them, so no one's eating history is kept.
+
 **Someone reports a study space (#222).** "Study spaces" on the Campus tab (or the pill on the
 campus map, which opens it) lists the learning rooms (`src/features/study-spaces/rooms.ts`, from the AStA's list). Tapping one and picking "Lots
 of space / A few seats / Full" calls `report_study_space()`, which only accepts people at uni
