@@ -101,6 +101,20 @@ describe("the campus number tour", () => {
   });
 });
 
+describe("the friends tour", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-09b");
+
+  it("brings the campus card again, then friends, as the newest tour", () => {
+    for (const platform of PLATFORMS) {
+      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["campus", "friends"]);
+    }
+    expect(TOURS[TOURS.length - 1]).toBe(tour);
+    // Friends get the campus number and friends in one promotion and only see the newest tour.
+    expect(tourToShow(TOURS, "2026-12-08", OLD_ACCOUNT, "web")?.id).toBe("2026-12-09b");
+    expect(tourToShow(TOURS, "2026-12-09", OLD_ACCOUNT, "android")?.id).toBe("2026-12-09b");
+  });
+});
+
 describe("TOURS", () => {
   it("are in time order with unique ids", () => {
     const ids = TOURS.map((t) => t.id);
