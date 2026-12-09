@@ -36,8 +36,9 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
  never talks to our server. The timetable (#227, parked: hidden for now) would read TUNE's own server, through
  the student's personal calendar link (phone → TUNE), with the same calendar reader as the
  events import (`supabase/functions/_shared/ics.ts`).
- Campus events come from the AStA's public calendar (an .ics file on its website): Supabase's
- `import-events` function → AStA, at most once an hour; phones only ever talk to Supabase.
+ Campus events come from public calendars (.ics files): the AStA's and the student councils'
+ (Google Calendar, the AStA's Nextcloud) and TUHH's. Supabase's `import-events` function reads
+ them at most once an hour per source; phones only ever talk to Supabase.
 
  Behind the scenes (not involved while people use the app):
  - GitHub: the code, automatic tests (CI), the download page (Pages), APK files (Releases)
@@ -193,12 +194,15 @@ request waits with Accept / Not now. The function answers the sender the same wh
 sent, so they learn nothing about the other phone.
 
 **Someone opens the campus events.** The app calls the `import-events` Edge Function, then
-loads the events. For each calendar in `_shared/event-sources.ts`, `claim_event_import()` lets the
-function through only if that calendar wasn't read in the last hour (so the AStA's server hears
-from us hourly at most, however many phones ask); it downloads the `.ics` file, reads it with
-`_shared/ics.ts` (plain TypeScript, unit-tested: repeating events, time zones, all-day events) and
-`save_events()` stores the next four weeks: new events added, known ones updated, cancelled ones
-deleted. "I'm going" goes through `set_event_going()`. The app reads `event_going` for the names
+loads the events. For each source in `_shared/event-sources.ts` (`asta`: the AStA's 11 calendars;
+`tuhh`: TUHH's), `claim_event_import()` lets the function through only if that source wasn't read
+in the last hour (so the calendars hear from us hourly at most, however many phones ask); it
+downloads the source's `.ics` files at once, reads them with `_shared/ics.ts` (plain TypeScript,
+unit-tested: repeating events, time zones, all-day events, TUHH's multi-day events), merges them
+with `mergeCalendars()` (meetings left out, an event the "all events" collection shares with a
+council's calendar kept once) and `save_events()` stores the next four weeks: new events added,
+known ones updated, cancelled ones deleted (not when one of the calendars didn't answer, so its
+events and who's going to them survive a hiccup). "I'm going" goes through `set_event_going()`. The app reads `event_going` for the names
 of your groups and friends (row-level security hides everyone else) and `event_going_counts()` for
 the number. A nightly `pg_cron` job deletes events a day after they end, with who was going.
 

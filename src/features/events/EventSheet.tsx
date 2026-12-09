@@ -18,7 +18,8 @@ type EventSheetProps = {
   onToggleGoing: () => void;
 };
 
-// The whole event: when, where, who's going, the AStA's text and a link to its page.
+// The whole event: when, where, which calendar, who's going, the calendar's text and a link to
+// its page.
 export function EventSheet({ isOpen, event, going, now, onClose, onToggleGoing }: EventSheetProps) {
   const s = useStrings(eventStrings);
   if (event === null) {
@@ -33,6 +34,7 @@ export function EventSheet({ isOpen, event, going, now, onClose, onToggleGoing }
       <View style={styles.facts}>
         <Fact label={s.when} value={when} />
         {event.location !== null && <Fact label={s.where} value={event.location} />}
+        <Fact label={s.from} value={s.sourceName(event.source)} />
         {who !== null && (
           <AppText variant="bodyStrong" tone="here">
             {who}

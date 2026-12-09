@@ -4,19 +4,22 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
+import { readEventFilter, rememberEventFilter } from "./event-filter";
 import { EventRow } from "./EventRow";
 import { EventSheet } from "./EventSheet";
-import { dayLabel, groupByDay, NOBODY_GOING } from "./events";
+import { dayLabel, groupByDay, matchesFilter, NOBODY_GOING, type EventFilter } from "./events";
 import { eventStrings } from "./strings";
 import { useCampusEvents } from "./use-campus-events";
 
-// The Events part of the Campus tab (#217): what's on at TUHH from the AStA's calendar, by day,
-// with "I'm going" on each event and who of your people is going.
+// The Events part of the Campus tab (#217): what's on at TUHH from the AStA's and TUHH's calendars
+// (chips pick one or both, #249), by day, with "I'm going" on each event and who of your people
+// is going.
 export function EventsView() {
   const { colors } = useTheme();
   const s = useStrings(eventStrings);
@@ -25,7 +28,19 @@ export function EventsView() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [openEventId, setOpenEventId] = useState<string | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [filter, setFilter] = useState<EventFilter>(() => readEventFilter());
   const info = { title: s.aboutTitle, text: [s.about1, s.about2, s.about3] };
+  const filters: { value: EventFilter; label: string }[] = [
+    { value: "all", label: s.all },
+    { value: "asta", label: s.asta },
+    { value: "tuhh", label: s.tuhh },
+  ];
+  const caption = filter === "asta" ? s.fromAsta : filter === "tuhh" ? s.fromTuhh : s.fromAll;
+
+  function pick(next: EventFilter) {
+    rememberEventFilter(next);
+    setFilter(next);
+  }
 
   async function handleRefresh() {
     setIsRefreshing(true);
@@ -51,7 +66,10 @@ export function EventsView() {
     );
   }
 
-  const days = groupByDay(events, now);
+  const days = groupByDay(
+    events.filter((event) => matchesFilter(event, filter)),
+    now,
+  );
   const openEvent = events.find((event) => event.id === openEventId) ?? null;
 
   return (
@@ -68,11 +86,22 @@ export function EventsView() {
           />
         }
       >
+        <View style={styles.chips}>
+          {filters.map((choice) => (
+            <Chip
+              key={choice.value}
+              label={choice.label}
+              isSelected={filter === choice.value}
+              onPress={() => pick(choice.value)}
+            />
+          ))}
+        </View>
+
         <View style={styles.header}>
           <AppText variant="title" accessibilityRole="header">
             {s.comingUp}
           </AppText>
-          <TitleWithInfo title={s.fromAsta} variant="caption" tuck info={info} />
+          <TitleWithInfo title={caption} variant="caption" tuck info={info} />
         </View>
 
         {error !== null && (
@@ -139,5 +168,6 @@ const styles = StyleSheet.create({
   // Same as the Mensa header: room for the ⓘ's touch area under the caption.
   header: { paddingBottom: 11, marginBottom: -11 },
   empty: { paddingVertical: 32, gap: 8 },
+  chips: { flexDirection: "row", gap: 8 },
   list: { gap: 12 },
 });
