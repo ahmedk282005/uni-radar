@@ -12,7 +12,7 @@ export function validateFeedback(message: string): string | null {
     return strings(feedbackStrings).writeSomething;
   }
   if (trimmed.length > MAX_FEEDBACK_LENGTH) {
-    return `That's a bit long: at most ${MAX_FEEDBACK_LENGTH} characters.`;
+    return strings(feedbackStrings).tooLong(MAX_FEEDBACK_LENGTH);
   }
   return null;
 }

@@ -5,15 +5,17 @@ import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Barcode } from "@/components/ui/Barcode";
 import { QrCode } from "@/components/ui/QrCode";
-import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { CampusMapPicture } from "@/features/campus-map/CampusMap";
+import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { EmojiAvatar } from "@/features/everyone/EmojiAvatar";
 import { DOWNLOAD_PAGE_URL } from "@/features/groups/share-invite";
 import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
 import { Sweep } from "@/features/presence/RadarCircle";
+import { useStrings } from "@/lib/i18n/strings";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useTheme } from "@/theme/ThemeProvider";
 
+import { whatsNewStrings } from "./strings";
 import type { TourArtKind } from "./tours";
 
 // Made-up friends for the pictures, never real people. The ids only pick avatar colours (four
@@ -71,6 +73,7 @@ const ME = 62;
 // the real radar places them (radar-layout.ts), and the same turning sweep. With `strangers`:
 // two of the friends, then those avatars, like the radar on Everyone.
 function RadarArt({ strangers = [] }: { strangers?: string[] }) {
+  const s = useStrings(whatsNewStrings);
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const center = RADAR / 2;
@@ -141,7 +144,7 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
         ]}
       >
         <AppText variant="caption" tone="primary" style={styles.bold}>
-          You
+          {s.you}
         </AppText>
       </View>
     </View>
@@ -150,44 +153,45 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
 
 // Your circle with a note next to it, then the Plans heading with "+ New plan" and one plan.
 function PlansArt() {
+  const s = useStrings(whatsNewStrings);
   const { colors } = useTheme();
   return (
     <View style={styles.column}>
       <View style={styles.noteRow}>
         <View style={[styles.smallMe, { borderColor: colors.here, backgroundColor: colors.accentSoft }]}>
           <AppText variant="caption" tone="primary" style={styles.bold}>
-            You
+            {s.you}
           </AppText>
         </View>
         <View style={[styles.note, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppText variant="caption" tone="default">
-            library, 2nd floor
+            {s.noteExample}
           </AppText>
         </View>
       </View>
       <View style={styles.plansHeading}>
         <AppText variant="label" style={styles.flex}>
-          Plans
+          {s.plans}
         </AppText>
         <View style={[styles.newPlan, { backgroundColor: colors.accentSoft }]}>
           <Icon name={{ ios: "plus", android: "add" }} size={16} color={colors.primary} />
           <AppText variant="caption" tone="primary" style={styles.bold}>
-            New plan
+            {s.newPlan}
           </AppText>
         </View>
       </View>
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <AppText variant="heading">Mensa at 12:30</AppText>
-        <AppText variant="caption">Jonas · Lerngruppe</AppText>
+        <AppText variant="heading">{s.planExample}</AppText>
+        <AppText variant="caption">{s.planGroup}</AppText>
         <View style={styles.answers}>
           <View style={[styles.pill, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
             <AppText variant="caption" tone="onPrimary" style={styles.bold}>
-              I'm in
+              {s.imIn}
             </AppText>
           </View>
           <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <AppText variant="caption" tone="default" style={styles.bold}>
-              Not today
+              {s.notToday}
             </AppText>
           </View>
         </View>
@@ -199,14 +203,16 @@ function PlansArt() {
 // A plan notification as the phone shows it, with its answer buttons. Only one, so the
 // "Turn on notifications" button below still fits on a small phone.
 function NotificationArt() {
+  const s = useStrings(whatsNewStrings);
   return (
     <View style={styles.column}>
-      <NotificationMock title="Jonas asked: Mensa at 12:30" text="Lerngruppe · Are you in?" actions={["I'm in", "Not today"]} />
+      <NotificationMock title={s.notificationTitle} text={s.notificationText} actions={[s.imIn, s.notToday]} />
     </View>
   );
 }
 
 function NotificationMock({ title, text, actions = [] }: { title: string; text: string; actions?: string[] }) {
+  const s = useStrings(whatsNewStrings);
   const { colors } = useTheme();
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -214,7 +220,7 @@ function NotificationMock({ title, text, actions = [] }: { title: string; text: 
         <View style={[styles.appIcon, { backgroundColor: colors.primary }]}>
           <Icon name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }} size={12} color={colors.onPrimary} />
         </View>
-        <AppText variant="caption">Campus Radar · now</AppText>
+        <AppText variant="caption">{s.appNow}</AppText>
       </View>
       <AppText variant="bodyStrong">{title}</AppText>
       <AppText variant="caption">{text}</AppText>
@@ -234,12 +240,13 @@ function NotificationMock({ title, text, actions = [] }: { title: string; text: 
 // A QR code like the one on a group's page. It holds the download page, not an invite:
 // scanning the picture must never put anyone into a group.
 function QrArt() {
+  const s = useStrings(whatsNewStrings);
   const { colors } = useTheme();
   return (
     <View style={[styles.qrCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <QrCode value={DOWNLOAD_PAGE_URL} size={150} accessibilityLabel="" />
       <AppText variant="caption" tone="default" style={styles.bold}>
-        Join “Lerngruppe”
+        {s.joinExample}
       </AppText>
     </View>
   );
@@ -248,6 +255,7 @@ function QrArt() {
 // A library card like the one on the Wallet tab, with a made-up number: a real card's barcode
 // must never be in a picture.
 function WalletArt() {
+  const s = useStrings(whatsNewStrings);
   const { colors } = useTheme();
   return (
     <View style={[styles.qrCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -255,7 +263,7 @@ function WalletArt() {
         <Barcode format="code128" value="TUB 0000 0000" maxWidth={240} height={64} accessibilityLabel="" />
       </View>
       <AppText variant="caption" tone="default" style={styles.bold}>
-        TUB library card
+        {s.libraryCard}
       </AppText>
     </View>
   );
@@ -263,6 +271,7 @@ function WalletArt() {
 
 // A friend request card like the one on the Groups tab and the radar (#97).
 function FriendsArt() {
+  const s = useStrings(whatsNewStrings);
   const { colors } = useTheme();
   const jonas = SAMPLE_FRIENDS[1];
   return (
@@ -273,19 +282,19 @@ function FriendsArt() {
           <View style={styles.flex}>
             <AppText variant="bodyStrong">{jonas.name}</AppText>
             <AppText variant="caption" tone="default">
-              wants to be friends on Campus Radar
+              {s.wantsToBeFriends}
             </AppText>
           </View>
         </View>
         <View style={styles.answers}>
           <View style={[styles.pill, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
             <AppText variant="caption" tone="onPrimary" style={styles.bold}>
-              Accept
+              {s.accept}
             </AppText>
           </View>
           <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <AppText variant="caption" tone="default" style={styles.bold}>
-              Not now
+              {s.notNow}
             </AppText>
           </View>
         </View>

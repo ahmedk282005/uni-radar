@@ -1,9 +1,12 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { currentTip, isLastTip, tipPosition, type TipId } from "./coach-tips";
+import { guideStrings } from "./guide-strings";
 import { useOnboarding } from "./OnboardingProvider";
 
 type CoachTipProps = {
@@ -21,6 +24,8 @@ type CoachTipProps = {
 export function CoachTip({ id, visible, pointTo = "left" }: CoachTipProps) {
   const { colors } = useTheme();
   const { tipsSeen, markTipSeen, skipTips } = useOnboarding();
+  const s = useStrings(guideStrings);
+  const common = useStrings(commonStrings);
   const tip = currentTip(tipsSeen, visible);
   if (tip === null || tip.id !== id) {
     return null;
@@ -35,7 +40,7 @@ export function CoachTip({ id, visible, pointTo = "left" }: CoachTipProps) {
       />
       <View style={[styles.bubble, { backgroundColor: colors.primary }]}>
         <AppText variant="caption" tone="onPrimary" style={styles.position}>
-          Tip {tipPosition(id)}
+          {tipPosition(id)}
         </AppText>
         <AppText variant="body" tone="onPrimary">
           {tip.text}
@@ -44,7 +49,7 @@ export function CoachTip({ id, visible, pointTo = "left" }: CoachTipProps) {
           {!isLast && (
             <Pressable onPress={skipTips} accessibilityRole="button" style={styles.action} hitSlop={8}>
               <AppText variant="caption" tone="onPrimary" style={styles.skip}>
-                Skip tips
+                {s.skipTips}
               </AppText>
             </Pressable>
           )}
@@ -54,7 +59,7 @@ export function CoachTip({ id, visible, pointTo = "left" }: CoachTipProps) {
             style={[styles.action, styles.gotIt, { backgroundColor: colors.onPrimary }]}
           >
             <AppText variant="bodyStrong" tone="primary">
-              {isLast ? "Done" : "Got it"}
+              {isLast ? common.done : common.gotIt}
             </AppText>
           </Pressable>
         </View>

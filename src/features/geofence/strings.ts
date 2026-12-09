@@ -26,6 +26,7 @@ export const detectionStrings = defineStrings({
     notNow: "Not now",
     pausedTitle: "Automatic detection is paused",
     locationOff: "Your phone's location is off.",
+    locationOffTurnOn: "Your phone's location is off. Turn it on, then try again.",
     noLongerAlways: (alwaysAllow: string) => `Location access is no longer "${alwaysAllow}".`,
     fixInSettings: "Fix in Settings",
 
@@ -66,6 +67,7 @@ export const detectionStrings = defineStrings({
     notNow: "Nicht jetzt",
     pausedTitle: "Automatische Erkennung pausiert",
     locationOff: "Der Standort deines Handys ist aus.",
+    locationOffTurnOn: "Der Standort deines Handys ist aus. Schalte ihn ein und versuch es noch mal.",
     noLongerAlways: (alwaysAllow) => `Der Standortzugriff ist nicht mehr „${alwaysAllow}“.`,
     fixInSettings: "In den Einstellungen beheben",
 

@@ -1,8 +1,12 @@
 import type { SymbolViewProps } from "expo-symbols";
 
+import { currentLanguage } from "@/lib/i18n/strings";
+
+import { germanCard } from "./tour-strings";
+
 // "What's new" (#87): a few swipeable cards shown once after an update, because testers don't
 // read release notes. Plain data, so a new feature is a few lines here and a new update simply
-// adds a tour at the end of TOURS.
+// adds a tour at the end of TOURS. Each card's German goes in tour-strings.ts (#154).
 
 // Where the app runs. The web version is for iPhones until the iOS app exists.
 export type TourPlatform = "android" | "ios" | "web";
@@ -237,9 +241,11 @@ function isFor(platforms: TourPlatform[] | undefined, platform: TourPlatform): b
 // `seenId`: the newest tour this phone had shown before this one opened (null: none, or opened
 // from Settings, which shows every card).
 export function cardsFor(tour: Tour, platform: TourPlatform, seenId: string | null = null): ShownCard[] {
+  const isGerman = currentLanguage() === "de";
   return tour.cards
     .filter((card) => isFor(card.platforms, platform))
     .filter((card) => card.firstIn === undefined || seenId === null || seenId < card.firstIn)
+    .map((card) => (isGerman ? germanCard(card) : card))
     .map((card) => ({
       id: card.id,
       art: card.art,

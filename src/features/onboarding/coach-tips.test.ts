@@ -23,8 +23,8 @@ describe("currentTip", () => {
 
 describe("tipPosition", () => {
   it("counts from 1", () => {
-    expect(tipPosition("you")).toBe("1 of 3");
-    expect(tipPosition("plan")).toBe("3 of 3");
+    expect(tipPosition("you")).toBe("Tip 1 of 3");
+    expect(tipPosition("plan")).toBe("Tip 3 of 3");
   });
 
   it("knows the last tip", () => {
