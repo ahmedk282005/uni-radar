@@ -1,7 +1,8 @@
+import { fetchFriends } from "@/features/friends/friends-api";
 import { supabase } from "@/lib/supabase";
 
 import { memberFromRow, type MemberQueryRow } from "./member-from-row";
-import { mergeMemberships, type MembershipRow, type RadarMember } from "./radar";
+import { addFriends, idsNotInGroups, mergeMemberships, type MembershipRow, type RadarMember } from "./radar";
 import type { Member } from "./types";
 
 // Everyone in the group with their name and current status, in one request.
@@ -65,16 +66,21 @@ type PersonRow = {
   presence: NonNullable<MemberQueryRow["profiles"]>["presence"];
 };
 
-// Everyone from all the given groups, in one request, each person once (see radar.ts).
-// In no group (only friends or friend requests, #97), it's just you, so the radar still has you
-// in the middle and your status can be changed.
+// Everyone on the radar: the people from all the given groups and your friends (#98), each person
+// once (see radar.ts). Groups and friends are asked for together; friends you share no group with,
+// and you when you're in no group (only friends or requests, #97), need one more request for their
+// status, so the radar still has you in the middle.
 export async function fetchRadarMembers(groupIds: number[], myId: string | null = null): Promise<RadarMember[]> {
+  const [memberships, friends] = await Promise.all([fetchMemberships(groupIds), fetchFriends()]);
+  const friendIds = new Set(friends.map((friend) => friend.id));
+  const fromGroups = mergeMemberships(memberships);
+  const others = await fetchPeople(idsNotInGroups(fromGroups, friendIds, myId));
+  return addFriends(fromGroups, friendIds, others);
+}
+
+async function fetchMemberships(groupIds: number[]): Promise<MembershipRow[]> {
   if (groupIds.length === 0) {
-    if (myId === null) {
-      return [];
-    }
-    const me = await fetchPeople([myId]);
-    return me.map((member) => ({ ...member, groupIds: [] }));
+    return [];
   }
   const { data, error } = await supabase
     .from("group_members")
@@ -87,5 +93,5 @@ export async function fetchRadarMembers(groupIds: number[], myId: string | null 
   if (error || data === null) {
     throw new Error("Couldn't load your friends. Check your connection and try again.");
   }
-  return mergeMemberships(data);
+  return data;
 }

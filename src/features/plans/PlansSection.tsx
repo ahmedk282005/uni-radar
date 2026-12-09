@@ -33,8 +33,11 @@ type PlansSectionProps = {
 // a second one in the empty card was one too many.
 export function PlansSection({ plans, groups, filter, now, myId, names, error, onChanged, tip }: PlansSectionProps) {
   const [isComposing, setIsComposing] = useState(false);
+  // Plans belong to groups: only a group's chip narrows them down. "All" and "Friends" (#98) show
+  // every current plan.
+  const groupId = typeof filter === "number" ? filter : null;
   const shown = sortPlans(
-    plans.filter((plan) => isPlanCurrent(plan, now) && (filter === "all" || plan.groupId === filter)),
+    plans.filter((plan) => isPlanCurrent(plan, now) && (groupId === null || plan.groupId === groupId)),
   );
   const groupName = (id: number) => groups.find((group) => group.id === id)?.name ?? null;
   const canPlan = groups.length > 0;
@@ -63,7 +66,7 @@ export function PlansSection({ plans, groups, filter, now, myId, names, error, o
                 now={now}
                 myId={myId}
                 names={names}
-                groupName={filter === "all" && groups.length > 1 ? groupName(plan.groupId) : null}
+                groupName={groupId === null && groups.length > 1 ? groupName(plan.groupId) : null}
                 onChanged={onChanged}
               />
             </AnimatedListItem>
@@ -81,7 +84,7 @@ export function PlansSection({ plans, groups, filter, now, myId, names, error, o
           isOpen
           onClose={() => setIsComposing(false)}
           groups={groups}
-          initialGroupId={filter === "all" ? groups[0].id : filter}
+          initialGroupId={groupId ?? groups[0].id}
           initialTitle=""
           onPosted={onChanged}
         />

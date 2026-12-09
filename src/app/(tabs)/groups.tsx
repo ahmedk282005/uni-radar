@@ -38,7 +38,7 @@ export default function Groups() {
   async function load() {
     const request = ++latestRequest.current;
     try {
-      const result = await fetchRadarMembers(groups.map((group) => group.id));
+      const result = await fetchRadarMembers(groups.map((group) => group.id), userId);
       if (request !== latestRequest.current) return;
       setMembers(result);
       setNow(new Date());

@@ -59,17 +59,18 @@ export async function fetchMySharing(myId: string): Promise<{ isAllowed: boolean
   };
 }
 
-// Settings → "Who may follow you": everyone in your groups (each once), whether they follow you
-// and whether you keep them out.
+// Settings → "Who may follow you": everyone in your groups and your friends (#98), each once,
+// whether they follow you and whether you keep them out.
 export type SharingPerson = { id: string; name: string; isFollowing: boolean; isBlocked: boolean };
 
 export async function fetchSharingPeople(myId: string): Promise<SharingPerson[]> {
-  const [members, followers, blocks] = await Promise.all([
+  const [members, friends, followers, blocks] = await Promise.all([
     supabase
       .from("group_members")
       .select("user_id, profiles(display_name)")
       .neq("user_id", myId)
       .overrideTypes<{ user_id: string; profiles: { display_name: string } | null }[], { merge: false }>(),
+    supabase.rpc("my_friends"),
     supabase
       .from("arrival_alerts")
       .select("follower_id")
@@ -81,21 +82,35 @@ export async function fetchSharingPeople(myId: string): Promise<SharingPerson[]>
       .eq("owner_id", myId)
       .overrideTypes<{ blocked_id: string }[], { merge: false }>(),
   ]);
-  if (members.error || members.data === null || followers.error || followers.data === null || blocks.error || blocks.data === null) {
+  if (
+    members.error ||
+    members.data === null ||
+    friends.error ||
+    friends.data === null ||
+    followers.error ||
+    followers.data === null ||
+    blocks.error ||
+    blocks.data === null
+  ) {
     throw new Error(LOAD_ERROR);
   }
   const following = new Set(followers.data.map((f) => f.follower_id));
   const blocked = new Set(blocks.data.map((b) => b.blocked_id));
   const people = new Map<string, SharingPerson>();
-  for (const row of members.data) {
-    if (row.profiles !== null && !people.has(row.user_id)) {
-      people.set(row.user_id, {
-        id: row.user_id,
-        name: row.profiles.display_name,
-        isFollowing: following.has(row.user_id),
-        isBlocked: blocked.has(row.user_id),
-      });
+  const add = (id: string, name: string) => {
+    if (!people.has(id)) {
+      people.set(id, { id, name, isFollowing: following.has(id), isBlocked: blocked.has(id) });
     }
+  };
+  for (const row of members.data) {
+    if (row.profiles !== null) {
+      add(row.user_id, row.profiles.display_name);
+    }
+  }
+  // my_friends returns a set of rows (#96); supabase-js can't type a function's rows by itself.
+  const friendRows: { person_id: string; display_name: string }[] = friends.data;
+  for (const friend of friendRows) {
+    add(friend.person_id, friend.display_name);
   }
   return [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

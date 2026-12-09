@@ -1,26 +1,39 @@
 import { ScrollView, StyleSheet } from "react-native";
 
 import { Chip } from "@/components/ui/Chip";
-import type { RadarFilter } from "@/features/presence/radar";
+import { radarFilters, type RadarFilter } from "@/features/presence/radar";
 
 import type { Group } from "./types";
 
 type GroupFilterProps = {
   groups: Group[];
+  // Whether you have a friend on the radar: then a "Friends" chip comes after "All" (#98).
+  hasFriends: boolean;
   filter: RadarFilter;
   onChange: (filter: RadarFilter) => void;
-  // How many friends are at uni: all together and per group. The numbers stay visible
-  // whichever chip is selected, so you see every group's count at a glance.
+  // How many friends are at uni: all together, your friends, and per group. The numbers stay
+  // visible whichever chip is selected, so you see every count at a glance.
   allCount: number;
+  friendsCount: number;
   countByGroup: Map<number, number>;
 };
 
-// All · TUHH Lerngruppe 3 · Mathe II 2. Not shown with only one group: a filter with one
-// option is clutter.
-export function GroupFilter({ groups, filter, onChange, allCount, countByGroup }: GroupFilterProps) {
-  if (groups.length < 2) {
+// All · Friends 1 · TUHH Lerngruppe 3 · Mathe II 2. Not shown with only one way to narrow it
+// down: a filter with one option is clutter.
+export function GroupFilter({ groups, hasFriends, filter, onChange, allCount, friendsCount, countByGroup }: GroupFilterProps) {
+  const filters = radarFilters(groups, hasFriends);
+  if (filters.length === 0) {
     return null;
   }
+  const chip = (option: RadarFilter) => {
+    if (option === "all") {
+      return { label: "All", count: allCount };
+    }
+    if (option === "friends") {
+      return { label: "Friends", count: friendsCount };
+    }
+    return { label: groups.find((group) => group.id === option)?.name ?? "", count: countByGroup.get(option) ?? 0 };
+  };
   return (
     <ScrollView
       horizontal
@@ -28,14 +41,12 @@ export function GroupFilter({ groups, filter, onChange, allCount, countByGroup }
       contentContainerStyle={styles.row}
       style={styles.scroller}
     >
-      <Chip label="All" count={allCount} isSelected={filter === "all"} onPress={() => onChange("all")} />
-      {groups.map((group) => (
+      {filters.map((option) => (
         <Chip
-          key={group.id}
-          label={group.name}
-          count={countByGroup.get(group.id) ?? 0}
-          isSelected={filter === group.id}
-          onPress={() => onChange(group.id)}
+          key={option}
+          {...chip(option)}
+          isSelected={filter === option}
+          onPress={() => onChange(option)}
         />
       ))}
     </ScrollView>
