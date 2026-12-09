@@ -100,6 +100,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🍽️ | **Mensa at 11:00** (opt-in): on weekdays a notification with today's dishes and a "Who's coming to lunch?" button that opens "+ New plan" with Mensa filled in. Set by the phone itself from the menu it already has, no server | 🧪 being tested |
 | 🥗 | **Happy hour reminder** (opt-in): 15 minutes before half-price time at the Cafeteria Harburg (salad, pasta and vegetable bars, soups) and Café insgrüne (snacks), weekdays only, skipping holidays and closures; pick the places in Settings | 🧪 being tested |
 | 🔔 | **Quick pings**: a wave button next to each friend at uni sends one notification, 👋 Wave, ☕ Coffee?, 🍽️ Mensa? or 📚 Study together? (no free text; at most one per friend every 10 minutes) | ✅ |
+| 🔔 | **Missed pings and plans**: with notifications off, the radar says "You missed 3 pings" / "2 plans made without you" and offers to turn them on (rare: "Not now" = two weeks, third = never) | 🧪 being tested |
 | 🔔 | **Friend requests**: "Jonas wants to be friends on Campus Radar"; tapping it opens Groups with the request on top (no Accept button on the lock screen; once per person in 14 days) | 🧪 being tested |
 
 ## Privacy by design

@@ -24,6 +24,7 @@ import { useFriendsGoingToday } from "@/features/events/use-friends-going-today"
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
+import { openPlansWithoutYou } from "@/features/notifications/missed-nudge";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { currentTip, type TipId } from "@/features/onboarding/coach-tips";
 import { CoachTip } from "@/features/onboarding/CoachTip";
@@ -281,7 +282,9 @@ export default function Radar() {
         {/* Now and then, for people who keep "Show my building" off (#202). */}
         {!IS_WEB && userId !== null && <BuildingPromptCard userId={userId} />}
         {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
-        {!IS_WEB && !hasNoFriends && userId !== null && <NotificationsCard userId={userId} />}
+        {!IS_WEB && !hasNoFriends && userId !== null && (
+          <NotificationsCard userId={userId} plansWithoutYou={openPlansWithoutYou(plans, userId, now)} />
+        )}
 
         {error !== null && (
           <AppText variant="caption" tone="danger">

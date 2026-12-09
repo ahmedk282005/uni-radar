@@ -3,7 +3,7 @@
 -- turned down e's request. z is in no group and has no friends.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', '{"display_name":"A"}'),
@@ -49,6 +49,7 @@ insert into private.pings (sender_id, recipient_id) values
   ('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000a');
 insert into private.push_tokens (token, user_id, platform) values
   ('ExponentPushToken[abcdefghijklmnopqrstuv]', '00000000-0000-0000-0000-00000000000a', 'android');
+insert into private.missed_pings (user_id, missed) values ('00000000-0000-0000-0000-00000000000a', 4);
 insert into public.feedback (user_id, message) values
   ('00000000-0000-0000-0000-00000000000a', 'Tolle App'),
   ('00000000-0000-0000-0000-00000000000b', 'Not from a');
@@ -89,6 +90,7 @@ select is((select a_data -> 'arrival_alerts_following_you' -> 0 ->> 'name' from 
   'who follows a (the app shows it too)');
 select is((select a_data -> 'arrival_alert_blocks' -> 0 ->> 'name' from t_export), 'C', 'whom a blocked');
 select is((select a_data -> 'pings_received' -> 0 ->> 'from' from t_export), 'B', 'the ping a got');
+select is((select a_data -> 'missed_pings' ->> 'missed' from t_export), '4', 'the number of missed pings');
 select ok((select jsonb_array_length(a_data -> 'feedback') = 1
   and a_data -> 'feedback' -> 0 ->> 'message' = 'Tolle App' from t_export), 'only the feedback a wrote');
 
