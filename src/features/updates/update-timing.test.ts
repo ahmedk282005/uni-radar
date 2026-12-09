@@ -14,7 +14,7 @@ describe("isCheckDue", () => {
   });
 
   it("doesn't ask again soon after the last check", () => {
-    expect(isCheckDue(60 * 1000)).toBe(false);
+    expect(isCheckDue(20 * 1000)).toBe(false);
   });
 });
 
@@ -89,7 +89,7 @@ describe("mayApplyOnReturn", () => {
 });
 
 describe("offersRestart", () => {
-  const ready = { isUpdatePending: true, isRestarting: false, isBusy: false, restartCount: 0 };
+  const ready = { isUpdatePending: true, isRestarting: false, isBusy: false, isSettled: true, restartCount: 0 };
 
   it("offers a restart as soon as a new version is downloaded", () => {
     expect(offersRestart(ready)).toBe(true);
@@ -105,6 +105,10 @@ describe("offersRestart", () => {
 
   it("doesn't offer to interrupt a password reset or email confirmation", () => {
     expect(offersRestart({ ...ready, isBusy: true })).toBe(false);
+  });
+
+  it("waits while the app may still switch by itself, so it doesn't just flash before that", () => {
+    expect(offersRestart({ ...ready, isSettled: false })).toBe(false);
   });
 
   it("stops offering after a few restarts in a row", () => {

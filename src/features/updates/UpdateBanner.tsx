@@ -23,8 +23,10 @@ const EXITING = FadeOutUp.duration(250).reduceMotion(ReduceMotion.Never);
 // reopening the app (or the browser tab) would get it. "Restart" switches at once; "×" hides it
 // for this version, which is then used at the next start or after a break, as before.
 // `isBusy`: a password-reset or email-confirmation link is being used, never offer it then.
-export function UpdateBanner({ isBusy }: { isBusy: boolean }) {
-  const newVersion = useNewVersion(isBusy);
+// `isSettled`: from useAppUpdates; while it's false the app may still switch by itself, and the
+// banner would only flash before that (#143).
+export function UpdateBanner({ isBusy, isSettled }: { isBusy: boolean; isSettled: boolean }) {
+  const newVersion = useNewVersion(isBusy, isSettled);
   const [hiddenId, setHiddenId] = useState<string | null>(null);
   const [isRestarting, setIsRestarting] = useState(false);
   const { colors } = useTheme();
