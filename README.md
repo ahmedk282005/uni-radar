@@ -48,6 +48,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🛡️ | Leaked-password check on sign-up and new passwords ([Pwned Passwords](https://haveibeenpwned.com/Passwords), only 5 hash characters leave the phone) | ✅ |
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`), shown as cards with faces and "2 at uni now", and a ready-made invite message with the download link | ✅ |
 | 🔳 | **QR invites**: show a group's QR code; iPhones scan it with the Camera app (opens the web version), Android with *Scan QR code* in the app; an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
+| 🤝 | **Friends without a group**: send a request with someone's friend code, link or QR (no search by name); once they accept, you see each other like in a group of two. Requests show on the Groups tab and the radar, "Not now" stays silent, either side can remove the other. A couple needs no group at all | 🧪 being tested |
 | 📡 | **Radar** across all your groups: you in the middle of a round radar with friends at uni on its rings, "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
 | 🍽️ | **Mensa tab**: today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
@@ -56,11 +57,11 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | ✨ | Friends pop up on the radar and slide along its rings as others come and go; new rows and plans fade in. All of it off with the phone's "Remove animations" / Reduce Motion | ✅ |
 | 📳 | Light vibration on taps, a "done" buzz when your status or a group is saved (Android's own touch feedback, so it follows the phone's setting) | ✅ |
 | 🌗 | Light and dark mode (follows the phone, or pick one in Settings), TUHH-inspired turquoise | ✅ |
-| 🔒 | Database-enforced privacy: you only ever see people who share a group with you | ✅ |
+| 🔒 | Database-enforced privacy: you only ever see people who share a group with you, or friends you accepted | ✅ |
 | 🏫 | **Campus number**: "37 Uni Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
-| 👻 | **Ghost mode**: hide from all groups; nothing is sent while it's on, from any code path | ✅ |
+| 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
 | 🧑‍🤝‍🧑 | Several groups, each with a page listing everyone in it and their status; rename, new invite code, leave; delete account | ✅ |
 | 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app (or the web version) is open | ✅ |
@@ -167,7 +168,7 @@ src/
     welcome.tsx        # first-start intro
     iphone-setup.tsx   # web version: Shortcuts automations
   features/
-    auth/ groups/ presence/ account/ settings/
+    auth/ groups/ friends/ presence/ account/ settings/
     plans/             # group plans: posting, answers, cards
     campus/            # the campus number on the radar and its Settings switch
     geofence/          # circles, background task, sync with retries, diagnostics log
