@@ -70,4 +70,5 @@ Every step that changes something live needs the user's OK in this conversation.
 5. **Wrap up:** README current, issues closed (`Fixes #n`), a `docs/DECISIONS.md` line if
    something was decided, and exact steps for the user to test it on their phone
    (an OTA update shows up on the first open, or after coming back from a 5+ minute break;
-   a phone that doesn't have #81 yet needs two starts).
+   while the app stays open, or after a shorter break, the "New version ready · Restart" banner
+   offers it within about 5 minutes (#143); a phone that doesn't have #81 yet needs two starts).
