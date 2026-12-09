@@ -15,7 +15,7 @@ type PlanCardProps = {
   now: Date;
   myId: string | null;
   names: Map<string, string>;
-  // Shown in the "All" view, where it isn't obvious which group a plan is for.
+  // Shown unless one group's chip is picked, where it isn't obvious which group a plan is for.
   groupName: string | null;
   onChanged: () => Promise<void>;
 };

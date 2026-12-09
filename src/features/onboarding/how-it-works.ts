@@ -7,7 +7,7 @@ export type HowItWorksSection = { title: string; text: string };
 export const HOW_IT_WORKS: HowItWorksSection[] = [
   {
     title: "Who's at uni",
-    text: "The radar shows who from all your groups and your friends is at uni right now: on the rings around you, and listed below, latest arrival first. The chips under it narrow it down to your friends or one group. Friends who aren't there don't show up; the Groups tab shows who is in each group. A status that hasn't been refreshed for 12 hours counts as “Unknown” rather than at uni (for example when a phone died on campus).",
+    text: "The radar shows who is at uni right now: on the rings around you, and listed below, latest arrival first. The chips under it go from wide to close: Everyone (everyone at TUHH), Friends, and My groups, which you can narrow down to one group. People who aren't there don't show up; the Groups tab shows who is in each group. A status that hasn't been refreshed for 12 hours counts as “Unknown” rather than at uni (for example when a phone died on campus).",
   },
   {
     title: "Everyone",
