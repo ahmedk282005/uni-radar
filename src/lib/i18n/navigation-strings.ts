@@ -5,7 +5,7 @@ export const navigationStrings = defineStrings({
   en: {
     groups: "Groups",
     groupsWithRequests: (count: number) => `Groups, ${count} friend ${count === 1 ? "request" : "requests"}`,
-    mensa: "Mensa",
+    campus: "Campus",
     radar: "Radar",
     wallet: "Wallet",
     settings: "Settings",
@@ -17,6 +17,7 @@ export const navigationStrings = defineStrings({
     automaticOnIphone: "Automatic on iPhone",
     howItWorks: "How Campus Radar works",
     tuhhCampus: "TUHH campus",
+    studySpaces: "Study spaces",
     getStarted: "Get started",
     resetPassword: "Reset password",
     checkYourEmail: "Check your email",
@@ -24,7 +25,7 @@ export const navigationStrings = defineStrings({
   de: {
     groups: "Gruppen",
     groupsWithRequests: (count) => `Gruppen, ${count} ${count === 1 ? "Freundschaftsanfrage" : "Freundschaftsanfragen"}`,
-    mensa: "Mensa",
+    campus: "Campus",
     radar: "Radar",
     wallet: "Wallet",
     settings: "Einstellungen",
@@ -36,6 +37,7 @@ export const navigationStrings = defineStrings({
     automaticOnIphone: "Automatisch auf dem iPhone",
     howItWorks: "So funktioniert Campus Radar",
     tuhhCampus: "TUHH-Campus",
+    studySpaces: "Lernplätze",
     getStarted: "Los geht's",
     resetPassword: "Passwort zurücksetzen",
     checkYourEmail: "Schau in dein Postfach",

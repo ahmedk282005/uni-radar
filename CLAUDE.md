@@ -38,9 +38,9 @@ coordinator with its task. A thread starts work as soon as its instructions say 
   `master` changes it.
 - Ask the owner before adding dependencies, before deleting or overwriting real data, before
   any live database or hosted change, and when a product decision isn't covered by an issue
-  or the spec. For a live database push or an Edge Function deploy, the owner pressing "push it
-  live" on the thread's decision card is enough; no typed yes needed (owner, Dec 9; the rules
-  for the Mac session are in the `release` skill).
+  or the spec. For a live database push or an Edge Function deploy, ask in a message for a typed
+  yes, not with a decision card: the Mac's Remote Control session only accepts his own typed
+  words, so a card would make him say yes twice (Dec 9; details in the `release` skill).
 - Testers don't read the download page: guidance belongs in the app, where it's needed.
 - Add a line to `docs/DECISIONS.md` whenever something important is decided.
 - **Keep `README.md` current without being asked**: features, roadmap, setup commands,
