@@ -2,11 +2,13 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { AppState } from "react-native";
 
+import { strings } from "@/lib/i18n/strings";
+
 import { dateKey, needsRefresh } from "./menu";
 import { readCachedMenu, saveMenu, type CachedMenu } from "./menu-cache";
 import { fetchMenu } from "./openmensa-api";
+import { mensaStrings } from "./strings";
 
-const LOAD_ERROR = "Couldn't load the menu. Check your connection and pull down to try again.";
 // After a failed load, wait this long before trying again by itself (pulling down always
 // tries at once), so a phone without signal doesn't ask every minute.
 const RETRY_AFTER_FAILURE_MS = 5 * 60 * 1000;
@@ -42,7 +44,7 @@ export function useMensaMenu() {
     } catch {
       // The saved menu (if any) stays on screen; the error line says it may be old.
       lastFailure.current = Date.now();
-      setError(LOAD_ERROR);
+      setError(strings(mensaStrings).loadError);
     } finally {
       isFetching.current = false;
       setIsLoading(false);

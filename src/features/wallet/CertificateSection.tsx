@@ -7,16 +7,19 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { confirmAction } from "@/lib/dialogs";
 import { haptic } from "@/lib/haptics";
+import { currentLanguage, useStrings } from "@/lib/i18n/strings";
 import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { pickCertificate, prepareCertificate, removeCertificate, showCertificate } from "./certificate-file";
 import { certificateFileLabel, loadCertificateMeta, type CertificateMeta } from "./certificate-meta";
+import { walletStrings } from "./strings";
 
 // The enrollment certificate on the Wallet tab: pick the PDF once, then open it full screen
 // whenever someone wants proof of being a student (#106).
 export function CertificateSection({ userId }: { userId: string }) {
   const { colors } = useTheme();
+  const s = useStrings(walletStrings);
   const [meta, setMeta] = useState<CertificateMeta | null>(() => loadCertificateMeta(userId));
   const [isPicking, setIsPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,9 +55,9 @@ export function CertificateSection({ userId }: { userId: string }) {
 
   function confirmRemove() {
     confirmAction({
-      title: "Remove the certificate?",
-      message: "It's only saved on this phone. You can add it again any time.",
-      confirmLabel: "Remove",
+      title: s.removeCertificateTitle,
+      message: s.certificateOnlyHere,
+      confirmLabel: s.remove,
       isDestructive: true,
       onConfirm: () => {
         removeCertificate().catch(() => {});
@@ -79,10 +82,10 @@ export function CertificateSection({ userId }: { userId: string }) {
           </View>
           <View style={styles.flex}>
             {/* What it's for is behind the ⓘ in the section title (#117). */}
-            <AppText variant="heading">Add your enrollment certificate</AppText>
+            <AppText variant="heading">{s.addCertificate}</AppText>
           </View>
         </View>
-        <Button title="Choose PDF" onPress={pick} loading={isPicking} style={styles.firstButton} />
+        <Button title={s.choosePdf} onPress={pick} loading={isPicking} style={styles.firstButton} />
         {errorText}
       </Card>
     );
@@ -97,31 +100,32 @@ export function CertificateSection({ userId }: { userId: string }) {
         <View style={styles.flex}>
           {/* A fixed title: German file names are long single words that would break mid-word in
               big type. */}
-          <AppText variant="heading">Enrollment certificate</AppText>
+          <AppText variant="heading">{s.certificate}</AppText>
           <AppText variant="caption" numberOfLines={2} style={styles.gapTop}>
             {certificateFileLabel(meta.fileName)}
           </AppText>
-          <AppText variant="caption">Added {formatDay(meta.addedAt)}</AppText>
+          <AppText variant="caption">{s.added(formatDay(meta.addedAt))}</AppText>
         </View>
       </View>
-      <Button title="Show certificate" onPress={show} style={styles.firstButton} />
+      <Button title={s.showCertificate} onPress={show} style={styles.firstButton} />
       {errorText}
       <View style={styles.footer}>
-        <Button title="Replace" variant="plain" onPress={pick} loading={isPicking} />
-        <Button title="Remove" variant="danger" onPress={confirmRemove} />
+        <Button title={s.replace} variant="plain" onPress={pick} loading={isPicking} />
+        <Button title={s.remove} variant="danger" onPress={confirmRemove} />
       </View>
       {IS_WEB && (
         <AppText variant="caption" style={styles.gapTop}>
-          Opens in a new tab.
+          {s.opensInNewTab}
         </AppText>
       )}
     </Card>
   );
 }
 
-// "8 Dec 2026": when it was added, so an old semester's certificate stands out.
+// "8 Dec 2026" / "8. Dez. 2026": when it was added, so an old semester's certificate stands out.
 function formatDay(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const locale = currentLanguage() === "de" ? "de-DE" : "en-GB";
+  return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
 const styles = StyleSheet.create({

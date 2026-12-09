@@ -1,16 +1,19 @@
 import { File, Paths } from "expo-file-system";
 import { Platform } from "react-native";
 
+import { strings } from "@/lib/i18n/strings";
+
 import {
   forgetCertificateMeta,
   looksLikePdf,
   MAX_CERTIFICATE_BYTES,
-  NOT_A_PDF_MESSAGE,
+  notAPdfMessage,
   saveCertificateMeta,
-  TOO_BIG_MESSAGE,
+  tooBigMessage,
   type SaveOutcome,
   type ShowOutcome,
 } from "./certificate-meta";
+import { walletStrings } from "./strings";
 
 // Phones (Android and the iPhone app): expo-file-system, which already ships inside the app
 // (a dependency of expo), picks the PDF, keeps a copy in the app's private storage and opens
@@ -33,13 +36,13 @@ export async function pickCertificate(userId: string): Promise<SaveOutcome> {
   const source = picked.result;
   try {
     if ((source.size ?? 0) > MAX_CERTIFICATE_BYTES) {
-      return { status: "error", message: TOO_BIG_MESSAGE };
+      return { status: "error", message: tooBigMessage() };
     }
     // Read and written ourselves rather than copied: the picked file may be a document from
     // another app (Android's content:// address), which this reads like any other file.
     const bytes = await source.bytes();
     if (!looksLikePdf(bytes)) {
-      return { status: "error", message: NOT_A_PDF_MESSAGE };
+      return { status: "error", message: notAPdfMessage() };
     }
     const target = certificateFile();
     target.create({ overwrite: true });
@@ -48,7 +51,7 @@ export async function pickCertificate(userId: string): Promise<SaveOutcome> {
     saveCertificateMeta(meta);
     return { status: "saved", meta };
   } catch {
-    return { status: "error", message: "Couldn't save the PDF. Try again." };
+    return { status: "error", message: strings(walletStrings).couldNotSave };
   }
 }
 
@@ -60,7 +63,7 @@ export async function prepareCertificate(): Promise<void> {}
 export async function showCertificate(): Promise<ShowOutcome> {
   const file = certificateFile();
   if (!file.exists) {
-    return { ok: false, message: "The PDF isn't on this phone any more. Add it again." };
+    return { ok: false, message: strings(walletStrings).pdfGone };
   }
   try {
     if (!(await file.canPreview({ mimeType: PDF }))) {
@@ -68,14 +71,14 @@ export async function showCertificate(): Promise<ShowOutcome> {
         ok: false,
         message:
           Platform.OS === "android"
-            ? "Your phone has no app that opens PDFs. Install one (for example Google Drive), then try again."
-            : "This phone can't show the PDF.",
+            ? strings(walletStrings).noPdfApp
+            : strings(walletStrings).cannotShowPdf,
       };
     }
-    await file.preview({ mimeType: PDF, title: "Enrollment certificate" });
+    await file.preview({ mimeType: PDF, title: strings(walletStrings).certificate });
     return { ok: true };
   } catch {
-    return { ok: false, message: "Couldn't open the PDF. Try again." };
+    return { ok: false, message: strings(walletStrings).couldNotOpen };
   }
 }
 

@@ -1,4 +1,7 @@
 import "@/lib/install-local-storage";
+import { strings } from "@/lib/i18n/strings";
+
+import { walletStrings } from "./strings";
 
 // The enrollment certificate (Immatrikulationsbescheinigung) lives on this phone only, like the
 // library card: the PDF in the app's own storage (certificate-file.ts), these few details next to
@@ -23,8 +26,13 @@ export type SaveOutcome =
 
 export type ShowOutcome = { ok: true } | { ok: false; message: string };
 
-export const TOO_BIG_MESSAGE = "That file is too big for a certificate (over 10 MB). Pick the PDF from the TUHH portal.";
-export const NOT_A_PDF_MESSAGE = "That isn't a PDF. Pick the certificate as a PDF file.";
+export function tooBigMessage(): string {
+  return strings(walletStrings).tooBig;
+}
+
+export function notAPdfMessage(): string {
+  return strings(walletStrings).notAPdf;
+}
 
 export function loadCertificateMeta(userId: string): CertificateMeta | null {
   const stored = localStorage.getItem(META_KEY);
@@ -58,5 +66,5 @@ export function looksLikePdf(firstBytes: Uint8Array): boolean {
 // spaces, so a long name can wrap between words instead of in the middle of one.
 export function certificateFileLabel(fileName: string): string {
   const label = fileName.replace(/\.pdf$/i, "").replace(/[_]+/g, " ").trim();
-  return label.length > 0 ? label : "PDF file";
+  return label.length > 0 ? label : strings(walletStrings).pdfFile;
 }

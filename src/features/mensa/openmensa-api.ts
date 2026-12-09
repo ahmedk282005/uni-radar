@@ -1,6 +1,8 @@
+import { strings } from "@/lib/i18n/strings";
 import { withTimeout } from "@/lib/with-timeout";
 
 import { parseMenuDays } from "./menu";
+import { mensaStrings } from "./strings";
 import type { MenuDay } from "./types";
 
 // OpenMensa's free API, canteen 1745 "Mensa Harburg TU" (Denickestraße 22). It reads the
@@ -14,10 +16,10 @@ export async function fetchMenu(fromDate: string): Promise<MenuDay[]> {
   const response = await withTimeout(
     fetch(`${CANTEEN_URL}/meals?start=${fromDate}`, { headers: { Accept: "application/json" } }),
     10_000,
-    "The menu took too long to load.",
+    strings(mensaStrings).tooSlow,
   );
   if (!response.ok) {
-    throw new Error(`The menu service answered ${response.status}.`);
+    throw new Error(strings(mensaStrings).serviceAnswered(response.status));
   }
   return parseMenuDays(await response.json());
 }
