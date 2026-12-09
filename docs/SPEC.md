@@ -83,6 +83,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "☕ Jonas: Coffee?" / "Jonas saw you're at uni." No free text (not a chat). Only to friends
   who are at uni right now (so never to someone in ghost mode), at most one per friend every
   10 minutes and 10 an hour. The web version can send pings too
+- **Friend requests** (#99): "Jonas wants to be friends on Uni Radar" / "Nothing is shared until
+  you say yes." Tapping it opens the Groups tab with the request on top; no Accept button in the
+  notification (sharing your status shouldn't be one accidental tap on the lock screen). Once per
+  request, and not again for a new request from the same person within 14 days (taking a request
+  back and sending it again doesn't ring their phone twice); at most 10 an hour per sender
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app

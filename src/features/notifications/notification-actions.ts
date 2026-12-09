@@ -58,3 +58,28 @@ export function planButtonPress(response: unknown): PlanButtonPress | null {
   }
   return { planId, answer: button.answer, notificationId };
 }
+
+// Sent by the server with friend request notifications (supabase/functions/friend-request-notify).
+export const FRIEND_REQUEST_KIND = "friend-request";
+
+// A tap that should open a particular screen (#99).
+export type NotificationTap = {
+  // To handle each tap once: it can arrive both as the app's "last response" and through the
+  // listener (use-notification-taps.ts).
+  notificationId: string;
+  // The Groups tab, where friend requests wait at the top with Accept / Not now.
+  href: "/groups";
+};
+
+// Where tapping a notification leads, or null to just open the app where it was (plans, waves
+// and arrivals for now). Friend requests have no buttons, so any response to one is a tap on the
+// notification itself.
+export function notificationTap(response: unknown): NotificationTap | null {
+  const request = field(field(response, "notification"), "request");
+  const notificationId = field(request, "identifier");
+  const data = notificationData(field(request, "content"));
+  if (field(data, "kind") !== FRIEND_REQUEST_KIND || typeof notificationId !== "string") {
+    return null;
+  }
+  return { notificationId, href: "/groups" };
+}

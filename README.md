@@ -72,6 +72,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | 🧪 being tested |
 | 🔔 | **"Tell me when Lena arrives"**: a bell next to each friend on the group page, only for friends who turned on "Tell friends when I arrive" (they see who follows them and can keep single people out); once per arrival, never where | 🧪 being tested |
 | 🔔 | **Quick pings**: a wave button next to each friend at uni sends one notification, 👋 Wave, ☕ Coffee?, 🍽️ Mensa? or 📚 Study together? (no free text; at most one per friend every 10 minutes) | 🧪 being tested |
+| 🔔 | **Friend requests**: "Jonas wants to be friends on Uni Radar"; tapping it opens Groups with the request on top (no Accept button on the lock screen; once per person in 14 days) | 🚧 in progress |
 
 ## Privacy by design
 
@@ -179,7 +180,7 @@ src/
 supabase/
   migrations/          # schema, RLS policies, triggers, RPC functions
   tests/               # pgTAP row-level security tests
-  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival notifications, pings
+  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 site/                  # download page (GitHub Pages)
 docs/                  # spec, architecture, decisions, geofence lab results
