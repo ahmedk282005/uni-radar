@@ -16,8 +16,10 @@ export type ArrivalBells = {
   press: (friend: { id: string; name: string }) => void;
 };
 
-// The bells next to friends on a group page (#25): "Tell me when Lena arrives".
-export function useArrivalBells(myId: string | null): ArrivalBells {
+// The bells next to friends on a group page (#25) and in the Friends list (#98): "Tell me when
+// Lena arrives". `peopleKey` changes when the people shown change (a new friend on the Groups tab,
+// which stays open), so their bells are loaded again.
+export function useArrivalBells(myId: string | null, peopleKey = ""): ArrivalBells {
   const [bells, setBells] = useState<Bells | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -29,7 +31,7 @@ export function useArrivalBells(myId: string | null): ArrivalBells {
     fetchBells(myId)
       .then(setBells)
       .catch(() => setBells(null));
-  }, [myId]);
+  }, [myId, peopleKey]);
 
   function stateFor(friendId: string): BellState | null {
     if (bells === null || friendId === myId) {
