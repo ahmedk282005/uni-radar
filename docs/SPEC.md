@@ -167,6 +167,14 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Stud.IP and TUNE** (#228) at the top of the tab (owner's pick, the tab keeps its name): two
   buttons that open Stud.IP's "My courses" and TUNE's start page in the phone's browser, where
   students are already signed in; Campus Radar never asks for or sees a TUHH password
+- **Timetable** (#227), above them: your courses and Gruppenübungen from TUNE, added once with
+  TUNE's calendar link (read again when the Wallet opens and it's over 6 hours old) or a
+  downloaded `.ics` file (a new file replaces the days it covers). One day at a time with chips like
+  the Mensa menu ("Today · Tomorrow · Fri"), opening on the next day once today's courses are over;
+  "Now" on the running course, a tag for lecture / exercise / Gruppenübung when the title doesn't
+  say it, finished ones greyed. A tap opens "My courses" in Stud.IP (or the course's own Stud.IP
+  page if the calendar names one). Phone only like the rest of the Wallet: the link has a personal
+  key in it, so only the phone reads it, straight from TUNE, never through our server
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ### F8 — Everyone on campus (milestone 7, being built)
@@ -300,7 +308,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
 6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
    of the week (#28)
-7. **Wallet** — Stud.IP and TUNE buttons (#228), library card barcode to show at the desk (#104), enrollment certificate (#106)
+7. **Wallet** — your timetable from TUNE (#227), Stud.IP and TUNE buttons (#228), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)

@@ -24,7 +24,8 @@ export type TourArtKind =
   | "friends"
   | "everyone"
   | "map"
-  | "events";
+  | "events"
+  | "timetable";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -85,6 +86,14 @@ const MAP_CARD: TourCard = {
   art: "map",
   title: "The campus map",
   text: "Tap “Map” on the campus card under the radar to see how many people are in each TUHH building right now. Numbers only, nobody named. You count in a building when “Show my building” is on (Settings → Location).",
+};
+
+// Campus events (#217), in the events tour and again in the timetable tour after it.
+const EVENTS_CARD: TourCard = {
+  id: "events",
+  art: "events",
+  title: "What's on at TUHH",
+  text: "The Mensa tab is now Campus: Events shows what's on at TUHH from the AStA's calendar, and the Mensa menu is one tap away. Tap “I'm going” so your friends see it. When friends are going to something today, the radar tells you.",
 };
 
 // One-to-one friends (#97), in the friends tour and again in the Everyone tour after it.
@@ -240,11 +249,26 @@ export const TOURS: Tour[] = [
       { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
       { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
       { ...MAP_CARD, firstIn: "2026-12-09c" },
+      EVENTS_CARD,
+    ],
+  },
+  {
+    // The course planner (#227): your TUNE timetable at the top of the Wallet tab, plus the
+    // Stud.IP and TUNE buttons (#228) that came with 1.1.21 without a card. Brings the cards of
+    // the tours before it again for phones that missed them (friends are still on 1.1.19).
+    id: "2026-12-09e",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T16:00:00Z",
+    cards: [
+      { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
+      { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
+      { ...MAP_CARD, firstIn: "2026-12-09c" },
+      { ...EVENTS_CARD, firstIn: "2026-12-09d" },
       {
-        id: "events",
-        art: "events",
-        title: "What's on at TUHH",
-        text: "The Mensa tab is now Campus: Events shows what's on at TUHH from the AStA's calendar, and the Mensa menu is one tap away. Tap “I'm going” so your friends see it. When friends are going to something today, the radar tells you.",
+        id: "timetable",
+        art: "timetable",
+        title: "Your timetable in Wallet",
+        text: "Add your TUNE timetable once, and Wallet shows your lectures and Gruppenübungen day by day, only on your phone. Tap a course to open your Stud.IP courses and their files. Stud.IP and TUNE now have buttons there too.",
       },
     ],
   },
