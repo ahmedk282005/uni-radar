@@ -3,6 +3,7 @@ import { normalizeInviteCode } from "@/features/groups/invite-code";
 import { supabase } from "@/lib/supabase";
 
 import { friendErrorMessage, NO_ONE_WITH_CODE } from "./friend-errors";
+import { notifyFriendRequest } from "./notify-friend-request";
 import type { Friend, FriendRequest, SentRequest } from "./types";
 
 // The friends tables live in the database's private schema, so the app can't read them
@@ -78,6 +79,11 @@ export async function sendFriendRequest(code: string): Promise<SentRequest> {
   }
   if (data === null) {
     throw new Error(NO_ONE_WITH_CODE);
+  }
+  if (data.status === "pending") {
+    // A push notification for them (#99), without waiting: a missed one is no reason to fail
+    // the request, and the server decides whether it goes out.
+    notifyFriendRequest(data.person_id).catch(() => {});
   }
   return { personId: data.person_id, displayName: data.display_name, status: data.status };
 }
