@@ -73,7 +73,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
   (owner's pick, also when it's small), "Nobody on campus yet" for 0. Never counts ghost
   mode or a stale status; everyone else is counted unless they turn off "Show me in Everyone"
-  (Settings → Privacy, on by default; "Count me on campus" before #122). Refreshed with the radar and every 2 minutes while it's
+  (Settings → Privacy, on by default; "Count me on campus" before #122). The app asks once, over the
+  radar: "Show you in Everyone?", recommending yes (#159). Refreshed with the radar and every 2 minutes while it's
   open; no history. What it counts is explained behind the ⓘ next to "Campus right now"
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app

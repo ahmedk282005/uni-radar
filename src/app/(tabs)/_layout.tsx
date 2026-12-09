@@ -4,6 +4,7 @@ import { StyleSheet, View, type ColorValue } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { RaisedTabIcon, raisedTabIconSlotStyle } from "@/components/ui/RaisedTabIcon";
+import { useEveryoneQuestionOnStart } from "@/features/everyone/use-everyone-question-on-start";
 import { useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { useNotificationTaps } from "@/features/notifications/use-notification-taps";
 import { useWhatsNewOnStart } from "@/features/whats-new/use-whats-new-on-start";
@@ -31,6 +32,8 @@ export default function TabsLayout() {
   const requestCount = incoming.length;
   // Once after an update: the newest features as a few cards, over the radar (#87).
   useWhatsNewOnStart();
+  // Once: "Show you in Everyone?" (#159), after the tour.
+  useEveryoneQuestionOnStart();
   // A tap on a friend request notification opens Groups (#99), once the tabs are here.
   useNotificationTaps();
   return (

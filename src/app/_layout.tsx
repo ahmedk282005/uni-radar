@@ -167,6 +167,11 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
         <Stack.Screen name="how-it-works" options={{ title: s.howItWorks }} />
         <Stack.Screen name="campus-map" options={{ title: s.tuhhCampus }} />
         <Stack.Screen name="whats-new" options={{ headerShown: false, animation: "fade_from_bottom" }} />
+        {/* Asked once (#159); no swipe-away, so it's answered with a button. */}
+        <Stack.Screen
+          name="everyone-question"
+          options={{ headerShown: false, animation: "fade_from_bottom", gestureEnabled: false }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!isUsingLink && isSignedIn && !hasPeople}>
         {/* Nobody to see yet: join or create a group, or add a friend. */}
