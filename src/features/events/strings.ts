@@ -1,15 +1,23 @@
 import { defineStrings } from "@/lib/i18n/strings";
 
-// Campus events (#217): the Events part of the Campus tab, the event sheet and the line on the
-// radar. Event titles and texts come from the AStA's calendar as they are (mostly German).
+// Campus events (#217, #249): the Events part of the Campus tab, the event sheet and the line on
+// the radar. Event titles and texts come from the AStA's and TUHH's calendars as they are
+// (mostly German).
 export const eventStrings = defineStrings({
   en: {
     events: "Events",
     mensa: "Mensa",
     comingUp: "Coming up at TUHH",
-    fromAsta: "From the AStA's calendar",
+    // The chips above the list (#249) and the caption under the heading for each.
+    all: "All",
+    asta: "AStA",
+    tuhh: "TUHH",
+    fromAll: "From the AStA's and TUHH's calendars",
+    fromAsta: "From the AStA's calendars",
+    fromTuhh: "From TUHH's event calendar",
     aboutTitle: "About events",
-    about1: "Events for and by students at TUHH, from the AStA's public calendar. New ones show up here by themselves.",
+    about1:
+      "Events at TUHH from two places: the AStA's public calendars (AStA, student councils, Kino-AG; without their meetings) and TUHH's own event calendar. Pick one above, or All. New events show up here by themselves.",
     about2: "Tap “I'm going” to tell your friends. Your groups and friends see your name; everyone else only sees how many are going.",
     about3: "Events and who was going are deleted a day after the event.",
     // 0 = Sunday, like Date.getDay()
@@ -42,8 +50,10 @@ export const eventStrings = defineStrings({
     openLink: "Open the event's page",
     where: "Where",
     when: "When",
+    from: "From",
+    sourceName: (source: string) => (source === "tuhh" ? "TUHH's event calendar" : "The AStA's calendars"),
     noEventsTitle: "Nothing coming up yet",
-    noEventsText: "Events from the AStA's calendar show up here as soon as there are some.",
+    noEventsText: "New events show up here by themselves as soon as there are some.",
     loadError: "Couldn't load the events. Check your connection and pull down to try again.",
     saveError: "Couldn't save that. Check your connection and try again.",
     eventOver: "This event is over or was cancelled.",
@@ -58,9 +68,15 @@ export const eventStrings = defineStrings({
     events: "Events",
     mensa: "Mensa",
     comingUp: "Demnächst an der TUHH",
-    fromAsta: "Aus dem Kalender des AStA",
+    all: "Alle",
+    asta: "AStA",
+    tuhh: "TUHH",
+    fromAll: "Aus den Kalendern von AStA und TUHH",
+    fromAsta: "Aus den Kalendern des AStA",
+    fromTuhh: "Aus dem Veranstaltungskalender der TUHH",
     aboutTitle: "Über Events",
-    about1: "Events für und von Studierenden an der TUHH, aus dem öffentlichen Kalender des AStA. Neue erscheinen hier von selbst.",
+    about1:
+      "Events an der TUHH aus zwei Quellen: den öffentlichen Kalendern des AStA (AStA, Fachschaftsräte, Kino-AG; ohne ihre Sitzungen) und dem Veranstaltungskalender der TUHH. Wähl oben eine aus oder Alle. Neue Events erscheinen hier von selbst.",
     about2: "Tipp auf „Ich bin dabei“, damit deine Leute es sehen. Deine Gruppen und Freunde sehen deinen Namen, alle anderen nur, wie viele dabei sind.",
     about3: "Events und wer dabei war werden einen Tag nach dem Event gelöscht.",
     weekday: (day) => ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"][day],
@@ -91,8 +107,10 @@ export const eventStrings = defineStrings({
     openLink: "Seite des Events öffnen",
     where: "Wo",
     when: "Wann",
+    from: "Von",
+    sourceName: (source) => (source === "tuhh" ? "Veranstaltungskalender der TUHH" : "Kalender des AStA"),
     noEventsTitle: "Gerade ist nichts geplant",
-    noEventsText: "Events aus dem Kalender des AStA erscheinen hier, sobald es welche gibt.",
+    noEventsText: "Neue Events erscheinen hier von selbst, sobald es welche gibt.",
     loadError: "Die Events konnten nicht geladen werden. Prüf deine Verbindung und zieh zum Neuladen nach unten.",
     saveError: "Das konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es noch mal.",
     eventOver: "Dieses Event ist vorbei oder wurde abgesagt.",

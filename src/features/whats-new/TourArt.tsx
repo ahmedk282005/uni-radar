@@ -47,6 +47,7 @@ const SAMPLE_BUILDINGS: ReadonlyMap<string, number> = new Map([
 const SAMPLE_NOW = new Date(2026, 11, 10, 12, 0);
 const SAMPLE_EVENT: CampusEvent = {
   id: "tour-event",
+  source: "asta",
   title: "Uni-Quiz",
   description: null,
   location: "Audimax 1",

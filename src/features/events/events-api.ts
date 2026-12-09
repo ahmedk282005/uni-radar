@@ -9,9 +9,9 @@ import { eventStrings } from "./strings";
 // The import shouldn't hold up the list: after this long the app shows what it has.
 const IMPORT_TIMEOUT_MS = 8000;
 
-// Asks the server to read the AStA's calendar again. The server does it at most once an hour
-// (whoever opens the events first), so this is cheap to call every time. True when it read the
-// calendar, i.e. the list may have changed. Never throws: offline just means no new events.
+// Asks the server to read the AStA's and TUHH's calendars again. The server does it at most once
+// an hour (whoever opens the events first), so this is cheap to call every time. True when it
+// read a calendar, i.e. the list may have changed. Never throws: offline just means no new events.
 export async function importEvents(): Promise<boolean> {
   try {
     const { data, error } = await supabase.functions.invoke("import-events", {
@@ -29,7 +29,7 @@ export async function importEvents(): Promise<boolean> {
 export async function fetchEvents(now: Date, startingBefore?: Date): Promise<CampusEvent[]> {
   let query = supabase
     .from("events")
-    .select("id, title, description, location, url, starts_at, ends_at, all_day")
+    .select("id, source, title, description, location, url, starts_at, ends_at, all_day")
     .gt("ends_at", now.toISOString());
   if (startingBefore !== undefined) {
     query = query.lt("starts_at", startingBefore.toISOString());

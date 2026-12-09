@@ -223,9 +223,14 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   buildings, and no stranger's name, id or arrival time ever reaches their app
 
 ### F9 — Campus events (milestone 9, being built)
-- "Coming up at TUHH": events for and by students (AStA, Fachschaften) from the AStA's public
-  calendar, which the server reads at most once an hour (the `import-events` Edge Function, started
-  when someone opens the events); the weekly AStA newsletter's items follow (#218)
+- "Coming up at TUHH": events from the AStA's public calendars (the AStA's own, its "all events"
+  collection, the student councils' and the Kino-AG's, all listed on asta.tuhh.de/events) and
+  TUHH's own event calendar (#249), which the server reads at most once an hour per source (the
+  `import-events` Edge Function, started when someone opens the events); the weekly AStA
+  newsletter's items follow (#218). The AStA's and councils' weekly meetings ("Sitzung") are left
+  out (owner, Dec 9), and an event two calendars both list shows once
+- **All · AStA · TUHH** chips above the list pick the calendars (remembered on the phone); the
+  details say which calendar an event is from
 - **"I'm going"** on each event: your groups and friends see your name, everyone else only a number
   ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers. Nothing to
   do with detection or location
@@ -293,7 +298,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `feedback` | `id`, `user_id` (nullable = anonymous), `message` (1–2000), `created_at` | Written only through `send_feedback()`; nobody can read it from the app. Named feedback is deleted with the account |
 | `private.last_active` | `user_id` (PK), `opened_on`, `at_uni_on` | Usage numbers (#175): the last German day the app was opened (`note_app_open()`) and the last day at uni (trigger on `presence`), overwritten, deleted with the account. Not readable from the app |
 | `private.usage_daily` | `day` (PK) and numbers only: `sign_ups`, `accounts_deleted`, `opened`, `at_uni`, `plans`, `plans_with_two_in` (counted as it happens), `accounts`, `opened_7d`, `opened_28d`, `at_uni_7d`, `peak_at_uni`, `week4_cohort`, `week4_opened` (hourly `pg_cron` check) | No user ids. Read in the dashboard, also by week (`private.usage_weekly`); see docs/OPERATIONS.md |
-| `events` | `id`, `source` (`asta` \| `newsletter` \| `editor`), `source_uid`, `title` (≤ 200), `description` (≤ 2000), `location`, `url` (web links only), `starts_at`, `ends_at`, `all_day`, `updated_at` | Campus events (F9, #217), public information: every signed-in person reads them, only the `import-events` Edge Function writes them (`save_events()`). Deleted a day after they end (`pg_cron`, nightly) |
+| `events` | `id`, `source` (`asta` \| `tuhh` \| `newsletter` \| `editor`), `source_uid`, `title` (≤ 200), `description` (≤ 2000), `location`, `url` (web links only), `starts_at`, `ends_at`, `all_day`, `updated_at` | Campus events (F9, #217), public information: every signed-in person reads them, only the `import-events` Edge Function writes them (`save_events()`). Deleted a day after they end (`pg_cron`, nightly) |
 | `event_going` | `event_id`, `user_id`, `created_at` | "I'm going", written only through `set_event_going()`. Readable for yourself, your groups and your friends; everyone else only gets numbers (`event_going_counts()`, without people who left Everyone). Goes with the event or the account |
 | `private.event_imports` | `source` (PK), `started_at`, `finished_at`, `event_count`, `error` | When each calendar was last read, so it's read at most once an hour (`claim_event_import()`); one row per source, overwritten |
 

@@ -94,7 +94,7 @@ const EVENTS_CARD: TourCard = {
   id: "events",
   art: "events",
   title: "What's on at TUHH",
-  text: "The Mensa tab is now Campus: Events shows what's on at TUHH from the AStA's calendar, and the Mensa menu is one tap away. Tap “I'm going” so your friends see it. When friends are going to something today, the radar tells you.",
+  text: "The Mensa tab is now Campus: Events shows what's on at TUHH from the AStA's and TUHH's calendars, and the Mensa menu is one tap away. Tap “I'm going” so your friends see it. When friends are going to something today, the radar tells you.",
 };
 
 // The course planner (#227), in the timetable tour and again in the Mensa ratings tour after it.
@@ -110,6 +110,14 @@ const TIMETABLE_CARD: TourCard = {
 function timetableCards(card: TourCard): TourCard[] {
   return TIMETABLE_ENABLED ? [card] : [];
 }
+
+// Mensa dish ratings (#245), in the ratings tour and again in the events tour after it.
+const MENSA_RATINGS_CARD: TourCard = {
+  id: "mensa-ratings",
+  art: "mensa",
+  title: "Rate the Mensa",
+  text: "Ate at the Mensa? Give today's dish 1 to 5 stars under Campus → Mensa. Everyone sees the average, nobody sees who rated what. Dishes that come back show what people thought last time.",
+};
 
 // One-to-one friends (#97), in the friends tour and again in the Everyone tour after it.
 const FRIENDS_CARD: TourCard = {
@@ -294,11 +302,27 @@ export const TOURS: Tour[] = [
       { ...MAP_CARD, firstIn: "2026-12-09c" },
       { ...EVENTS_CARD, firstIn: "2026-12-09d" },
       ...timetableCards({ ...TIMETABLE_CARD, firstIn: "2026-12-09e" }),
+      MENSA_RATINGS_CARD,
+    ],
+  },
+  {
+    // More events (#249): TUHH's own calendar and all of the AStA's (councils, Kino-AG), with
+    // All · AStA · TUHH chips. Brings the Dec 9 cards again for phones that missed them.
+    id: "2026-12-09g",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T17:30:00Z",
+    cards: [
+      { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
+      { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
+      { ...MAP_CARD, firstIn: "2026-12-09c" },
+      { ...EVENTS_CARD, firstIn: "2026-12-09d" },
+      ...timetableCards({ ...TIMETABLE_CARD, firstIn: "2026-12-09e" }),
+      { ...MENSA_RATINGS_CARD, firstIn: "2026-12-09f" },
       {
-        id: "mensa-ratings",
-        art: "mensa",
-        title: "Rate the Mensa",
-        text: "Ate at the Mensa? Give today's dish 1 to 5 stars under Campus → Mensa. Everyone sees the average, nobody sees who rated what. Dishes that come back show what people thought last time.",
+        id: "event-sources",
+        art: "events",
+        title: "More events",
+        text: "Campus → Events now also has TUHH's own calendar (talks, workshops, exhibitions) and the student councils' and Kino-AG's events. Tap AStA or TUHH above the list to see only those, or All.",
       },
     ],
   },

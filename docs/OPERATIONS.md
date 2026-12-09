@@ -18,7 +18,7 @@ Facts about outside services were checked on 2026-12-09 and can change: check th
 | iPhone app | Apple Developer Program, TestFlight | Paid yearly | maintainer |
 | Code, CI, releases (APKs), download page | GitHub (public repo, Actions, Releases, Pages) | Free | maintainer |
 | Mensa menu | OpenMensa (public API, no account) | — | — |
-| Campus events | The AStA's public calendar (an `.ics` link on its website, no account), read by the `import-events` Edge Function at most hourly | — | — |
+| Campus events | Public calendars (`.ics`, no account): the AStA's and the student councils' (asta.tuhh.de/events, kept at Google Calendar and on the AStA's Nextcloud) and TUHH's (intranet.tuhh.de/events/tuhh.ics), read by the `import-events` Edge Function at most hourly per source | — | — |
 
 The phone keeps everything about positions to itself; the server only gets a status, a building
 letter (if switched on), notes, plans and the social graph. See the privacy rules in CLAUDE.md.
@@ -39,9 +39,12 @@ letter (if switched on), notes, plans and the social graph. See the privacy rule
   "RLS enabled, no policy" on `private` tables and `feedback` (nobody reads them directly), two
   unindexed foreign keys and two tables without a primary key (#185).
 - **Campus events import:** `select * from private.event_imports` (dashboard → SQL editor) shows
-  when each calendar was last read, how many events it had and the last error. An error is retried
-  an hour later on its own; if the AStA changes its calendar link, update `_shared/event-sources.ts`
-  and deploy `import-events`.
+  when each source (asta, tuhh) was last read, how many events it had and the last error, which
+  names the calendar. An error is retried an hour later on its own. If only some of a source's
+  calendars fail, the others are still saved but nothing is deleted until all answer again. If a
+  calendar link changes or a council adds one (compare with the "Abonnier-Link"s on
+  asta.tuhh.de/events), update `_shared/event-sources.ts` and deploy `import-events`; no app update
+  is needed.
 - **Logs:** Supabase dashboard → Logs (API, Postgres, Auth, Edge Functions). The free plan keeps
   them for **1 day**, so look soon after a report.
 - **Crashes on phones:** not collected yet. Testers report through Settings → Feedback (stored in

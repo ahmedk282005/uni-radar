@@ -6,6 +6,7 @@ import {
   groupByDay,
   importReadSomething,
   isOnToday,
+  matchesFilter,
   NOBODY_GOING,
   parseEvents,
   parseGoingCounts,
@@ -26,7 +27,18 @@ const at = (day: number, hour: number, minute = 0) => new Date(2026, 11, day, ho
 const NOW = at(10, 12);
 
 function event(id: string, startsAt: Date, endsAt: Date, extra: Partial<CampusEvent> = {}): CampusEvent {
-  return { id, title: id, description: null, location: null, url: null, startsAt, endsAt, allDay: false, ...extra };
+  return {
+    id,
+    source: "asta",
+    title: id,
+    description: null,
+    location: null,
+    url: null,
+    startsAt,
+    endsAt,
+    allDay: false,
+    ...extra,
+  };
 }
 
 const going = (me: boolean, names: string[], total: number): Going => ({ me, names, total });
@@ -34,6 +46,7 @@ const going = (me: boolean, names: string[], total: number): Going => ({ me, nam
 describe("parseEvents", () => {
   const row = {
     id: "a",
+    source: "tuhh",
     title: "Quiz",
     description: null,
     location: "Mensa",
@@ -50,11 +63,12 @@ describe("parseEvents", () => {
     expect(events[0].startsAt.toISOString()).toBe("2026-12-10T17:00:00.000Z");
     expect(events[0].location).toBe("Mensa");
     expect(events[0].url).toBe("https://example.org/quiz");
+    expect(events[0].source).toBe("tuhh");
   });
 
   it("leaves out rows it doesn't understand and links that aren't web links", () => {
     expect(parseEvents(null)).toEqual([]);
-    expect(parseEvents([{ ...row, starts_at: "soon" }, { ...row, title: 3 }, "x"])).toEqual([]);
+    expect(parseEvents([{ ...row, starts_at: "soon" }, { ...row, title: 3 }, { ...row, source: null }, "x"])).toEqual([]);
     expect(parseEvents([{ ...row, url: "javascript:alert(1)" }])[0].url).toBeNull();
   });
 });
@@ -226,5 +240,22 @@ describe("importReadSomething", () => {
     expect(importReadSomething({ sources: { asta: "recent" } })).toBe(false);
     expect(importReadSomething({ sources: {} })).toBe(false);
     expect(importReadSomething(null)).toBe(false);
+  });
+});
+
+describe("matchesFilter", () => {
+  const start = at(10, 18);
+  const end = at(10, 20);
+  const asta = event("asta", start, end);
+  const newsletter = event("news", start, end, { source: "newsletter" });
+  const tuhh = event("tuhh", start, end, { source: "tuhh" });
+  const editor = event("editor", start, end, { source: "editor" });
+  const ids = (filter: "all" | "asta" | "tuhh") =>
+    [asta, newsletter, tuhh, editor].filter((e) => matchesFilter(e, filter)).map((e) => e.id);
+
+  it("shows everything under All, the AStA's (with its newsletter) under AStA, TUHH's under TUHH", () => {
+    expect(ids("all")).toEqual(["asta", "news", "tuhh", "editor"]);
+    expect(ids("asta")).toEqual(["asta", "news"]);
+    expect(ids("tuhh")).toEqual(["tuhh"]);
   });
 });

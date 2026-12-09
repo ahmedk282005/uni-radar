@@ -4,7 +4,7 @@
 -- "Show me in Everyone". z is in no group and has no friends.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(49);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', '{"display_name":"A"}'),
@@ -205,6 +205,25 @@ select is((select count(*)::integer from public.event_going where user_id = '000
   'deleting an account deletes their "going" rows');
 delete from public.events where source_uid = 'party';
 select is((select count(*)::integer from public.event_going), 0, 'deleting an event deletes who was going');
+
+-- A second calendar (#249): TUHH's own events, saved and cleaned up apart from the AStA's.
+set local role service_role;
+select is(public.claim_event_import('tuhh'), true, 'TUHH''s calendar has its own hour');
+select is(
+  public.save_events('tuhh', jsonb_build_array(pg_temp.ev('talk', 'Career workshop', interval '2 days')),
+    now() - interval '1 day', now() + interval '28 days'),
+  1, 'TUHH''s events are saved under their own source');
+reset role;
+select is((select count(*)::integer from public.events where source_uid = 'talk'), 2,
+  'the same id in both calendars is two events');
+select is((select count(*)::integer from public.events where source = 'asta'), 2,
+  'saving TUHH''s calendar leaves the AStA''s events alone');
+select throws_ok($$ insert into public.events (source, source_uid, title, starts_at, ends_at)
+  values ('elsewhere', 'x', 'X', now(), now()) $$, '23514', null, 'a source nobody knows is refused');
+select pg_temp.act_as('00000000-0000-0000-0000-000000000009');
+select is((select array_agg(distinct source order by source) from public.events), array['asta', 'tuhh'],
+  'the app sees which calendar each event is from');
+reset role;
 
 select * from finish();
 rollback;

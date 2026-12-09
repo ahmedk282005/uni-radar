@@ -7,6 +7,9 @@ import type { eventStrings } from "./strings";
 
 export type CampusEvent = {
   id: string;
+  // Which calendar it came from: "asta" (the AStA's calendars), "tuhh" (TUHH's, #249), later
+  // "newsletter" or "editor" (#218).
+  source: string;
   title: string;
   description: string | null;
   location: string | null;
@@ -32,6 +35,7 @@ type EventTexts = (typeof eventStrings)["en"];
 
 type EventRow = {
   id: string;
+  source: string;
   title: string;
   description: string | null;
   location: string | null;
@@ -49,6 +53,7 @@ function isEventRow(value: unknown): value is EventRow {
   const textOrNull = (key: string) => row[key] === null || typeof row[key] === "string";
   return (
     typeof row.id === "string" &&
+    typeof row.source === "string" &&
     typeof row.title === "string" &&
     typeof row.starts_at === "string" &&
     typeof row.ends_at === "string" &&
@@ -76,6 +81,7 @@ export function parseEvents(data: unknown): CampusEvent[] {
     }
     events.push({
       id: row.id,
+      source: row.source,
       title: row.title,
       description: row.description,
       location: row.location,
@@ -299,4 +305,19 @@ export function importReadSomething(data: unknown): boolean {
     return false;
   }
   return Object.values(sources).some((result) => typeof result === "number");
+}
+
+// --- Which calendars to show (#249) -------------------------------------------------------------
+
+// The chips above the list: everything, only the AStA's (with its newsletter, #218) or only TUHH's.
+export type EventFilter = "all" | "asta" | "tuhh";
+
+export function matchesFilter(event: CampusEvent, filter: EventFilter): boolean {
+  if (filter === "all") {
+    return true;
+  }
+  if (filter === "tuhh") {
+    return event.source === "tuhh";
+  }
+  return event.source === "asta" || event.source === "newsletter";
 }
