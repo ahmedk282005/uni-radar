@@ -38,6 +38,10 @@ jobs:
       # `npm ci` installs exactly what package-lock.json says (no surprise upgrades).
       - run: npm ci
 
+      # The repo is public: no keys, Supabase project address or personal emails (#168).
+      - name: Nothing private in the repo
+        run: node scripts/check-public-repo.js
+
       - name: Type-check
         run: npx tsc --noEmit
 
