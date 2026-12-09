@@ -16,7 +16,7 @@ import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { ArrivalSharingRow } from "@/features/notifications/ArrivalSharingRow";
 import { NotificationsRow } from "@/features/notifications/NotificationsRow";
 import { HowItWorksRow } from "@/features/onboarding/HowItWorksRow";
-import { MensaReminderRow } from "@/features/reminders/MensaReminderRow";
+import { HappyHourRow, MensaReminderRow } from "@/features/reminders/ReminderRows";
 import { AppearanceRow } from "@/features/settings/AppearanceRow";
 import { LanguageRow } from "@/features/settings/LanguageRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
@@ -61,6 +61,8 @@ export default function Settings() {
           <>
             <Divider />
             <MensaReminderRow />
+            <Divider />
+            <HappyHourRow />
           </>
         )}
       </Section>

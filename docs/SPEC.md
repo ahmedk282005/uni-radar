@@ -109,6 +109,14 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   no server is involved; no menu (weekend, holiday, closed) = no reminder. Not "3 friends at uni"
   yet: that isn't known in advance (would need a server push at 11:00)
 
+- **Happy hour** (#220): opt-in in Settings → Notifications, with chips for the places (both
+  when turned on). "🥗 Happy hour at the Cafeteria in 15 min" / "From 15:15: salad, pasta and
+  vegetable bars, desserts and soups for half the price", and Café insgrüne's snacks with
+  toppings. Times per weekday and closures are data in the app (`reminders/happy-hour.ts`, from
+  stwhh.de), Hamburg's public holidays are worked out; set 14 days ahead, also a local
+  notification. Cafeteria: 15:15 (Fri 14:45), 15 minutes before food ends, until the owner has
+  checked on site whether it's before 16:00 instead
+
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
 - Shown as "Mensa (I)" / "Building K" on the radar and "near the Mensa (I)" / "near building K" on the group page; if the reading is too imprecise or between two buildings, no building (only "At uni")

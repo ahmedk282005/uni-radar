@@ -4,6 +4,7 @@ import { dateKey, mealTitle, splitMeals } from "@/features/mensa/menu";
 import type { MenuDay } from "@/features/mensa/types";
 import { strings } from "@/lib/i18n/strings";
 
+import { HAPPY_HOUR_PLACES, HAPPY_HOUR_WARNING_MINUTES, happyHourStart, type HappyHourPlace } from "./happy-hour";
 import { reminderStrings } from "./strings";
 
 // Every reminder's id starts with this, so rescheduling can take back exactly ours and nothing
@@ -27,11 +28,18 @@ const MAX_OTHER_DISHES = 2;
 // the app reschedules on every open anyway.
 export const MAX_REMINDERS = 30;
 
+export const HAPPY_HOUR_REMINDER_KIND = "happy-hour";
+
+// Happy hour reminders are set this many days ahead (weekdays only, so about 10 per place).
+const HAPPY_HOUR_DAYS_AHEAD = 14;
+
 export type ReminderSettings = {
   mensa: boolean;
+  // The places to remind about; none = happy hour reminders off (#220).
+  happyHour: HappyHourPlace[];
 };
 
-export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = { mensa: false };
+export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = { mensa: false, happyHour: [] };
 
 export type Reminder = {
   id: string;
@@ -80,11 +88,43 @@ export function mensaReminders(days: MenuDay[]): Reminder[] {
   return reminders;
 }
 
+// "15:15"
+function clock(hour: number, minute: number): string {
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+// One reminder 15 minutes before happy hour, per chosen place and open day, from today on.
+export function happyHourReminders(places: HappyHourPlace[], now: Date): Reminder[] {
+  const s = strings(reminderStrings);
+  const reminders: Reminder[] = [];
+  for (let ahead = 0; ahead < HAPPY_HOUR_DAYS_AHEAD; ahead++) {
+    const day = dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead));
+    for (const place of HAPPY_HOUR_PLACES) {
+      if (!places.includes(place)) continue;
+      const start = happyHourStart(place, day);
+      if (start === null) continue;
+      const [hour, minute] = start;
+      reminders.push({
+        id: `${REMINDER_ID_PREFIX}happy-${place}-${day}`,
+        at: atTime(day, hour, minute - HAPPY_HOUR_WARNING_MINUTES),
+        title: s.happyHourTitle(place),
+        body: s.happyHourBody(place, clock(hour, minute)),
+        kind: HAPPY_HOUR_REMINDER_KIND,
+        categoryId: null,
+      });
+    }
+  }
+  return reminders;
+}
+
 // Everything that should be waiting on the phone right now: only what's still ahead (a minute's
 // margin, so one isn't scheduled for a moment that passes while scheduling), soonest first.
 export function planReminders(settings: ReminderSettings, menuDays: MenuDay[], now: Date): Reminder[] {
   const today = dateKey(now);
-  const all = settings.mensa ? mensaReminders(menuDays.filter((day) => day.date >= today)) : [];
+  const all = [
+    ...(settings.mensa ? mensaReminders(menuDays.filter((day) => day.date >= today)) : []),
+    ...happyHourReminders(settings.happyHour, now),
+  ];
   return all
     .filter((reminder) => reminder.at.getTime() > now.getTime() + 60 * 1000)
     .sort((a, b) => a.at.getTime() - b.at.getTime())
@@ -98,7 +138,11 @@ export function parseReminderSettings(stored: string | null): ReminderSettings {
   try {
     const value: unknown = JSON.parse(stored);
     if (typeof value !== "object" || value === null) return DEFAULT_REMINDER_SETTINGS;
-    return { mensa: "mensa" in value && value.mensa === true };
+    const places = "happyHour" in value && Array.isArray(value.happyHour) ? value.happyHour : [];
+    return {
+      mensa: "mensa" in value && value.mensa === true,
+      happyHour: HAPPY_HOUR_PLACES.filter((place) => places.includes(place)),
+    };
   } catch {
     return DEFAULT_REMINDER_SETTINGS;
   }
