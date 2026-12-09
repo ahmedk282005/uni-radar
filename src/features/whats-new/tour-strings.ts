@@ -65,6 +65,9 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
   events: {
     title: "Was an der TUHH los ist",
     text: "Der Tab „Mensa“ heißt jetzt Campus: Unter „Events“ steht, was an der TUHH los ist (aus dem AStA-Kalender), der Speiseplan ist einen Tipp entfernt. Tipp auf „Ich bin dabei“, damit deine Freunde es sehen. Gehen Freunde heute zu einem Event, zeigt es das Radar.",
+  },  timetable: {
+    title: "Dein Stundenplan im Wallet",
+    text: "Füge einmal deinen Stundenplan aus TUNE hinzu, dann zeigt das Wallet deine Vorlesungen und Gruppenübungen Tag für Tag, nur auf deinem Handy. Ein Tipp auf einen Kurs öffnet deine Kurse in Stud.IP mit den Dateien. Auch Stud.IP und TUNE haben dort jetzt Knöpfe.",
   },
 };
 
