@@ -50,12 +50,13 @@ select is_empty($$
 $$, 'nobody reads private tables directly');
 
 -- A security definer function runs with the owner's rights. Without a fixed, empty search_path
--- a caller could put their own table or function in its way (a classic Postgres attack).
+-- a caller could put their own table or function in its way (a classic Postgres attack). Ours use
+-- an empty path; `pg_catalog` (Supabase's own rls_auto_enable() on the live project) is safe too.
 select is_empty($$
   select p.oid::regprocedure::text from pg_proc p
   where p.oid in (select pg_temp.our_functions()) and p.prosecdef
-    and not ('search_path=""' = any(coalesce(p.proconfig, '{}')))
-$$, 'every security definer function sets search_path to empty');
+    and not (coalesce(p.proconfig, '{}') && array['search_path=""', 'search_path=pg_catalog'])
+$$, 'every security definer function fixes its search_path');
 
 -- Every security definer function the app may call has to know who is calling, or it would act
 -- for anybody. A function that truly needs no caller would be a new kind: add it to the list
