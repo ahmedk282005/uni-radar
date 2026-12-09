@@ -17,6 +17,7 @@ export const authStrings = defineStrings({
     signIn: "Sign in",
     switchToSignIn: "Already have an account? Sign in",
     switchToSignUp: "No account yet? Create one",
+    privacyPolicy: "Privacy policy",
     showPassword: "Show password",
     hidePassword: "Hide password",
 
@@ -99,6 +100,7 @@ export const authStrings = defineStrings({
     signIn: "Anmelden",
     switchToSignIn: "Schon ein Konto? Anmelden",
     switchToSignUp: "Noch kein Konto? Jetzt erstellen",
+    privacyPolicy: "Datenschutzerklärung",
     showPassword: "Passwort anzeigen",
     hidePassword: "Passwort verbergen",
 

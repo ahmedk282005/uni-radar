@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
+import { strings } from "@/lib/i18n/strings";
+
 import { fetchCampusCount } from "./campus-api";
 import type { CampusCount } from "./campus-count";
+import { campusStrings } from "./strings";
 
 // How often the number refreshes while the radar is open. Not live (Realtime): a count over
 // everyone can't go through row-level security, which only shows your own groups.
@@ -32,7 +35,7 @@ export function useCampusCount(): {
       }
     } catch (e) {
       if (request === latestRequest.current) {
-        setError(e instanceof Error ? e.message : "Couldn't load the campus number.");
+        setError(e instanceof Error ? e.message : strings(campusStrings).couldNotLoadCount);
       }
     }
   }, []);

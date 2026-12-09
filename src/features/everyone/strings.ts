@@ -23,9 +23,20 @@ export const everyoneStrings = defineStrings({
     loadEveryoneError: "Couldn't load Everyone. Pull down to try again.",
     loadAvatarError: "Couldn't load your avatar. Check your connection and try again.",
     saveError: "Couldn't save. Check your connection and try again.",
+    // The one-time question (#159).
+    questionLabel: "Everyone on campus",
+    questionTitle: "Show you in Everyone?",
+    questionBody1:
+      "Everyone on the radar shows who is at TUHH right now. People who don't know you see only your avatar, never your name, and you count towards the campus numbers.",
+    questionYourAvatar: (avatar: string) => `Your avatar is ${avatar}. You can change it in Settings.`,
+    questionBody2: "Your groups and friends see you either way. Ghost mode always hides you from everyone.",
+    questionRecommend: "We recommend yes: Everyone only works when lots of people are in it.",
+    questionYes: "Yes, show me (recommended)",
+    questionNo: "No, keep me out",
+    questionChangeLater: "You can change this any time in Settings → Privacy.",
   },
   de: {
-    strangers: (count) => (count === 1 ? "1 Person, die du nicht kennst" : `${count} Personen, die du nicht kennst`),
+    strangers: (count) => (count === 1 ? "1 Person, die du nicht kennst" : `${count} Leute, die du nicht kennst`),
     everyoneInfoTitle: "Alle",
     everyoneInfo1:
       "„Alle“ auf dem Radar zeigt, wer gerade an der TUHH ist. Wer dich nicht kennt, sieht deinen Avatar, nie deinen Namen.",
@@ -45,5 +56,15 @@ export const everyoneStrings = defineStrings({
     loadEveryoneError: "„Alle“ konnte nicht geladen werden. Zum Aktualisieren nach unten ziehen.",
     loadAvatarError: "Dein Avatar konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch mal.",
     saveError: "Speichern hat nicht geklappt. Prüf deine Verbindung und versuch es noch mal.",
+    questionLabel: "Alle auf dem Campus",
+    questionTitle: "Dich bei „Alle“ zeigen?",
+    questionBody1:
+      "„Alle“ auf dem Radar zeigt, wer gerade an der TUHH ist. Wer dich nicht kennt, sieht nur deinen Avatar, nie deinen Namen, und du zählst bei den Zahlen auf dem Campus mit.",
+    questionYourAvatar: (avatar) => `Dein Avatar ist ${avatar}. Du kannst ihn in den Einstellungen ändern.`,
+    questionBody2: "Deine Gruppen und Freunde sehen dich so oder so. Der Geistmodus versteckt dich immer vor allen.",
+    questionRecommend: "Wir empfehlen Ja: „Alle“ funktioniert nur, wenn viele mitmachen.",
+    questionYes: "Ja, zeig mich (empfohlen)",
+    questionNo: "Nein, lieber nicht",
+    questionChangeLater: "Du kannst das jederzeit unter Einstellungen → Privatsphäre ändern.",
   },
 });

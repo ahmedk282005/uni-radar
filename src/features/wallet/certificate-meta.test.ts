@@ -1,5 +1,9 @@
 import { certificateFileLabel, looksLikePdf } from "./certificate-meta";
 
+// The real one opens SQLite, which jest has no native module for; the texts read the language
+// preference from local storage.
+jest.mock("@/lib/install-local-storage", () => ({}));
+
 describe("looksLikePdf", () => {
   it("recognises the %PDF- start of every PDF", () => {
     expect(looksLikePdf(new TextEncoder().encode("%PDF-1.7\n…"))).toBe(true);

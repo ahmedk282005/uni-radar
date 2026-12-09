@@ -4,6 +4,7 @@ import * as TaskManager from "expo-task-manager";
 
 import { CAMPUS_CIRCLES } from "@/constants/campus";
 import { updateBuilding } from "@/features/building/update-building";
+import { strings } from "@/lib/i18n/strings";
 import { PHONE_OS } from "@/lib/platform";
 
 import {
@@ -21,6 +22,7 @@ import {
 } from "./detection-storage";
 import { RECHECK_ON_OPEN_MS, shouldReRegister } from "./recheck-policy";
 import { runSync } from "./run-sync";
+import { detectionStrings } from "./strings";
 import { GEOFENCE_TASK, RECHECK_TASK } from "./task-names";
 
 // Android runs it every 15 minutes at best, often later; see recheck-policy.ts for what it does.
@@ -73,7 +75,7 @@ async function registerRecheck(): Promise<void> {
 export async function startCampusDetection(): Promise<string | null> {
   // With location off, Android would quietly skip the circles but still report them as started.
   if (!(await Location.hasServicesEnabledAsync())) {
-    return "Your phone's location is off. Turn it on, then try again.";
+    return strings(detectionStrings).locationOffTurnOn;
   }
 
   // A fresh start: the first report from the circles is then always saved.

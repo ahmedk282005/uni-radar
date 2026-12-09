@@ -1,5 +1,7 @@
 import { Alert } from "react-native";
 
+import { commonStrings } from "./i18n/common-strings";
+import { strings } from "./i18n/strings";
 import { IS_WEB } from "./platform";
 
 type Confirmation = {
@@ -20,7 +22,7 @@ export function confirmAction({ title, message, confirmLabel, isDestructive, onC
     return;
   }
   Alert.alert(title, message, [
-    { text: "Cancel", style: "cancel" },
+    { text: strings(commonStrings).cancel, style: "cancel" },
     { text: confirmLabel, style: isDestructive ? "destructive" : "default", onPress: onConfirm },
   ]);
 }

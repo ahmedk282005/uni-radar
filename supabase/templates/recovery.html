@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ if and .Data.language (eq .Data.language "de") }}de{{ else }}en{{ end }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
-<title>Choose a new password</title>
-<!-- Campus Radar email. Colours from src/theme/colors.ts (light: background #F3F6F7, card #FFFFFF,
+<title>{{ if and .Data.language (eq .Data.language "de") }}Neues Passwort wählen{{ else }}Choose a new password{{ end }}</title>
+<!-- Campus Radar email, German or English (#155): the app saves its language in the account
+     (user_metadata.language) and each text below picks it with a Go-template "if"; no language = English.
+     Colours from src/theme/colors.ts (light: background #F3F6F7, card #FFFFFF,
      text #10242A, muted #4F656C, button #005E73; dark: #0A1417 / #122025 / #E6F0F2 / #9BB0B6 /
      #00C1D4). Tables and inline styles because many mail apps ignore modern CSS; the dark-mode
      block below only works where mail apps support it (Apple Mail, iOS Mail). -->
@@ -23,7 +25,7 @@
 </style>
 </head>
 <body class="bg" style="margin:0; padding:0; background-color:#F3F6F7;">
-<div style="display:none; max-height:0; overflow:hidden; opacity:0;">Choose a new password for Campus Radar.</div>
+<div style="display:none; max-height:0; overflow:hidden; opacity:0;">{{ if and .Data.language (eq .Data.language "de") }}Wähle ein neues Passwort für Campus Radar.{{ else }}Choose a new password for Campus Radar.{{ end }}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background-color:#F3F6F7;">
   <tr>
     <td align="center" style="padding:32px 16px;">
@@ -36,21 +38,21 @@
         </tr>
         <tr>
           <td class="card" style="background-color:#FFFFFF; border:1px solid #D9E2E5; border-radius:20px; padding:32px 28px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-            <h1 class="text" style="margin:0 0 12px; font-size:24px; line-height:30px; font-weight:800; letter-spacing:-0.3px; color:#10242A;">Choose a new password</h1>
-            <p class="muted" style="margin:0 0 24px; font-size:16px; line-height:24px; color:#4F656C;">We received a request to reset the password for your Campus Radar account. Tap the button below on your phone to choose a new one. For your security, this link can only be used once and expires soon.</p>
+            <h1 class="text" style="margin:0 0 12px; font-size:24px; line-height:30px; font-weight:800; letter-spacing:-0.3px; color:#10242A;">{{ if and .Data.language (eq .Data.language "de") }}Neues Passwort wählen{{ else }}Choose a new password{{ end }}</h1>
+            <p class="muted" style="margin:0 0 24px; font-size:16px; line-height:24px; color:#4F656C;">{{ if and .Data.language (eq .Data.language "de") }}Wir haben eine Anfrage erhalten, das Passwort für dein Campus-Radar-Konto zurückzusetzen. Tipp unten auf den Button auf deinem Handy und wähle ein neues. Zu deiner Sicherheit funktioniert der Link nur einmal und läuft bald ab.{{ else }}We received a request to reset the password for your Campus Radar account. Tap the button below on your phone to choose a new one. For your security, this link can only be used once and expires soon.{{ end }}</p>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td class="button" align="center" style="background-color:#005E73; border-radius:14px;">
-                  <a href="{{ .ConfirmationURL }}" style="display:block; padding:15px 20px; font-size:16px; font-weight:700; color:#FFFFFF; text-decoration:none;">Choose a new password</a>
+                  <a href="{{ .ConfirmationURL }}" style="display:block; padding:15px 20px; font-size:16px; font-weight:700; color:#FFFFFF; text-decoration:none;">{{ if and .Data.language (eq .Data.language "de") }}Neues Passwort wählen{{ else }}Choose a new password{{ end }}</a>
                 </td>
               </tr>
             </table>
-            <p class="muted" style="margin:24px 0 0; font-size:14px; line-height:20px; color:#4F656C;">If you didn’t request a password reset, you can safely ignore this email. Your password will not change.</p>
+            <p class="muted" style="margin:24px 0 0; font-size:14px; line-height:20px; color:#4F656C;">{{ if and .Data.language (eq .Data.language "de") }}Du hast kein neues Passwort angefordert? Dann kannst du diese E-Mail ignorieren. Dein Passwort bleibt, wie es ist.{{ else }}If you didn’t request a password reset, you can safely ignore this email. Your password will not change.{{ end }}</p>
           </td>
         </tr>
         <tr>
           <td align="center" class="muted" style="padding:20px 8px 0; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; line-height:18px; color:#4F656C;">
-            Campus Radar shows which friends are at uni right now. It never sends your location, only “at uni” or “not at uni”.
+            {{ if and .Data.language (eq .Data.language "de") }}Campus Radar zeigt, welche Freunde gerade an der Uni sind. Dein Standort wird nie gesendet, nur „an der Uni“ oder „nicht an der Uni“.{{ else }}Campus Radar shows which friends are at uni right now. It never sends your location, only “at uni” or “not at uni”.{{ end }}
           </td>
         </tr>
       </table>

@@ -18,6 +18,11 @@ export const commonStrings = defineStrings({
     emailPlaceholder: "you@example.com",
     loading: "Loading…",
     pageOf: (page: number, total: number) => `Page ${page} of ${total}`,
+    gotIt: "Got it",
+    moreAbout: (title: string) => `More about ${title}`,
+    // Screen-reader words for a count of people at uni: "Friends, 3 at uni".
+    countAtUni: (label: string, count: number) => `${label}, ${count} at uni`,
+    atUni: (label: string) => `${label}, at uni`,
   },
   de: {
     somethingWentWrong: "Etwas ist schiefgelaufen.",
@@ -35,5 +40,9 @@ export const commonStrings = defineStrings({
     emailPlaceholder: "du@beispiel.de",
     loading: "Lädt …",
     pageOf: (page, total) => `Seite ${page} von ${total}`,
+    gotIt: "Verstanden",
+    moreAbout: (title) => `Mehr zu ${title}`,
+    countAtUni: (label, count) => `${label}, ${count} an der Uni`,
+    atUni: (label) => `${label}, an der Uni`,
   },
 });

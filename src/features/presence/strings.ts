@@ -135,7 +135,8 @@ export const presenceStrings = defineStrings({
 
     friendLabel: (name, place, note) =>
       `${name}, an der Uni${place !== null ? `, ${place}` : ""}${note !== null ? `. Notiz: ${note}` : ""}`,
-    justArrived: "gerade angekommen",
+    // Short on purpose: it shares the line with the building, e.g. "Bibliothek (J)".
+    justArrived: "gerade da",
     ping: (name) => `${name} anpingen`,
 
     atUniNow: "Jetzt an der Uni",
@@ -165,7 +166,7 @@ export const presenceStrings = defineStrings({
     noteIdea1: "Mensa um 12?",
     noteIdea2: "in der Bibliothek",
     noteIdea3: "ab 14 Uhr frei",
-    noteIdea4: "Prüfungsphase, bitte nicht stören",
+    noteIdea4: "Prüfungsmodus",
     noteGone: "Verschwindet, wenn du den Campus verlässt, oder um Mitternacht.",
     removeNote: "Entfernen",
     postNote: "Notiz posten",

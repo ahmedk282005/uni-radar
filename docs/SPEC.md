@@ -49,8 +49,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   count, all three are always there, and the app always opens on Everyone. A person in two groups,
   or a friend who is also in one of your groups, is counted once. Friends without any friends, or
   My groups without a group, show a card with a button to the Groups tab instead of a list
-- "At uni now": latest arrival first, one short line ("At uni", or "At uni · Mensa (I)" for
-  people who share their building) and their note. No arrival time, date or group names (#127):
+- "At uni now": latest arrival first, the name, a short line with the building ("Mensa (I)") only
+  for people who share it, a green "just arrived" tag (first 15 minutes) beside the building, and
+  their note. No "At uni" line (the heading says it, #202). No arrival time, date or group names (#127):
   since when someone is here is on the group page. Only people at uni are on the radar (on every
   chip); who is in a group is on the Groups tab
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
@@ -73,7 +74,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
   (owner's pick, also when it's small), "Nobody on campus yet" for 0. Never counts ghost
   mode or a stale status; everyone else is counted unless they turn off "Show me in Everyone"
-  (Settings → Privacy, on by default; "Count me on campus" before #122). Refreshed with the radar and every 2 minutes while it's
+  (Settings → Privacy, on by default; "Count me on campus" before #122). The app asks once, over the
+  radar: "Show you in Everyone?", recommending yes (#159). Refreshed with the radar and every 2 minutes while it's
   open; no history. What it counts is explained behind the ⓘ next to "Campus right now"
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
@@ -203,6 +205,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Coordinates are used **only on the device** to compute the building; only the building name is sent
 - Planned (F8, #123): "Show my building" on by default, so friends see your building and the campus
   map can count it, once the test walk (#27) shows it's accurate enough
+- Until then (#202): a card on the radar asks people who keep it off to turn it on, only while
+  automatic detection is on (it can't work otherwise) and never in ghost mode. "Not now" hides it for
+  two weeks; after the third "Not now" it never returns. Settings keeps the switch
 
 ### Later options (not MVP)
 - One-tap manual location ("Library", "Mensa") that clears on leaving campus
@@ -233,6 +238,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `private.friendships` | `user_a`, `user_b` (smaller id first), `requested_by`, `status` (`pending` \| `accepted` \| `declined`), `created_at`, `answered_at` | One row per pair. Not readable from the app: written and read only through `send_friend_request()`, `answer_friend_request()`, `remove_friend()`, `my_friends()`, `my_friend_requests()` (the sender sees a declined request as pending). Unaccepted requests expire after 14 days (`pg_cron`, daily) |
 | `private.friend_codes` | `user_id` (PK), `code` (unique), `created_at` | One personal code per person, only through `my_friend_code()` / `renew_friend_code()`; never listed |
 | `feedback` | `id`, `user_id` (nullable = anonymous), `message` (1–2000), `created_at` | Written only through `send_feedback()`; nobody can read it from the app. Named feedback is deleted with the account |
+| `private.last_active` | `user_id` (PK), `opened_on`, `at_uni_on` | Usage numbers (#175): the last German day the app was opened (`note_app_open()`) and the last day at uni (trigger on `presence`), overwritten, deleted with the account. Not readable from the app |
+| `private.usage_daily` | `day` (PK) and numbers only: `sign_ups`, `accounts_deleted`, `opened`, `at_uni`, `plans`, `plans_with_two_in` (counted as it happens), `accounts`, `opened_7d`, `opened_28d`, `at_uni_7d`, `peak_at_uni`, `week4_cohort`, `week4_opened` (hourly `pg_cron` check) | No user ids. Read in the dashboard, also by week (`private.usage_weekly`); see docs/OPERATIONS.md |
 
 **Row-level security (required on every table):**
 - A user can read `profiles` and `presence` rows only of users who share a group with them or are their accepted friends (`private.my_people_ids()`)

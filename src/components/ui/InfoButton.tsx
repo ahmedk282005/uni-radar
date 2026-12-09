@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { AppText, type TextVariant } from "./AppText";
@@ -27,6 +29,7 @@ const OUTSET = (TOUCH_SIZE - ICON_SIZE) / 2;
 // just noise. Text that says what is happening *now* ("Paused: location is off") stays visible.
 export function InfoButton({ title, text }: InfoText) {
   const { colors } = useTheme();
+  const common = useStrings(commonStrings);
   const [isOpen, setIsOpen] = useState(false);
   const paragraphs = typeof text === "string" ? [text] : text;
 
@@ -38,7 +41,7 @@ export function InfoButton({ title, text }: InfoText) {
           setIsOpen(true);
         }}
         accessibilityRole="button"
-        accessibilityLabel={`More about ${title}`}
+        accessibilityLabel={common.moreAbout(title)}
         style={({ pressed }) => [styles.touch, pressed && styles.pressed]}
       >
         <Icon name={{ ios: "info.circle", android: "info" }} size={ICON_SIZE} color={colors.textMuted} />
@@ -51,7 +54,7 @@ export function InfoButton({ title, text }: InfoText) {
               {paragraph}
             </AppText>
           ))}
-          <Button title="Got it" variant="secondary" onPress={() => setIsOpen(false)} style={styles.done} />
+          <Button title={common.gotIt} variant="secondary" onPress={() => setIsOpen(false)} style={styles.done} />
         </Sheet>
       )}
     </>

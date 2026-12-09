@@ -6,10 +6,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Barcode } from "@/components/ui/Barcode";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import type { LibraryCard } from "./library-card-storage";
+import { walletStrings } from "./strings";
 import { useFullBrightness } from "./use-full-brightness";
 
 // The card as big as it gets, for the scanner at the library desk or the self-checkout:
@@ -17,6 +20,8 @@ import { useFullBrightness } from "./use-full-brightness";
 // can, at full brightness, and the screen stays on while it's open.
 export function ShowCardModal({ card, onClose }: { card: LibraryCard; onClose: () => void }) {
   const { colors } = useTheme();
+  const s = useStrings(walletStrings);
+  const common = useStrings(commonStrings);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   // Waiting in the queue shouldn't dim or lock the screen. On the web this is the browser's
@@ -35,7 +40,7 @@ export function ShowCardModal({ card, onClose }: { card: LibraryCard; onClose: (
       >
         <View style={styles.center}>
           <AppText variant="label" style={{ color: colors.qrDark }}>
-            Library card
+            {s.libraryCard}
           </AppText>
           <Barcode
             format={card.format}
@@ -43,7 +48,7 @@ export function ShowCardModal({ card, onClose }: { card: LibraryCard; onClose: (
             // Full width up to the 520 pt column of the web version.
             maxWidth={Math.min(width, 520) - 24}
             height={180}
-            accessibilityLabel={`Library card barcode, number ${card.number}`}
+            accessibilityLabel={s.barcodeLabel(card.number)}
           />
           <AppText variant="title" selectable style={[styles.number, { color: colors.qrDark }]}>
             {card.number}
@@ -51,13 +56,13 @@ export function ShowCardModal({ card, onClose }: { card: LibraryCard; onClose: (
         </View>
         <AppText variant="caption" style={[styles.tip, { color: colors.qrDark }]}>
           {IS_WEB
-            ? "If the scanner can't read it, turn your screen brightness all the way up and hold the phone still, a hand's width from the scanner."
-            : "If the scanner can't read it, hold the phone still, a hand's width from the scanner."}
+            ? s.scannerTipWeb
+            : s.scannerTip}
         </AppText>
         <Pressable
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={common.close}
           hitSlop={8}
           style={[styles.close, { top: insets.top + 12, borderColor: colors.qrDark }]}
         >

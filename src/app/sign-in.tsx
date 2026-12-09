@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
@@ -19,8 +19,9 @@ import {
   validatePassword,
 } from "@/features/auth/validation";
 import { useOnboarding, type AuthMode } from "@/features/onboarding/OnboardingProvider";
+import { privacyPolicyUrl } from "@/features/settings/privacy-policy";
 import { commonStrings } from "@/lib/i18n/common-strings";
-import { useStrings } from "@/lib/i18n/strings";
+import { useLanguage, useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 export default function SignIn() {
@@ -28,6 +29,7 @@ export default function SignIn() {
   const s = useStrings(authStrings);
   const common = useStrings(commonStrings);
   const router = useRouter();
+  const language = useLanguage();
   // Opens with the form picked on the last welcome page.
   const { startMode } = useOnboarding();
   const [mode, setMode] = useState<AuthMode>(startMode);
@@ -160,6 +162,15 @@ export default function SignIn() {
         disabled={isSubmitting}
         style={styles.switchMode}
       />
+      {/* Before an account exists: what happens to the data (#156). Opens in the browser. */}
+      {isSignUp && (
+        <Button
+          title={s.privacyPolicy}
+          variant="plain"
+          onPress={() => void Linking.openURL(privacyPolicyUrl(language)).catch(() => undefined)}
+          disabled={isSubmitting}
+        />
+      )}
     </KeyboardScrollView>
   );
 }

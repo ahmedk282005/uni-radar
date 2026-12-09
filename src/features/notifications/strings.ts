@@ -21,6 +21,9 @@ export const notificationStrings = defineStrings({
     noProjectId: "This build can't receive notifications (no EAS project id).",
     setupError: "Couldn't set up notifications on this phone. Check your connection and try again.",
     channelName: "Friends and plans",
+    // The buttons under a plan's notification (#24).
+    buttonImIn: "I'm in",
+    buttonNotToday: "Not today",
 
     // The card on the radar
     turnOnNotifications: "Turn on notifications",
@@ -85,6 +88,8 @@ export const notificationStrings = defineStrings({
     noProjectId: "Diese Version kann keine Mitteilungen empfangen (keine EAS-Projekt-ID).",
     setupError: "Mitteilungen konnten auf diesem Handy nicht eingerichtet werden. Prüf deine Verbindung und versuch es noch mal.",
     channelName: "Freunde und Pläne",
+    buttonImIn: "Bin dabei",
+    buttonNotToday: "Heute nicht",
 
     turnOnNotifications: "Mitteilungen einschalten",
     cardInfo: "Erfahre, wenn jemand einen Plan macht oder sich treffen will. Nur über Campus Radar und nie, wo du bist.",

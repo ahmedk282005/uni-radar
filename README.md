@@ -69,6 +69,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | ✨ | Friends pop up on the radar and slide along its rings as others come and go; new rows and plans fade in. All of it off with the phone's "Remove animations" / Reduce Motion | ✅ |
 | 📳 | Light vibration on taps, a "done" buzz when your status or a group is saved (Android's own touch feedback, so it follows the phone's setting) | ✅ |
 | 🌗 | Light and dark mode (follows the phone, or pick one in Settings), TUHH-inspired turquoise | ✅ |
+| 🇩🇪 | **German and English**: follows the phone's language, or pick one in Settings. Every text sits in a `strings.ts` per feature with both languages side by side, and TypeScript refuses a missing German text. No translation library | 🧪 being tested |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you, or friends you accepted | ✅ |
 | 🏫 | **Campus number**: "37 Campus Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
 | 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); pick your avatar or leave Everyone in Settings | 🚧 in progress |
@@ -82,10 +83,11 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Campus Radar works" page in Settings | ✅ |
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
-| ☕ | Optional PayPal donation in Settings → About (Android; left out of the iPhone app, as Apple requires) | ✅ |
-| 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
+| 📄 | Privacy policy in English and German ([privacy.html](https://ahmedk282005.github.io/uni-radar/privacy.html), [datenschutz.html](https://ahmedk282005.github.io/uni-radar/datenschutz.html)), linked from Settings → About and sign-up; asked once before you appear in Everyone | ✅ |
+| 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise; a card on the radar now and then (never more than every two weeks, three times at most) asks people who keep it off to turn it on | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | ✅ |
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | ✅ |
+| 🇩🇪 | **Notifications and sign-in emails in your language**: each phone tells the server its app language, so pushes arrive in German or English ("Jonas fragt: Mensa um 12:30"); the confirm and reset emails follow the language saved in the account | 🧪 being tested |
 | 🔔 | **"Tell me when Lena arrives"**: a bell next to each friend on the group page, only for friends who turned on "Tell friends when I arrive" (they see who follows them and can keep single people out); once per arrival, never where | ✅ |
 | 🔔 | **Quick pings**: a wave button next to each friend at uni sends one notification, 👋 Wave, ☕ Coffee?, 🍽️ Mensa? or 📚 Study together? (no free text; at most one per friend every 10 minutes) | ✅ |
 | 🔔 | **Friend requests**: "Jonas wants to be friends on Campus Radar"; tapping it opens Groups with the request on top (no Accept button on the lock screen; once per person in 14 days) | 🧪 being tested |
@@ -147,6 +149,7 @@ allowed to.
 | `groups` | groups you're a member of | only via `create_group()` |
 | `group_members` | memberships of your groups | only via `create_group()` / `join_group()` |
 | `private.friendships` / `private.friend_codes` | nobody directly: your friends, open requests (names only) and own code come through `my_friends()` / `my_friend_requests()` / `my_friend_code()` | only via `send_friend_request(code)` / `answer_friend_request()` / `remove_friend()` / `renew_friend_code()` |
+| `private.usage_daily` / `private.last_active` | nobody (the maintainer reads the daily totals in the dashboard) | daily totals only, counted by triggers and an hourly `pg_cron` job; per person just the last day the app was opened (`note_app_open()`) and the last day at uni, overwritten |
 
 - **Two layers:** explicit `GRANT`s decide *which tables* a role can touch at all (signed-out
   users get nothing), row-level security decides *which rows*.
@@ -201,17 +204,18 @@ src/
     widget/            # Android home-screen widget: what it shows, drawn by expo-widgets (FriendsWidget.tsx)
     notifications/     # push opt-in, token registration, buttons under notifications
     onboarding/ updates/
+    usage/             # tells the server once a day that the app was opened (usage numbers, no tracking)
     whats-new/         # "What's new" cards after an update (tours.ts: the wording, one tour per update)
   components/ui/       # shared building blocks: text, buttons, cards, chips, sheets, QR codes, barcodes
   theme/               # light/dark colours, appearance setting, avatars
-  lib/                 # Supabase client, platform helpers
+  lib/                 # Supabase client, platform helpers, i18n/ (German and English texts)
 supabase/
   migrations/          # schema, RLS policies, triggers, RPC functions
   tests/               # pgTAP row-level security tests
   functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 assets/campus-map/     # building pictures for the map (scripts/render-campus-map.mjs draws them)
-site/                  # download page, and app/: forwards old web-version links to the app (GitHub Pages)
+site/                  # download page, privacy policy (privacy.html, datenschutz.html), and app/: forwards old web-version links (GitHub Pages)
 docs/                  # spec, architecture, decisions, operations (monitoring, backups, incidents), geofence lab results
 ```
 
@@ -234,7 +238,8 @@ visual checks (no geofencing there; it isn't published).
    project, either turn it off (*Authentication → Sign In / Providers → Email → Confirm email*)
    or keep it on and add `uniradar://confirm-email` and `uniradar://reset-password` (plus
    `http://localhost:8081/…` for the local web build) under *Authentication → URL Configuration → Redirect URLs*. For the branded emails,
-   paste `supabase/templates/confirmation.html` and `recovery.html` under *Authentication → Emails*.
+   paste `supabase/templates/confirmation.html` and `recovery.html` under *Authentication → Emails*
+   (each with its subject from `supabase/config.jsonc`; they are German or English by the account's language).
 4. **Environment** — copy `.env.example` to `.env` and fill in your project URL and
    **publishable** key (never the secret key).
 5. **Run**

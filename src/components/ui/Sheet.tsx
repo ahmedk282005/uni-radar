@@ -17,11 +17,12 @@ import {
 } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { AppText } from "./AppText";
-import { useKeepFocusedInputVisible } from "./use-keep-focused-input-visible";
 import {
   SIDEWAYS_LIMIT,
   START_DISTANCE,
@@ -29,6 +30,7 @@ import {
   shouldCloseSheet,
   shouldStartSheetDrag,
 } from "./sheet-gesture";
+import { useKeepFocusedInputVisible } from "./use-keep-focused-input-visible";
 
 // The web has no native animation driver; using it there only prints a warning.
 const USE_NATIVE_DRIVER = !IS_WEB;
@@ -53,6 +55,7 @@ type SheetProps = {
 // version is taken over by the browser's own scrolling, while PanResponder works there.
 export function Sheet({ isOpen, onClose, title, subtitle, children }: SheetProps) {
   const { colors } = useTheme();
+  const common = useStrings(commonStrings);
   const insets = useSafeAreaInsets();
 
   // useState instead of useRef so the value isn't read from a ref during render.
@@ -134,7 +137,7 @@ export function Sheet({ isOpen, onClose, title, subtitle, children }: SheetProps
             style={[styles.backdrop, { backgroundColor: colors.overlay }]}
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Close"
+            accessibilityLabel={common.close}
           />
           <GestureDetector gesture={pan}>
             <Animated.View

@@ -12,7 +12,7 @@ Facts about outside services were checked on 2026-12-09 and can change: check th
 | Part | Service | Plan | Who has access |
 |---|---|---|---|
 | Database, sign-in, live updates, Edge Functions, scheduled clean-ups (`pg_cron`) | Supabase, Frankfurt (`eu-central-1`) | Free | maintainer |
-| Sign-in emails (confirm, reset password) | Supabase custom SMTP through a dedicated Gmail account | Free | maintainer |
+| Sign-in emails (confirm, reset password), German or English by the account's saved language: HTML and subjects are pasted by hand under Authentication → Emails, from `supabase/templates/` and `supabase/config.jsonc` (keep in sync) | Supabase custom SMTP through a dedicated Gmail account | Free | maintainer |
 | App builds, over-the-air updates, push credentials (FCM, APNs) | Expo / EAS | Free | maintainer |
 | Push delivery | Expo push service → Google FCM (Android), Apple APNs (iPhone) | Free | maintainer (Firebase project, Apple account) |
 | iPhone app | Apple Developer Program, TestFlight | Paid yearly | maintainer |
@@ -42,6 +42,26 @@ letter (if switched on), notes, plans and the social graph. See the privacy rule
 - **Crashes on phones:** not collected yet. Testers report through Settings → Feedback (stored in
   `feedback`, read in the dashboard). Crash reporting is planned in #160.
 
+## Usage numbers
+
+How many people use the app, without tracking anyone (#175). Supabase dashboard → SQL Editor:
+
+```sql
+select * from private.usage_weekly order by week_of desc;   -- one row per week (Monday)
+select * from private.usage_daily order by day desc limit 14; -- the last two weeks, day by day
+```
+
+- `opened_in_week`: people who opened the app at least once that week (weekly active). Also
+  `opened_per_day` (average daily active), `at_uni_in_week` / `at_uni_per_day` (with the app at
+  uni), `peak_at_uni` (most at uni at once, from the hourly checks).
+- `week4_retention_percent`: of the people who signed up 28 days before a day of that week, how
+  many opened the app in the 7 days up to it. Empty until the numbers are four weeks old.
+- `plans`, `plans_with_two_in`: plans that took place, and how many got at least one more
+  "I'm in" than the person who posted them.
+- Counting starts when the migration is live; app opens only once the update that calls
+  `note_app_open()` has reached phones. A day's totals are final after its 23:59 check.
+- What counts as what: `supabase/migrations/20261209112000_usage_numbers.sql`.
+
 ## Backups
 
 **The free Supabase plan has no automatic backups** ([pricing](https://supabase.com/pricing):
@@ -49,7 +69,7 @@ letter (if switched on), notes, plans and the social graph. See the privacy rule
 without one: accounts, names, groups and memberships, friendships and codes, settings. Statuses,
 notes and plans are short-lived anyway.
 
-Until that's decided (#184), make a copy **before every live database push**,
+The owner's choice for now (Dec 9, #184; Pro once the university gets involved): make a copy **before every live database push**,
 on the Mac (never into the repo, a chat or a cloud folder: it holds personal data):
 
 ```bash
@@ -57,12 +77,16 @@ mkdir -p ~/campus-radar-backups && chmod 700 ~/campus-radar-backups
 d=~/campus-radar-backups/$(date +%Y-%m-%d-%H%M)
 npx supabase db dump --remote=<ref> -f "$d-schema.sql"
 npx supabase db dump --remote=<ref> --data-only -f "$d-data.sql"
+# Copies older than 30 days go (owner, Dec 9; the privacy policy promises it):
+find ~/campus-radar-backups -type f -mtime +30 -delete
 ```
 
 Not yet tried on the live project: if it asks for the database password, add `-p` (the password
 is in the dashboard under Database settings, or reset it there). Check once that the data file
-contains `auth.users`; if not, dump that schema too (`--schema auth`). Delete copies older than
-a few weeks: old copies keep data of people who deleted their account.
+contains `auth.users`; if not, dump that schema too (`--schema auth`). Copies are deleted after
+**30 days** (the `find … -delete` line above; owner's pick, Dec 9, and promised in the privacy
+policy): old copies keep data of people who deleted their account. If no push happens for a
+while, run that line by hand.
 
 **Restoring** (only after thinking twice and with the maintainer): a new Supabase project, apply
 `supabase/migrations/` with `db push`, then load the data file with `psql`. Phones need the new

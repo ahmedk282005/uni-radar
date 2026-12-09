@@ -1,0 +1,43 @@
+import { defineStrings } from "./strings";
+
+// Tab names and screen titles (the two layout files in src/app).
+export const navigationStrings = defineStrings({
+  en: {
+    groups: "Groups",
+    groupsWithRequests: (count: number) => `Groups, ${count} friend ${count === 1 ? "request" : "requests"}`,
+    mensa: "Mensa",
+    radar: "Radar",
+    wallet: "Wallet",
+    settings: "Settings",
+    newPassword: "New password",
+    confirmEmail: "Confirm email",
+    group: "Group",
+    automaticDetection: "Automatic detection",
+    detectionLog: "Detection log",
+    automaticOnIphone: "Automatic on iPhone",
+    howItWorks: "How Campus Radar works",
+    tuhhCampus: "TUHH campus",
+    getStarted: "Get started",
+    resetPassword: "Reset password",
+    checkYourEmail: "Check your email",
+  },
+  de: {
+    groups: "Gruppen",
+    groupsWithRequests: (count) => `Gruppen, ${count} ${count === 1 ? "Freundschaftsanfrage" : "Freundschaftsanfragen"}`,
+    mensa: "Mensa",
+    radar: "Radar",
+    wallet: "Wallet",
+    settings: "Einstellungen",
+    newPassword: "Neues Passwort",
+    confirmEmail: "E-Mail bestätigen",
+    group: "Gruppe",
+    automaticDetection: "Automatische Erkennung",
+    detectionLog: "Erkennungsprotokoll",
+    automaticOnIphone: "Automatisch auf dem iPhone",
+    howItWorks: "So funktioniert Campus Radar",
+    tuhhCampus: "TUHH-Campus",
+    getStarted: "Los geht's",
+    resetPassword: "Passwort zurücksetzen",
+    checkYourEmail: "Schau in dein Postfach",
+  },
+});

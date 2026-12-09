@@ -5,7 +5,7 @@ import { AppText } from "@/components/ui/AppText";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { MealDetails } from "./MealDetails";
-import { DIET_LABEL, dietOf, formatPrice, mealTitle, smallPrint } from "./menu";
+import { dietLabel, dietOf, formatPrice, mealTitle, smallPrint } from "./menu";
 import type { Meal } from "./types";
 
 // One main dish: where it's served, its name, the student price and the diet first (that's
@@ -53,7 +53,7 @@ export function DietTag({ meal }: { meal: Meal }) {
     <View style={[styles.tag, { backgroundColor: colors.accentSoft }]}>
       <Icon name={{ ios: "leaf.fill", android: "eco" }} size={14} color={colors.primary} />
       <AppText variant="caption" tone="primary" style={styles.tagText}>
-        {DIET_LABEL[diet]}
+        {dietLabel(diet)}
       </AppText>
     </View>
   );
@@ -66,7 +66,7 @@ export function mealDescription(meal: Meal): string {
   const parts = [
     meal.category === "" ? mealTitle(meal) : `${meal.category}: ${mealTitle(meal)}`,
     formatPrice(meal.studentPrice),
-    diet === null ? null : DIET_LABEL[diet].toLowerCase(),
+    diet === null ? null : dietLabel(diet).toLowerCase(),
   ];
   return `${parts.filter(Boolean).join(", ")}.`;
 }

@@ -17,6 +17,7 @@ export const feedbackStrings = defineStrings({
     couldNotSend: "Couldn't send your feedback.",
     sendError: "Couldn't send your feedback. Check your connection and try again.",
     writeSomething: "Write something first.",
+    tooLong: (max: number) => `That's a bit long: at most ${max} characters.`,
   },
   de: {
     inBeta: "Campus Radar ist in der Beta",
@@ -34,5 +35,6 @@ export const feedbackStrings = defineStrings({
     couldNotSend: "Dein Feedback konnte nicht gesendet werden.",
     sendError: "Dein Feedback konnte nicht gesendet werden. Prüf deine Verbindung und versuch es noch mal.",
     writeSomething: "Schreib zuerst etwas.",
+    tooLong: (max) => `Das ist etwas lang: höchstens ${max} Zeichen.`,
   },
 });

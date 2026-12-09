@@ -6,13 +6,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { strings, useStrings } from "@/lib/i18n/strings";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useTheme } from "@/theme/ThemeProvider";
 
+import { updateStrings } from "./strings";
 import { useNewVersion } from "./use-new-version";
-
-const TITLE = "New version ready";
-const TEXT = "Restart to use it now.";
 
 // `ReduceMotion.Never` because the app decides itself (useReduceMotion), as in AnimatedList.
 const ENTERING = FadeInUp.duration(400).reduceMotion(ReduceMotion.Never);
@@ -30,6 +29,7 @@ export function UpdateBanner({ isBusy, isSettled }: { isBusy: boolean; isSettled
   const [hiddenId, setHiddenId] = useState<string | null>(null);
   const [isRestarting, setIsRestarting] = useState(false);
   const { colors } = useTheme();
+  const s = useStrings(updateStrings);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
 
@@ -38,7 +38,8 @@ export function UpdateBanner({ isBusy, isSettled }: { isBusy: boolean; isSettled
   // Screen readers hear about it once per version, wherever focus is.
   useEffect(() => {
     if (shownId !== null) {
-      AccessibilityInfo.announceForAccessibility(`${TITLE}. ${TEXT}`);
+      const text = strings(updateStrings);
+      AccessibilityInfo.announceForAccessibility(`${text.newVersionReady} ${text.restartToUse}`);
     }
   }, [shownId]);
 
@@ -71,14 +72,14 @@ export function UpdateBanner({ isBusy, isSettled }: { isBusy: boolean; isSettled
         >
           <View style={[styles.stripe, { backgroundColor: colors.accent }]} />
           <View style={styles.text}>
-            <AppText variant="bodyStrong">{TITLE}</AppText>
-            <AppText variant="caption">{TEXT}</AppText>
+            <AppText variant="bodyStrong">{s.newVersionReady}</AppText>
+            <AppText variant="caption">{s.restartToUse}</AppText>
           </View>
-          <Button title="Restart" onPress={restart} loading={isRestarting} style={styles.restart} />
+          <Button title={s.restart} onPress={restart} loading={isRestarting} style={styles.restart} />
           <Pressable
             onPress={() => setHiddenId(shownId)}
             accessibilityRole="button"
-            accessibilityLabel="Later"
+            accessibilityLabel={s.later}
             style={({ pressed }) => [styles.close, pressed && styles.pressed]}
           >
             <Icon name={{ ios: "xmark", android: "close" }} size={20} color={colors.textMuted} />

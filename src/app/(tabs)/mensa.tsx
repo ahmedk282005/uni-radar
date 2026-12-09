@@ -9,25 +9,23 @@ import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { MealCard } from "@/features/mensa/MealCard";
 import { dayChipLabel, dayTitle, defaultDayKey, splitMeals, upcomingDays } from "@/features/mensa/menu";
 import { SidesCard } from "@/features/mensa/SidesCard";
+import { mensaStrings } from "@/features/mensa/strings";
 import { useMensaMenu } from "@/features/mensa/use-mensa-menu";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { formatDayTime } from "@/lib/time";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // Where the menu comes from and what the codes mean: once a paragraph under the menu, now behind
 // the ⓘ next to "Mensa Harburg" (#117). The allergy reminder also sits in each dish's details.
-const MENU_INFO = {
-  title: "About the menu",
-  text: [
-    "The Mensa Harburg at Denickestraße 22. Prices are student prices.",
-    "The menu comes from OpenMensa, which reads the Studierendenwerk Hamburg's website.",
-    "Codes like Mi or GlW (under “Allergens and labels”) are the Studierendenwerk's allergen and additive marks. Dishes can change on the day, so with an allergy, check at the counter.",
-  ],
-};
 
 // Today's menu at the Mensa Harburg (#28), with the rest of the week one tap away. Its own tab
 // (owner's pick) rather than a card on the radar, so the radar stays about who's at uni.
 export default function Mensa() {
   const { colors } = useTheme();
+  const s = useStrings(mensaStrings);
+  const common = useStrings(commonStrings);
+  const menuInfo = { title: s.aboutTheMenu, text: [s.about1, s.about2, s.about3] };
   const { days, fetchedAt, isLoading, error, now, refresh } = useMensaMenu();
   const [isRefreshing, setIsRefreshing] = useState(false);
   // The day picked with a chip; until then (or once it's in the past) the default day.
@@ -53,14 +51,14 @@ export default function Mensa() {
         ) : (
           <>
             <AppText variant="heading" style={styles.centerText}>
-              {error !== null ? "No menu right now" : "No menu for the next days"}
+              {error !== null ? s.noMenuNow : s.noMenuNextDays}
             </AppText>
             <AppText variant="body" tone="muted" style={styles.centerText}>
               {error !== null
-                ? "Couldn't load the menu. Check your connection and try again."
-                : "The Mensa is probably closed (weekend or holidays), or the next menu isn't out yet."}
+                ? s.loadFailed
+                : s.probablyClosed}
             </AppText>
-            <Button title="Try again" variant="secondary" onPress={handleRefresh} loading={isRefreshing} />
+            <Button title={common.retry} variant="secondary" onPress={handleRefresh} loading={isRefreshing} />
           </>
         )}
       </View>
@@ -104,12 +102,12 @@ export default function Mensa() {
         <AppText variant="title" accessibilityRole="header">
           {dayTitle(shownDay.date)}
         </AppText>
-        <TitleWithInfo title="Mensa Harburg · student prices" variant="caption" tuck info={MENU_INFO} />
+        <TitleWithInfo title={s.mensaHarburg} variant="caption" tuck info={menuInfo} />
       </View>
 
       {error !== null && fetchedAt !== null && (
         <AppText variant="caption" tone="danger">
-          {`Couldn't refresh the menu. This is the one from ${formatDayTime(fetchedAt, now)}.`}
+          {s.oldMenu(formatDayTime(fetchedAt, now))}
         </AppText>
       )}
 
@@ -121,7 +119,7 @@ export default function Mensa() {
 
       {sides.length > 0 && (
         <View>
-          <SectionTitle title="Sides" />
+          <SectionTitle title={s.sides} />
           <SidesCard meals={sides} />
         </View>
       )}

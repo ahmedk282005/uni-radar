@@ -1,13 +1,16 @@
+import { strings } from "@/lib/i18n/strings";
+
 import {
   forgetCertificateMeta,
   looksLikePdf,
   MAX_CERTIFICATE_BYTES,
-  NOT_A_PDF_MESSAGE,
+  notAPdfMessage,
   saveCertificateMeta,
-  TOO_BIG_MESSAGE,
+  tooBigMessage,
   type SaveOutcome,
   type ShowOutcome,
 } from "./certificate-meta";
+import { walletStrings } from "./strings";
 
 // The web version (iPhones until the app is out): the browser picks the file, keeps it in its
 // own database on this phone (IndexedDB, which holds files; localStorage only holds a few MB of
@@ -68,12 +71,12 @@ export async function pickCertificate(userId: string): Promise<SaveOutcome> {
     return { status: "canceled" };
   }
   if (file.size > MAX_CERTIFICATE_BYTES) {
-    return { status: "error", message: TOO_BIG_MESSAGE };
+    return { status: "error", message: tooBigMessage() };
   }
   try {
     const firstBytes = new Uint8Array(await file.slice(0, 5).arrayBuffer());
     if (!looksLikePdf(firstBytes)) {
-      return { status: "error", message: NOT_A_PDF_MESSAGE };
+      return { status: "error", message: notAPdfMessage() };
     }
     const blob = new Blob([await file.arrayBuffer()], { type: "application/pdf" });
     await withStore("readwrite", (store) => store.put(blob, KEY));
@@ -83,7 +86,7 @@ export async function pickCertificate(userId: string): Promise<SaveOutcome> {
     saveCertificateMeta(meta);
     return { status: "saved", meta };
   } catch {
-    return { status: "error", message: "Couldn't save the PDF in this browser. Try again." };
+    return { status: "error", message: strings(walletStrings).couldNotSaveWeb };
   }
 }
 
@@ -99,11 +102,11 @@ export async function prepareCertificate(): Promise<void> {
 
 export async function showCertificate(): Promise<ShowOutcome> {
   if (preparedUrl === null) {
-    return { ok: false, message: "The PDF isn't in this browser any more. Add it again." };
+    return { ok: false, message: strings(walletStrings).pdfGoneWeb };
   }
   const opened = window.open(preparedUrl, "_blank");
   if (opened === null) {
-    return { ok: false, message: "Your browser blocked the PDF from opening. Allow pop-ups for this page." };
+    return { ok: false, message: strings(walletStrings).popupBlocked };
   }
   return { ok: true };
 }

@@ -4,8 +4,10 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { HOW_IT_WORKS } from "@/features/onboarding/how-it-works";
+import { guideStrings } from "@/features/onboarding/guide-strings";
+import { howItWorks } from "@/features/onboarding/how-it-works";
 import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // Settings → About → How Campus Radar works: the tips and the intro to read again (#16).
@@ -13,6 +15,7 @@ export default function HowItWorks() {
   const router = useRouter();
   const { colors } = useTheme();
   const { resetTips } = useOnboarding();
+  const s = useStrings(guideStrings);
 
   function showTipsAgain() {
     resetTips();
@@ -21,7 +24,7 @@ export default function HowItWorks() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      {HOW_IT_WORKS.map((section) => (
+      {howItWorks().map((section) => (
         <Card key={section.title}>
           <AppText variant="heading" accessibilityRole="header">
             {section.title}
@@ -32,7 +35,7 @@ export default function HowItWorks() {
         </Card>
       ))}
       <View style={styles.button}>
-        <Button title="Show the tips on the radar again" variant="secondary" onPress={showTipsAgain} />
+        <Button title={s.showTipsAgain} variant="secondary" onPress={showTipsAgain} />
       </View>
     </ScrollView>
   );
