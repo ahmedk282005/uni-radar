@@ -4,7 +4,7 @@
 -- When one of these fails, the message names the table or function that broke the rule.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 
 -- Our schemas. Objects that belong to an extension (pgTAP, pg_cron, …) are left out: they are
 -- Supabase's, not ours.
@@ -27,21 +27,38 @@ select is_empty($$
   select table_schema || '.' || table_name || ': ' || privilege_type
   from information_schema.role_table_grants
   where grantee = 'anon' and table_schema in ('public', 'private')
-$$, 'anon has no privileges on any table or view');
+  union all
+  select table_schema || '.' || table_name || '.' || column_name || ': ' || privilege_type
+  from information_schema.column_privileges
+  where grantee = 'anon' and table_schema in ('public', 'private')
+$$, 'anon has no privileges on any table, view or column');
 
 select is_empty($$
   select f::text from pg_temp.our_functions() f where has_function_privilege('anon', f, 'execute')
 $$, 'anon cannot call any of our functions');
 
--- Signed-in people only read tables directly; every write goes through a function that checks
--- who is asking (see .claude/rules/supabase.md). A direct INSERT/UPDATE/DELETE grant would let
--- the app's public API skip those checks.
+-- Signed-in people have no table-wide INSERT/UPDATE/DELETE: writes go through functions that check
+-- who is asking (see .claude/rules/supabase.md), except a few columns of their own row (RLS
+-- limits the row). A table-wide grant would let the app's public API skip those checks.
 select is_empty($$
   select table_schema || '.' || table_name || ': ' || privilege_type
   from information_schema.role_table_grants
   where grantee = 'authenticated' and table_schema in ('public', 'private')
     and privilege_type <> 'SELECT'
-$$, 'signed-in people can only read tables, all writes go through functions');
+$$, 'signed-in people have no table-wide write grants');
+
+-- The only columns the app may write directly. Adding one is a deliberate decision: add it here,
+-- in the same PR as its grant, and say why in the migration.
+select set_eq($$
+  select table_name || '.' || column_name || ': ' || privilege_type
+  from information_schema.column_privileges
+  where grantee = 'authenticated' and table_schema in ('public', 'private')
+    and privilege_type <> 'SELECT'
+$$, array[
+  'presence.status: UPDATE', 'presence.building: UPDATE', 'presence.note: UPDATE',
+  'profiles.display_name: UPDATE', 'profiles.avatar_url: UPDATE',
+  'profiles.arrival_alerts_allowed: UPDATE', 'profiles.counted_on_campus: UPDATE'
+], 'signed-in people write directly only to the allowed columns of their own row');
 
 -- Tables in `private` are only reached through functions: no direct access at all.
 select is_empty($$

@@ -1,0 +1,19 @@
+# Dependabot keeps the GitHub Actions in .github/workflows up to date (#170): once a month, one
+# pull request with every new action version together. Any thread may merge it once CI is green.
+#
+# Not npm: the app's packages must match the Expo SDK, so they're updated with
+# `npx expo install --fix` during an SDK upgrade, never one by one (and most updates change the
+# native fingerprint, i.e. need a new build). Security alerts for npm packages still appear under
+# the Security tab once the owner turns on Dependabot alerts (see SECURITY.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    labels: [chore, "area: release", ready]
+    commit-message:
+      prefix: "CI"

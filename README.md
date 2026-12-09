@@ -160,6 +160,11 @@ allowed to.
   including a signed-in *stranger* account that must see nothing, and an attempt to modify
   another user's status (0 rows changed).
 
+- **Checked on every change:** schema-wide guard tests (RLS everywhere, nothing for signed-out
+  users, no column that could hold a position), a lint rule against logging positions, a scan
+  that keeps keys and personal emails out of this public repo, and CodeQL code scanning.
+  Reporting a vulnerability: [SECURITY.md](SECURITY.md).
+
 See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented line by line.
 
 ## Tech stack
