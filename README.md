@@ -253,6 +253,7 @@ npm run lint       # ESLint (Expo's rules)
 npm test           # unit tests
 npx deno@2 check supabase/functions/*/index.ts   # type-check the Edge Functions (Deno)
 node scripts/check-public-repo.js                 # no keys, project address or personal emails in the repo
+node scripts/check-uptime.js                      # is the download page / APK / server up? (hourly in CI)
 ```
 
 Pure logic — status display rules (incl. the 12-hour rule), invite codes, input validation,
