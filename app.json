@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Uni Radar",
+    "name": "Campus Radar",
     "slug": "uni-radar",
     "version": "1.1.10",
     "orientation": "portrait",
@@ -50,9 +50,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Uni Radar uses your location on your phone only, to notice when you are on the TUHH campus. Your position is never sent anywhere — friends only see \"at uni\" or \"not at uni\".",
-          "locationAlwaysAndWhenInUsePermission": "To update your status when you arrive at or leave the TUHH campus while the app is closed, Uni Radar needs \"Always\" access. Your position stays on your phone — friends only see \"at uni\" or \"not at uni\".",
-          "locationAlwaysPermission": "To update your status when you arrive at or leave the TUHH campus while the app is closed, Uni Radar needs \"Always\" access. Your position stays on your phone — friends only see \"at uni\" or \"not at uni\".",
+          "locationWhenInUsePermission": "Campus Radar uses your location on your phone only, to notice when you are on the TUHH campus. Your position is never sent anywhere — friends only see \"at uni\" or \"not at uni\".",
+          "locationAlwaysAndWhenInUsePermission": "To update your status when you arrive at or leave the TUHH campus while the app is closed, Campus Radar needs \"Always\" access. Your position stays on your phone — friends only see \"at uni\" or \"not at uni\".",
+          "locationAlwaysPermission": "To update your status when you arrive at or leave the TUHH campus while the app is closed, Campus Radar needs \"Always\" access. Your position stays on your phone — friends only see \"at uni\" or \"not at uni\".",
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": false,
           "isIosBackgroundLocationEnabled": true
@@ -71,7 +71,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Uni Radar uses the camera only to scan a friend's group invite QR code or the barcode on your library card. The picture stays on your phone.",
+          "cameraPermission": "Campus Radar uses the camera only to scan a friend's group invite QR code or the barcode on your library card. The picture stays on your phone.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

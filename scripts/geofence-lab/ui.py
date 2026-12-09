@@ -27,7 +27,7 @@ def nodes():
 
 def find(text):
     found = list(nodes())
-    # An exact match wins over a partial one ("Allow" vs. "Allow Uni Radar to …").
+    # An exact match wins over a partial one ("Allow" vs. "Allow Campus Radar to …").
     for label, x, y, cls in found:
         if label.strip().lower() == text.lower():
             return x, y
