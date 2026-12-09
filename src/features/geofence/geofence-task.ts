@@ -2,6 +2,7 @@ import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 
 import { updateBuilding } from "@/features/building/update-building";
+import { IS_TABLET } from "@/lib/platform";
 
 import { describeGeofenceEvent } from "./detection-log";
 import { addLogEntry } from "./detection-storage";
@@ -18,6 +19,11 @@ type GeofenceEventData = {
 // Must run at module scope, from the entry file (index.ts): when the app is closed, Android
 // starts the JavaScript without any screen, and the task has to exist when the event arrives.
 TaskManager.defineTask<GeofenceEventData>(GEOFENCE_TASK, async ({ data, error }) => {
+  // A tablet that had detection on before it became phone-only: its reports are ignored, and
+  // the next app open or background check turns detection off there (keepDetectionRunning).
+  if (IS_TABLET) {
+    return;
+  }
   if (error !== null) {
     addLogEntry(`Error from the phone: ${error.message}`);
     return;

@@ -1,3 +1,4 @@
+import * as Device from "expo-device";
 import { Platform } from "react-native";
 
 import { languageFromLocale, phoneLocale, type Language } from "@/lib/i18n/language";
@@ -6,6 +7,13 @@ import { languageFromLocale, phoneLocale, type Language } from "@/lib/i18n/langu
 // locally for visual checks (`npx expo start --web`). It has no background location; its
 // Shortcuts setup (src/features/status-link) is left from when iPhones used it.
 export const IS_WEB = Platform.OS === "web";
+
+// Tablets (iPads, Android tablets) don't run automatic detection: most have no GPS and guess
+// their position from Wi-Fi, and they lie in a bag or at home. On Dec 9 the owner's iPad said
+// "not at uni" two minutes after his phone said "at uni", and the phone, which only sends
+// changes, never corrected it. One phone per person decides; tablets just show the radar.
+export const IS_TABLET = Device.deviceType === Device.DeviceType.TABLET;
+export const CAN_DETECT = !IS_WEB && !IS_TABLET;
 
 // Which phone the app runs on, for wording that differs (the web counts as an iPhone, since
 // that's who uses it). Passed into pure functions so tests can check both phones.

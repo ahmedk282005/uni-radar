@@ -39,6 +39,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - On entering the campus geofence → status becomes **"At uni"** with timestamp
 - On leaving → status becomes **"Not at uni"**
 - Works with the app closed / in the background
+- Phones only: tablets (iPads, Android tablets) show the radar but never detect, so a tablet left at home or guessing its position from Wi-Fi can't overwrite what the phone says (Dec 9)
 - **Done when:** walking onto campus with the app closed updates my status on a friend's phone within ~2 minutes, on both an iPhone and an Android phone
 
 ### F3 — Who's at uni (main screen: the radar)

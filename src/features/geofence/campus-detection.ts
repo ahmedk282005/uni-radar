@@ -5,7 +5,7 @@ import * as TaskManager from "expo-task-manager";
 import { CAMPUS_CIRCLES } from "@/constants/campus";
 import { updateBuilding } from "@/features/building/update-building";
 import { strings } from "@/lib/i18n/strings";
-import { PHONE_OS } from "@/lib/platform";
+import { IS_TABLET, PHONE_OS } from "@/lib/platform";
 
 import {
   getBackgroundProblem,
@@ -93,6 +93,13 @@ export async function startCampusDetection(): Promise<string | null> {
 // Does nothing while detection is off or paused. Never throws.
 export async function keepDetectionRunning(reason: "app opened" | "background"): Promise<void> {
   try {
+    if (IS_TABLET) {
+      // Tablets that had it on before detection became phone-only (see IS_TABLET).
+      if (await TaskManager.isTaskRegisteredAsync(GEOFENCE_TASK)) {
+        await stopCampusDetection();
+      }
+      return;
+    }
     if ((await checkDetection()) !== "on") {
       return;
     }
