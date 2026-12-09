@@ -61,7 +61,7 @@ const CAMPUS_CARD: TourCard = {
   id: "campus",
   art: "campus",
   title: "Who's on campus",
-  text: "Under the radar you now see how many Uni Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
+  text: "Under the radar you now see how many Campus Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
 };
 
 // Oldest first; only the last one is ever shown by itself.

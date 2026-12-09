@@ -8,7 +8,7 @@ import { HOW_IT_WORKS } from "@/features/onboarding/how-it-works";
 import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 
-// Settings → About → How Uni Radar works: the tips and the intro to read again (#16).
+// Settings → About → How Campus Radar works: the tips and the intro to read again (#16).
 export default function HowItWorks() {
   const router = useRouter();
   const { colors } = useTheme();

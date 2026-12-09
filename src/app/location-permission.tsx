@@ -48,7 +48,7 @@ export default function LocationPermissionScreen() {
         Notice when you're on campus
       </AppText>
       <AppText style={styles.paragraph}>
-        Uni Radar can set you to "At uni" when you arrive at the TUHH campus and "Not at uni" when
+        Campus Radar can set you to "At uni" when you arrive at the TUHH campus and "Not at uni" when
         you leave, even when the app is closed.
       </AppText>
       <AppText style={styles.paragraph}>

@@ -37,16 +37,16 @@ export function getForegroundProblem(
   foreground: Pick<LocationPermissionResponse, "granted" | "android" | "ios">,
 ): string | null {
   if (!foreground.granted) {
-    return "Uni Radar needs location access for this. Allow it in the settings, then try again.";
+    return "Campus Radar needs location access for this. Allow it in the settings, then try again.";
   }
   // Android 12+ lets people pick "Approximate", which isn't enough for geofencing.
   if (foreground.android?.accuracy === "coarse") {
-    return 'Turn on "Use precise location" for Uni Radar in the settings, then try again.';
+    return 'Turn on "Use precise location" for Campus Radar in the settings, then try again.';
   }
   // iPhones have the same choice ("Precise Location" off). With it off, iOS doesn't watch
   // circles at all, so detection would silently never fire.
   if (foreground.ios?.accuracy === "reduced") {
-    return 'Turn on "Precise Location" for Uni Radar in the settings, then try again.';
+    return 'Turn on "Precise Location" for Campus Radar in the settings, then try again.';
   }
   return null;
 }
@@ -56,7 +56,7 @@ export function getBackgroundProblem(
   os: PhoneOs,
 ): string | null {
   if (!background.granted) {
-    return `Choose "${alwaysAllowLabel(os)}" for Uni Radar in the settings, then try again.`;
+    return `Choose "${alwaysAllowLabel(os)}" for Campus Radar in the settings, then try again.`;
   }
   return null;
 }

@@ -1,4 +1,4 @@
-# Uni Radar — MVP Spec
+# Campus Radar — MVP Spec
 
 > Working title. Version 0.1 · October 2026 · Owner: Ahmed
 
@@ -68,7 +68,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   gone an hour after their time. The rest of the group gets a notification ("Jonas asked: Mensa
   at 12:30", phones with notifications on) with the same two buttons, which answer without
   opening the app (#24)
-- **Campus number** (#100) right under the headline: "CAMPUS RIGHT NOW · 37 Uni Radar users at
+- **Campus number** (#100) right under the headline: "CAMPUS RIGHT NOW · 37 Campus Radar users at
   TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
   (owner's pick, also when it's small), "Nobody on campus yet" for 0. Never counts ghost
   mode or a stale status; everyone else is counted unless they turn off "Count me on campus"
@@ -92,7 +92,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "☕ Jonas: Coffee?" / "Jonas saw you're at uni." No free text (not a chat). Only to friends
   who are at uni right now (so never to someone in ghost mode), at most one per friend every
   10 minutes and 10 an hour.
-- **Friend requests** (#99): "Jonas wants to be friends on Uni Radar" / "Nothing is shared until
+- **Friend requests** (#99): "Jonas wants to be friends on Campus Radar" / "Nothing is shared until
   you say yes." Tapping it opens the Groups tab with the request on top; no Accept button in the
   notification (sharing your status shouldn't be one accidental tap on the lock screen). Once per
   request, and not again for a new request from the same person within 14 days (taking a request
@@ -138,7 +138,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 ### F8 — Everyone on campus (milestone 7, planned)
 - The radar's filters, from wide to close: **Everyone · Friends · My groups** (#126). Everyone is every
-  Uni Radar user at uni at TUHH, Friends only mutual friends, My groups can be narrowed to one group.
+  Campus Radar user at uni at TUHH, Friends only mutual friends, My groups can be narrowed to one group.
   Replaces "All" plus one chip per group; the round radar stays for all three, and it opens on Everyone
 - In Everyone nobody is named: people you don't know appear as an **avatar**, an emoji (#122), people you
   already see (friends, your groups) as themselves. Everyone gets a random avatar and can change it in

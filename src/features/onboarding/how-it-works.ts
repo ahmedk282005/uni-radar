@@ -2,7 +2,7 @@ import { IS_WEB } from "@/lib/platform";
 
 export type HowItWorksSection = { title: string; text: string };
 
-// The "How Uni Radar works" page (Settings → About): everything the tips and the intro say, to
+// The "How Campus Radar works" page (Settings → About): everything the tips and the intro say, to
 // read again later. Plain data so the wording is easy to find and change.
 export const HOW_IT_WORKS: HowItWorksSection[] = [
   {
@@ -11,7 +11,7 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
   },
   {
     title: "Campus number",
-    text: "The card under the radar counts everyone using Uni Radar who is at TUHH right now, not just your friends. Nobody is named, and ghost mode is never counted. To leave yourself out, turn off “Count me on campus” in Settings → Privacy.",
+    text: "The card under the radar counts everyone using Campus Radar who is at TUHH right now, not just your friends. Nobody is named, and ghost mode is never counted. To leave yourself out, turn off “Count me on campus” in Settings → Privacy.",
   },
   {
     title: "Your status",

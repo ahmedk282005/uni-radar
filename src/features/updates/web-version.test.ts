@@ -4,7 +4,7 @@ const WEB = "/uni-radar/app/_expo/static/js/web";
 
 // Shaped like the index.html that `expo export --platform web` writes for GitHub Pages.
 const page = (hash: string) => `<!doctype html><html lang="en"><head>
-<meta charset="utf-8" /><title>Uni Radar</title>
+<meta charset="utf-8" /><title>Campus Radar</title>
 <link rel="icon" href="/uni-radar/app/favicon.ico"/><link rel="apple-touch-icon" href="/uni-radar/app-icon.png"></head>
 <body><div id="root"></div>
 <script src="${WEB}/__expo-metro-runtime-bb21d83b.js" defer></script><script src="${WEB}/__common-93aa8b20.js" defer></script><script src="${WEB}/index-${hash}.js" defer></script>

@@ -195,7 +195,7 @@ function NotificationMock({ title, text, actions = [] }: { title: string; text: 
         <View style={[styles.appIcon, { backgroundColor: colors.primary }]}>
           <Icon name={{ ios: "dot.radiowaves.left.and.right", android: "radar" }} size={12} color={colors.onPrimary} />
         </View>
-        <AppText variant="caption">Uni Radar · now</AppText>
+        <AppText variant="caption">Campus Radar · now</AppText>
       </View>
       <AppText variant="bodyStrong">{title}</AppText>
       <AppText variant="caption">{text}</AppText>
@@ -254,7 +254,7 @@ function FriendsArt() {
           <View style={styles.flex}>
             <AppText variant="bodyStrong">{jonas.name}</AppText>
             <AppText variant="caption" tone="default">
-              wants to be friends on Uni Radar
+              wants to be friends on Campus Radar
             </AppText>
           </View>
         </View>

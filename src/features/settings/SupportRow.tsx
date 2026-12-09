@@ -31,7 +31,7 @@ export function SupportRow() {
       accessibilityHint="Opens PayPal"
     >
       <View style={styles.text}>
-        <AppText variant="bodyStrong">Support Uni Radar</AppText>
+        <AppText variant="bodyStrong">Support Campus Radar</AppText>
         <AppText variant="caption">Say thanks with a coffee via PayPal.</AppText>
       </View>
       <Icon name={{ ios: "arrow.up.right", android: "open_in_new" }} size={18} color={colors.textMuted} />

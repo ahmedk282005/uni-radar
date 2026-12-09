@@ -46,7 +46,7 @@ export function FeedbackSheet({ onClose }: FeedbackSheetProps) {
       <Sheet isOpen onClose={onClose} title="Thank you!">
         <AppText variant="body">
           {anonymous
-            ? "Got it. Every message is read, and this one will help make Uni Radar better."
+            ? "Got it. Every message is read, and this one will help make Campus Radar better."
             : "Got it. Every message is read, and I might come back to you with a question."}
         </AppText>
         <Button title="Close" onPress={onClose} style={styles.button} />

@@ -154,12 +154,12 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
         {/* The tabs bring their own headers. When a guard turns false, Expo Router falls back to
             the allowed screen with the shortest name, but a group like "(tabs)" always comes
             first, so signing in lands on the radar. */}
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Uni Radar" }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Campus Radar" }} />
         <Stack.Screen name="group/[id]" options={{ title: "Group" }} />
         <Stack.Screen name="location-permission" options={{ title: "Automatic detection" }} />
         <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
         <Stack.Screen name="iphone-setup" options={{ title: "Automatic on iPhone" }} />
-        <Stack.Screen name="how-it-works" options={{ title: "How Uni Radar works" }} />
+        <Stack.Screen name="how-it-works" options={{ title: "How Campus Radar works" }} />
         <Stack.Screen name="whats-new" options={{ headerShown: false, animation: "fade_from_bottom" }} />
       </Stack.Protected>
       <Stack.Protected guard={!isUsingLink && isSignedIn && !hasPeople}>
@@ -175,7 +175,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
       </Stack.Protected>
       <Stack.Protected guard={!isUsingLink && !isSignedIn && introSeen}>
         {/* "sign-in" is the shortest name here, so it's where the router falls back to. */}
-        <Stack.Screen name="sign-in" options={{ title: "Uni Radar" }} />
+        <Stack.Screen name="sign-in" options={{ title: "Campus Radar" }} />
         <Stack.Screen name="forgot-password" options={{ title: "Reset password" }} />
         <Stack.Screen name="check-inbox" options={{ title: "Check your email" }} />
       </Stack.Protected>

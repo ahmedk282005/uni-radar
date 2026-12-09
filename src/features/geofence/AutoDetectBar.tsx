@@ -21,7 +21,7 @@ import type { DetectionState } from "./detection-state";
 const HINTS: Record<DetectionState, string | null> = {
   off: null,
   on: null,
-  "needs-permission": `Paused: Uni Radar needs location access set to "${ALWAYS_ALLOW}".`,
+  "needs-permission": `Paused: Campus Radar needs location access set to "${ALWAYS_ALLOW}".`,
   "location-off": "Paused: your phone's location is off.",
 };
 

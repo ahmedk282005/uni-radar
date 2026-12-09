@@ -3,8 +3,8 @@ import { inviteCodeFromText, INVITE_PAGE_URL } from "@/features/groups/invite-li
 import { DOWNLOAD_PAGE_URL } from "@/features/groups/share-invite";
 
 // Friend links work like group invite links (#65): the invite page (site/app/index.html) with a
-// query parameter, `?friend=` instead of `?join=`. Scan QR code in Uni Radar reads the code from
-// it; a phone's Camera app or a tapped link opens the page, whose "Open in Uni Radar" button
+// query parameter, `?friend=` instead of `?join=`. Scan QR code in Campus Radar reads the code from
+// it; a phone's Camera app or a tapped link opens the page, whose "Open in Campus Radar" button
 // hands `uniradar://?friend=…` to the app.
 const FRIEND_PARAM = "friend";
 
@@ -49,9 +49,9 @@ export function readScannedCode(text: string): ScannedCode | null {
 // someone who already has the app, and where to get it.
 export function friendShareMessage(code: string): string {
   return [
-    `Add me as a friend on Uni Radar, then we see when the other is at uni: ${friendLink(code)}`,
+    `Add me as a friend on Campus Radar, then we see when the other is at uni: ${friendLink(code)}`,
     `In the app: Groups → Add a friend → code ${normalizeInviteCode(code)}`,
-    `Get Uni Radar: ${DOWNLOAD_PAGE_URL}`,
+    `Get Campus Radar: ${DOWNLOAD_PAGE_URL}`,
   ].join("\n");
 }
 

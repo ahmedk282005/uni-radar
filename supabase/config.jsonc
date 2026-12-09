@@ -296,15 +296,15 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uni Radar's own emails (app colours and logo). The live project doesn't read this file:
+      // Campus Radar's own emails (app colours and logo). The live project doesn't read this file:
       // paste the same subject + HTML in the dashboard under Authentication → Emails.
       "template": {
         "confirmation": {
-          "subject": "Confirm your email for Uni Radar",
+          "subject": "Confirm your email for Campus Radar",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "Choose a new password for Uni Radar",
+          "subject": "Choose a new password for Campus Radar",
           "content_path": "./supabase/templates/recovery.html"
         }
       },

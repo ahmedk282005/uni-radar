@@ -68,7 +68,7 @@ export default function CheckInbox() {
       <AppText variant="body" style={styles.text}>
         {cameFromSignIn && "Your account isn't confirmed yet. "}
         {canResend ? `We sent a link to ${email}.` : "We sent you a link by email."} Open it on this
-        phone: it brings you straight back into Uni Radar, signed in.
+        phone: it brings you straight back into Campus Radar, signed in.
       </AppText>
       <AppText variant="caption" tone="muted" style={styles.text}>
         Nothing after a few minutes? Check your spam folder too.

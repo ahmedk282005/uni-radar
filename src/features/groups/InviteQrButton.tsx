@@ -15,7 +15,7 @@ type InviteQrButtonProps = {
 };
 
 // "Show QR code" for inviting someone standing next to you: they scan it with their camera
-// (Scan QR code in Uni Radar, or the phone's Camera app, which opens the invite page).
+// (Scan QR code in Campus Radar, or the phone's Camera app, which opens the invite page).
 export function InviteQrButton({ group, variant = "plain" }: InviteQrButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { width } = useWindowDimensions();
@@ -29,7 +29,7 @@ export function InviteQrButton({ group, variant = "plain" }: InviteQrButtonProps
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         title={`Join "${group.name}"`}
-        subtitle="Let your friend scan this with their phone's camera, or with Scan QR code in Uni Radar."
+        subtitle="Let your friend scan this with their phone's camera, or with Scan QR code in Campus Radar."
       >
         <View style={styles.body}>
           <QrCode

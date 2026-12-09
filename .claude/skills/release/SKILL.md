@@ -1,6 +1,6 @@
 ---
 name: release
-description: Ship Uni Radar changes to phones — live database migrations, over-the-air updates, new Android APKs and iPhone (TestFlight) builds, the download page. Use when the user asks to ship, release, publish or deploy.
+description: Ship Campus Radar changes to phones — live database migrations, over-the-air updates, new Android APKs and iPhone (TestFlight) builds, the download page. Use when the user asks to ship, release, publish or deploy.
 ---
 
 # Release

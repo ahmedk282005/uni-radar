@@ -1,4 +1,4 @@
-# How Uni Radar works
+# How Campus Radar works
 
 What runs where, who hosts it, and what happens when someone arrives at campus.
 For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`.
@@ -158,7 +158,7 @@ the `friend-request-notify` Edge Function with the other person's id.
 last 10 minutes that still waits for an answer, that this sender hasn't notified them in the last
 14 days and hasn't sent 10 such notifications this hour, and notes it in
 `private.friend_request_notifications` (a `pg_cron` job deletes rows older than 14 days). Their
-phone shows "Jonas wants to be friends on Uni Radar"; tapping it opens the Groups tab, where the
+phone shows "Jonas wants to be friends on Campus Radar"; tapping it opens the Groups tab, where the
 request waits with Accept / Not now. The function answers the sender the same whether anything was
 sent, so they learn nothing about the other phone.
 
@@ -205,4 +205,4 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
   `/app` (the web version's old address) a small page forwards links to the app: invite and
   friend QR codes and links (`?join=K7QX3M` → `uniradar://?join=K7QX3M`, `?friend=` the same,
   with the code shown for people without the app) and the email links (`/app/reset-password`, `/app/confirm-email`, tokens passed on);
-  anything else there says "Uni Radar is an app now" with TestFlight and the APK.
+  anything else there says "Campus Radar is an app now" with TestFlight and the APK.

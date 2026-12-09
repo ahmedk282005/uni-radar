@@ -26,7 +26,7 @@ export default function ConfirmEmail() {
       <StatusScreen
         tone="done"
         title="Email confirmed"
-        text="Welcome to Uni Radar! You're signed in."
+        text="Welcome to Campus Radar! You're signed in."
         button={{ label: "Let's go", onPress: finish }}
       />
     );
