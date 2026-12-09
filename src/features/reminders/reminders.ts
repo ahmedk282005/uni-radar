@@ -79,7 +79,7 @@ async function cancelOurs(): Promise<void> {
 
 async function reschedule(isSignedIn: boolean): Promise<void> {
   const settings = readReminderSettings();
-  const isAnyOn = settings.mensa;
+  const isAnyOn = settings.mensa || settings.happyHour.length > 0;
   await cancelOurs();
   // Signed out: the next person on this phone shouldn't get this person's reminders.
   if (!isSignedIn || !isAnyOn || (await reminderPermission()) !== "granted") {
