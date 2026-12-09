@@ -1,3 +1,7 @@
+import { strings } from "@/lib/i18n/strings";
+
+import { notificationStrings } from "./strings";
+
 // "Tell me when X arrives" (#25): the pure parts, kept apart from Supabase so they can be tested.
 
 // The bell next to a friend on the group page:
@@ -15,13 +19,14 @@ export function bellState(friendAllows: boolean, isFollowing: boolean): BellStat
 
 // What the bell says to screen readers and what a tap on a "not allowed" bell explains.
 export function bellLabel(state: BellState, name: string): string {
+  const s = strings(notificationStrings);
   switch (state) {
     case "on":
-      return `You'll hear when ${name} arrives. Tap to stop.`;
+      return s.bellOn(name);
     case "off":
-      return `Tell me when ${name} arrives`;
+      return s.bellOff(name);
     case "not-allowed":
-      return `${name} hasn't allowed arrival notifications`;
+      return s.bellNotAllowed(name);
   }
 }
 
@@ -30,7 +35,7 @@ function joinNames(names: string[]): string {
   if (names.length <= 1) {
     return names.join("");
   }
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(", ")} ${strings(notificationStrings).and} ${names[names.length - 1]}`;
 }
 
 // The line under "Tell friends when I arrive" in Settings: who follows you, so allowing it never
@@ -41,9 +46,8 @@ export function sharingCaption(isAllowed: boolean, followerNames: string[]): str
     return null;
   }
   if (followerNames.length === 0) {
-    return "Nobody follows you yet.";
+    return strings(notificationStrings).nobodyFollows;
   }
   const sorted = [...followerNames].sort((a, b) => a.localeCompare(b));
-  const verb = sorted.length === 1 ? "follows" : "follow";
-  return `${joinNames(sorted)} ${verb} you.`;
+  return strings(notificationStrings).followsYou(joinNames(sorted), sorted.length);
 }

@@ -1,8 +1,9 @@
 // "Tell me when X arrives" (#25): reading and changing who allows it and who follows whom.
 // RLS (supabase/migrations/…_arrival_alerts.sql) only shows your own follows and your followers.
 import { supabase } from "@/lib/supabase";
+import { strings } from "@/lib/i18n/strings";
+import { notificationStrings } from "./strings";
 
-const LOAD_ERROR = "Couldn't load arrival notifications. Check your connection and try again.";
 
 // For the bells on a group page: whose arrivals you may follow (they allow it and haven't kept
 // you out; the server never says which), and whom you follow.
@@ -16,7 +17,7 @@ export async function fetchBells(myId: string): Promise<{ allows: Set<string>; f
       .overrideTypes<{ friend_id: string }[], { merge: false }>(),
   ]);
   if (allowed.error || allowed.data === null || follows.error || follows.data === null) {
-    throw new Error(LOAD_ERROR);
+    throw new Error(strings(notificationStrings).loadArrivalsError);
   }
   // A list of ids (the function returns a set of uuids).
   const ids: unknown = allowed.data;
@@ -27,10 +28,10 @@ export async function fetchBells(myId: string): Promise<{ allows: Set<string>; f
 export async function setBell(friendId: string, wanted: boolean): Promise<void> {
   const { error } = await supabase.rpc("set_arrival_alert", { friend: friendId, wanted });
   if (error?.code === "42501") {
-    throw new Error("They don't allow arrival notifications (any more).");
+    throw new Error(strings(notificationStrings).notAllowedAnyMore);
   }
   if (error) {
-    throw new Error("Couldn't save. Check your connection and try again.");
+    throw new Error(strings(notificationStrings).saveError);
   }
 }
 
@@ -50,7 +51,7 @@ export async function fetchMySharing(myId: string): Promise<{ isAllowed: boolean
       .overrideTypes<{ follower_id: string; profiles: { display_name: string } | null }[], { merge: false }>(),
   ]);
   if (profile.error || followers.error || followers.data === null) {
-    throw new Error(LOAD_ERROR);
+    throw new Error(strings(notificationStrings).loadArrivalsError);
   }
   return {
     isAllowed: profile.data.arrival_alerts_allowed,
@@ -92,7 +93,7 @@ export async function fetchSharingPeople(myId: string): Promise<SharingPerson[]>
     blocks.error ||
     blocks.data === null
   ) {
-    throw new Error(LOAD_ERROR);
+    throw new Error(strings(notificationStrings).loadArrivalsError);
   }
   const following = new Set(followers.data.map((f) => f.follower_id));
   const blocked = new Set(blocks.data.map((b) => b.blocked_id));
@@ -119,14 +120,14 @@ export async function fetchSharingPeople(myId: string): Promise<SharingPerson[]>
 export async function setBlocked(personId: string, isBlocked: boolean): Promise<void> {
   const { error } = await supabase.rpc("set_arrival_block", { person: personId, blocked: isBlocked });
   if (error) {
-    throw new Error("Couldn't save. Check your connection and try again.");
+    throw new Error(strings(notificationStrings).saveError);
   }
 }
 
 export async function setMySharing(myId: string, isAllowed: boolean): Promise<void> {
   const { error } = await supabase.from("profiles").update({ arrival_alerts_allowed: isAllowed }).eq("id", myId);
   if (error) {
-    throw new Error("Couldn't save. Check your connection and try again.");
+    throw new Error(strings(notificationStrings).saveError);
   }
 }
 

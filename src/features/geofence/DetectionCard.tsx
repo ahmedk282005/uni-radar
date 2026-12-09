@@ -9,6 +9,8 @@ import { ALWAYS_ALLOW } from "@/lib/platform";
 
 import { checkDetection } from "./campus-detection";
 import type { DetectionState } from "./detection-state";
+import { useStrings } from "@/lib/i18n/strings";
+import { detectionStrings } from "./strings";
 
 // "Not now" hides the invitation on this phone for good; it stays one tap away in Settings.
 const DISMISSED_KEY = "uni-radar.detection-card-dismissed";
@@ -16,6 +18,7 @@ const DISMISSED_KEY = "uni-radar.detection-card-dismissed";
 // On the radar: invites people to turn on automatic detection, and says so when it's paused
 // (e.g. the location permission was taken back), since then their status silently stops updating.
 export function DetectionCard() {
+  const s = useStrings(detectionStrings);
   const router = useRouter();
   const [state, setState] = useState<DetectionState | null>(null);
   const [isDismissed, setIsDismissed] = useState(() => localStorage.getItem(DISMISSED_KEY) === "yes");
@@ -45,17 +48,17 @@ export function DetectionCard() {
   if (state === "off" && !isDismissed) {
     return (
       <InfoCard
-        title="Turn on automatic detection"
+        title={s.cardTitle}
         info={{
-          title: "Automatic detection",
+          title: s.automaticDetection,
           text: [
-            "Your status changes by itself when you arrive at campus and when you leave, even with the app closed.",
-            "Your phone only works out whether you're on campus. No position ever leaves your phone.",
+            s.cardInfo1,
+            s.cardInfo2,
           ],
         }}
-        primary={{ label: "Turn on", onPress: () => router.push("/location-permission") }}
+        primary={{ label: s.turnOn, onPress: () => router.push("/location-permission") }}
         secondary={{
-          label: "Not now",
+          label: s.notNow,
           onPress: () => {
             localStorage.setItem(DISMISSED_KEY, "yes");
             setIsDismissed(true);
@@ -69,13 +72,13 @@ export function DetectionCard() {
     return (
       <InfoCard
         tone="warning"
-        title="Automatic detection is paused"
+        title={s.pausedTitle}
         text={
           state === "location-off"
-            ? "Your phone's location is off."
-            : `Location access is no longer "${ALWAYS_ALLOW}".`
+            ? s.locationOff
+            : s.noLongerAlways(ALWAYS_ALLOW)
         }
-        primary={{ label: "Fix in Settings", onPress: () => router.navigate("/settings") }}
+        primary={{ label: s.fixInSettings, onPress: () => router.navigate("/settings") }}
       />
     );
   }
