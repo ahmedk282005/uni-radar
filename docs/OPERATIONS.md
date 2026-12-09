@@ -60,7 +60,7 @@ select * from private.usage_daily order by day desc limit 14; -- the last two we
   "I'm in" than the person who posted them.
 - Counting starts when the migration is live; app opens only once the update that calls
   `note_app_open()` has reached phones. A day's totals are final after its 23:59 check.
-- What counts as what: `supabase/migrations/20261209130000_usage_numbers.sql`.
+- What counts as what: `supabase/migrations/20261209112000_usage_numbers.sql`.
 
 ## Backups
 
