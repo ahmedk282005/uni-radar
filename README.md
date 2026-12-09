@@ -246,6 +246,7 @@ visual checks (no geofencing there; it isn't published).
 npx tsc --noEmit   # type-check
 npm run lint       # ESLint (Expo's rules)
 npm test           # unit tests
+npx deno@2 check supabase/functions/*/index.ts   # type-check the Edge Functions (Deno)
 ```
 
 Pure logic — status display rules (incl. the 12-hour rule), invite codes, input validation,
