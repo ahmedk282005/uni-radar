@@ -4,7 +4,7 @@
 -- When one of these fails, the message names the table or function that broke the rule.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 
 -- Our schemas. Objects that belong to an extension (pgTAP, pg_cron, …) are left out: they are
 -- Supabase's, not ours.
@@ -36,6 +36,15 @@ $$, 'anon has no privileges on any table, view or column');
 select is_empty($$
   select f::text from pg_temp.our_functions() f where has_function_privilege('anon', f, 'execute')
 $$, 'anon cannot call any of our functions');
+
+-- Sequences (the counters behind id columns) too: rows are only created by functions running as
+-- the owner, so neither signed-out nor signed-in callers need them (#185).
+select is_empty($$
+  select c.oid::regclass::text || ' (' || r || ')' from pg_class c, unnest(array['anon', 'authenticated']) r
+  where c.relkind = 'S' and c.relnamespace in ('public'::regnamespace, 'private'::regnamespace)
+    and (has_sequence_privilege(r, c.oid, 'usage') or has_sequence_privilege(r, c.oid, 'select')
+      or has_sequence_privilege(r, c.oid, 'update'))
+$$, 'nobody but the owner can use our sequences');
 
 -- Signed-in people have no table-wide INSERT/UPDATE/DELETE: writes go through functions that check
 -- who is asking (see .claude/rules/supabase.md), except a few columns of their own row (RLS
