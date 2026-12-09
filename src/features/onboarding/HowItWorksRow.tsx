@@ -16,7 +16,7 @@ export function HowItWorksRow() {
       accessibilityRole="button"
     >
       <View style={styles.text}>
-        <AppText variant="bodyStrong">How Uni Radar works</AppText>
+        <AppText variant="bodyStrong">How Campus Radar works</AppText>
       </View>
       <Icon name={{ ios: "chevron.right", android: "chevron_right" }} size={18} color={colors.textMuted} />
     </Pressable>

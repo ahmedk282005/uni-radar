@@ -66,8 +66,8 @@ function ScannerModal({ target, onClose, onCode }: ScannerModalProps) {
     if (scanned === null) {
       setHint(
         target === "group"
-          ? "That's not a Uni Radar invite. Ask your friend for Show QR code in their group."
-          : "That's not a Uni Radar friend code. Ask your friend to open Groups → Add a friend.",
+          ? "That's not a Campus Radar invite. Ask your friend for Show QR code in their group."
+          : "That's not a Campus Radar friend code. Ask your friend to open Groups → Add a friend.",
       );
       return;
     }
@@ -109,7 +109,7 @@ function ScannerModal({ target, onClose, onCode }: ScannerModalProps) {
               {target === "group" ? "Scan an invite" : "Scan a friend's code"}
             </AppText>
             <AppText tone="muted" style={styles.center}>
-              Uni Radar needs the camera to read the QR code. The picture stays on your phone.
+              Campus Radar needs the camera to read the QR code. The picture stays on your phone.
             </AppText>
             {permission === null || permission.canAskAgain ? (
               <Button title="Allow camera" onPress={requestPermission} />

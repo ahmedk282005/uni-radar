@@ -63,7 +63,7 @@ export function NotificationsAction() {
       {state === "blocked" && (
         <>
           <AppText variant="caption" style={styles.center}>
-            Your phone blocks notifications from Uni Radar. Allow them in the phone's settings.
+            Your phone blocks notifications from Campus Radar. Allow them in the phone's settings.
           </AppText>
           <Button title="Open phone settings" variant="secondary" onPress={() => Linking.openSettings()} />
         </>

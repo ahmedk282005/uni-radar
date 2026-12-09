@@ -13,7 +13,7 @@ export const INTRO_PAGES: IntroPage[] = [
   {
     icon: { ios: "dot.radiowaves.left.and.right", android: "radar" },
     title: "Who's at uni right now?",
-    text: "Uni Radar shows which of your friends are on the TUHH campus, so you know who's around for lunch, the library or a coffee.",
+    text: "Campus Radar shows which of your friends are on the TUHH campus, so you know who's around for lunch, the library or a coffee.",
   },
   {
     icon: { ios: "lock.shield", android: "shield_lock" },
@@ -24,7 +24,7 @@ export const INTRO_PAGES: IntroPage[] = [
     icon: { ios: "location.circle", android: "where_to_vote" },
     title: "Automatic, if you want",
     text: IS_WEB
-      ? "On iPhone, the Shortcuts app can change your status when you arrive and leave. Uni Radar shows you how after signing in. You can also switch your status by hand."
+      ? "On iPhone, the Shortcuts app can change your status when you arrive and leave. Campus Radar shows you how after signing in. You can also switch your status by hand."
       : `Turn on automatic detection and your status changes when you arrive and leave, even with the app closed. It needs location access "${ALWAYS_ALLOW}". You can also switch your status by hand.`,
   },
 ];

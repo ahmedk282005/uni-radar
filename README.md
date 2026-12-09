@@ -1,4 +1,4 @@
-# Uni Radar
+# Campus Radar
 
 [![CI](https://github.com/ahmedk282005/uni-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedk282005/uni-radar/actions/workflows/ci.yml)
 ![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo)
@@ -8,7 +8,7 @@
 
 **See at a glance which of your friends are on campus right now — without anyone having to type a thing.**
 
-Uni Radar is a privacy-first app for private friend groups at
+Campus Radar is a privacy-first app for private friend groups at
 [TUHH](https://www.tuhh.de) (Hamburg University of Technology). It detects when a friend
 arrives on or leaves campus and shows the group who's at uni right now.
 
@@ -35,7 +35,7 @@ You need an invite code from a group to see anyone.
 ## Why
 
 Every day the same question in our group chat: *"Bist du an der Uni?"* — and half the time
-nobody answers. Uni Radar replaces that question with a list that keeps itself up to date.
+nobody answers. Campus Radar replaces that question with a list that keeps itself up to date.
 
 ## Features
 
@@ -47,7 +47,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🎨 | Branded confirm / reset emails and in-app "Password changed" / "Email confirmed" screens | ✅ |
 | 🛡️ | Leaked-password check on sign-up and new passwords ([Pwned Passwords](https://haveibeenpwned.com/Passwords), only 5 hash characters leave the phone) | ✅ |
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`), shown as cards with faces and "2 at uni now", and a ready-made invite message with the download link | ✅ |
-| 🔳 | **QR invites**: show a group's QR code; friends scan it with *Scan QR code* in the app, or with the phone's Camera app (opens a page with the code and an *Open in Uni Radar* button); an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
+| 🔳 | **QR invites**: show a group's QR code; friends scan it with *Scan QR code* in the app, or with the phone's Camera app (opens a page with the code and an *Open in Campus Radar* button); an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
 | 🤝 | **Friends without a group**: send a request with someone's friend code, link or QR (no search by name); once they accept, you see each other like in a group of two. Requests show on the Groups tab and the radar, "Not now" stays silent, either side can remove the other. A couple needs no group at all | 🧪 being tested |
 | 📡 | **Radar** across all your groups and friends: you in the middle of a round radar with friends at uni on its rings, "3 friends at uni" first, everyone counted once, chips with your friends' and each group's count to narrow it down | ✅ |
 | 🍽️ | **Mensa tab**: today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
@@ -58,7 +58,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 📳 | Light vibration on taps, a "done" buzz when your status or a group is saved (Android's own touch feedback, so it follows the phone's setting) | ✅ |
 | 🌗 | Light and dark mode (follows the phone, or pick one in Settings), TUHH-inspired turquoise | ✅ |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you, or friends you accepted | ✅ |
-| 🏫 | **Campus number**: "37 Uni Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
+| 🏫 | **Campus number**: "37 Campus Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
@@ -66,7 +66,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🍎 | iPhone app on TestFlight with the same automatic detection; it replaced the web version + Shortcuts automations (retired Dec 9, 2026; old web links now forward to the app) | ✅ |
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app is open | ✅ |
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
-| 💡 | Three short tips on the radar after joining, plus a "How Uni Radar works" page in Settings | ✅ |
+| 💡 | Three short tips on the radar after joining, plus a "How Campus Radar works" page in Settings | ✅ |
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
 | ☕ | Optional PayPal donation in Settings → About (Android; left out of the iPhone app, as Apple requires) | ✅ |
 | 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
@@ -74,11 +74,11 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | ✅ |
 | 🔔 | **"Tell me when Lena arrives"**: a bell next to each friend on the group page, only for friends who turned on "Tell friends when I arrive" (they see who follows them and can keep single people out); once per arrival, never where | ✅ |
 | 🔔 | **Quick pings**: a wave button next to each friend at uni sends one notification, 👋 Wave, ☕ Coffee?, 🍽️ Mensa? or 📚 Study together? (no free text; at most one per friend every 10 minutes) | ✅ |
-| 🔔 | **Friend requests**: "Jonas wants to be friends on Uni Radar"; tapping it opens Groups with the request on top (no Accept button on the lock screen; once per person in 14 days) | 🧪 being tested |
+| 🔔 | **Friend requests**: "Jonas wants to be friends on Campus Radar"; tapping it opens Groups with the request on top (no Accept button on the lock screen; once per person in 14 days) | 🧪 being tested |
 
 ## Privacy by design
 
-Location apps are creepy by default. Uni Radar is built so that the server **can't** know
+Location apps are creepy by default. Campus Radar is built so that the server **can't** know
 where you are — not just that it promises not to look.
 
 - **No coordinates ever leave the phone.** GPS is only used on the device to answer two
@@ -286,7 +286,7 @@ results: [`docs/geofence-lab.md`](docs/geofence-lab.md).
 
 ## How this was built
 
-I built Uni Radar step by step with
+I built Campus Radar step by step with
 [Claude Code](https://claude.com/claude-code) as an AI pair programmer: each milestone was
 planned first, every new concept explained, and every step verified on a real phone before
 moving on. Commits written together are marked with `Co-Authored-By: Claude`.

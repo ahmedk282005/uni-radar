@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Uni Radar</title>
+  <title>Campus Radar</title>
   <meta name="robots" content="noindex">
   <!-- Reset and confirm links carry login tokens; never hand this address to another site. -->
   <meta name="referrer" content="no-referrer">
@@ -14,7 +14,7 @@
       /uni-radar/app/?friend=R4TN8K           friend QR codes and links   → uniradar://?friend=R4TN8K
       /uni-radar/app/reset-password#tokens     "Forgot password" emails    → uniradar://reset-password#tokens
       /uni-radar/app/confirm-email#tokens      "Confirm your email" emails → uniradar://confirm-email#tokens
-      anything else (old home-screen icon)     "Uni Radar is an app now", with TestFlight and the APK
+      anything else (old home-screen icon)     "Campus Radar is an app now", with TestFlight and the APK
     GitHub Pages answers unknown paths with the site's 404.html; the Pages workflow copies this
     file there, so the paths after /app/ land here too.
   -->
@@ -89,15 +89,15 @@
     <!-- An invite to a group or a friend request: a scanned QR code or an opened link. -->
     <div id="join" hidden>
       <header>
-        <h1 id="join-title">Join a group on Uni Radar</h1>
+        <h1 id="join-title">Join a group on Campus Radar</h1>
         <p class="lead" id="join-lead">Your friend's invite code:</p>
       </header>
       <p class="code" id="join-code"></p>
-      <a class="button" id="join-open" href="uniradar://">Open in Uni Radar</a>
-      <p class="small" id="join-after">Uni Radar then asks whether to join.</p>
+      <a class="button" id="join-open" href="uniradar://">Open in Campus Radar</a>
+      <p class="small" id="join-after">Campus Radar then asks whether to join.</p>
       <section>
         <h2>No app yet?</h2>
-        <p>Get Uni Radar for iPhone or Android, create an account and type in the code above<span id="join-where"></span>.</p>
+        <p>Get Campus Radar for iPhone or Android, create an account and type in the code above<span id="join-where"></span>.</p>
         <a class="button secondary" href="/uni-radar/">Get the app</a>
       </section>
     </div>
@@ -109,8 +109,8 @@
         <p class="lead">Tap the button to finish in the app.</p>
       </header>
       <section>
-        <a class="button" id="email-open" href="uniradar://">Open in Uni Radar</a>
-        <p class="small">Use the phone that has Uni Radar on it.</p>
+        <a class="button" id="email-open" href="uniradar://">Open in Campus Radar</a>
+        <p class="small">Use the phone that has Campus Radar on it.</p>
       </section>
       <section class="card">
         <p><strong>Nothing happens?</strong> Get the app first, then <span id="email-retry">ask for a new link on the sign-in screen (Forgot password?)</span>.</p>
@@ -121,7 +121,7 @@
     <!-- Everything else, e.g. the web version's old home-screen icon. Shown without JavaScript too. -->
     <div id="moved">
       <header>
-        <h1>Uni Radar is an app now</h1>
+        <h1>Campus Radar is an app now</h1>
         <p class="lead">The web version has stopped. Your account, groups and friends are all still there: install the app and sign in with the same email and password.</p>
       </header>
 
@@ -133,7 +133,7 @@
           <ol>
             <li>Install <a href="https://apps.apple.com/app/testflight/id899247664"><strong>TestFlight</strong></a> from the App Store.</li>
             <li>Come back here, tap <strong>Get it on TestFlight</strong>, then <strong>Accept</strong> and <strong>Install</strong>.</li>
-            <li>Open Uni Radar and sign in with the same email and password.</li>
+            <li>Open Campus Radar and sign in with the same email and password.</li>
             <li>Allow location <strong>Always</strong> when the app asks: it then notices by itself when you arrive at and leave campus.</li>
           </ol>
         </section>
@@ -190,13 +190,13 @@
         document.getElementById("join-code").textContent = friendCode || joinCode;
         document.getElementById("join-open").href = APP + (friendCode ? "?friend=" + friendCode : "?join=" + joinCode);
         if (friendCode) {
-          document.title = "Add a friend · Uni Radar";
-          document.getElementById("join-title").textContent = "Add a friend on Uni Radar";
+          document.title = "Add a friend · Campus Radar";
+          document.getElementById("join-title").textContent = "Add a friend on Campus Radar";
           document.getElementById("join-lead").textContent = "Your friend's code:";
-          document.getElementById("join-after").textContent = "Uni Radar then asks whether to send a friend request.";
+          document.getElementById("join-after").textContent = "Campus Radar then asks whether to send a friend request.";
           document.getElementById("join-where").textContent = " (Groups → Add a friend)";
         } else {
-          document.title = "Join a group · Uni Radar";
+          document.title = "Join a group · Campus Radar";
         }
         return;
       }
@@ -205,9 +205,9 @@
       if (screen) {
         show("email");
         document.getElementById("email-open").href = APP + screen + location.search + location.hash;
-        document.title = "Choose a new password · Uni Radar";
+        document.title = "Choose a new password · Campus Radar";
         if (screen === "confirm-email") {
-          document.title = "Confirm your email · Uni Radar";
+          document.title = "Confirm your email · Campus Radar";
           document.getElementById("email-title").textContent = "Confirm your email";
           document.getElementById("email-retry").textContent = "sign in there to get a new link";
         }

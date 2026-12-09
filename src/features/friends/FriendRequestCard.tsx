@@ -10,7 +10,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { useMyFriends } from "./MyFriendsProvider";
 import type { FriendRequest } from "./types";
 
-// "Jonas wants to be friends on Uni Radar" with Accept / Not now, on the Groups tab and the
+// "Jonas wants to be friends on Campus Radar" with Accept / Not now, on the Groups tab and the
 // radar (#97). "Not now" is silent: Jonas keeps seeing "Request sent" until it expires.
 export function FriendRequestCard({ request }: { request: FriendRequest }) {
   const { colors } = useTheme();
@@ -34,14 +34,14 @@ export function FriendRequestCard({ request }: { request: FriendRequest }) {
 
   return (
     <View style={[styles.card, { backgroundColor: colors.accentSoft, borderColor: colors.border }]}>
-      <View style={styles.who} accessible accessibilityLabel={`${request.displayName} wants to be friends on Uni Radar`}>
+      <View style={styles.who} accessible accessibilityLabel={`${request.displayName} wants to be friends on Campus Radar`}>
         <Avatar userId={request.personId} name={request.displayName} size={40} />
         <View style={styles.text}>
           <AppText variant="bodyStrong" numberOfLines={1}>
             {request.displayName}
           </AppText>
           <AppText variant="caption" tone="default">
-            wants to be friends on Uni Radar
+            wants to be friends on Campus Radar
           </AppText>
         </View>
       </View>

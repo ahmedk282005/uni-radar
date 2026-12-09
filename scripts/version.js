@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Version numbers for Uni Radar (docs/DECISIONS.md, #112): MAJOR.MINOR.PATCH, one number per
+// Version numbers for Campus Radar (docs/DECISIONS.md, #112): MAJOR.MINOR.PATCH, one number per
 // release, shared by the Android app, the iPhone app and over-the-air (OTA) updates.
 //
 //   PATCH  1.1.0 → 1.1.1   an OTA update, or any build on the same runtime (no native change)
@@ -254,7 +254,7 @@ function tag(commitish = "HEAD") {
   }
   // An annotated tag (who, when, what). Pushing a tag that already exists on GitHub is refused
   // without --force, so the push is the lock: if someone claimed it a moment ago, this fails.
-  run("git", ["tag", "--force", "--annotate", name, commit, "--message", `Uni Radar ${formatVersion(version)}`]);
+  run("git", ["tag", "--force", "--annotate", name, commit, "--message", `Campus Radar ${formatVersion(version)}`]);
   try {
     run("git", ["push", "origin", `refs/tags/${name}`]);
   } catch (error) {

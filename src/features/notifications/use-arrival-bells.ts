@@ -47,7 +47,7 @@ export function useArrivalBells(myId: string | null, peopleKey = ""): ArrivalBel
     if (now !== "on") {
       showMessage(
         "Notifications are blocked",
-        "Your phone's settings block notifications from Uni Radar. Allow them there, then tap the bell again.",
+        "Your phone's settings block notifications from Campus Radar. Allow them there, then tap the bell again.",
       );
       return false;
     }

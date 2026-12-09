@@ -14,7 +14,7 @@ type CampusCountCardProps = {
   decorative?: boolean;
 };
 
-// "CAMPUS RIGHT NOW · 37 Uni Radar users at TUHH" on the radar (#100): everyone at TUHH using the
+// "CAMPUS RIGHT NOW · 37 Campus Radar users at TUHH" on the radar (#100): everyone at TUHH using the
 // app, not just your friends, nobody named. What it counts is behind the ⓘ (#117).
 export function CampusCountCard({ count, error, decorative = false }: CampusCountCardProps) {
   if (count === null && error === null) {

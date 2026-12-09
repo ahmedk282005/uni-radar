@@ -1,4 +1,4 @@
--- Friend request notifications (#99): "Jonas wants to be friends on Uni Radar" to whoever got
+-- Friend request notifications (#99): "Jonas wants to be friends on Campus Radar" to whoever got
 -- the request. Tapping it opens the Groups tab, where the request waits with Accept / Not now;
 -- the notification itself has no buttons, so sharing your status is never one accidental tap on
 -- the lock screen.

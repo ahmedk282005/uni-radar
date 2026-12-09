@@ -12,7 +12,7 @@ const TOKEN_PATTERN = /^[0-9a-f]{64}$/;
 const MESSAGES: Record<string, [number, string]> = {
   saved: [200, "Saved."],
   ghost_mode: [200, "Not saved: ghost mode is on."],
-  unknown: [404, "This link no longer works. Make a new one in Uni Radar."],
+  unknown: [404, "This link no longer works. Make a new one in Campus Radar."],
 };
 
 // The project's secret key, only ever used here on the server. New-style keys first.
@@ -42,7 +42,7 @@ Deno.serve(async (request) => {
   const token = params.get("token") ?? "";
   const status = params.get("status") ?? "";
   if (!TOKEN_PATTERN.test(token) || !STATUSES.includes(status)) {
-    return reply(400, "This link is incomplete. Copy it again from Uni Radar.");
+    return reply(400, "This link is incomplete. Copy it again from Campus Radar.");
   }
 
   const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", secretKey(), {

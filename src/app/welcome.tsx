@@ -9,7 +9,7 @@ import { INTRO_PAGES } from "@/features/onboarding/intro-pages";
 import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 
-// First start only: what Uni Radar is, what it shares, and what automatic detection needs.
+// First start only: what Campus Radar is, what it shares, and what automatic detection needs.
 export default function Welcome() {
   const { colors } = useTheme();
   const { finishIntro } = useOnboarding();

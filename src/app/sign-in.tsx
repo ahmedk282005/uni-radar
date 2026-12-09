@@ -89,7 +89,7 @@ export default function SignIn() {
       keyboardShouldPersistTaps="handled"
     >
       <AppText variant="label" tone="primary" style={styles.center}>
-        Uni Radar
+        Campus Radar
       </AppText>
       <AppText variant="hero" style={[styles.center, styles.title]} accessibilityRole="header">
         {isSignUp ? "Create your account" : "Welcome back"}

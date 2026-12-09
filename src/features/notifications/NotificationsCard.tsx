@@ -43,7 +43,7 @@ export function NotificationsCard({ userId }: NotificationsCardProps) {
       const result = await turnOnNotifications(userId);
       if (result === "blocked") {
         // Android said no (or was told "don't ask again"): only the phone's settings can allow it.
-        setError("Your phone blocks notifications from Uni Radar. Settings → Notifications shows how to allow them.");
+        setError("Your phone blocks notifications from Campus Radar. Settings → Notifications shows how to allow them.");
         return;
       }
       setState(result);
@@ -66,7 +66,7 @@ export function NotificationsCard({ userId }: NotificationsCardProps) {
       text={error ?? undefined}
       info={{
         title: "Notifications",
-        text: "Find out when friends make a plan or want to meet up. Only about Uni Radar, and never where you are.",
+        text: "Find out when friends make a plan or want to meet up. Only about Campus Radar, and never where you are.",
       }}
       primary={{ label: isBusy ? "Turning on…" : "Turn on", onPress: isBusy ? () => {} : turnOn }}
       secondary={{ label: "Not now", onPress: notNow }}

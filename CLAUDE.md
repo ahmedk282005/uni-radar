@@ -1,4 +1,4 @@
-# CLAUDE.md — Uni Radar
+# CLAUDE.md — Campus Radar
 
 Expo (React Native) + TypeScript app for a private friend group at TUHH: geofencing detects who
 is on campus, the radar shows friends at uni, plus notes and plans. Android APK + iPhone app on
