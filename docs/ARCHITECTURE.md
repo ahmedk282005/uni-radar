@@ -32,8 +32,8 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
 
  The Mensa tab reads the menu straight from OpenMensa (openmensa.org, a free public menu API
  fed from the Studierendenwerk Hamburg's website): phone → OpenMensa, no Supabase involved.
- The Wallet tab (library card, enrollment certificate PDF, timetable) lives in the phone's
- storage and never talks to our server. Only the timetable reads a server: TUNE's own, through
+ The Wallet tab (library card, enrollment certificate PDF) lives in the phone's storage and
+ never talks to our server. The timetable (#227, parked: hidden for now) would read TUNE's own server, through
  the student's personal calendar link (phone → TUNE), with the same calendar reader as the
  events import (`supabase/functions/_shared/ics.ts`).
  Campus events come from the AStA's public calendar (an .ics file on its website): Supabase's
