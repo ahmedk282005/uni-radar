@@ -49,7 +49,7 @@ letter (if switched on), notes, plans and the social graph. See the privacy rule
 without one: accounts, names, groups and memberships, friendships and codes, settings. Statuses,
 notes and plans are short-lived anyway.
 
-Until that's decided (#184), make a copy **before every live database push**,
+The owner's choice for now (Dec 9, #184; Pro once the university gets involved): make a copy **before every live database push**,
 on the Mac (never into the repo, a chat or a cloud folder: it holds personal data):
 
 ```bash
