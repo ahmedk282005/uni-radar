@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabase";
 
 import { MAX_FEEDBACK_LENGTH } from "./feedback";
+import { strings } from "@/lib/i18n/strings";
+import { feedbackStrings } from "./strings";
 
 // Feedback is write-only: the app can send it but never read any back (the maintainer reads it
 // in the Supabase dashboard). The server attaches the sender unless `anonymous` is set.
@@ -10,6 +12,6 @@ export async function sendFeedback(message: string, anonymous: boolean): Promise
     anonymous,
   });
   if (error) {
-    throw new Error("Couldn't send your feedback. Check your connection and try again.");
+    throw new Error(strings(feedbackStrings).sendError);
   }
 }

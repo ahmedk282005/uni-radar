@@ -1,6 +1,9 @@
 import type { InfoText } from "@/components/ui/InfoButton";
 
+import { strings } from "@/lib/i18n/strings";
+
 import { isEveryoneAvatar, type EveryoneAvatar } from "./avatars";
+import { everyoneStrings } from "./strings";
 
 // What `rpc("everyone_at_uni")` returns: one `{ avatar }` row per person at uni whom you don't
 // know (supabase/migrations/…_everyone_on_campus.sql). Only the avatar, never a name or id.
@@ -35,24 +38,17 @@ export function strangersPreview(avatars: string[], shown: number = 3): { avatar
 
 // The words next to them: everyone you don't know, in one line.
 export function strangersLine(count: number): string {
-  return count === 1 ? "1 person you don't know" : `${count} people you don't know`;
+  return strings(everyoneStrings).strangers(count);
 }
 
 // Behind the ⓘ next to "Show me in Everyone" in Settings → Privacy (#117: explanations go there).
-export const EVERYONE_INFO: InfoText = {
-  title: "Everyone",
-  text: [
-    "Everyone on the radar shows who is at TUHH right now. People who don't know you see your avatar, never your name.",
-    "Turned off, they don't see you and you aren't counted on campus. Your groups and friends still see you as always.",
-    "Ghost mode always hides you from everyone.",
-  ],
-};
+export function everyoneInfo(): InfoText {
+  const s = strings(everyoneStrings);
+  return { title: s.everyoneInfoTitle, text: [s.everyoneInfo1, s.everyoneInfo2, s.everyoneInfo3] };
+}
 
 // Behind the ⓘ next to "Your avatar".
-export const AVATAR_INFO: InfoText = {
-  title: "Your avatar",
-  text: [
-    "People who don't know you see this animal instead of your name in Everyone.",
-    "Everyone starts with a random one. Change it whenever you like; your groups and friends always see your name.",
-  ],
-};
+export function avatarInfo(): InfoText {
+  const s = strings(everyoneStrings);
+  return { title: s.yourAvatar, text: [s.avatarInfo1, s.avatarInfo2] };
+}

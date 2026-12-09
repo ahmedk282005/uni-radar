@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
+import { settingsStrings } from "@/features/settings/strings";
+import { strings } from "@/lib/i18n/strings";
 
-const LOAD_ERROR = "Couldn't load your name. Check your connection and try again.";
-const SAVE_ERROR = "Couldn't save your name. Check your connection and try again.";
 
 export async function fetchMyDisplayName(userId: string): Promise<string> {
   const { data, error } = await supabase
@@ -10,7 +10,7 @@ export async function fetchMyDisplayName(userId: string): Promise<string> {
     .eq("id", userId)
     .single<{ display_name: string }>();
   if (error || data === null) {
-    throw new Error(LOAD_ERROR);
+    throw new Error(strings(settingsStrings).loadNameError);
   }
   return data.display_name;
 }
@@ -24,7 +24,7 @@ export async function updateDisplayName(userId: string, displayName: string): Pr
     .select("id")
     .overrideTypes<{ id: string }[], { merge: false }>();
   if (error || data === null || data.length !== 1) {
-    throw new Error(SAVE_ERROR);
+    throw new Error(strings(settingsStrings).saveNameError);
   }
 }
 
@@ -33,6 +33,6 @@ export async function updateDisplayName(userId: string, displayName: string): Pr
 export async function deleteMyAccount(): Promise<void> {
   const { error } = await supabase.rpc("delete_my_account");
   if (error) {
-    throw new Error("Couldn't delete your account. Check your connection and try again.");
+    throw new Error(strings(settingsStrings).deleteAccountError);
   }
 }

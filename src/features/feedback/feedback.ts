@@ -1,3 +1,7 @@
+import { strings } from "@/lib/i18n/strings";
+
+import { feedbackStrings } from "./strings";
+
 // Same limit as the database (public.feedback.message).
 export const MAX_FEEDBACK_LENGTH = 2000;
 
@@ -5,7 +9,7 @@ export const MAX_FEEDBACK_LENGTH = 2000;
 export function validateFeedback(message: string): string | null {
   const trimmed = message.trim();
   if (trimmed === "") {
-    return "Write something first.";
+    return strings(feedbackStrings).writeSomething;
   }
   if (trimmed.length > MAX_FEEDBACK_LENGTH) {
     return `That's a bit long: at most ${MAX_FEEDBACK_LENGTH} characters.`;

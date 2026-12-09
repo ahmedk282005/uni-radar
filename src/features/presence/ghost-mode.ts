@@ -3,6 +3,8 @@ import "@/lib/install-local-storage";
 import { supabase } from "@/lib/supabase";
 
 import type { SharedStatus } from "./types";
+import { settingsStrings } from "@/features/settings/strings";
+import { strings } from "@/lib/i18n/strings";
 
 // Ghost mode lives in two places:
 //   - on the server, presence.status = 'hidden': friends see "Hidden", and every status write
@@ -11,7 +13,6 @@ import type { SharedStatus } from "./types";
 //     (CLAUDE.md privacy rule 4), not even writes the server would ignore.
 const GHOST_KEY = "uni-radar.ghost-mode";
 
-const SAVE_ERROR = "Couldn't change ghost mode. Check your connection and try again.";
 
 export function isGhostModeOnHere(): boolean {
   return localStorage.getItem(GHOST_KEY) === "on";
@@ -37,7 +38,7 @@ export async function turnOnGhostMode(userId: string): Promise<void> {
   if (error) {
     // Not hidden on the server, so don't pretend it is on the phone.
     rememberGhostMode(false);
-    throw new Error(SAVE_ERROR);
+    throw new Error(strings(settingsStrings).changeGhostModeError);
   }
 }
 
@@ -50,7 +51,7 @@ export async function turnOffGhostMode(userId: string, status: SharedStatus): Pr
     .eq("status", "hidden");
   if (error) {
     // Still hidden on the server: the flag stays on.
-    throw new Error(SAVE_ERROR);
+    throw new Error(strings(settingsStrings).changeGhostModeError);
   }
   rememberGhostMode(false);
 }

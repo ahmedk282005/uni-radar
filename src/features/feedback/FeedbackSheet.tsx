@@ -9,6 +9,9 @@ import { Toggle } from "@/components/ui/Toggle";
 
 import { MAX_FEEDBACK_LENGTH, validateFeedback } from "./feedback";
 import { sendFeedback } from "./feedback-api";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
+import { feedbackStrings } from "./strings";
 
 type FeedbackSheetProps = {
   onClose: () => void;
@@ -16,6 +19,8 @@ type FeedbackSheetProps = {
 
 // The text box for beta feedback. Rendered only while open, so every opening starts empty.
 export function FeedbackSheet({ onClose }: FeedbackSheetProps) {
+  const s = useStrings(feedbackStrings);
+  const common = useStrings(commonStrings);
   const [message, setMessage] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -35,7 +40,7 @@ export function FeedbackSheet({ onClose }: FeedbackSheetProps) {
       setIsSent(true);
     } catch (e) {
       // The text stays in the box, so nothing is lost when the connection is bad.
-      setError(e instanceof Error ? e.message : "Couldn't send your feedback.");
+      setError(e instanceof Error ? e.message : s.couldNotSend);
     } finally {
       setIsSending(false);
     }
@@ -43,13 +48,11 @@ export function FeedbackSheet({ onClose }: FeedbackSheetProps) {
 
   if (isSent) {
     return (
-      <Sheet isOpen onClose={onClose} title="Thank you!">
+      <Sheet isOpen onClose={onClose} title={s.thankYou}>
         <AppText variant="body">
-          {anonymous
-            ? "Got it. Every message is read, and this one will help make Campus Radar better."
-            : "Got it. Every message is read, and I might come back to you with a question."}
+          {anonymous ? s.gotItAnonymous : s.gotItNamed}
         </AppText>
-        <Button title="Close" onPress={onClose} style={styles.button} />
+        <Button title={common.close} onPress={onClose} style={styles.button} />
       </Sheet>
     );
   }
@@ -58,14 +61,14 @@ export function FeedbackSheet({ onClose }: FeedbackSheetProps) {
     <Sheet
       isOpen
       onClose={onClose}
-      title="Send feedback"
-      subtitle="Bugs, ideas, features you'd like, anything that confused you: it all helps."
+      title={s.sendFeedback}
+      subtitle={s.sendFeedbackSubtitle}
     >
       <TextField
-        accessibilityLabel="Your feedback"
+        accessibilityLabel={s.yourFeedback}
         value={message}
         onChangeText={setMessage}
-        placeholder="e.g. It said I'm not at uni while I was in the library"
+        placeholder={s.placeholder}
         multiline
         maxLength={MAX_FEEDBACK_LENGTH}
         textAlignVertical="top"
@@ -74,13 +77,12 @@ export function FeedbackSheet({ onClose }: FeedbackSheetProps) {
 
       <View style={styles.anonymousRow}>
         <View style={styles.anonymousText}>
-          <AppText variant="bodyStrong">Send anonymously</AppText>
+          <AppText variant="bodyStrong">{s.sendAnonymously}</AppText>
           <AppText variant="caption">
-            You're beta testers, I know who you are anyway 😄 Don't be shy: with your name I can ask
-            follow-up questions.
+            {s.anonymousNote}
           </AppText>
         </View>
-        <Toggle value={anonymous} onValueChange={setAnonymous} accessibilityLabel="Send anonymously" />
+        <Toggle value={anonymous} onValueChange={setAnonymous} accessibilityLabel={s.sendAnonymously} />
       </View>
 
       {error !== null && (
@@ -90,7 +92,7 @@ export function FeedbackSheet({ onClose }: FeedbackSheetProps) {
       )}
 
       <Button
-        title={anonymous ? "Send anonymously" : "Send with my name"}
+        title={anonymous ? s.sendAnonymously : s.sendWithName}
         onPress={handleSend}
         loading={isSending}
         disabled={message.trim() === ""}

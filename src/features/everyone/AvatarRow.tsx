@@ -6,17 +6,22 @@ import { Button } from "@/components/ui/Button";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
+import { everyoneStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { EVERYONE_AVATARS, type EveryoneAvatar } from "./avatars";
 import { EmojiAvatar } from "./EmojiAvatar";
 import { fetchMyAvatar, setMyAvatar } from "./everyone-api";
-import { AVATAR_INFO } from "./everyone";
+import { avatarInfo } from "./everyone";
 
 // Settings → Privacy → "Your avatar" (#122): the animal people who don't know you see in Everyone
 // instead of your name. Random at first; tap to pick another from the fixed list (no free text).
 export function AvatarRow() {
   const { colors } = useTheme();
+  const s = useStrings(everyoneStrings);
+  const common = useStrings(commonStrings);
   // null until loaded.
   const [avatar, setAvatar] = useState<EveryoneAvatar | null>(null);
   const [isPicking, setIsPicking] = useState(false);
@@ -30,7 +35,7 @@ export function AvatarRow() {
         setAvatar(value);
         setError(null);
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't load your avatar."));
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : strings(everyoneStrings).couldNotLoadAvatar));
   }, []);
 
   useEffect(load, [load]);
@@ -47,7 +52,7 @@ export function AvatarRow() {
       setAvatar(await setMyAvatar(next));
       setIsPicking(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't save.");
+      setError(e instanceof Error ? e.message : s.couldNotSave);
     } finally {
       setSaving(null);
     }
@@ -57,7 +62,7 @@ export function AvatarRow() {
     <View style={styles.row}>
       <View style={styles.line}>
         <View style={styles.text}>
-          <TitleWithInfo title="Your avatar" tuck info={AVATAR_INFO} />
+          <TitleWithInfo title={s.yourAvatar} tuck info={avatarInfo()} />
         </View>
         {avatar === null ? (
           error === null && <ActivityIndicator color={colors.primary} />
@@ -68,13 +73,13 @@ export function AvatarRow() {
               setIsPicking(true);
             }}
             accessibilityRole="button"
-            accessibilityLabel={`Your avatar: ${avatar}. Change`}
+            accessibilityLabel={s.changeAvatarLabel(avatar)}
             hitSlop={4}
             style={({ pressed }) => [styles.current, pressed && styles.pressed]}
           >
             <EmojiAvatar avatar={avatar} size={40} />
             <AppText variant="bodyStrong" tone="primary">
-              Change
+              {s.change}
             </AppText>
           </Pressable>
         )}
@@ -84,12 +89,12 @@ export function AvatarRow() {
           <AppText variant="caption" tone="danger">
             {error}
           </AppText>
-          {avatar === null && <Button title="Try again" variant="plain" onPress={load} />}
+          {avatar === null && <Button title={common.retry} variant="plain" onPress={load} />}
         </View>
       )}
 
       {isPicking && avatar !== null && (
-        <Sheet isOpen onClose={() => setIsPicking(false)} title="Pick your avatar" subtitle="Only people who don't know you see it.">
+        <Sheet isOpen onClose={() => setIsPicking(false)} title={s.pickAvatar} subtitle={s.pickAvatarSubtitle}>
           <View style={styles.grid} accessibilityRole="radiogroup">
             {EVERYONE_AVATARS.map((option) => {
               const isSelected = option === avatar;

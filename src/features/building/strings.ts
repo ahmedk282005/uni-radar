@@ -1,0 +1,19 @@
+import { defineStrings } from "@/lib/i18n/strings";
+
+// "Show my building" (#27).
+export const buildingStrings = defineStrings({
+  en: {
+    showMyBuilding: "Show my building",
+    info1: "While you're at uni, friends see which campus building you're in, for example “near the Mensa (I)”.",
+    info2: "Your phone works it out and only sends the building, never your position. Needs automatic detection.",
+    info3: "The campus map then counts you in that building's number, without your name.",
+    saveError: "Couldn't save your building. Check your connection and try again.",
+  },
+  de: {
+    showMyBuilding: "Mein Gebäude zeigen",
+    info1: "Während du an der Uni bist, sehen deine Freunde, in welchem Campusgebäude du bist, zum Beispiel „bei der Mensa (I)“.",
+    info2: "Dein Handy rechnet es selbst aus und sendet nur das Gebäude, nie deinen Standort. Braucht die automatische Erkennung.",
+    info3: "Die Campuskarte zählt dich dann bei diesem Gebäude mit, ohne deinen Namen.",
+    saveError: "Dein Gebäude konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es noch mal.",
+  },
+});

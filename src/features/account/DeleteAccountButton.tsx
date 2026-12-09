@@ -9,17 +9,19 @@ import { confirmAction } from "@/lib/dialogs";
 
 import { deleteMyAccount } from "./account-api";
 import { signOutHere } from "./sign-out-here";
+import { settingsStrings } from "@/features/settings/strings";
+import { useStrings } from "@/lib/i18n/strings";
 
 export function DeleteAccountButton() {
+  const s = useStrings(settingsStrings);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function confirm() {
     confirmAction({
-      title: "Delete your account?",
-      message:
-        "Your name, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too, and so is the wallet on this phone. This can't be undone.",
-      confirmLabel: "Delete",
+      title: s.deleteAccountTitle,
+      message: s.deleteAccountMessage,
+      confirmLabel: s.delete,
       isDestructive: true,
       onConfirm: handleDelete,
     });
@@ -31,7 +33,7 @@ export function DeleteAccountButton() {
     try {
       await deleteMyAccount();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't delete your account.");
+      setError(e instanceof Error ? e.message : s.couldNotDeleteAccount);
       setIsDeleting(false);
       return;
     }
@@ -48,7 +50,7 @@ export function DeleteAccountButton() {
 
   return (
     <View style={styles.row}>
-      <Button title="Delete account" variant="danger" onPress={confirm} loading={isDeleting} style={styles.button} />
+      <Button title={s.deleteAccount} variant="danger" onPress={confirm} loading={isDeleting} style={styles.button} />
       {error !== null && (
         <AppText variant="caption" tone="danger" style={styles.error}>
           {error}

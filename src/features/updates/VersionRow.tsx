@@ -5,6 +5,8 @@ import { Pressable, StyleSheet } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { IS_WEB } from "@/lib/platform";
+import { settingsStrings } from "@/features/settings/strings";
+import { currentLanguage, strings, useStrings } from "@/lib/i18n/strings";
 
 // Which version is running, so a bug report can say exactly what someone had.
 //
@@ -19,6 +21,7 @@ import { IS_WEB } from "@/lib/platform";
 export function VersionRow() {
   const router = useRouter();
   const appVersion = Constants.expoConfig?.version ?? "?";
+  const s = useStrings(settingsStrings);
   return (
     <Pressable
       style={styles.row}
@@ -27,7 +30,7 @@ export function VersionRow() {
       // Read as plain text: the long press is a maintainer shortcut, not a feature.
       accessibilityRole="text"
     >
-      <AppText variant="bodyStrong">Version</AppText>
+      <AppText variant="bodyStrong">{s.version}</AppText>
       <AppText variant="caption" style={styles.value}>
         {appVersion} · {describeUpdate()}
       </AppText>
@@ -36,24 +39,25 @@ export function VersionRow() {
 }
 
 function describeUpdate(): string {
+  const s = strings(settingsStrings);
   // The web version is always the newest: the browser loads it fresh from GitHub Pages.
   if (IS_WEB) {
-    return "web";
+    return s.versionWeb;
   }
   if (!Updates.isEnabled) {
-    return "development";
+    return s.versionDevelopment;
   }
   if (Updates.isEmbeddedLaunch || Updates.createdAt === null) {
-    return "as installed";
+    return s.versionAsInstalled;
   }
-  const date = Updates.createdAt.toLocaleString("en-GB", {
+  const date = Updates.createdAt.toLocaleString(currentLanguage() === "de" ? "de-DE" : "en-GB", {
     day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
   });
   // The first characters of the update's id tell two updates from the same day apart.
-  return `update ${date} (${(Updates.updateId ?? "").slice(0, 8)})`;
+  return s.versionUpdate(date, (Updates.updateId ?? "").slice(0, 8));
 }
 
 const styles = StyleSheet.create({
