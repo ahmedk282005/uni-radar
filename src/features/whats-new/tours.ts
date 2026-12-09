@@ -1,5 +1,6 @@
 import type { SymbolViewProps } from "expo-symbols";
 
+import { TIMETABLE_ENABLED } from "@/features/timetable/timetable-enabled";
 import { currentLanguage } from "@/lib/i18n/strings";
 
 import { germanCard } from "./tour-strings";
@@ -103,6 +104,12 @@ const TIMETABLE_CARD: TourCard = {
   title: "Your timetable in Wallet",
   text: "Add your TUNE timetable once, and Wallet shows your lectures and Gruppenübungen day by day, only on your phone. Tap a course to open your Stud.IP courses and their files. Stud.IP and TUNE now have buttons there too.",
 };
+
+// The timetable card only while the planner is on: it's parked (owner, Dec 9), so friends never
+// get a card for something they can't find.
+function timetableCards(card: TourCard): TourCard[] {
+  return TIMETABLE_ENABLED ? [card] : [];
+}
 
 // One-to-one friends (#97), in the friends tour and again in the Everyone tour after it.
 const FRIENDS_CARD: TourCard = {
@@ -272,7 +279,7 @@ export const TOURS: Tour[] = [
       { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
       { ...MAP_CARD, firstIn: "2026-12-09c" },
       { ...EVENTS_CARD, firstIn: "2026-12-09d" },
-      TIMETABLE_CARD,
+      ...timetableCards(TIMETABLE_CARD),
     ],
   },
   {
@@ -286,7 +293,7 @@ export const TOURS: Tour[] = [
       { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
       { ...MAP_CARD, firstIn: "2026-12-09c" },
       { ...EVENTS_CARD, firstIn: "2026-12-09d" },
-      { ...TIMETABLE_CARD, firstIn: "2026-12-09e" },
+      ...timetableCards({ ...TIMETABLE_CARD, firstIn: "2026-12-09e" }),
       {
         id: "mensa-ratings",
         art: "mensa",

@@ -1,3 +1,4 @@
+import { TIMETABLE_ENABLED } from "@/features/timetable/timetable-enabled";
 import { setLanguageForTests } from "@/lib/i18n/strings";
 
 import { GERMAN_TOUR_CARDS } from "./tour-strings";
@@ -150,6 +151,9 @@ describe("the events tour", () => {
   });
 });
 
+// The timetable card shows only while the planner is on (#227, parked by the owner on Dec 9).
+const TIMETABLE = TIMETABLE_ENABLED ? ["timetable"] : [];
+
 describe("the timetable tour", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-09e");
 
@@ -160,12 +164,12 @@ describe("the timetable tour", () => {
         "everyone",
         "map",
         "events",
-        "timetable",
+        ...TIMETABLE,
       ]);
-      // Friends' phones on 1.1.19 showed the Everyone tour: events and the timetable.
-      expect(tour && cardsFor(tour, platform, "2026-12-09c").map((card) => card.id)).toEqual(["events", "timetable"]);
+      // Friends' phones on 1.1.19 showed the Everyone tour: events (and the timetable).
+      expect(tour && cardsFor(tour, platform, "2026-12-09c").map((card) => card.id)).toEqual(["events", ...TIMETABLE]);
       // Already showed the events tour: only the timetable.
-      expect(tour && cardsFor(tour, platform, "2026-12-09d").map((card) => card.id)).toEqual(["timetable"]);
+      expect(tour && cardsFor(tour, platform, "2026-12-09d").map((card) => card.id)).toEqual(TIMETABLE);
     }
   });
 });
@@ -181,13 +185,13 @@ describe("the Mensa ratings tour", () => {
         "everyone",
         "map",
         "events",
-        "timetable",
+        ...TIMETABLE,
         "mensa-ratings",
       ]);
-      // Friends' phones on 1.1.19 showed the Everyone tour: events, timetable and ratings.
+      // Friends' phones on 1.1.19 showed the Everyone tour: events, (timetable,) ratings.
       expect(tour && cardsFor(tour, platform, "2026-12-09c").map((card) => card.id)).toEqual([
         "events",
-        "timetable",
+        ...TIMETABLE,
         "mensa-ratings",
       ]);
       // Already showed the timetable tour: only the ratings.
@@ -196,6 +200,15 @@ describe("the Mensa ratings tour", () => {
     expect(tourToShow(TOURS, "2026-12-09c", OLD_ACCOUNT, "android")?.id).toBe("2026-12-09f");
     expect(tourToShow(TOURS, "2026-12-09e", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-09f");
     expect(tourToShow(TOURS, "2026-12-09f", OLD_ACCOUNT, "android")).toBeNull();
+  });
+
+  it("never shows the timetable card while the planner is parked", () => {
+    if (TIMETABLE_ENABLED) {
+      return;
+    }
+    for (const t of TOURS) {
+      expect(t.cards.map((card) => card.id)).not.toContain("timetable");
+    }
   });
 });
 

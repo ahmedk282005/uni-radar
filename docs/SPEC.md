@@ -173,7 +173,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Stud.IP and TUNE** (#228) at the top of the tab (owner's pick, the tab keeps its name): two
   buttons that open Stud.IP's "My courses" and TUNE's start page in the phone's browser, where
   students are already signed in; Campus Radar never asks for or sees a TUHH password
-- **Timetable** (#227), above them: your courses and Gruppenübungen from TUNE, added once with
+- **Timetable** (#227), above them, **parked** (owner, Dec 9: hidden in the app, code kept, see
+  `timetable-enabled.ts`): your courses and Gruppenübungen from TUNE, added once with
   TUNE's calendar link (read again when the Wallet opens and it's over 6 hours old) or a
   downloaded `.ics` file (a new file replaces the days it covers). One day at a time with chips like
   the Mensa menu ("Today · Tomorrow · Fri"), opening on the next day once today's courses are over;
@@ -314,7 +315,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
 6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
    of the week (#28)
-7. **Wallet** — your timetable from TUNE (#227), Stud.IP and TUNE buttons (#228), library card barcode to show at the desk (#104), enrollment certificate (#106)
+7. **Wallet** — Stud.IP and TUNE buttons (#228) (the timetable from TUNE, #227, is parked), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)
