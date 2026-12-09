@@ -305,6 +305,7 @@ Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 | 5 | Campus app | Where on campus, Mensa menu, widgets, more TUHH features |
 | 6 | One-to-one friends | Friends outside your groups, and couples without a group of two |
 | 7 | Everyone on campus | Everyone at uni as anonymous avatars, and a TUHH map showing how many people are in each building |
+| 8 | Official university app | What TUHH, and later other universities, check before adopting it: German and English, privacy policy and impact assessment, accessibility statement, TUHH sign-in, staging and monitoring |
 
 How it all fits together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). How it's run
 (monitoring, backups, incidents): [`docs/OPERATIONS.md`](docs/OPERATIONS.md). Emulator test
