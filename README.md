@@ -13,12 +13,12 @@ Uni Radar is a privacy-first app for private friend groups at
 arrives on or leaves campus and shows the group who's at uni right now.
 
 **Try it:** [ahmedk282005.github.io/uni-radar](https://ahmedk282005.github.io/uni-radar/):
-Android APK, or the web version for iPhone (with automatic status via Apple Shortcuts).
+Android APK, or the iPhone app on TestFlight.
 You need an invite code from a group to see anyone.
 
 > 🚧 **In beta with friends** since December 2026. Automatic detection, ghost mode, several
-> groups, a radar with notes and plans, dark mode and over-the-air updates, a feedback box and password reset are done. Next:
-> making the beta smooth, then the iPhone app. See the
+> groups, a radar with notes and plans, dark mode and over-the-air updates, a feedback box, password reset and the iPhone app are done. Next:
+> making the beta smooth, one-to-one friends and Everyone on campus. See the
 > [roadmap](#roadmap).
 
 <p align="center">
@@ -42,12 +42,12 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | | Feature | Status |
 |---|---|---|
 | 👤 | Email sign-up / sign-in, session kept across app restarts | ✅ |
-| 🔑 | Forgot password: an emailed link opens the app (or the web version) to choose a new one | ✅ |
+| 🔑 | Forgot password: an emailed link opens the app to choose a new one | ✅ |
 | ✉️ | Email confirmation: the link in the email opens the app signed in; "check your inbox" screen with resend | ✅ |
 | 🎨 | Branded confirm / reset emails and in-app "Password changed" / "Email confirmed" screens | ✅ |
 | 🛡️ | Leaked-password check on sign-up and new passwords ([Pwned Passwords](https://haveibeenpwned.com/Passwords), only 5 hash characters leave the phone) | ✅ |
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`), shown as cards with faces and "2 at uni now", and a ready-made invite message with the download link | ✅ |
-| 🔳 | **QR invites**: show a group's QR code; iPhones scan it with the Camera app (opens the web version), Android with *Scan QR code* in the app; an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
+| 🔳 | **QR invites**: show a group's QR code; friends scan it with *Scan QR code* in the app, or with the phone's Camera app (opens a page with the code and an *Open in Uni Radar* button); an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
 | 📡 | **Radar** across all your groups: you in the middle of a round radar with friends at uni on its rings, "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
 | 🍽️ | **Mensa tab**: today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
@@ -62,12 +62,12 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from all groups; nothing is sent while it's on, from any code path | ✅ |
 | 🧑‍🤝‍🧑 | Several groups, each with a page listing everyone in it and their status; rename, new invite code, leave; delete account | ✅ |
-| 🍎 | iPhone without an App Store app: web version + Shortcuts "arrive/leave" automations with a personal status link | ✅ |
-| 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app (or the web version) is open | ✅ |
+| 🍎 | iPhone app on TestFlight with the same automatic detection; it replaced the web version + Shortcuts automations (retired Dec 9, 2026; old web links now forward to the app) | ✅ |
+| 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app is open | ✅ |
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Uni Radar works" page in Settings | ✅ |
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
-| ☕ | Optional PayPal donation in Settings → About (Android and web; left out of the iPhone app, as Apple requires) | ✅ |
+| ☕ | Optional PayPal donation in Settings → About (Android; left out of the iPhone app, as Apple requires) | ✅ |
 | 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | 🚧 needs new APK |
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | 🧪 being tested |
@@ -154,7 +154,7 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 | App | [Expo](https://expo.dev) SDK 58 (React Native) · TypeScript (strict) · Expo Router |
 | Backend | [Supabase](https://supabase.com): Auth, Postgres with RLS, Realtime |
 | Location | `expo-location` + `expo-task-manager` (background geofencing) + `expo-background-task` (re-check) |
-| Distribution | EAS Build (APK, iPhone/TestFlight) · EAS Update (`preview` channel for the maintainer, `production` for friends) · GitHub Releases + Pages (download page, web app) · [semantic version numbers](#version-numbers): new install = next minor, over-the-air update = next patch |
+| Distribution | EAS Build (APK, iPhone/TestFlight) · EAS Update (`preview` channel for the maintainer, `production` for friends) · GitHub Releases + Pages (download page) · [semantic version numbers](#version-numbers): new install = next minor, over-the-air update = next patch |
 | Testing | Jest (`jest-expo`) · pgTAP row-level security tests · GitHub Actions CI · emulator geofence lab |
 
 ## Project structure
@@ -165,7 +165,7 @@ src/
     _layout.tsx        # theme + auth + group gate: decides which screens are reachable
     (tabs)/            # Groups · Mensa · Radar (round button, home screen) · Wallet · Settings
     welcome.tsx        # first-start intro
-    iphone-setup.tsx   # web version: Shortcuts automations
+    iphone-setup.tsx   # Shortcuts automations (retired web version, local web build only)
   features/
     auth/ groups/ presence/ account/ settings/
     plans/             # group plans: posting, answers, cards
@@ -174,7 +174,7 @@ src/
     building/          # which campus building the phone is in (on the phone only)
     mensa/             # Mensa menu from OpenMensa: reading the feed, which day to show, cache
     wallet/            # library card (typed in, full-screen barcode) and enrollment certificate PDF, phone only
-    status-link/       # iPhone Shortcuts links
+    status-link/       # iPhone Shortcuts links (retired web version)
     notifications/     # push opt-in, token registration, buttons under notifications
     onboarding/ updates/
     whats-new/         # "What's new" cards after an update (tours.ts: the wording, one tour per update)
@@ -186,7 +186,7 @@ supabase/
   tests/               # pgTAP row-level security tests
   functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
-site/                  # download page (GitHub Pages)
+site/                  # download page, and app/: forwards old web-version links to the app (GitHub Pages)
 docs/                  # spec, architecture, decisions, geofence lab results
 ```
 
@@ -194,8 +194,8 @@ docs/                  # spec, architecture, decisions, geofence lab results
 
 **Prerequisites:** Node.js 24, a free [Supabase](https://supabase.com) project, and an
 Android phone or emulator. Background geofencing needs a development build
-(`npx expo run:android`), not Expo Go. The web version runs with `npx expo start --web`
-(no geofencing there).
+(`npx expo run:android`), not Expo Go. A web build runs with `npx expo start --web` for quick
+visual checks (no geofencing there; it isn't published).
 
 1. **Install**
    ```bash
@@ -207,8 +207,8 @@ Android phone or emulator. Background geofencing needs a development build
    `npx supabase db push` to your own project. Row-level security tests: `npm run test:db`.
 3. **Auth** — the local stack has *Confirm email* off (`supabase/config.jsonc`). On a hosted
    project, either turn it off (*Authentication → Sign In / Providers → Email → Confirm email*)
-   or keep it on and add `uniradar://confirm-email` and `uniradar://reset-password` (plus your
-   web URLs) under *Authentication → URL Configuration → Redirect URLs*. For the branded emails,
+   or keep it on and add `uniradar://confirm-email` and `uniradar://reset-password` (plus
+   `http://localhost:8081/…` for the local web build) under *Authentication → URL Configuration → Redirect URLs*. For the branded emails,
    paste `supabase/templates/confirmation.html` and `recovery.html` under *Authentication → Emails*.
 4. **Environment** — copy `.env.example` to `.env` and fill in your project URL and
    **publishable** key (never the secret key).
@@ -261,6 +261,7 @@ node scripts/version.js tag <commit>  # tag a master commit by hand (the workflo
 | ✅ | Auth, private groups with invite codes, row-level security |
 | ✅ | Live "who's at uni" with automatic background geofencing |
 | ✅ | Ghost mode, several groups, tutorial, download page, iPhone web version |
+| ✅ | iPhone app on TestFlight, replacing the web version (retired Dec 9, 2026) |
 | ✅ | Redesign: all-groups radar, notes, plans, light/dark mode |
 
 Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with

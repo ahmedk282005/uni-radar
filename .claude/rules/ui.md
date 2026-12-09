@@ -17,7 +17,8 @@ paths:
   both light and dark mode. The TUHH turquoise is an accent, never text on white.
 - Touch targets ≥ 44 pt; every Pressable gets an `accessibilityRole` and a label if it has no
   text. Respect reduce-motion for animations.
-- Web version (`IS_WEB`): no geofencing code paths, `window.confirm` via `lib/dialogs.ts`,
+- Web build (`IS_WEB`): no longer published (retired Dec 9, 2026), but keep it compiling for
+  visual checks: no geofencing code paths, `window.confirm` via `lib/dialogs.ts`,
   localStorage via `lib/install-local-storage`, content in a 520 px column (sheets too).
 - Expo Router guards: when a guard turns false the router falls back to the allowed screen
   with the shortest name — keep guards mutually exclusive.

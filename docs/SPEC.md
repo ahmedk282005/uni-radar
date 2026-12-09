@@ -88,7 +88,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   choices (Wave, Coffee?, Mensa?, Study together?); one tap sends one notification,
   "☕ Jonas: Coffee?" / "Jonas saw you're at uni." No free text (not a chat). Only to friends
   who are at uni right now (so never to someone in ghost mode), at most one per friend every
-  10 minutes and 10 an hour. The web version can send pings too
+  10 minutes and 10 an hour.
 - **Friend requests** (#99): "Jonas wants to be friends on Uni Radar" / "Nothing is shared until
   you say yes." Tapping it opens the Groups tab with the request on top; no Accept button in the
   notification (sharing your status shouldn't be one accidental tap on the lock screen). Once per
@@ -126,7 +126,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "Show at the desk" fills the screen with the barcode on white, turns the brightness all the way
   up (phones, from 1.1.0) and keeps the screen on
 - **Enrollment certificate** (#106): pick the PDF once (the Immatrikulationsbescheinigung from the
-  TUHH portal), open it in the phone's own PDF viewer (a new tab on the web version)
+  TUHH portal), open it in the phone's own PDF viewer
 - **Phone only** (owner's pick): never uploaded, per account on the phone, removed with "Delete
   account"; a new phone means adding them again
 - Limits: older laser scanners can't read phone screens; the Open Library door may need the chip
@@ -235,7 +235,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)
 10. **New version ready** — a banner at the top of any screen with "Restart" when a new version
-    is waiting, in the app and the web version (#114)
+    is waiting (#114)
 
 ## 11. Platform notes
 

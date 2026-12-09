@@ -7,7 +7,7 @@ the page's address: it never needs rewriting, and a lost sticker can't add anyon
 ```
 sticker ──► https://ahmedk282005.github.io/uni-radar/   (site/index.html, GitHub Pages)
               ├─► "Download for Android" ──► releases/latest/download/uni-radar.apk
-              └─► "Open Uni Radar for iPhone" ──► /uni-radar/app/ (web version + Shortcuts)
+              └─► "Get it on TestFlight" ──► testflight.apple.com/join/… (iPhone app)
 ```
 
 ## Release a new Android version
