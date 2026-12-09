@@ -22,13 +22,20 @@ You need an invite code from a group to see anyone.
 > [roadmap](#roadmap).
 
 <p align="center">
-  <img src="docs/screenshots/radar-light.png" width="250" alt="The radar: you in the middle of a round radar, 3 friends at uni on the rings, with notes like 'library, 2nd floor'">
+  <img src="docs/screenshots/radar-light.png" width="250" alt="The radar: you in the middle of a round radar with 4 friends at uni on its rings, the campus number '35 Campus Radar users at TUHH' and the list of who is at uni with their building and notes">
   &nbsp;
-  <img src="docs/screenshots/plans-dark.png" width="250" alt="Plans in dark mode: 'Mensa in 22 min', with I'm in and Not today buttons">
+  <img src="docs/screenshots/groups-light.png" width="250" alt="The Groups tab: a friend request from Paul to accept, two friends without a group, and two groups with faces, 'at uni now' counts and invite codes">
   &nbsp;
-  <img src="docs/screenshots/status-light.png" width="250" alt="Your status sheet: at uni, not at uni or ghost mode, plus a note for your friends">
+  <img src="docs/screenshots/mensa-light.png" width="250" alt="The Mensa tab: today's menu with counters, student prices and vegan or vegetarian tags, the other days as chips">
 </p>
-<p align="center"><sub>The radar across all your groups · Plans (dark mode) · Your status and a note<br>Made-up people on a local test database</sub></p>
+<p align="center">
+  <img src="docs/screenshots/plans-dark.png" width="250" alt="Plans in dark mode: 'Mensa in 19 min' and 'Coffee at the kiosk', each with I'm in and Not today buttons, under the list of friends at uni">
+  &nbsp;
+  <img src="docs/screenshots/wallet-dark.png" width="250" alt="The Wallet tab in dark mode: the library card as a barcode with a Show at the desk button, and the enrollment certificate">
+  &nbsp;
+  <img src="docs/screenshots/status-dark.png" width="250" alt="Your status sheet in dark mode: at uni, not at uni or ghost mode, plus a note for your friends">
+</p>
+<p align="center"><sub>Radar · Groups with friends · Mensa menu (light) · Plans · Wallet · Your status and a note (dark)<br>Made-up people on a local test database, made with <code>scripts/take-screenshots.mjs</code></sub></p>
 
 ---
 
