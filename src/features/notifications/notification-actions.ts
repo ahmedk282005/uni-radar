@@ -75,6 +75,8 @@ export type NotificationTap = {
   // The Groups tab, where friend requests wait at the top with Accept / Not now; or the radar
   // with "+ New plan" open and "Mensa" filled in (#219).
   href: Href;
+  // For the Campus tab: which part to show (it opens where it was left otherwise).
+  campusPart?: "mensa";
 };
 
 // "Who's coming to lunch?" under the 11:00 Mensa reminder: the radar reads `plan=lunch` and opens
@@ -82,7 +84,7 @@ export type NotificationTap = {
 export const LUNCH_PLAN_HREF: Href = { pathname: "/", params: { plan: "lunch" } };
 
 // Where tapping a notification leads, or null to just open the app where it was (plans, waves,
-// arrivals and the Mensa reminder itself for now). Friend requests have no buttons, so any
+// arrivals, happy hour). Friend requests have no buttons, so any
 // response to one is a tap on the notification itself.
 export function notificationTap(response: unknown): NotificationTap | null {
   const request = field(field(response, "notification"), "request");
@@ -95,8 +97,11 @@ export function notificationTap(response: unknown): NotificationTap | null {
   if (kind === FRIEND_REQUEST_KIND) {
     return { notificationId, href: "/groups" };
   }
-  if (kind === MENSA_REMINDER_KIND && field(response, "actionIdentifier") === LUNCH_BUTTON) {
-    return { notificationId, href: LUNCH_PLAN_HREF };
+  if (kind === MENSA_REMINDER_KIND) {
+    // The button asks who's coming; a tap on the reminder itself shows the whole menu.
+    return field(response, "actionIdentifier") === LUNCH_BUTTON
+      ? { notificationId, href: LUNCH_PLAN_HREF }
+      : { notificationId, href: "/campus", campusPart: "mensa" };
   }
   return null;
 }

@@ -37,6 +37,8 @@ export const reminderStrings = defineStrings({
       place === "cafeteria"
         ? `From ${time}: salad, pasta and vegetable bars, desserts and soups for half the price.`
         : `From ${time}: snacks with toppings for half the price.`,
+    // On the Mensa view, under the day's title.
+    happyHourLine: (time: string) => `🥗 Happy hour at the Cafeteria from ${time}: self-service half price`,
   },
   de: {
     mensaReminder: "Mensa um 11:00",
@@ -65,5 +67,6 @@ export const reminderStrings = defineStrings({
       place === "cafeteria"
         ? `Ab ${time}: Salat-, Pasta- und Gemüsebar, Desserts und Suppen zum halben Preis.`
         : `Ab ${time}: belegte Snacks zum halben Preis.`,
+    happyHourLine: (time) => `🥗 Happy Hour in der Cafeteria ab ${time}: Selbstbedienung zum halben Preis`,
   },
 });

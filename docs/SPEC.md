@@ -115,7 +115,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "Mensa" in an hour (nothing is posted without a tap). A local notification: the phone sets it
   from the menu it already loads (OpenMensa), on every app open for the days the menu covers, so
   no server is involved; no menu (weekend, holiday, closed) = no reminder. Not "3 friends at uni"
-  yet: that isn't known in advance (would need a server push at 11:00)
+  yet: that isn't known in advance (would need a server push at 11:00). Tapping the reminder
+  itself opens the Campus tab on the Mensa; today's menu also has the "Who's coming to lunch?"
+  button until 15:00 (with a group), and every day shows "🥗 Happy hour at the Cafeteria from 15:15"
 
 - **Happy hour** (#220): opt-in in Settings → Notifications, with chips for the places (both
   when turned on). "🥗 Happy hour at the Cafeteria in 15 min" / "From 15:15: salad, pasta and

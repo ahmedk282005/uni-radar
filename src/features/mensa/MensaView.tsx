@@ -9,6 +9,7 @@ import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
 import { formatDayTime } from "@/lib/time";
+import { MensaDayExtras } from "@/features/reminders/MensaDayExtras";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { MealCard } from "./MealCard";
@@ -106,6 +107,8 @@ export function MensaView() {
         </AppText>
         <TitleWithInfo title={s.mensaHarburg} variant="caption" tuck info={menuInfo} />
       </View>
+
+      <MensaDayExtras day={shownDay.date} now={now} />
 
       {error !== null && fetchedAt !== null && (
         <AppText variant="caption" tone="danger">
