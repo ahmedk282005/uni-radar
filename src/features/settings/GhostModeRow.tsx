@@ -60,7 +60,7 @@ export function GhostModeRow({ userId }: GhostModeRowProps) {
             info={{
               title: "Ghost mode",
               text: [
-                'Hides you from all your groups: friends see "Hidden" instead of your status, until you turn it off.',
+                'Hides you from everyone, your groups and your friends: they see "Hidden" instead of your status, until you turn it off.',
                 "While it's on, nothing about you is sent.",
               ],
             }}

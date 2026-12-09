@@ -77,6 +77,11 @@ policies use, include each other, so the radar, Realtime updates, pings and arri
 like in a shared group. "Not now" is stored as declined but shown to the sender as still
 waiting; unaccepted requests expire after 14 days and a daily `pg_cron` job deletes them.
 `remove_friend()` ends it for both at once.
+The app keeps the lists in `MyFriendsProvider` and loads them again every minute while it's open,
+when it comes back to the foreground and on pull-to-refresh: the friendship tables are private,
+so Realtime can't announce a new request. A friend link is the web version's start page with
+`?friend=CODE`, kept on the phone through sign-up like a group invite (`?join=`), then a sheet
+asks before sending. Anyone with a group, a friend or an open request gets past the start screen.
 
 **An Android user arrives at campus (app closed).**
 1. Android itself (Google Play services) watches two circles around the campus: 300 m and 450 m.

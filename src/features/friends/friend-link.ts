@@ -1,0 +1,64 @@
+import { normalizeInviteCode, validateInviteCode } from "@/features/groups/invite-code";
+import { inviteCodeFromText, WEB_APP_URL } from "@/features/groups/invite-link";
+import { DOWNLOAD_PAGE_URL } from "@/features/groups/share-invite";
+
+// Friend links work like group invite links (#65): the web version's start page with a query
+// parameter, `?friend=` instead of `?join=`, so an iPhone's Camera app opens it in the browser
+// and Android scans it inside the app. The start page is the one address that always opens,
+// signed in or not.
+const FRIEND_PARAM = "friend";
+
+export function friendLink(code: string): string {
+  return `${WEB_APP_URL}?${FRIEND_PARAM}=${encodeURIComponent(normalizeInviteCode(code))}`;
+}
+
+// The code from an opened friend link, or null. Unlike group invites, a bare code doesn't count
+// here: an address that opens the app is never just a code.
+export function friendCodeFromLink(text: string): string | null {
+  // A regex instead of URLSearchParams: React Native's URL support is incomplete.
+  const match = /[?&]friend=([^&#]*)/.exec(text.trim());
+  if (match === null) {
+    return null;
+  }
+  const code = safeDecode(match[1]);
+  return validateInviteCode(code) === null ? normalizeInviteCode(code) : null;
+}
+
+// The same address without its ?friend=…, so a reload doesn't ask again.
+export function withoutFriendParam(url: string): string {
+  return url.replace(/([?&])friend=[^&#]*&?/, "$1").replace(/[?&](#|$)/, "$1");
+}
+
+// What a scanned QR code holds: a friend's code, a group invite, or a bare code that could be
+// either (a QR made by hand). The scanner uses this to tell the two apart (#97).
+export type ScannedCode = { kind: "friend" | "group" | "either"; code: string };
+
+export function readScannedCode(text: string): ScannedCode | null {
+  const friendCode = friendCodeFromLink(text);
+  if (friendCode !== null) {
+    return { kind: "friend", code: friendCode };
+  }
+  const groupCode = inviteCodeFromText(text);
+  if (groupCode === null) {
+    return null;
+  }
+  return { kind: /[?&]join=/.test(text) ? "group" : "either", code: groupCode };
+}
+
+// The message behind "Share link": the link for anyone (it opens the web version), the code for
+// someone who already has the app, and where to get it.
+export function friendShareMessage(code: string): string {
+  return [
+    `Add me as a friend on Uni Radar, then we see when the other is at uni: ${friendLink(code)}`,
+    `In the app: Groups → Add a friend → code ${normalizeInviteCode(code)}`,
+    `Get Uni Radar: ${DOWNLOAD_PAGE_URL}`,
+  ].join("\n");
+}
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}

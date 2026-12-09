@@ -226,12 +226,12 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 1. **Welcome / sign in**
 2. **Location permission explainer** → system permission dialogs
-3. **Join or create group** (invite code)
+3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97)
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
 6. **Mensa** — today's menu and the rest of the week (#28)
 7. **Wallet** — library card barcode to show at the desk (#104), enrollment certificate (#106)
-8. **Groups** — your groups, each group's members with their status, invite code, rename, leave, join or create more
+8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)
 10. **New version ready** — a banner at the top of any screen with "Restart" when a new version
