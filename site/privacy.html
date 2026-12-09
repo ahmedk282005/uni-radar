@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Radar – privacy policy</title>
+  <!-- Linked from the app and the download page; not meant for search results (#156).
+       The German version is datenschutz.html: change both together. -->
+  <meta name="robots" content="noindex">
+  <style>
+    :root { --blue: #1a73e8; --text: #1f1f1f; --muted: #5f6368; --line: #e3e5e8; --card: #f4f6f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: #ffffff; line-height: 1.55; }
+    main { max-width: 640px; margin: 0 auto; padding: 32px 24px 56px; }
+    h1 { margin: 0 0 4px; font-size: 28px; }
+    h2 { margin: 32px 0 8px; font-size: 20px; }
+    p, li { font-size: 16px; }
+    ul { padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--blue); }
+    .meta { margin: 0; color: var(--muted); font-size: 15px; }
+    .lang { margin: 0 0 16px; font-size: 15px; }
+    .card { padding: 16px 18px; border-radius: 12px; background: var(--card); margin-top: 20px; }
+    .card p { margin: 0 0 8px; }
+    .card p:last-child { margin-bottom: 0; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="lang"><a href="datenschutz.html" hreflang="de" lang="de">Deutsch</a></p>
+    <h1>Privacy policy</h1>
+    <p class="meta">Campus Radar · last updated 9 December 2026</p>
+
+    <div class="card">
+      <p><strong>The short version.</strong> Your exact position never leaves your phone. The server only learns "at uni", "not at uni" or "hidden", and, if you allow it, which TUHH building you're in. There is no location history: each new status replaces the old one. No ads, no tracking, no selling of data.</p>
+      <p>You can turn on ghost mode at any time, leave Everyone, and delete your account in Settings, which deletes your data right away.</p>
+    </div>
+
+    <h2>1. Who is responsible</h2>
+    <p>Campus Radar is a private, non-commercial project by a student at TUHH. Responsible for your data (the "controller" under the GDPR):</p>
+    <p>Ahmed Khamis Mohamed Khamis<br>
+      Email: <a href="mailto:uniradar.app@gmail.com">uniradar.app@gmail.com</a><!-- leak-check: ignore (the project's own public mailbox, owner's pick on Dec 9) --></p>
+    <p>Campus Radar is not run by TUHH (Hamburg University of Technology).</p>
+
+    <h2>2. What the app stores on the server, and why</h2>
+    <ul>
+      <li><strong>Your account:</strong> email address and password (stored only as a hash, never in plain text), and the name you choose. Needed to sign in and for your friends to recognise you.</li>
+      <li><strong>Your status:</strong> "at uni", "not at uni" or "hidden", since when, and, only if you turn on "Show my building", the TUHH building you're in (a letter like "I", never coordinates). One entry per person that is overwritten each time: there is no history.</li>
+      <li><strong>Notes and plans:</strong> a short note on your status and plans you create for a group, with their answers. Plans are deleted automatically one hour after they start.</li>
+      <li><strong>Groups and friends:</strong> which groups you're in, your friends and friend requests.</li>
+      <li><strong>Everyone:</strong> whether you're shown in Everyone, and your animal avatar. People who don't know you only ever see this avatar and numbers, never your name. The app asks you once whether you want to be shown there.</li>
+      <li><strong>Notifications:</strong> if you allow them, a push token for your phone, your settings for arrival alerts and waves, and short-lived records that stop the app from sending the same notification twice (deleted after at most 14 days; waves after one hour).</li>
+      <li><strong>Feedback</strong> you send from the app, with your account or anonymously, as you choose.</li>
+      <li><strong>Security:</strong> failed group-code attempts are counted for one day to stop guessing.</li>
+    </ul>
+    <p>Legal basis: Art. 6(1)(b) GDPR, because this data is what the app needs to do what you signed up for. Being shown in Everyone and notifications are based on your consent (Art. 6(1)(a) GDPR), which you can withdraw in Settings at any time. Security records are based on our legitimate interest in protecting the service (Art. 6(1)(f) GDPR).</p>
+
+    <h2>3. What stays on your phone</h2>
+    <p>Your GPS position is only used on your phone to check whether you're on the TUHH campus and, if you want, in which building. It is never sent anywhere and never logged. The detection log, your library card number and your enrollment certificate in the Wallet, and your app settings are also stored only on your phone.</p>
+
+    <h2>4. Who sees what</h2>
+    <ul>
+      <li><strong>Your groups and friends</strong> see your name, status, note, building (if you share it) and plans in their groups.</li>
+      <li><strong>Everyone else using Campus Radar</strong> at TUHH sees only your avatar and counts (if you're in Everyone), never your name, arrival time or note.</li>
+      <li><strong>Ghost mode</strong> hides you from everybody.</li>
+      <li>The developer can see the database to run the app and read feedback. Data is never sold or used for advertising.</li>
+    </ul>
+
+    <h2>5. Services we use (processors)</h2>
+    <ul>
+      <li><strong>Supabase</strong> (database, sign-in): data is stored in Frankfurt, Germany. Supabase Pte. Ltd. (Singapore) and its US support company may access it under the EU standard contractual clauses in Supabase's data processing agreement. Supabase keeps technical logs (such as IP addresses) for a short time to run and protect the service.</li>
+      <li><strong>Expo</strong> (650 Industries, USA): delivers app updates and sends push notifications to Google's and Apple's push services. Expo is certified under the EU-US Data Privacy Framework.</li>
+      <li><strong>Google</strong> (Firebase Cloud Messaging) and <strong>Apple</strong> (Push Notification service) deliver notifications to your phone.</li>
+      <li><strong>Google Gmail</strong> sends the sign-up and password-reset emails, so your email address passes through Google.</li>
+      <li><strong>OpenMensa</strong> (openmensa.org): your phone loads the Mensa menu from there directly; OpenMensa sees your IP address, nothing else.</li>
+      <li><strong>Have I Been Pwned</strong>: when you choose a password, the app sends the first 5 characters of a scrambled version (hash) of it to check whether it appeared in a data leak. Your password itself never leaves your phone.</li>
+      <li><strong>GitHub</strong> (USA) hosts this page and the download page and sees your IP address when you open them.</li>
+      <li><strong>Apple TestFlight</strong> on iPhone: Apple handles installation and may share crash reports with the developer if you agree to that in TestFlight.</li>
+    </ul>
+
+    <h2>6. How long data is kept</h2>
+    <p>As long as you have an account. Settings → Account → Delete account deletes your account and everything linked to it right away. Plans, waves and notification records are deleted earlier, as described above. Before each change to the database, the developer saves a copy of it on the developer's own computer, to be able to undo mistakes. Data you deleted can remain in such a copy until that copy is deleted.</p>
+
+    <h2>7. Your rights</h2>
+    <p>You have the right to access your data, have it corrected or deleted, restrict or object to its processing, receive it in a portable format, and withdraw consent at any time (Art. 15–21 GDPR). Write to <a href="mailto:uniradar.app@gmail.com">uniradar.app@gmail.com</a><!-- leak-check: ignore -->. You can also complain to a data protection authority, for example the one where you live or the Hamburg Commissioner for Data Protection and Freedom of Information.</p>
+
+    <h2>8. Changes</h2>
+    <p>When the app starts to handle data differently, this page is updated and the date at the top changes. Bigger changes are also announced in the app.</p>
+
+    <footer>
+      <p>Campus Radar is open source: <a href="https://github.com/ahmedk282005/uni-radar">github.com/ahmedk282005/uni-radar</a> · <a href="./">Download page</a></p>
+    </footer>
+  </main>
+</body>
+</html>

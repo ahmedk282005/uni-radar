@@ -82,7 +82,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Campus Radar works" page in Settings | ✅ |
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
-| ☕ | Optional PayPal donation in Settings → About (Android; left out of the iPhone app, as Apple requires) | ✅ |
+| 📄 | Privacy policy in English and German ([privacy.html](https://ahmedk282005.github.io/uni-radar/privacy.html), [datenschutz.html](https://ahmedk282005.github.io/uni-radar/datenschutz.html)), linked from Settings → About and sign-up; asked once before you appear in Everyone | ✅ |
 | 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | ✅ |
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | ✅ |
@@ -210,7 +210,7 @@ supabase/
   functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 assets/campus-map/     # building pictures for the map (scripts/render-campus-map.mjs draws them)
-site/                  # download page, and app/: forwards old web-version links to the app (GitHub Pages)
+site/                  # download page, privacy policy (privacy.html, datenschutz.html), and app/: forwards old web-version links (GitHub Pages)
 docs/                  # spec, architecture, decisions, operations (monitoring, backups, incidents), geofence lab results
 ```
 

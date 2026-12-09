@@ -27,10 +27,10 @@ export const settingsStrings = defineStrings({
     couldNotChangeGhostMode: "Couldn't change ghost mode.",
     changeGhostModeError: "Couldn't change ghost mode. Check your connection and try again.",
 
-    support: "Support Campus Radar",
-    supportText: "Say thanks with a coffee via PayPal.",
-    opensPayPal: "Opens PayPal",
-    couldNotOpenPayPal: "Couldn't open PayPal",
+    privacyPolicy: "Privacy policy",
+    privacyPolicyText: "What Campus Radar stores, who sees it, your rights.",
+    opensInBrowser: "Opens in the browser",
+    couldNotOpenPage: "Couldn't open the page",
 
     yourName: "Your name",
     saved: "Saved.",
@@ -84,10 +84,10 @@ export const settingsStrings = defineStrings({
     couldNotChangeGhostMode: "Geistmodus konnte nicht geändert werden.",
     changeGhostModeError: "Geistmodus konnte nicht geändert werden. Prüf deine Verbindung und versuch es noch mal.",
 
-    support: "Campus Radar unterstützen",
-    supportText: "Sag Danke mit einem Kaffee über PayPal.",
-    opensPayPal: "Öffnet PayPal",
-    couldNotOpenPayPal: "PayPal konnte nicht geöffnet werden",
+    privacyPolicy: "Datenschutzerklärung",
+    privacyPolicyText: "Was Campus Radar speichert, wer es sieht, deine Rechte.",
+    opensInBrowser: "Öffnet sich im Browser",
+    couldNotOpenPage: "Die Seite konnte nicht geöffnet werden",
 
     yourName: "Dein Name",
     saved: "Gespeichert.",
