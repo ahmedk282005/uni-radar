@@ -7,6 +7,9 @@ import { Barcode } from "@/components/ui/Barcode";
 import { QrCode } from "@/components/ui/QrCode";
 import { CampusMapPicture } from "@/features/campus-map/CampusMap";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
+import { EventRow } from "@/features/events/EventRow";
+import type { CampusEvent, Going } from "@/features/events/events";
+import { FriendsGoingCard } from "@/features/events/FriendsGoingCard";
 import { EmojiAvatar } from "@/features/everyone/EmojiAvatar";
 import { DOWNLOAD_PAGE_URL } from "@/features/groups/share-invite";
 import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
@@ -36,6 +39,21 @@ const SAMPLE_BUILDINGS: ReadonlyMap<string, number> = new Map([
   ["K", 2],
 ]);
 
+// A made-up event for the events picture (#217): today 18:00–20:00, seen at noon, with two
+// made-up friends and four more people going.
+const SAMPLE_NOW = new Date(2026, 11, 10, 12, 0);
+const SAMPLE_EVENT: CampusEvent = {
+  id: "tour-event",
+  title: "Uni-Quiz",
+  description: null,
+  location: "Audimax 1",
+  url: null,
+  startsAt: new Date(2026, 11, 10, 18, 0),
+  endsAt: new Date(2026, 11, 10, 20, 0),
+  allDay: false,
+};
+const SAMPLE_GOING: Going = { me: false, names: ["Lena", "Jonas"], total: 6 };
+
 // The picture at the top of a "What's new" card: a small copy of the real thing in the app's
 // colours (light and dark), so people recognise it on the radar afterwards. Decoration only:
 // the card's text says the same for screen readers.
@@ -58,6 +76,7 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
       {kind === "friends" && <FriendsArt />}
       {kind === "everyone" && <RadarArt strangers={SAMPLE_STRANGERS} />}
       {kind === "map" && <CampusMapPicture width={280} height={RADAR} byBuilding={SAMPLE_BUILDINGS} />}
+      {kind === "events" && <EventsArt />}
     </View>
   );
 }
@@ -299,6 +318,18 @@ function FriendsArt() {
           </View>
         </View>
       </View>
+    </View>
+  );
+}
+
+// The radar's events line above an event as Campus → Events shows it: the real components with
+// the made-up event. Not tappable here.
+function EventsArt() {
+  const today = { events: [SAMPLE_EVENT], going: new Map([[SAMPLE_EVENT.id, SAMPLE_GOING]]), checkedAt: SAMPLE_NOW };
+  return (
+    <View style={styles.column} pointerEvents="none">
+      <FriendsGoingCard today={today} onOpen={() => {}} />
+      <EventRow event={SAMPLE_EVENT} going={SAMPLE_GOING} now={SAMPLE_NOW} onOpen={() => {}} onToggleGoing={() => {}} />
     </View>
   );
 }

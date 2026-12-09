@@ -62,6 +62,10 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
     title: "Die Campuskarte",
     text: "Tipp unter dem Radar auf der Campus-Karte auf „Karte“, um zu sehen, wie viele Leute gerade in jedem TUHH-Gebäude sind. Nur Zahlen, niemand mit Namen. Du zählst in einem Gebäude mit, wenn „Mein Gebäude zeigen“ an ist (Einstellungen → Standort).",
   },
+  events: {
+    title: "Was an der TUHH los ist",
+    text: "Der Tab „Mensa“ heißt jetzt Campus: Unter „Events“ steht, was an der TUHH los ist (aus dem AStA-Kalender), der Speiseplan ist einen Tipp entfernt. Tipp auf „Ich bin dabei“, damit deine Freunde es sehen. Gehen Freunde heute zu einem Event, zeigt es das Radar.",
+  },
 };
 
 // The card in German, or as it is when a translation is missing (tours.test.ts catches that).
