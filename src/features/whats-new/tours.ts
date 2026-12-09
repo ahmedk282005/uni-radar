@@ -8,7 +8,7 @@ import type { SymbolViewProps } from "expo-symbols";
 export type TourPlatform = "android" | "ios" | "web";
 
 // Which picture sits at the top of a card (drawn in TourArt.tsx in the app's own style).
-export type TourArtKind = "radar" | "plans" | "notification" | "qr" | "extras" | "mensa" | "wallet";
+export type TourArtKind = "radar" | "plans" | "notification" | "qr" | "extras" | "mensa" | "wallet" | "campus";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -121,8 +121,7 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    // The Mensa tab (#28) and the Wallet tab (#104, #106), Dec 8, 2026. The campus number
-    // (#100) adds its card to this same tour when it ships.
+    // The Mensa tab (#28) and the Wallet tab (#104, #106), Dec 8, 2026.
     id: "2026-12-08",
     // About when this tour was written; the update reaches friends after the owner's test.
     since: "2026-12-08T12:00:00Z",
@@ -141,6 +140,22 @@ export const TOURS: Tour[] = [
         text: "Type your TUB library card number into the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on your phone, never uploaded.",
         webText:
           "Type your TUB library card number into the new Wallet tab, then show the barcode at the library. Your enrollment certificate PDF fits in too. Both stay on this phone, never uploaded.",
+      },
+    ],
+  },
+  {
+    // The campus number (#100). Its own tour: the Dec 8 tour above already reached friends, and a
+    // phone never shows a tour again once it has seen it.
+    id: "2026-12-09",
+    // Just after this update ships (night of Dec 8–9): an account made in between would see the
+    // card once more, which beats missing it.
+    since: "2026-12-09T06:00:00Z",
+    cards: [
+      {
+        id: "campus",
+        art: "campus",
+        title: "Who's on campus",
+        text: "Under the radar you now see how many Uni Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
       },
     ],
   },

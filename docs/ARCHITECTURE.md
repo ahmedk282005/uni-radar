@@ -118,6 +118,13 @@ people who are in several groups, counts them per group for the chips, and hides
 before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
 campus).
 
+The same load asks `campus_count()` for the campus number (#100), and the radar asks again
+every 2 minutes while it's open. That SQL function reads everyone's `presence` (row-level
+security would only show your groups, so it runs with its owner's rights), counts who is at uni
+with a fresh status, isn't hidden and hasn't turned off "Count me on campus"
+(`profiles.counted_on_campus`), and hands out only that total. Nothing is stored and no name
+leaves the database.
+
 **Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
 today, stores the plan and marks them as "in". The app then asks the `plan-notify` Edge
 Function to tell the group; `claim_plan_notification()` lets each plan notify once, only when

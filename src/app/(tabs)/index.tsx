@@ -8,6 +8,8 @@ import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { useSession } from "@/features/auth/SessionProvider";
+import { CampusCountCard } from "@/features/campus/CampusCountCard";
+import { useCampusCount } from "@/features/campus/use-campus-count";
 import { FeedbackCard } from "@/features/feedback/FeedbackCard";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
@@ -52,6 +54,8 @@ export default function Radar() {
   const { session } = useSession();
   const { tipsSeen } = useOnboarding();
   const userId = session?.user.id ?? null;
+  // The campus number (#100): everyone at TUHH, not just friends. Loads with the radar below.
+  const campus = useCampusCount();
 
   const [members, setMembers] = useState<RadarMember[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -85,6 +89,7 @@ export default function Radar() {
     const [membersResult, plansResult] = await Promise.allSettled([
       fetchRadarMembers(groupIds),
       fetchPlans(groupIds),
+      campus.refresh(),
     ]);
     if (request !== latestRequest.current) {
       return;
@@ -212,6 +217,8 @@ export default function Radar() {
         />
 
         <CoachTip id="here" visible={tipTargets} />
+
+        <CampusCountCard count={campus.count} error={campus.error} />
 
         {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
         {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
