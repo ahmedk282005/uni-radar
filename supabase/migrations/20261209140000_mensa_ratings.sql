@@ -419,6 +419,13 @@ begin
       from public.event_going g join public.events e on e.id = g.event_id where g.user_id = caller
     ), '[]'::jsonb),
 
+    -- Study space reports (#222): only when you reported, from the limits log (deleted after an
+    -- hour). The reports themselves carry no user id.
+    'study_space_reports', coalesce((
+      select jsonb_agg(jsonb_build_object('room', l.room, 'reported_at', l.reported_at) order by l.reported_at)
+      from private.space_report_log l where l.user_id = caller
+    ), '[]'::jsonb),
+
     -- Mensa ratings (#245): only today's carry your name; earlier days are anonymous totals.
     'mensa_ratings_today', coalesce((
       select jsonb_agg(jsonb_build_object('dish', r.dish, 'stars', r.stars, 'day', r.rated_on) order by r.dish)
