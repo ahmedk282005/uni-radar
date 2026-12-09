@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { AnimatedList, AnimatedListItem } from "@/components/ui/AnimatedList";
@@ -7,7 +7,10 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { PillButton } from "@/components/ui/PillButton";
+import { useSession } from "@/features/auth/SessionProvider";
 import { memberStatusText } from "@/features/groups/member-list";
+import { ArrivalBell } from "@/features/notifications/ArrivalBell";
+import { useArrivalBells } from "@/features/notifications/use-arrival-bells";
 import { getDisplayStatus, type DisplayStatus } from "@/features/presence/status-display";
 import { haptic } from "@/lib/haptics";
 import type { ThemeColors } from "@/theme/colors";
@@ -37,11 +40,15 @@ export const FRIENDS_INFO = {
 };
 
 // The Friends part of the Groups tab (#97): requests for you to answer, requests you sent, and
-// your friends with their status, updated live. Tapping a row opens remove / take back.
+// your friends with their status, updated live. Tapping a row opens remove / take back; the bell
+// next to a friend is "Tell me when Lena arrives", like on a group page (#98).
 export function FriendsSection() {
   const { colors } = useTheme();
+  const { session } = useSession();
   const { friends, incoming, outgoing, isLoading, error, reload } = useMyFriends();
   const statuses = useFriendStatuses(friends.map((friend) => friend.id));
+  // No bells in the web version (no notifications there yet).
+  const bells = useArrivalBells(session?.user.id ?? null, friends.map((friend) => friend.id).join(","));
   const [isAdding, setIsAdding] = useState(false);
   const [selected, setSelected] = useState<FriendSheetPerson | null>(null);
   const hasRows = outgoing.length + friends.length > 0;
@@ -79,6 +86,7 @@ export function FriendsSection() {
               {friends.map((friend, index) => {
                 const member = statuses.byId.get(friend.id);
                 const statusText = member === undefined ? null : memberStatusText(member, statuses.loadedAt);
+                const bell = bells.stateFor(friend.id);
                 return (
                   <AnimatedListItem key={`friend-${friend.id}`}>
                     {(index > 0 || outgoing.length > 0) && <Divider inset={ROW_PADDING + AVATAR_SIZE + ROW_GAP} />}
@@ -96,6 +104,16 @@ export function FriendsSection() {
                           since: friend.since,
                           statusText,
                         })
+                      }
+                      trailing={
+                        bell === null ? undefined : (
+                          <ArrivalBell
+                            name={friend.displayName}
+                            state={bell}
+                            isBusy={bells.busyId === friend.id}
+                            onPress={() => bells.press({ id: friend.id, name: friend.displayName })}
+                          />
+                        )
                       }
                     />
                   </AnimatedListItem>
@@ -146,9 +164,25 @@ type PersonRowProps = {
   // What tapping does, for screen readers.
   hint: string;
   onPress: () => void;
+  // A button of its own after the row (the arrival bell), outside the row's tap area.
+  trailing?: ReactNode;
 };
 
-function PersonRow({ id, name, line, status, hint, onPress }: PersonRowProps) {
+function PersonRow({ id, name, line, status, hint, onPress, trailing }: PersonRowProps) {
+  if (trailing === undefined) {
+    return <PersonRowButton id={id} name={name} line={line} status={status} hint={hint} onPress={onPress} />;
+  }
+  return (
+    <View style={styles.withTrailing}>
+      <View style={styles.flex}>
+        <PersonRowButton id={id} name={name} line={line} status={status} hint={hint} onPress={onPress} />
+      </View>
+      {trailing}
+    </View>
+  );
+}
+
+function PersonRowButton({ id, name, line, status, hint, onPress }: Omit<PersonRowProps, "trailing">) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -187,4 +221,6 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
   flex: { flex: 1 },
   error: { flexDirection: "row", alignItems: "center" },
+  // The bell sits where the row's right padding would be, like on a group page.
+  withTrailing: { flexDirection: "row", alignItems: "center", paddingRight: ROW_PADDING - 4 },
 });

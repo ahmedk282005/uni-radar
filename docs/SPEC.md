@@ -42,9 +42,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** walking onto campus with the app closed updates my status on a friend's phone within ~2 minutes, on both an iPhone and an Android phone
 
 ### F3 — Who's at uni (main screen: the radar)
-- Everyone from all your groups at once, the answer first: "3 friends at uni". A person in two
-  groups is counted once. Chips ("All 3 · Lerngruppe 2 · Mathe II 2") narrow it to one group;
-  the app always opens on "All", and there are no chips with only one group.
+- Everyone from all your groups and your friends at once, the answer first: "3 friends at uni".
+  A person in two groups, or a friend who is also in one of your groups, is counted once. Chips
+  ("All 3 · Friends 1 · Lerngruppe 2 · Mathe II 2") narrow it to your friends or one group; the
+  app always opens on "All", "Friends" only appears once you have one, and there are no chips with
+  only one of them (#98).
   (Planned: Everyone · Friends · My groups instead, see F8.)
 - "At uni now": latest arrival first, one short line ("At uni", or "At uni · Mensa (I)" for
   people who share their building) and their note. No arrival time, date or group names (#127):
@@ -80,7 +82,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Plans** (#24): see F3
 - **"Tell me when Lena arrives"** (#25): Lena turns on "Tell friends when I arrive" (off by
   default) and sees who follows her; she can keep single people out ("Who may follow you"), and
-  they only see that it isn't on. Friends then tap the bell next to her name on a group page.
+  they only see that it isn't on. Friends then tap the bell next to her name on a group page or
+  in the Friends list on the Groups tab.
   "Lena is at uni" when her status goes from "not at uni" to "at uni" (detection, iPhone link or
   the switch; leaving ghost mode doesn't count), at most once per arrival and not again within
   2 hours; dropped if not sent within 10 minutes or if she left or went ghost meanwhile
