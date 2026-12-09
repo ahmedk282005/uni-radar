@@ -76,6 +76,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🏫 | **Campus number**: "37 Campus Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
 | 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); pick your avatar or leave Everyone in Settings | 🚧 in progress |
 | 🗺️ | **Campus map**: "Map" on the campus card opens TUHH drawn in the app's colours from the OpenStreetMap outlines, with how many people are in each building right now (numbers only, no dots); pinch, drag, double tap, tap a building for its name | 🚧 in progress |
+| 📚 | **Study spaces**: "Study spaces" on the campus map lists TUHH's learning rooms; one tap says "Lots of space · A few seats · Full", shown anonymously for 45 minutes with how old it is, next to how many people are in that building. Only people at uni can report, with limits against flooding | 🚧 in progress |
 | 🎉 | **Campus events** (Campus tab, next to the Mensa): what's coming up at TUHH from the AStA's public calendar, imported by the server at most once an hour, by day with "I'm going" (your groups and friends see your name, everyone else only a number). One line on the radar when friends are going to something today | 🚧 in progress |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |

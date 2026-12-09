@@ -200,6 +200,15 @@ deleted. "I'm going" goes through `set_event_going()`. The app reads `event_goin
 of your groups and friends (row-level security hides everyone else) and `event_going_counts()` for
 the number. A nightly `pg_cron` job deletes events a day after they end, with who was going.
 
+**Someone reports a study space (#222).** "Study spaces" on the campus map lists the learning
+rooms (`src/features/study-spaces/rooms.ts`, from the AStA's list). Tapping one and picking "Lots
+of space / A few seats / Full" calls `report_study_space()`, which only accepts people at uni
+(not ghost mode), one report per room every 10 minutes and 6 an hour, kept apart in
+`private.space_report_log` (deleted after an hour). The report itself goes to
+`private.space_reports` with no user id; `study_space_reports()` hands everyone signed in the last
+45 minutes with the time rounded to the minute, and the phone shows each room's newest answer next
+to the campus map's number of people in that building. `pg_cron` deletes reports after 45 minutes.
+
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.
 
