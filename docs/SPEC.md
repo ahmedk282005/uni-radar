@@ -124,8 +124,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   vegetable bars, desserts and soups for half the price", and Café insgrüne's snacks with
   toppings. Times per weekday and closures are data in the app (`reminders/happy-hour.ts`, from
   stwhh.de), Hamburg's public holidays are worked out; set 14 days ahead, also a local
-  notification. Cafeteria: 15:15 (Fri 14:45), 15 minutes before food ends, until the owner has
-  checked on site whether it's before 16:00 instead
+  notification. Cafeteria: 15:15 (Fri 14:45), 15 minutes before food ends (Mon–Thu confirmed by
+  the owner on Dec 9)
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
