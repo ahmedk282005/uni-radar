@@ -31,6 +31,22 @@ export const mensaStrings = defineStrings({
     tooSlow: "The menu took too long to load.",
     serviceAnswered: (status: number) => `The menu service answered ${status}.`,
     loadError: "Couldn't load the menu. Check your connection and pull down to try again.",
+    // Dish ratings (#245)
+    about4: "Stars: rate today's dishes once you've eaten. Everyone sees the average, nobody sees who rated what.",
+    average: (average: number) => average.toFixed(1),
+    ratings: (count: number) => (count === 1 ? "1 rating" : `${count} ratings`),
+    noRatingsYet: "No ratings yet",
+    lastTime: (average: string, count: number) => `Last time ${average} (${count})`,
+    ratingLabel: (average: string, count: number) =>
+      `Rated ${average} out of 5 by ${count === 1 ? "1 person" : `${count} people`} today.`,
+    lastTimeLabel: (average: string, count: number) =>
+      `Last time rated ${average} out of 5 by ${count === 1 ? "1 person" : `${count} people`}.`,
+    howWasIt: "How was it?",
+    starLabel: (stars: number) => (stars === 1 ? "1 star" : `${stars} stars`),
+    starHint: "Tap your stars again to take your rating back.",
+    ratingsLoadError: "Couldn't load the ratings. Pull down to try again.",
+    ratingSaveError: "Couldn't save your rating. Check your connection and try again.",
+    tooManyRatings: "You've rated a lot of dishes today. Try again tomorrow.",
   },
   de: {
     weekday: (day) => ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"][day],
@@ -57,5 +73,21 @@ export const mensaStrings = defineStrings({
     tooSlow: "Der Speiseplan hat zu lange gebraucht.",
     serviceAnswered: (status) => `Der Speiseplan-Dienst hat mit ${status} geantwortet.`,
     loadError: "Der Speiseplan konnte nicht geladen werden. Prüf deine Verbindung und zieh zum Neuladen nach unten.",
+    about4:
+      "Sterne: Bewerte die Gerichte von heute, wenn du gegessen hast. Alle sehen den Durchschnitt, niemand sieht, wer wie bewertet hat.",
+    average: (average) => average.toFixed(1).replace(".", ","),
+    ratings: (count) => (count === 1 ? "1 Bewertung" : `${count} Bewertungen`),
+    noRatingsYet: "Noch keine Bewertungen",
+    lastTime: (average, count) => `Letztes Mal ${average} (${count})`,
+    ratingLabel: (average, count) =>
+      `Heute mit ${average} von 5 bewertet, von ${count === 1 ? "einer Person" : `${count} Personen`}.`,
+    lastTimeLabel: (average, count) =>
+      `Letztes Mal mit ${average} von 5 bewertet, von ${count === 1 ? "einer Person" : `${count} Personen`}.`,
+    howWasIt: "Wie war's?",
+    starLabel: (stars) => (stars === 1 ? "1 Stern" : `${stars} Sterne`),
+    starHint: "Tipp deine Sterne noch mal an, um deine Bewertung zurückzunehmen.",
+    ratingsLoadError: "Die Bewertungen konnten nicht geladen werden. Zieh zum Neuladen nach unten.",
+    ratingSaveError: "Deine Bewertung konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es noch mal.",
+    tooManyRatings: "Du hast heute schon sehr viele Gerichte bewertet. Versuch es morgen wieder.",
   },
 });
