@@ -147,6 +147,7 @@ allowed to.
 | `groups` | groups you're a member of | only via `create_group()` |
 | `group_members` | memberships of your groups | only via `create_group()` / `join_group()` |
 | `private.friendships` / `private.friend_codes` | nobody directly: your friends, open requests (names only) and own code come through `my_friends()` / `my_friend_requests()` / `my_friend_code()` | only via `send_friend_request(code)` / `answer_friend_request()` / `remove_friend()` / `renew_friend_code()` |
+| `private.usage_daily` / `private.last_active` | nobody (the maintainer reads the daily totals in the dashboard) | daily totals only, counted by triggers and an hourly `pg_cron` job; per person just the last day the app was opened (`note_app_open()`) and the last day at uni, overwritten |
 
 - **Two layers:** explicit `GRANT`s decide *which tables* a role can touch at all (signed-out
   users get nothing), row-level security decides *which rows*.
@@ -200,6 +201,7 @@ src/
     status-link/       # iPhone Shortcuts links (retired web version)
     notifications/     # push opt-in, token registration, buttons under notifications
     onboarding/ updates/
+    usage/             # tells the server once a day that the app was opened (usage numbers, no tracking)
     whats-new/         # "What's new" cards after an update (tours.ts: the wording, one tour per update)
   components/ui/       # shared building blocks: text, buttons, cards, chips, sheets, QR codes, barcodes
   theme/               # light/dark colours, appearance setting, avatars

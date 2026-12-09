@@ -42,6 +42,26 @@ letter (if switched on), notes, plans and the social graph. See the privacy rule
 - **Crashes on phones:** not collected yet. Testers report through Settings → Feedback (stored in
   `feedback`, read in the dashboard). Crash reporting is planned in #160.
 
+## Usage numbers
+
+How many people use the app, without tracking anyone (#175). Supabase dashboard → SQL Editor:
+
+```sql
+select * from private.usage_weekly order by week_of desc;   -- one row per week (Monday)
+select * from private.usage_daily order by day desc limit 14; -- the last two weeks, day by day
+```
+
+- `opened_in_week`: people who opened the app at least once that week (weekly active). Also
+  `opened_per_day` (average daily active), `at_uni_in_week` / `at_uni_per_day` (with the app at
+  uni), `peak_at_uni` (most at uni at once, from the hourly checks).
+- `week4_retention_percent`: of the people who signed up 28 days before a day of that week, how
+  many opened the app in the 7 days up to it. Empty until the numbers are four weeks old.
+- `plans`, `plans_with_two_in`: plans that took place, and how many got at least one more
+  "I'm in" than the person who posted them.
+- Counting starts when the migration is live; app opens only once the update that calls
+  `note_app_open()` has reached phones. A day's totals are final after its 23:59 check.
+- What counts as what: `supabase/migrations/20261209120000_usage_numbers.sql`.
+
 ## Backups
 
 **The free Supabase plan has no automatic backups** ([pricing](https://supabase.com/pricing):
