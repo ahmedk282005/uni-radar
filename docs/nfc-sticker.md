@@ -13,12 +13,13 @@ sticker ──► https://ahmedk282005.github.io/uni-radar/   (site/index.html, 
 ## Release a new Android version
 
 ```bash
-npx eas-cli@latest build --platform android --profile preview   # cloud build, ~15 min
+npx eas-cli@latest build --platform android --profile production   # cloud build, ~15 min
 # download the APK from the link EAS prints, then:
 bash scripts/release-android.sh ~/Downloads/<build>.apk "Ghost mode, several groups, tutorial"
 ```
 
-The newest release is what the page serves, at once, for every sticker. Friends install the
+(The version number comes first and the exact steps are in the `release` skill; this is the short
+version.) The newest release is what the page serves, at once, for every sticker. Friends install the
 new APK over the old one (same signing key, kept by EAS), and stay signed in.
 
 ## Write the sticker
@@ -41,5 +42,5 @@ Tip: print the same address as a QR code next to the sticker, for phones with NF
 ## What strangers can do with it
 
 Anyone who taps a sticker can download the app and create an account. Without a group code they
-see nothing and nobody sees them, so this is fine for the test phase. Before a wider beta: turn on
-email confirmation with custom SMTP (milestone 7).
+see nothing and nobody sees them, so this is fine for the test phase. Email confirmation with
+custom SMTP has been on since Dec 4 (#5), so accounts need a real email address.
