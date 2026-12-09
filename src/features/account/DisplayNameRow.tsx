@@ -5,6 +5,9 @@ import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { MAX_DISPLAY_NAME_LENGTH, validateDisplayName } from "@/features/auth/validation";
+import { settingsStrings } from "@/features/settings/strings";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { fetchMyDisplayName, updateDisplayName } from "./account-api";
@@ -15,6 +18,8 @@ type DisplayNameRowProps = {
 
 export function DisplayNameRow({ userId }: DisplayNameRowProps) {
   const { colors } = useTheme();
+  const s = useStrings(settingsStrings);
+  const common = useStrings(commonStrings);
   // The name as saved on the server; null until loaded.
   const [savedName, setSavedName] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -28,7 +33,7 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
       setSavedName(loaded);
       setName(loaded);
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : "Couldn't load your name.", isError: true });
+      setMessage({ text: e instanceof Error ? e.message : s.couldNotLoadName, isError: true });
     }
   }
 
@@ -48,9 +53,9 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
       await updateDisplayName(userId, name);
       setSavedName(name.trim());
       setName(name.trim());
-      setMessage({ text: "Saved.", isError: false });
+      setMessage({ text: s.saved, isError: false });
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : "Couldn't save your name.", isError: true });
+      setMessage({ text: e instanceof Error ? e.message : s.couldNotSaveName, isError: true });
     } finally {
       setIsSaving(false);
     }
@@ -59,7 +64,7 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
   if (savedName === null) {
     return (
       <View style={styles.row}>
-        <AppText variant="bodyStrong">Your name</AppText>
+        <AppText variant="bodyStrong">{s.yourName}</AppText>
         {message === null ? (
           <ActivityIndicator style={styles.loading} color={colors.primary} />
         ) : (
@@ -67,7 +72,7 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
             <AppText variant="caption" tone="danger">
               {message.text}
             </AppText>
-            <Button title="Try again" variant="plain" onPress={load} />
+            <Button title={common.retry} variant="plain" onPress={load} />
           </View>
         )}
       </View>
@@ -78,7 +83,7 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
 
   return (
     <View style={styles.row}>
-      <AppText variant="bodyStrong">Your name</AppText>
+      <AppText variant="bodyStrong">{s.yourName}</AppText>
       <View style={styles.line}>
         <TextField
           style={styles.input}
@@ -92,9 +97,9 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
           autoComplete="name"
           returnKeyType="done"
           onSubmitEditing={handleSave}
-          accessibilityLabel="Your name"
+          accessibilityLabel={s.yourName}
         />
-        <Button title="Save" variant="secondary" onPress={handleSave} loading={isSaving} disabled={!hasChanged} />
+        <Button title={common.save} variant="secondary" onPress={handleSave} loading={isSaving} disabled={!hasChanged} />
       </View>
       {message !== null && (
         <AppText variant="caption" tone={message.isError ? "danger" : "here"} style={styles.message}>

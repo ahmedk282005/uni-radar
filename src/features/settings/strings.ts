@@ -1,0 +1,115 @@
+import { defineStrings } from "@/lib/i18n/strings";
+
+// The Settings tab and its own rows (other features' rows keep their texts with them).
+export const settingsStrings = defineStrings({
+  en: {
+    sectionPrivacy: "Privacy",
+    sectionNotifications: "Notifications",
+    sectionLocation: "Location",
+    sectionLook: "Look",
+    sectionProfile: "Profile",
+    sectionAccount: "Account",
+    sectionFeedback: "Feedback",
+    sectionAbout: "About",
+
+    appearance: "Appearance",
+    appearanceSystem: "System",
+    appearanceLight: "Light",
+    appearanceDark: "Dark",
+
+    ghostMode: "Ghost mode",
+    ghostModeInfo1:
+      'Hides you from everyone, your groups and your friends: they see "Hidden" instead of your status, until you turn it off.',
+    ghostModeInfo2: "While it's on, nothing about you is sent.",
+    couldNotLoadGhostMode: "Couldn't load ghost mode.",
+    couldNotChangeGhostMode: "Couldn't change ghost mode.",
+    changeGhostModeError: "Couldn't change ghost mode. Check your connection and try again.",
+
+    support: "Support Campus Radar",
+    supportText: "Say thanks with a coffee via PayPal.",
+    opensPayPal: "Opens PayPal",
+    couldNotOpenPayPal: "Couldn't open PayPal",
+
+    yourName: "Your name",
+    saved: "Saved.",
+    couldNotLoadName: "Couldn't load your name.",
+    couldNotSaveName: "Couldn't save your name.",
+    loadNameError: "Couldn't load your name. Check your connection and try again.",
+    saveNameError: "Couldn't save your name. Check your connection and try again.",
+
+    signOut: "Sign out",
+    couldNotSignOut: "Couldn't sign out",
+    pleaseTryAgain: "Please try again.",
+
+    deleteAccount: "Delete account",
+    deleteAccountTitle: "Delete your account?",
+    deleteAccountMessage:
+      "Your name, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too, and so is the wallet on this phone. This can't be undone.",
+    delete: "Delete",
+    couldNotDeleteAccount: "Couldn't delete your account.",
+    deleteAccountError: "Couldn't delete your account. Check your connection and try again.",
+
+    whatsNew: "What's new",
+    howItWorks: "How Campus Radar works",
+    version: "Version",
+    versionWeb: "web",
+    versionDevelopment: "development",
+    versionAsInstalled: "as installed",
+    versionUpdate: (date: string, id: string) => `update ${date} (${id})`,
+  },
+  de: {
+    sectionPrivacy: "Privatsphäre",
+    sectionNotifications: "Mitteilungen",
+    sectionLocation: "Standort",
+    sectionLook: "Aussehen",
+    sectionProfile: "Profil",
+    sectionAccount: "Konto",
+    sectionFeedback: "Feedback",
+    sectionAbout: "Über die App",
+
+    appearance: "Design",
+    appearanceSystem: "System",
+    appearanceLight: "Hell",
+    appearanceDark: "Dunkel",
+
+    ghostMode: "Geistmodus",
+    ghostModeInfo1:
+      "Versteckt dich vor allen, deinen Gruppen und deinen Freunden: Sie sehen „Versteckt“ statt deines Status, bis du ihn ausschaltest.",
+    ghostModeInfo2: "Solange er an ist, wird nichts über dich gesendet.",
+    couldNotLoadGhostMode: "Geistmodus konnte nicht geladen werden.",
+    couldNotChangeGhostMode: "Geistmodus konnte nicht geändert werden.",
+    changeGhostModeError: "Geistmodus konnte nicht geändert werden. Prüf deine Verbindung und versuch es noch mal.",
+
+    support: "Campus Radar unterstützen",
+    supportText: "Sag Danke mit einem Kaffee über PayPal.",
+    opensPayPal: "Öffnet PayPal",
+    couldNotOpenPayPal: "PayPal konnte nicht geöffnet werden",
+
+    yourName: "Dein Name",
+    saved: "Gespeichert.",
+    couldNotLoadName: "Dein Name konnte nicht geladen werden.",
+    couldNotSaveName: "Dein Name konnte nicht gespeichert werden.",
+    loadNameError: "Dein Name konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch mal.",
+    saveNameError: "Dein Name konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es noch mal.",
+
+    signOut: "Abmelden",
+    couldNotSignOut: "Abmelden hat nicht geklappt",
+    pleaseTryAgain: "Bitte versuch es noch mal.",
+
+    deleteAccount: "Konto löschen",
+    deleteAccountTitle: "Konto löschen?",
+    deleteAccountMessage:
+      "Dein Name, dein Status und deine Gruppenmitgliedschaften werden endgültig gelöscht. Gruppen, in denen nur du bist, ebenfalls, und auch die Wallet auf diesem Handy. Das lässt sich nicht rückgängig machen.",
+    delete: "Löschen",
+    couldNotDeleteAccount: "Dein Konto konnte nicht gelöscht werden.",
+    deleteAccountError: "Dein Konto konnte nicht gelöscht werden. Prüf deine Verbindung und versuch es noch mal.",
+
+    whatsNew: "Neuigkeiten",
+    howItWorks: "So funktioniert Campus Radar",
+    version: "Version",
+    versionWeb: "Web",
+    versionDevelopment: "Entwicklung",
+    versionAsInstalled: "wie installiert",
+    versionUpdate: (date, id) => `Update ${date} (${id})`,
+  },
+});

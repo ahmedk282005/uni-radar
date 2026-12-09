@@ -10,13 +10,17 @@ import {
   requestDetectionPermissions,
   startCampusDetection,
 } from "@/features/geofence/campus-detection";
-import { PHONE_OS } from "@/lib/platform";
+import { ALWAYS_ALLOW, PHONE_OS, PRECISE_LOCATION } from "@/lib/platform";
+import { detectionStrings } from "@/features/geofence/strings";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
-const START_ERROR = "Couldn't turn on automatic detection. Please try again.";
 
 // Explains why the permissions are needed before the system dialogs appear (docs/SPEC.md, F5).
 export default function LocationPermissionScreen() {
+  const s = useStrings(detectionStrings);
+  const common = useStrings(commonStrings);
   const router = useRouter();
   const { colors } = useTheme();
   const [isWorking, setIsWorking] = useState(false);
@@ -33,7 +37,7 @@ export default function LocationPermissionScreen() {
       }
       setProblem(newProblem);
     } catch {
-      setProblem(START_ERROR);
+      setProblem(strings(detectionStrings).startError);
     } finally {
       setIsWorking(false);
     }
@@ -45,22 +49,20 @@ export default function LocationPermissionScreen() {
         <Icon name={{ ios: "location.circle", android: "where_to_vote", web: "where_to_vote" }} size={44} color={colors.primary} />
       </View>
       <AppText variant="title" accessibilityRole="header">
-        Notice when you're on campus
+        {s.permissionTitle}
       </AppText>
       <AppText style={styles.paragraph}>
-        Campus Radar can set you to "At uni" when you arrive at the TUHH campus and "Not at uni" when
-        you leave, even when the app is closed.
+        {s.permissionText}
       </AppText>
       <AppText style={styles.paragraph}>
         {PHONE_OS === "ios"
-          ? 'For this, your iPhone needs location access set to "Always", with "Precise Location" on.'
-          : 'For this, Android needs location access set to "Allow all the time".'}
+          ? s.permissionIos(ALWAYS_ALLOW, PRECISE_LOCATION)
+          : s.permissionAndroid(ALWAYS_ALLOW)}
       </AppText>
       <Card style={styles.privacy}>
-        <AppText variant="bodyStrong">Your position stays on your phone</AppText>
+        <AppText variant="bodyStrong">{s.positionStays}</AppText>
         <AppText variant="caption" style={styles.privacyText}>
-          Friends only see "At uni" or "Not at uni". The app only watches for the TUHH campus, and
-          you can turn this off at any time.
+          {s.positionStaysText}
         </AppText>
       </Card>
 
@@ -71,11 +73,11 @@ export default function LocationPermissionScreen() {
       )}
 
       <View style={styles.buttons}>
-        <Button title="Continue" onPress={handleContinue} loading={isWorking} />
+        <Button title={common.continue} onPress={handleContinue} loading={isWorking} />
         {problem !== null && (
-          <Button title="Open phone settings" variant="secondary" onPress={() => Linking.openSettings()} />
+          <Button title={s.openPhoneSettings} variant="secondary" onPress={() => Linking.openSettings()} />
         )}
-        <Button title="Not now" variant="plain" onPress={() => router.back()} disabled={isWorking} />
+        <Button title={s.notNow} variant="plain" onPress={() => router.back()} disabled={isWorking} />
       </View>
     </ScrollView>
   );

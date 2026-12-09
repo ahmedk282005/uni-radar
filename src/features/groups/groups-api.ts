@@ -1,6 +1,8 @@
+import { strings } from "@/lib/i18n/strings";
 import { supabase } from "@/lib/supabase";
 
-import { getGroupErrorMessage, NO_GROUP_WITH_CODE, normalizeInviteCode } from "./invite-code";
+import { getGroupErrorMessage, noGroupWithCode, normalizeInviteCode } from "./invite-code";
+import { groupStrings } from "./strings";
 import type { Group } from "./types";
 
 // The columns we read from public.groups, named as in the database.
@@ -15,7 +17,6 @@ function toGroup(row: GroupRow): Group {
   return { id: row.id, name: row.name, inviteCode: row.invite_code };
 }
 
-const LOAD_ERROR = "Couldn't load your groups. Check your connection and try again.";
 
 // All groups the user is in, oldest first. RLS only returns groups the user is a member of.
 export async function fetchMyGroups(): Promise<Group[]> {
@@ -26,7 +27,7 @@ export async function fetchMyGroups(): Promise<Group[]> {
     .overrideTypes<GroupRow[], { merge: false }>();
 
   if (error || data === null) {
-    throw new Error(LOAD_ERROR);
+    throw new Error(strings(groupStrings).loadGroupsError);
   }
   return data.map(toGroup);
 }
@@ -59,7 +60,7 @@ export async function joinGroup(code: string): Promise<Group> {
     throw new Error(getGroupErrorMessage(error.code));
   }
   if (data === null) {
-    throw new Error(NO_GROUP_WITH_CODE);
+    throw new Error(noGroupWithCode());
   }
   return toGroup(data);
 }
@@ -67,7 +68,7 @@ export async function joinGroup(code: string): Promise<Group> {
 // rename_group, new_invite_code and leave_group raise P0002 for a group the caller isn't in.
 // The app only offers them for the user's own groups, so it was left on another phone.
 function manageErrorMessage(code: string | undefined): string {
-  return code === "P0002" ? "You're no longer in this group." : getGroupErrorMessage(code);
+  return code === "P0002" ? strings(groupStrings).noLongerInGroup : getGroupErrorMessage(code);
 }
 
 export async function renameGroup(groupId: number, name: string): Promise<Group> {

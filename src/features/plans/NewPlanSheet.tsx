@@ -7,9 +7,11 @@ import { Chip } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
 import { TextField } from "@/components/ui/TextField";
 import type { Group } from "@/features/groups/types";
+import { useStrings } from "@/lib/i18n/strings";
 
-import { PLAN_IDEAS, START_OPTIONS, startTime } from "./plan-display";
+import { planIdeas, START_OPTIONS, startTime } from "./plan-display";
 import { createPlan, MAX_PLAN_TITLE_LENGTH } from "./plans-api";
+import { planStrings } from "./strings";
 
 type NewPlanSheetProps = {
   isOpen: boolean;
@@ -29,6 +31,7 @@ export function NewPlanSheet({ isOpen, onClose, groups, initialGroupId, initialT
   const [minutes, setMinutes] = useState<number>(0);
   const [groupId, setGroupId] = useState(initialGroupId);
   const [isPosting, setIsPosting] = useState(false);
+  const s = useStrings(planStrings);
   const [error, setError] = useState<string | null>(null);
 
   async function handlePost() {
@@ -39,38 +42,38 @@ export function NewPlanSheet({ isOpen, onClose, groups, initialGroupId, initialT
       await onPosted();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't post the plan.");
+      setError(e instanceof Error ? e.message : s.couldNotPost);
     } finally {
       setIsPosting(false);
     }
   }
 
   return (
-    <Sheet isOpen={isOpen} onClose={onClose} title="Plan something" subtitle="Your group sees it and can say if they're in.">
-      <AppText variant="heading">What?</AppText>
+    <Sheet isOpen={isOpen} onClose={onClose} title={s.planSomething} subtitle={s.planSubtitle}>
+      <AppText variant="heading">{s.what}</AppText>
       <View style={styles.wrap}>
-        {PLAN_IDEAS.map((idea) => (
+        {planIdeas().map((idea) => (
           <Chip key={idea} label={idea} isSelected={title === idea} onPress={() => setTitle(idea)} />
         ))}
       </View>
       <TextField
         value={title}
         onChangeText={setTitle}
-        placeholder="Or type your own, e.g. Table tennis"
+        placeholder={s.ownIdea}
         maxLength={MAX_PLAN_TITLE_LENGTH}
-        accessibilityLabel="What's the plan?"
+        accessibilityLabel={s.whatsThePlan}
       />
 
       <AppText variant="heading" style={styles.heading}>
-        When?
+        {s.when}
       </AppText>
       <View style={styles.wrap}>
         {START_OPTIONS.map((option) => (
           <Chip
-            key={option.label}
-            label={option.label}
-            isSelected={minutes === option.minutes}
-            onPress={() => setMinutes(option.minutes)}
+            key={option}
+            label={s.startOption(option)}
+            isSelected={minutes === option}
+            onPress={() => setMinutes(option)}
           />
         ))}
       </View>
@@ -78,7 +81,7 @@ export function NewPlanSheet({ isOpen, onClose, groups, initialGroupId, initialT
       {groups.length > 1 && (
         <>
           <AppText variant="heading" style={styles.heading}>
-            For which group?
+            {s.whichGroup}
           </AppText>
           <View style={styles.wrap}>
             {groups.map((group) => (
@@ -99,13 +102,13 @@ export function NewPlanSheet({ isOpen, onClose, groups, initialGroupId, initialT
         </AppText>
       )}
       <Button
-        title="Post plan"
+        title={s.postPlan}
         onPress={handlePost}
         loading={isPosting}
         disabled={title.trim() === ""}
         style={styles.post}
       />
-      <AppText variant="caption">Gone for everyone an hour after its time.</AppText>
+      <AppText variant="caption">{s.goneAfter}</AppText>
     </Sheet>
   );
 }

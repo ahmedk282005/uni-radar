@@ -1,8 +1,10 @@
 import { fetchFriends } from "@/features/friends/friends-api";
+import { strings } from "@/lib/i18n/strings";
 import { supabase } from "@/lib/supabase";
 
 import { memberFromRow, type MemberQueryRow } from "./member-from-row";
 import { addFriends, idsNotInGroups, mergeMemberships, type MembershipRow, type RadarMember } from "./radar";
+import { presenceStrings } from "./strings";
 import type { Member } from "./types";
 
 // Everyone in the group with their name and current status, in one request.
@@ -17,7 +19,7 @@ export async function fetchMembers(groupId: number): Promise<Member[]> {
     .overrideTypes<MemberQueryRow[], { merge: false }>();
 
   if (error || data === null) {
-    throw new Error("Couldn't load your group. Check your connection and try again.");
+    throw new Error(strings(presenceStrings).loadGroupError);
   }
 
   const members: Member[] = [];
@@ -44,7 +46,7 @@ export async function fetchPeople(ids: string[]): Promise<Member[]> {
     .overrideTypes<PersonRow[], { merge: false }>();
 
   if (error || data === null) {
-    throw new Error("Couldn't load your friends. Check your connection and try again.");
+    throw new Error(strings(presenceStrings).loadFriendsError);
   }
   const people: Member[] = [];
   for (const row of data) {
@@ -91,7 +93,7 @@ async function fetchMemberships(groupIds: number[]): Promise<MembershipRow[]> {
     .overrideTypes<MembershipRow[], { merge: false }>();
 
   if (error || data === null) {
-    throw new Error("Couldn't load your friends. Check your connection and try again.");
+    throw new Error(strings(presenceStrings).loadFriendsError);
   }
   return data;
 }

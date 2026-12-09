@@ -1,5 +1,8 @@
 import { Share } from "react-native";
 
+import { strings } from "@/lib/i18n/strings";
+
+import { groupStrings } from "./strings";
 import type { Group } from "./types";
 
 // The download page (GitHub Pages): the Android APK, and TestFlight for iPhones. Public anyway,
@@ -10,9 +13,9 @@ export const DOWNLOAD_PAGE_URL = "https://ahmedk282005.github.io/uni-radar/";
 // it without asking back.
 export function inviteMessage(group: Group): string {
   return [
-    `Join my group "${group.name}" on Campus Radar, then we can see who's at uni right now.`,
-    `1. Get the app for Android or iPhone: ${DOWNLOAD_PAGE_URL}`,
-    `2. Enter the invite code ${group.inviteCode}`,
+    strings(groupStrings).inviteLine1(group.name),
+    strings(groupStrings).inviteLine2(DOWNLOAD_PAGE_URL),
+    strings(groupStrings).inviteLine3(group.inviteCode),
   ].join("\n");
 }
 

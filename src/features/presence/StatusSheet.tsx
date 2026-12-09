@@ -6,21 +6,16 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Sheet } from "@/components/ui/Sheet";
 import { TextField } from "@/components/ui/TextField";
-import { haptic } from "@/lib/haptics";
 import { chooseStatus, type StatusChoice } from "@/features/settings/choose-status";
+import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { MAX_NOTE_LENGTH, setMyNote } from "./my-status";
 import { visibleNote } from "./status-display";
+import { presenceStrings } from "./strings";
 import type { Member } from "./types";
-
-const NOTE_IDEAS = ["Mensa at 12?", "in the library", "free after 2", "exam mode, don't disturb"];
-
-const CHOICES: { value: StatusChoice; title: string; text: string }[] = [
-  { value: "at_uni", title: "At uni", text: "Friends see you're here and since when." },
-  { value: "not_at_uni", title: "Not at uni", text: "Until detection sees you arrive." },
-  { value: "hidden", title: "Ghost mode", text: "Hidden from every group. Nothing is sent." },
-];
 
 type StatusSheetProps = {
   isOpen: boolean;
@@ -34,6 +29,14 @@ type StatusSheetProps = {
 
 export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: StatusSheetProps) {
   const { colors } = useTheme();
+  const s = useStrings(presenceStrings);
+  const common = useStrings(commonStrings);
+  const noteIdeas = [s.noteIdea1, s.noteIdea2, s.noteIdea3, s.noteIdea4];
+  const choices: { value: StatusChoice; title: string; text: string }[] = [
+    { value: "at_uni", title: s.atUni, text: s.atUniText },
+    { value: "not_at_uni", title: s.notAtUni, text: s.notAtUniText },
+    { value: "hidden", title: s.ghostModeTitle, text: s.ghostModeText },
+  ];
   const [busy, setBusy] = useState<StatusChoice | "note" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const savedNote = visibleNote(me, now);
@@ -49,7 +52,7 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
       await onChanged();
     } catch (e) {
       haptic("error");
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
     } finally {
       setBusy(null);
     }
@@ -62,11 +65,11 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
     <Sheet
       isOpen={isOpen}
       onClose={onClose}
-      title="Your status"
-      subtitle="Detection sets this for you. Change it if it got it wrong."
+      title={s.yourStatus}
+      subtitle={s.yourStatusSubtitle}
     >
       <View accessibilityRole="radiogroup" style={styles.choices}>
-        {CHOICES.map((choice) => {
+        {choices.map((choice) => {
           const isSelected = me.status === choice.value;
           return (
             <Pressable
@@ -88,7 +91,7 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
                 {isSelected && <View style={[styles.radioDot, { backgroundColor: colors.primary }]} />}
               </View>
               <View style={styles.choiceText}>
-                <AppText variant="bodyStrong">{busy === choice.value ? "Saving…" : choice.title}</AppText>
+                <AppText variant="bodyStrong">{busy === choice.value ? s.saving : choice.title}</AppText>
                 <AppText variant="caption">{choice.text}</AppText>
               </View>
             </Pressable>
@@ -98,28 +101,28 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
 
       {isAtUni && (
         <View style={styles.noteBox}>
-          <AppText variant="heading">Note for your friends</AppText>
+          <AppText variant="heading">{s.noteForFriends}</AppText>
           <TextField
             value={note}
             onChangeText={setNote}
-            placeholder="e.g. in the library till 3"
+            placeholder={s.notePlaceholder}
             maxLength={MAX_NOTE_LENGTH}
             returnKeyType="done"
             onSubmitEditing={() => run("note", () => setMyNote(userId, note))}
-            accessibilityLabel="Note for your friends"
+            accessibilityLabel={s.noteForFriends}
           />
           <View style={styles.ideas}>
-            {NOTE_IDEAS.map((idea) => (
+            {noteIdeas.map((idea) => (
               <Chip key={idea} label={idea} onPress={() => setNote(idea)} />
             ))}
           </View>
           <AppText variant="caption">
-            {note.length}/{MAX_NOTE_LENGTH} · Gone when you leave campus or at midnight.
+            {note.length}/{MAX_NOTE_LENGTH} · {s.noteGone}
           </AppText>
           <View style={styles.noteActions}>
             {savedNote !== null && (
               <Button
-                title="Remove"
+                title={s.removeNote}
                 variant="secondary"
                 style={styles.flex}
                 disabled={busy !== null}
@@ -130,7 +133,7 @@ export function StatusSheet({ isOpen, onClose, userId, me, now, onChanged }: Sta
               />
             )}
             <Button
-              title="Post note"
+              title={s.postNote}
               style={styles.flex}
               disabled={!noteChanged || note.trim() === "" || busy !== null}
               loading={busy === "note"}

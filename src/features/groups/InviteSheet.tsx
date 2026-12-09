@@ -8,17 +8,22 @@ import { useEmailConfirmation } from "@/features/auth/EmailConfirmationProvider"
 import { usePasswordRecovery } from "@/features/auth/PasswordRecoveryProvider";
 import { useSession } from "@/features/auth/SessionProvider";
 import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { joinGroup } from "./groups-api";
 import { useMyGroups } from "./MyGroupsProvider";
 import { usePendingInvite } from "./PendingInviteProvider";
+import { groupStrings } from "./strings";
 
 // "Join this group?" after opening an invite link or QR code. Asks first instead of joining at
 // once: a link can come from anyone, and joining shows your status to that group.
 // Shown only to signed-in people, so an invite opened before signing up waits until the
 // account exists.
 export function InviteSheet() {
+  const s = useStrings(groupStrings);
+  const common = useStrings(commonStrings);
   const { colors } = useTheme();
   const { pendingCode, clearPendingCode } = usePendingInvite();
   const { groups, isLoading, error: groupError, addGroup } = useMyGroups();
@@ -50,7 +55,7 @@ export function InviteSheet() {
       clearPendingCode();
     } catch (e) {
       haptic("error");
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
     } finally {
       setIsJoining(false);
     }
@@ -58,8 +63,8 @@ export function InviteSheet() {
 
   if (existing !== undefined) {
     return (
-      <Sheet isOpen onClose={close} title={`You're already in "${existing.name}"`}>
-        <Button title="OK" onPress={close} />
+      <Sheet isOpen onClose={close} title={s.alreadyIn(existing.name)}>
+        <Button title={s.ok} onPress={close} />
       </Sheet>
     );
   }
@@ -68,11 +73,11 @@ export function InviteSheet() {
     <Sheet
       isOpen
       onClose={close}
-      title="Join this group?"
-      subtitle="Its members will see when you're at uni. You can leave any time in Groups."
+      title={s.joinThisGroup}
+      subtitle={s.joinSubtitle}
     >
       <View style={styles.body}>
-        <AppText variant="caption">Invite code</AppText>
+        <AppText variant="caption">{s.inviteCode}</AppText>
         <AppText style={[styles.code, { color: colors.primary }]}>{pendingCode}</AppText>
         {error !== null && (
           <AppText variant="caption" tone="danger" style={styles.error}>
@@ -80,8 +85,8 @@ export function InviteSheet() {
           </AppText>
         )}
         <View style={styles.buttons}>
-          <Button title="Join group" onPress={() => join(pendingCode)} loading={isJoining} />
-          <Button title="Not now" variant="secondary" onPress={close} disabled={isJoining} />
+          <Button title={s.joinGroup} onPress={() => join(pendingCode)} loading={isJoining} />
+          <Button title={s.notNow} variant="secondary" onPress={close} disabled={isJoining} />
         </View>
       </View>
     </Sheet>

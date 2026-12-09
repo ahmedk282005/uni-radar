@@ -1,7 +1,9 @@
 import type { Group } from "@/features/groups/types";
+import { strings } from "@/lib/i18n/strings";
 
 import { memberFromRow, type MemberQueryRow } from "./member-from-row";
 import { getDisplayStatus, getStatusLabel, radarStatusText, visibleNote } from "./status-display";
+import { presenceStrings } from "./strings";
 import type { Member } from "./types";
 
 // One person on the radar, with every group of yours they're in and whether they're your friend
@@ -113,10 +115,8 @@ export function buildRadarView(
 
 // The headline: the answer first. "Nobody at uni yet" rather than "0 friends at uni".
 export function radarHeadline(count: number): string {
-  if (count === 0) {
-    return "Nobody at uni yet";
-  }
-  return count === 1 ? "1 friend at uni" : `${count} friends at uni`;
+  const s = strings(presenceStrings);
+  return count === 0 ? s.nobodyAtUniYet : s.friendsAtUni(count);
 }
 
 // The headline on Everyone (#122): everyone at uni around you, the people you know and the ones you
@@ -125,8 +125,7 @@ export function everyoneHeadline(known: number, strangers: number): string {
   if (strangers === 0) {
     return radarHeadline(known);
   }
-  const total = known + strangers;
-  return total === 1 ? "1 person at uni" : `${total} people at uni`;
+  return strings(presenceStrings).peopleAtUni(known + strangers);
 }
 
 // A filter that points at a group you've left falls back to all your groups. The three main chips
@@ -163,31 +162,33 @@ export function filterHeadline(filter: RadarFilter, known: number, strangers: nu
   if (filter === "everyone") {
     return everyoneHeadline(known, strangers);
   }
-  return typeof filter === "number" ? `${known} at uni` : radarHeadline(known);
+  return typeof filter === "number" ? strings(presenceStrings).countAtUni(known) : radarHeadline(known);
 }
 
 // The one small line about you under the radar's headline (#74): your note if you set one,
 // otherwise your status, as briefly as your friends' rows (#127). The hint after it comes from
 // myRadarHint.
 export function myRadarLine(me: Member, now: Date): string {
+  const s = strings(presenceStrings);
   const status = getDisplayStatus(me, now);
   if (status === "hidden") {
-    return "Ghost mode: nobody sees you";
+    return s.ghostNobodySees;
   }
   const note = visibleNote(me, now);
   if (note !== null) {
-    return `You: “${note}”`;
+    return s.youNote(note);
   }
   if (status === "unknown") {
-    return "You: no update for 12 hours";
+    return s.youNoUpdate;
   }
   const label = status === "at_uni" ? radarStatusText(me) : getStatusLabel(me, now);
-  return `You: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+  return s.youStatus(label);
 }
 
 // The tappable hint after that line. At uni without a note it invites one (#83), since notes are
 // only written from your status sheet; otherwise it says how to change your status.
 export function myRadarHint(me: Member, now: Date): string {
   const canAddNote = getDisplayStatus(me, now) === "at_uni" && visibleNote(me, now) === null;
-  return canAddNote ? "tap to add a note" : "tap your circle to change";
+  const s = strings(presenceStrings);
+  return canAddNote ? s.tapToAddNote : s.tapToChange;
 }

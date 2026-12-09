@@ -5,13 +5,18 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/TextField";
 import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 
 import { formStyles as styles } from "./form-styles";
 import { createGroup } from "./groups-api";
 import { MAX_GROUP_NAME_LENGTH, validateGroupName } from "./invite-code";
+import { groupStrings } from "./strings";
 import type { Group } from "./types";
 
 export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => void }) {
+  const s = useStrings(groupStrings);
+  const common = useStrings(commonStrings);
   const [groupName, setGroupName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -31,7 +36,7 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
       onCreated(group);
     } catch (e) {
       haptic("error");
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
     } finally {
       setIsCreating(false);
     }
@@ -40,11 +45,11 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
   return (
     <Card>
       <AppText variant="heading" style={styles.title}>
-        Create a new group
+        {s.createNewGroup}
       </AppText>
       <TextField
         style={styles.input}
-        placeholder="Group name, e.g. TUHH Lerngruppe"
+        placeholder={s.groupNamePlaceholder}
         value={groupName}
         onChangeText={setGroupName}
         maxLength={MAX_GROUP_NAME_LENGTH}
@@ -55,7 +60,7 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
           {error}
         </AppText>
       )}
-      <Button title="Create group" variant="secondary" onPress={handleCreate} loading={isCreating} />
+      <Button title={s.createGroup} variant="secondary" onPress={handleCreate} loading={isCreating} />
     </Card>
   );
 }

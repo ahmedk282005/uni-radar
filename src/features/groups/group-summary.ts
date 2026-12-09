@@ -1,5 +1,8 @@
 import type { RadarMember } from "@/features/presence/radar";
 import { getDisplayStatus } from "@/features/presence/status-display";
+import { strings } from "@/lib/i18n/strings";
+
+import { groupStrings } from "./strings";
 
 // How many faces the card shows before "+3": enough to recognise the group, small enough to fit
 // next to the name on a narrow phone.
@@ -43,10 +46,10 @@ export function summarizeGroup(
 // "2 here now" · "Nobody here right now" · "Just you so far" (a new group, waiting for friends).
 export function groupHereLabel(summary: GroupSummary): string {
   if (summary.memberCount <= 1) {
-    return "Just you so far: invite your friends";
+    return strings(groupStrings).justYouInvite;
   }
   if (summary.hereCount === 0) {
-    return "Nobody at uni right now";
+    return strings(groupStrings).nobodyAtUni;
   }
-  return `${summary.hereCount} at uni now`;
+  return strings(groupStrings).atUniNow(summary.hereCount);
 }

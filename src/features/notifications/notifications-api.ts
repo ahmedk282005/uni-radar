@@ -1,17 +1,19 @@
 import { supabase } from "@/lib/supabase";
+import { strings } from "@/lib/i18n/strings";
+import { notificationStrings } from "./strings";
 
 // Adds this phone to the caller's phones that get notifications (or refreshes it).
 export async function registerPushToken(token: string, platform: "android" | "ios"): Promise<void> {
   const { error } = await supabase.rpc("register_push_token", { token, platform });
   if (error) {
-    throw new Error("Couldn't turn on notifications. Check your connection and try again.");
+    throw new Error(strings(notificationStrings).turnOnError);
   }
 }
 
 export async function unregisterPushToken(token: string): Promise<void> {
   const { error } = await supabase.rpc("unregister_push_token", { token });
   if (error) {
-    throw new Error("Couldn't turn off notifications. Check your connection and try again.");
+    throw new Error(strings(notificationStrings).turnOffError);
   }
 }
 
@@ -20,7 +22,7 @@ export async function unregisterPushToken(token: string): Promise<void> {
 export async function sendTestNotification(): Promise<number> {
   const { data, error } = await supabase.functions.invoke<{ sent: number }>("push-test", { method: "POST" });
   if (error || data === null || typeof data.sent !== "number") {
-    throw new Error("Couldn't send a test. Check your connection and try again.");
+    throw new Error(strings(notificationStrings).testError);
   }
   return data.sent;
 }

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { fetchPeople } from "@/features/presence/fetch-members";
 import type { Member } from "@/features/presence/types";
 import { useLivePresence } from "@/features/presence/use-live-presence";
+import { strings } from "@/lib/i18n/strings";
+import { friendStrings } from "./strings";
 
 export type FriendStatuses = {
   // Each friend's status by id; a friend missing here is still loading (or was just removed).
@@ -34,7 +36,7 @@ export function useFriendStatuses(friendIds: string[]): FriendStatuses {
       setError(null);
     } catch (loadError) {
       if (request !== latestRequest.current) return;
-      setError(loadError instanceof Error ? loadError.message : "Couldn't load your friends.");
+      setError(loadError instanceof Error ? loadError.message : strings(friendStrings).couldNotLoadFriends);
     }
   }
 

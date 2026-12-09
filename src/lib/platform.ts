@@ -21,4 +21,15 @@ export function alwaysAllowLabel(os: PhoneOs, phoneLanguage: Language = "en"): s
   }
   return os === "ios" ? "Always" : "Allow all the time";
 }
-export const ALWAYS_ALLOW = alwaysAllowLabel(PHONE_OS, languageFromLocale(phoneLocale()));
+// The phone's own language, for quoting its settings and dialogs (not the app's language).
+export const PHONE_LANGUAGE: Language = languageFromLocale(phoneLocale());
+export const ALWAYS_ALLOW = alwaysAllowLabel(PHONE_OS, PHONE_LANGUAGE);
+
+// The switch that turns approximate location into exact location, as each phone names it.
+export function preciseLocationLabel(os: PhoneOs, phoneLanguage: Language = "en"): string {
+  if (phoneLanguage === "de") {
+    return os === "ios" ? "Genauer Standort" : "Genauen Standort verwenden";
+  }
+  return os === "ios" ? "Precise Location" : "Use precise location";
+}
+export const PRECISE_LOCATION = preciseLocationLabel(PHONE_OS, PHONE_LANGUAGE);

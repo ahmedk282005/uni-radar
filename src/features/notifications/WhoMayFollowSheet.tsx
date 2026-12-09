@@ -6,6 +6,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Divider } from "@/components/ui/Card";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toggle } from "@/components/ui/Toggle";
+import { strings, useStrings } from "@/lib/i18n/strings";
+import { notificationStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { fetchSharingPeople, setBlocked, type SharingPerson } from "./arrival-alerts-api";
@@ -18,15 +20,16 @@ type WhoMayFollowSheetProps = {
 
 function personCaption(person: SharingPerson): string {
   if (person.isBlocked) {
-    return "Can't follow you";
+    return strings(notificationStrings).cantFollow;
   }
-  return person.isFollowing ? "Follows you" : "Can follow you";
+  return person.isFollowing ? strings(notificationStrings).follows : strings(notificationStrings).canFollow;
 }
 
 // Settings → "Who may follow you" (#25, the owner's idea): everyone in your groups and your
 // friends (#98), each with a switch. Off keeps that person from getting a notification when you arrive and ends their
 // follow. They see the same as when your main switch is off, never that you chose them.
 export function WhoMayFollowSheet({ isOpen, onClose, userId }: WhoMayFollowSheetProps) {
+  const s = useStrings(notificationStrings);
   const { colors } = useTheme();
   const [people, setPeople] = useState<SharingPerson[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +44,7 @@ export function WhoMayFollowSheet({ isOpen, onClose, userId }: WhoMayFollowSheet
         setPeople(result);
         setError(null);
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't load."));
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : strings(notificationStrings).couldNotLoad));
   }, [isOpen, userId]);
 
   async function handleChange(person: SharingPerson, mayFollow: boolean) {
@@ -57,7 +60,7 @@ export function WhoMayFollowSheet({ isOpen, onClose, userId }: WhoMayFollowSheet
             ),
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't save.");
+      setError(e instanceof Error ? e.message : strings(notificationStrings).couldNotSave);
     } finally {
       setBusyId(null);
     }
@@ -67,8 +70,8 @@ export function WhoMayFollowSheet({ isOpen, onClose, userId }: WhoMayFollowSheet
     <Sheet
       isOpen={isOpen}
       onClose={onClose}
-      title="Who may follow you"
-      subtitle="Switched off, someone can't get a notification when you arrive. They only see that it isn't turned on."
+      title={s.whoMayFollow}
+      subtitle={s.whoMayFollowSubtitle}
     >
       {error !== null && (
         <AppText variant="caption" tone="danger" style={styles.error}>
@@ -78,7 +81,7 @@ export function WhoMayFollowSheet({ isOpen, onClose, userId }: WhoMayFollowSheet
       {people === null ? (
         error === null && <ActivityIndicator color={colors.primary} style={styles.loading} />
       ) : people.length === 0 ? (
-        <AppText variant="caption">No friends or group members yet.</AppText>
+        <AppText variant="caption">{s.noPeopleYet}</AppText>
       ) : (
         <View>
           {people.map((person, index) => (
@@ -97,7 +100,7 @@ export function WhoMayFollowSheet({ isOpen, onClose, userId }: WhoMayFollowSheet
                   value={!person.isBlocked}
                   onValueChange={(value) => handleChange(person, value)}
                   disabled={busyId !== null}
-                  accessibilityLabel={`${person.name} may follow your arrivals`}
+                  accessibilityLabel={s.mayFollowLabel(person.name)}
                 />
               </View>
             </View>

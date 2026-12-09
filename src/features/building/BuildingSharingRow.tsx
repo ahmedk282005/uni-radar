@@ -3,6 +3,8 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
+import { useStrings } from "@/lib/i18n/strings";
+import { buildingStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { isBuildingSharingOn, setBuildingSharing } from "./building-storage";
@@ -12,18 +14,11 @@ type BuildingSharingRowProps = {
   userId: string;
 };
 
-const INFO = {
-  title: "Show my building",
-  text: [
-    "While you're at uni, friends see which campus building you're in, for example “near the Mensa (I)”.",
-    "Your phone works it out and only sends the building, never your position. Needs automatic detection.",
-    "The campus map then counts you in that building's number, without your name.",
-  ],
-};
 
 // "Show my building" in Settings, under automatic detection. Off until turned on (opt-in).
 export function BuildingSharingRow({ userId }: BuildingSharingRowProps) {
   const { colors } = useTheme();
+  const s = useStrings(buildingStrings);
   const [isOn, setIsOn] = useState(() => isBuildingSharingOn(userId));
   const [isBusy, setIsBusy] = useState(false);
 
@@ -40,10 +35,10 @@ export function BuildingSharingRow({ userId }: BuildingSharingRowProps) {
   return (
     <View style={styles.row}>
       <View style={styles.text}>
-        <TitleWithInfo title="Show my building" tuck info={INFO} />
+        <TitleWithInfo title={s.showMyBuilding} tuck info={{ title: s.showMyBuilding, text: [s.info1, s.info2, s.info3] }} />
       </View>
       {isBusy && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
-      <Toggle value={isOn} onValueChange={handleChange} disabled={isBusy} accessibilityLabel="Show my building" />
+      <Toggle value={isOn} onValueChange={handleChange} disabled={isBusy} accessibilityLabel={s.showMyBuilding} />
     </View>
   );
 }

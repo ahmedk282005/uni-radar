@@ -1,6 +1,9 @@
 import type { LocationPermissionResponse } from "expo-location";
 
-import { alwaysAllowLabel, type PhoneOs } from "@/lib/platform";
+import { strings } from "@/lib/i18n/strings";
+import { alwaysAllowLabel, PHONE_LANGUAGE, preciseLocationLabel, type PhoneOs } from "@/lib/platform";
+
+import { detectionStrings } from "./strings";
 
 // "needs-permission" and "location-off" mean detection is turned on, but the phone can't
 // watch the circles right now.
@@ -37,16 +40,16 @@ export function getForegroundProblem(
   foreground: Pick<LocationPermissionResponse, "granted" | "android" | "ios">,
 ): string | null {
   if (!foreground.granted) {
-    return "Campus Radar needs location access for this. Allow it in the settings, then try again.";
+    return strings(detectionStrings).needsLocation;
   }
   // Android 12+ lets people pick "Approximate", which isn't enough for geofencing.
   if (foreground.android?.accuracy === "coarse") {
-    return 'Turn on "Use precise location" for Campus Radar in the settings, then try again.';
+    return strings(detectionStrings).turnOnPrecise(preciseLocationLabel("android", PHONE_LANGUAGE));
   }
   // iPhones have the same choice ("Precise Location" off). With it off, iOS doesn't watch
   // circles at all, so detection would silently never fire.
   if (foreground.ios?.accuracy === "reduced") {
-    return 'Turn on "Precise Location" for Campus Radar in the settings, then try again.';
+    return strings(detectionStrings).turnOnPrecise(preciseLocationLabel("ios", PHONE_LANGUAGE));
   }
   return null;
 }
@@ -56,7 +59,7 @@ export function getBackgroundProblem(
   os: PhoneOs,
 ): string | null {
   if (!background.granted) {
-    return `Choose "${alwaysAllowLabel(os)}" for Campus Radar in the settings, then try again.`;
+    return strings(detectionStrings).chooseAlways(alwaysAllowLabel(os, PHONE_LANGUAGE));
   }
   return null;
 }

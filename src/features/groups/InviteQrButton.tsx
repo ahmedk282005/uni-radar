@@ -5,8 +5,10 @@ import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { QrCode } from "@/components/ui/QrCode";
 import { Sheet } from "@/components/ui/Sheet";
+import { useStrings } from "@/lib/i18n/strings";
 
 import { inviteLink } from "./invite-link";
+import { groupStrings } from "./strings";
 import type { Group } from "./types";
 
 type InviteQrButtonProps = {
@@ -17,6 +19,7 @@ type InviteQrButtonProps = {
 // "Show QR code" for inviting someone standing next to you: they scan it with their camera
 // (Scan QR code in Campus Radar, or the phone's Camera app, which opens the invite page).
 export function InviteQrButton({ group, variant = "plain" }: InviteQrButtonProps) {
+  const s = useStrings(groupStrings);
   const [isOpen, setIsOpen] = useState(false);
   const { width } = useWindowDimensions();
   // Big enough to scan from arm's length, small enough to fit the sheet (520 pt column on the web).
@@ -24,21 +27,21 @@ export function InviteQrButton({ group, variant = "plain" }: InviteQrButtonProps
 
   return (
     <>
-      <Button title="Show QR code" variant={variant} onPress={() => setIsOpen(true)} />
+      <Button title={s.showQrCode} variant={variant} onPress={() => setIsOpen(true)} />
       <Sheet
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        title={`Join "${group.name}"`}
-        subtitle="Let your friend scan this with their phone's camera, or with Scan QR code in Campus Radar."
+        title={s.joinName(group.name)}
+        subtitle={s.qrSubtitle}
       >
         <View style={styles.body}>
           <QrCode
             value={inviteLink(group.inviteCode)}
             size={size}
-            accessibilityLabel={`QR code to join ${group.name}`}
+            accessibilityLabel={s.qrToJoin(group.name)}
           />
           <AppText variant="caption" style={styles.caption}>
-            Code {group.inviteCode}
+            {s.codeValue(group.inviteCode)}
           </AppText>
         </View>
       </Sheet>

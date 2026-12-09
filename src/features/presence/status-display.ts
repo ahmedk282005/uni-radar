@@ -1,6 +1,8 @@
 import { buildingLabel } from "@/features/building/nearest-building";
+import { strings } from "@/lib/i18n/strings";
 import { formatDayTime, isSameDay } from "@/lib/time";
 
+import { presenceStrings } from "./strings";
 import type { Member, PresenceStatus } from "./types";
 
 // After this long without a refresh, "at uni" can't be trusted any more
@@ -31,35 +33,35 @@ export function getStatusLabel(member: Member, now: Date): string {
     case "at_uni": {
       // `since`, not `updatedAt`: a refresh without a status change mustn't move this time.
       // The date is added when it wasn't today, so a status left over from yesterday is obvious.
-      const since = `At uni since ${formatDayTime(member.since, now)}`;
+      const since = strings(presenceStrings).atUniSince(formatDayTime(member.since, now));
       return member.building === null ? since : `${since} · ${nearBuilding(member.building)}`;
     }
     case "not_at_uni":
-      return "Not at uni";
+      return strings(presenceStrings).notAtUni;
     case "hidden":
-      return "Hidden";
+      return strings(presenceStrings).hidden;
     case "unknown":
-      return "Unknown";
+      return strings(presenceStrings).unknown;
   }
 }
 
 // "near the Mensa (I)". Only set while at uni, and only for people who turned it on.
 export function nearBuilding(building: string): string {
-  return `near ${buildingLabel(building)}`;
+  return strings(presenceStrings).nearBuilding(building, buildingLabel(building));
 }
 
 // The building in as few words as possible, for the radar (#127): "Mensa (I)", "Library (J)",
 // "Building K". The group page keeps the longer "near the Mensa (I)".
 export function shortBuildingName(building: string): string {
-  const label = buildingLabel(building).replace(/^the /, "");
-  return `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
+  return strings(presenceStrings).buildingName(building, buildingLabel(building));
 }
 
 // A friend's line on the radar (#127): only that they're at uni and, if they share it, where.
 // It has to fit one line on a small phone, so since when (and from which day) is left to the
 // group page, which has room for getStatusLabel. Only for people who count as at uni.
 export function radarStatusText(member: Member): string {
-  return member.building === null ? "At uni" : `At uni · ${shortBuildingName(member.building)}`;
+  const s = strings(presenceStrings);
+  return member.building === null ? s.atUni : s.atUniIn(shortBuildingName(member.building));
 }
 
 // The note to show, if any: only while the person counts as at uni, and only from today (notes

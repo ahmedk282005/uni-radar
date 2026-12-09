@@ -3,10 +3,12 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import type { RadarMember } from "./radar";
 import { radarStatusText, shortBuildingName, visibleNote } from "./status-display";
+import { presenceStrings } from "./strings";
 
 // Arrivals this recent get a "just arrived" tag: the radar should feel alive.
 const JUST_ARRIVED_MS = 15 * 60 * 1000;
@@ -22,9 +24,10 @@ type FriendRowProps = {
 // glance at the radar should be enough, and since when is on the group page.
 export function FriendRow({ member, now, onPing }: FriendRowProps) {
   const { colors } = useTheme();
+  const s = useStrings(presenceStrings);
   const note = visibleNote(member, now);
   const justArrived = now.getTime() - member.since.getTime() < JUST_ARRIVED_MS;
-  const where = member.building === null ? "" : `, ${shortBuildingName(member.building)}`;
+  const where = member.building === null ? null : shortBuildingName(member.building);
 
   return (
     <View style={styles.row}>
@@ -32,7 +35,7 @@ export function FriendRow({ member, now, onPing }: FriendRowProps) {
       <View
         style={styles.who}
         accessible
-        accessibilityLabel={`${member.displayName}, at uni${where}${note ? `. Note: ${note}` : ""}`}
+        accessibilityLabel={s.friendLabel(member.displayName, where, note)}
       >
         <Avatar userId={member.id} name={member.displayName} isHere />
         <View style={styles.text}>
@@ -43,7 +46,7 @@ export function FriendRow({ member, now, onPing }: FriendRowProps) {
             {justArrived && (
               <View style={[styles.tag, { backgroundColor: colors.hereSoft }]}>
                 <AppText variant="caption" tone="here" style={styles.tagText}>
-                  just arrived
+                  {s.justArrived}
                 </AppText>
               </View>
             )}
@@ -63,7 +66,7 @@ export function FriendRow({ member, now, onPing }: FriendRowProps) {
       <Pressable
         onPress={onPing}
         accessibilityRole="button"
-        accessibilityLabel={`Ping ${member.displayName}`}
+        accessibilityLabel={s.ping(member.displayName)}
         hitSlop={4}
         style={({ pressed }) => [styles.ping, { backgroundColor: colors.hereSoft }, pressed && styles.pressed]}
       >

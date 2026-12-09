@@ -2,9 +2,11 @@ import { parseTimestamp } from "@/features/presence/member-from-row";
 import { normalizeInviteCode } from "@/features/groups/invite-code";
 import { supabase } from "@/lib/supabase";
 
-import { friendErrorMessage, NO_ONE_WITH_CODE } from "./friend-errors";
+import { friendErrorMessage } from "./friend-errors";
 import { notifyFriendRequest } from "./notify-friend-request";
 import type { Friend, FriendRequest, SentRequest } from "./types";
+import { strings } from "@/lib/i18n/strings";
+import { friendStrings } from "./strings";
 
 // The friends tables live in the database's private schema, so the app can't read them
 // directly: everything goes through the functions of the friends migration (#96), which only
@@ -19,14 +21,13 @@ type RequestRow = {
 };
 type SentRow = { person_id: string; display_name: string; status: "pending" | "accepted" };
 
-const LOAD_ERROR = "Couldn't load your friends. Check your connection and try again.";
 
 // Your friends, alphabetically.
 export async function fetchFriends(): Promise<Friend[]> {
   const { data, error } = await supabase.rpc("my_friends");
   // A set-returning function arrives as a list of rows.
   if (error || !Array.isArray(data)) {
-    throw new Error(LOAD_ERROR);
+    throw new Error(strings(friendStrings).loadFriendsError);
   }
   return (data as FriendRow[]).map((row) => ({
     id: row.person_id,
@@ -39,7 +40,7 @@ export async function fetchFriends(): Promise<Friend[]> {
 export async function fetchFriendRequests(): Promise<FriendRequest[]> {
   const { data, error } = await supabase.rpc("my_friend_requests");
   if (error || !Array.isArray(data)) {
-    throw new Error(LOAD_ERROR);
+    throw new Error(strings(friendStrings).loadFriendsError);
   }
   return (data as RequestRow[]).map((row) => ({
     personId: row.person_id,
@@ -78,7 +79,7 @@ export async function sendFriendRequest(code: string): Promise<SentRequest> {
     throw new Error(friendErrorMessage(error.code));
   }
   if (data === null) {
-    throw new Error(NO_ONE_WITH_CODE);
+    throw new Error(strings(friendStrings).noOneWithCode);
   }
   if (data.status === "pending") {
     // A push notification for them (#99), without waiting: a missed one is no reason to fail
