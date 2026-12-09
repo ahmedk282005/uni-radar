@@ -129,17 +129,14 @@ export function everyoneHeadline(known: number, strangers: number): string {
   return total === 1 ? "1 person at uni" : `${total} people at uni`;
 }
 
-// A filter that points at a group you've left falls back to all your groups, and "groups" without
-// any group left falls back to Everyone. "friends" always stays: with no friends it says how to
-// add one (#126).
+// A filter that points at a group you've left falls back to all your groups. The three main chips
+// always stay, even when empty: "My groups" without a group and "Friends" without a friend say
+// how to get one (#126).
 export function validFilter(filter: RadarFilter, groups: Group[]): RadarFilter {
-  if (filter === "everyone" || filter === "friends") {
+  if (filter === "everyone" || filter === "friends" || filter === "groups") {
     return filter;
   }
-  if (groups.length === 0) {
-    return "everyone";
-  }
-  return filter === "groups" || groups.some((group) => group.id === filter) ? filter : "groups";
+  return groups.some((group) => group.id === filter) ? filter : "groups";
 }
 
 // The chips under the radar (#126): always Everyone · Friends · My groups, from wide to close, so

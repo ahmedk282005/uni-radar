@@ -244,9 +244,9 @@ describe("validFilter", () => {
     expect(validFilter("groups", [lern])).toBe("groups");
   });
 
-  it("falls back to Everyone once you're in no group", () => {
-    expect(validFilter("groups", [])).toBe("everyone");
-    expect(validFilter(2, [])).toBe("everyone");
+  it("keeps My groups once you're in no group (the chip says how to join one)", () => {
+    expect(validFilter("groups", [])).toBe("groups");
+    expect(validFilter(2, [])).toBe("groups");
   });
 
   it("keeps Everyone and Friends, even with no friends (the chip says how to add one)", () => {
