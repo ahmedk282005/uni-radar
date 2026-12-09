@@ -4,7 +4,7 @@
 -- "Show me in Everyone". z is in no group and has no friends.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(43);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', '{"display_name":"A"}'),
@@ -161,6 +161,12 @@ select is(pg_temp.going_count('party'), 5, 'and gets only a number, without e');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e');
 select is(pg_temp.going_count('party'), 6, 'e counts themselves');
 select is(pg_temp.going_count('talk'), 0, 'nobody going: no number');
+
+select is((public.export_my_data() -> 'events_going' -> 0 ->> 'event'), 'Glühwein party',
+  '"Download my data" lists the events you said you''re going to');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select is(jsonb_array_length(public.export_my_data() -> 'events_going'), 1, 'only your own, not your friends''');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000e');
 
 select throws_ok($$ insert into public.event_going (event_id, user_id)
   values (pg_temp.event_id('talk'), '00000000-0000-0000-0000-00000000000a') $$, '42501', null,
