@@ -20,9 +20,9 @@ type PlaceTimes = {
 export const HAPPY_HOUR_TIMES: Record<HappyHourPlace, PlaceTimes> = {
   // Cafeteria Harburg (Denickestraße 22): all self-service meals half price (salad, pasta and
   // vegetable bars, desserts, soups) "15 minutes before closing time". Open Mon–Thu until 16:00,
-  // Fri until 15:30, but food is only served until 15:30 / 15:00. Which closing time is meant
-  // isn't clear (#220, owner checks on site); we take food's end, the earlier one, so the
-  // reminder is never too late: Mon–Thu 15:15, Fri 14:45.
+  // Fri until 15:30, but food is only served until 15:30 / 15:00. The "closing" meant is food's
+  // end: the owner confirmed 15:15 on Mon–Thu (Dec 9, #220). Friday's 14:45 follows the same
+  // rule (food ends 15:00) and wasn't checked separately.
   cafeteria: {
     weekly: { 1: "15:15", 2: "15:15", 3: "15:15", 4: "15:15", 5: "14:45" },
     exceptions: [
