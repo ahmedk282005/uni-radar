@@ -211,6 +211,7 @@ begin
         'building', s.building,
         'note', s.note,
         'note_set_at', s.note_set_at,
+        'free_until', s.free_until,
         'status_since', s.status_since,
         'updated_at', s.updated_at
       )
