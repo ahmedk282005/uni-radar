@@ -118,6 +118,14 @@ people who are in several groups, counts them per group for the chips, and hides
 before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
 campus).
 
+**The home-screen widget shows a number (Android).** The widget can't run code or load data by
+itself: Android draws it from the last content the app gave it (`expo-widgets`, which keeps it in
+the app's own phone storage, and draws it in a small separate JavaScript engine). The app hands it
+"3 friends at uni" plus the time whenever the radar loads, and the background re-check (only with
+automatic detection on) loads the same members to refresh it. Only the number and the time are
+stored, never a name; signing out replaces it with "Open Uni Radar". A tap on it opens the app (a
+small provider class from `plugins/with-home-screen-widget.js`).
+
 **Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
 today, stores the plan and marks them as "in". The app then asks the `plan-notify` Edge
 Function to tell the group; `claim_plan_notification()` lets each plan notify once, only when
@@ -153,7 +161,7 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 | Where | What | Not stored |
 |---|---|---|
 | Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, current plans and answers | positions, location history, old notes or plans |
-| Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent | |
+| Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent, the widget's number and "Updated" time (Android) | names on the widget |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |
 

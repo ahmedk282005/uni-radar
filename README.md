@@ -51,6 +51,7 @@ nobody answers. Uni Radar replaces that question with a list that keeps itself u
 | 📡 | **Radar** across all your groups: you in the middle of a round radar with friends at uni on its rings, "3 friends at uni" first, a person in two groups counted once, chips with each group's count to narrow it down | ✅ |
 | 🍽️ | **Mensa tab**: today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
+| 🏠 | **Home-screen widget** (Android): "3 friends at uni" with when it was last checked, counted like the radar, no names; refreshed whenever the app runs (also every 15 minutes in the background with automatic detection on), a tap opens the app | 🚧 needs new APK |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
 | 🍽️ | **Plans** for one group ("Mensa in 20 min · I'm in / Not today"), gone an hour after their time | ✅ |
 | ✨ | Friends pop up on the radar and slide along its rings as others come and go; new rows and plans fade in. All of it off with the phone's "Remove animations" / Reduce Motion | ✅ |
@@ -171,6 +172,7 @@ src/
     mensa/             # Mensa menu from OpenMensa: reading the feed, which day to show, cache
     wallet/            # library card (typed in, full-screen barcode) and enrollment certificate PDF, phone only
     status-link/       # iPhone Shortcuts links
+    widget/            # Android home-screen widget: what it shows, drawn by expo-widgets (FriendsWidget.tsx)
     notifications/     # push opt-in, token registration, buttons under notifications
     onboarding/ updates/
     whats-new/         # "What's new" cards after an update (tours.ts: the wording, one tour per update)

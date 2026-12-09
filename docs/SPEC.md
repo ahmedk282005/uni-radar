@@ -151,6 +151,20 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** someone with no friends on campus sees how many people are there and in which
   buildings, and no stranger's name, id or arrival time ever reaches their app
 
+### F9 — Home-screen widget (#29, Android first)
+- A 2 × 2 widget (resizable): "Uni Radar", the number big in the "at uni" colour, "friends at uni",
+  "Updated Tue 14:05". "Nobody at uni yet" without a number; "Open Uni Radar to see who's at uni"
+  before the first start and after signing out. Follows the phone's light/dark mode
+- **Count only** (owner's pick): a home screen is seen by anyone near the phone, so no names (names
+  only ever as an opt-in, later). Counts exactly who the radar's "All" counts
+- The widget can't load anything by itself: the app gives it the number whenever the radar loads
+  (opening the app, live updates, pull to refresh) and in the background re-check (every 15 min or
+  later, only with automatic detection on). The weekday in "Updated" keeps an old number honest
+- A tap anywhere on it opens the app
+- iPhone widget later, with the same code (expo-widgets draws both)
+- **Done when:** with automatic detection on, the widget shows the radar's number within about
+  half an hour of a friend arriving, without opening the app
+
 ## 6. Detection design
 
 ### Campus geofence
@@ -229,6 +243,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
    over the radar (not to accounts made after the update), again from Settings → About (#87)
 10. **New version ready** — a banner at the top of any screen with "Restart" when a new version
     is waiting, in the app and the web version (#114)
+11. **Home-screen widget** (Android) — "3 friends at uni" outside the app (F9, #29)
 
 ## 11. Platform notes
 
