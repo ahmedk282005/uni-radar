@@ -51,7 +51,7 @@ coordinator with its task. A thread starts work as soon as its instructions say 
 4. Ghost mode wins: no presence updates from any code path while hidden.
 5. Location is only evaluated for campus geofences.
 6. People outside your groups and friends ("Everyone") only ever get numbers and anonymous
-   emojis: never a name, user id or arrival time.
+   avatars (emojis): never a name, user id or arrival time.
 
 ## Security rules
 
