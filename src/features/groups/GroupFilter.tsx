@@ -7,18 +7,18 @@ import type { Group } from "./types";
 
 type GroupFilterProps = {
   groups: Group[];
-  // Whether you have a friend on the radar: then a "Friends" chip comes after "All" (#98).
+  // Whether you have a friend on the radar: then a "Friends" chip comes after "Everyone" (#98).
   hasFriends: boolean;
   filter: RadarFilter;
   onChange: (filter: RadarFilter) => void;
-  // How many friends are at uni: all together, your friends, and per group. The numbers stay
-  // visible whichever chip is selected, so you see every count at a glance.
+  // How many are at uni: everyone (people you don't know too, #122), your friends, and per
+  // group. The numbers stay visible whichever chip is selected, so you see every count at a glance.
   allCount: number;
   friendsCount: number;
   countByGroup: Map<number, number>;
 };
 
-// All · Friends 1 · TUHH Lerngruppe 3 · Mathe II 2. Not shown with only one way to narrow it
+// Everyone 31 · Friends 1 · TUHH Lerngruppe 3 · Mathe II 2. Not shown with only one way to narrow it
 // down: a filter with one option is clutter.
 export function GroupFilter({ groups, hasFriends, filter, onChange, allCount, friendsCount, countByGroup }: GroupFilterProps) {
   const filters = radarFilters(groups, hasFriends);
@@ -27,7 +27,8 @@ export function GroupFilter({ groups, hasFriends, filter, onChange, allCount, fr
   }
   const chip = (option: RadarFilter) => {
     if (option === "all") {
-      return { label: "All", count: allCount };
+      // Everyone at uni, people you don't know included (#122).
+      return { label: "Everyone", count: allCount };
     }
     if (option === "friends") {
       return { label: "Friends", count: friendsCount };

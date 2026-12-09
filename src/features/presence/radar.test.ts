@@ -1,6 +1,7 @@
 import {
   addFriends,
   buildRadarView,
+  everyoneHeadline,
   idsNotInGroups,
   mergeMemberships,
   myRadarHint,
@@ -194,6 +195,19 @@ describe("radarHeadline", () => {
     expect(radarHeadline(0)).toBe("Nobody at uni yet");
     expect(radarHeadline(1)).toBe("1 friend at uni");
     expect(radarHeadline(4)).toBe("4 friends at uni");
+  });
+});
+
+describe("everyoneHeadline", () => {
+  it("counts the people you know and the ones you don't together", () => {
+    expect(everyoneHeadline(3, 28)).toBe("31 people at uni");
+    expect(everyoneHeadline(0, 1)).toBe("1 person at uni");
+    expect(everyoneHeadline(0, 2)).toBe("2 people at uni");
+  });
+
+  it("is the usual headline when only people you know are there", () => {
+    expect(everyoneHeadline(0, 0)).toBe("Nobody at uni yet");
+    expect(everyoneHeadline(2, 0)).toBe("2 friends at uni");
   });
 });
 

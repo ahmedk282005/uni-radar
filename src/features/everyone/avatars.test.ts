@@ -1,3 +1,6 @@
+// This test reads the migration file, so it needs Node's file functions (only here: the app's
+// own code never runs in Node).
+/// <reference types="node" />
 import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
 

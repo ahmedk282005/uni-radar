@@ -110,6 +110,16 @@ export function radarHeadline(count: number): string {
   return count === 1 ? "1 friend at uni" : `${count} friends at uni`;
 }
 
+// The headline on Everyone (#122): everyone at uni around you, the people you know and the ones you
+// don't together. Without strangers it's the usual "3 friends at uni". You don't count yourself.
+export function everyoneHeadline(known: number, strangers: number): string {
+  if (strangers === 0) {
+    return radarHeadline(known);
+  }
+  const total = known + strangers;
+  return total === 1 ? "1 person at uni" : `${total} people at uni`;
+}
+
 // A filter that points at a group you've left, or "friends" after your last friend is gone,
 // falls back to everyone.
 export function validFilter(filter: RadarFilter, groups: Group[], hasFriends: boolean): RadarFilter {

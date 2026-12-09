@@ -15,7 +15,8 @@ export async function fetchCampusCount(): Promise<CampusCount> {
   return count;
 }
 
-// Settings → Privacy → "Count me on campus" (on unless turned off).
+// Settings → Privacy → "Show me in Everyone" (#122; "Count me on campus" before): on unless turned
+// off. The column keeps its first name, counted_on_campus.
 export async function fetchCountedOnCampus(userId: string): Promise<boolean> {
   const { data, error } = await supabase
     .from("profiles")
