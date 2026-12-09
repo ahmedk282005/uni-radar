@@ -35,3 +35,11 @@ export async function sendTestNotification(): Promise<number> {
   }
   return data.sent;
 }
+
+// How many pings (wave, coffee, …) friends sent while no phone of yours had notifications on
+// (#254). 0 when the live database doesn't have this yet (an update can reach phones first), and
+// when it can't be loaded: the card is a nudge, not worth an error.
+export async function fetchMissedPings(): Promise<number> {
+  const { data, error } = await supabase.rpc("my_missed_pings");
+  return error || typeof data !== "number" ? 0 : data;
+}
