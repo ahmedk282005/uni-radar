@@ -26,13 +26,16 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
  │  - Data API: the app's requests become SQL  │
  │  - Realtime: pushes status changes live     │
  │  - Edge Functions: push notifications       │
- │    (via Expo push), old Shortcuts links     │
+ │    (via Expo push), old Shortcuts links,    │
+ │    campus events import                     │
  └─────────────────────────────────────────────┘
 
  The Mensa tab reads the menu straight from OpenMensa (openmensa.org, a free public menu API
  fed from the Studierendenwerk Hamburg's website): phone → OpenMensa, no Supabase involved.
  The Wallet tab (library card, enrollment certificate PDF) never talks to any server: it lives in
  the phone's storage.
+ Campus events come from the AStA's public calendar (an .ics file on its website): Supabase's
+ `import-events` function → AStA, at most once an hour; phones only ever talk to Supabase.
 
  Behind the scenes (not involved while people use the app):
  - GitHub: the code, automatic tests (CI), the download page (Pages), APK files (Releases)
@@ -196,6 +199,16 @@ phone shows "Jonas wants to be friends on Campus Radar"; tapping it opens the Gr
 request waits with Accept / Not now. The function answers the sender the same whether anything was
 sent, so they learn nothing about the other phone.
 
+**Someone opens the campus events.** The app calls the `import-events` Edge Function, then
+loads the events. For each calendar in `_shared/event-sources.ts`, `claim_event_import()` lets the
+function through only if that calendar wasn't read in the last hour (so the AStA's server hears
+from us hourly at most, however many phones ask); it downloads the `.ics` file, reads it with
+`_shared/ics.ts` (plain TypeScript, unit-tested: repeating events, time zones, all-day events) and
+`save_events()` stores the next four weeks: new events added, known ones updated, cancelled ones
+deleted. "I'm going" goes through `set_event_going()`. The app reads `event_going` for the names
+of your groups and friends (row-level security hides everyone else) and `event_going_counts()` for
+the number. A nightly `pg_cron` job deletes events a day after they end, with who was going.
+
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.
 
@@ -214,7 +227,7 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only) | positions, location history, old notes or plans, who did what on which day |
+| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
 | Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent, the widget's number and "Updated" time (Android) | names on the widget |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |

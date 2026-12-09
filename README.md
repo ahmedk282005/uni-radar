@@ -74,6 +74,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🏫 | **Campus number**: "37 Campus Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
 | 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); pick your avatar or leave Everyone in Settings | 🚧 in progress |
 | 🗺️ | **Campus map**: "Map" on the campus card opens TUHH drawn in the app's colours from the OpenStreetMap outlines, with how many people are in each building right now (numbers only, no dots); pinch, drag, double tap, tap a building for its name | 🚧 in progress |
+| 🎉 | **Campus events**: what's on at TUHH this week from the AStA's public calendar, imported by the server at most once an hour, with "I'm going" (your groups and friends see your name, everyone else only a number) | 🚧 in progress |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
@@ -83,6 +84,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Campus Radar works" page in Settings | ✅ |
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
+| 📥 | **Download my data** (Settings → Account): everything the server keeps about you as one readable JSON file, saved to a folder (Android) or shared (iPhone); one database function that only ever returns your own data | 🧪 being tested |
 | 📄 | Privacy policy in English and German ([privacy.html](https://ahmedk282005.github.io/uni-radar/privacy.html), [datenschutz.html](https://ahmedk282005.github.io/uni-radar/datenschutz.html)), linked from Settings → About and sign-up; asked once before you appear in Everyone | ✅ |
 | 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise; a card on the radar now and then (never more than every two weeks, three times at most) asks people who keep it off to turn it on | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | ✅ |
@@ -212,7 +214,7 @@ src/
 supabase/
   migrations/          # schema, RLS policies, triggers, RPC functions
   tests/               # pgTAP row-level security tests
-  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings
+  functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings, campus events import (_shared/ics.ts reads calendars)
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 assets/campus-map/     # building pictures for the map (scripts/render-campus-map.mjs draws them)
 site/                  # download page, privacy policy (privacy.html, datenschutz.html), and app/: forwards old web-version links (GitHub Pages)
@@ -313,6 +315,7 @@ Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 | 6 | One-to-one friends | Friends outside your groups, and couples without a group of two |
 | 7 | Everyone on campus | Everyone at uni as anonymous avatars, and a TUHH map showing how many people are in each building |
 | 8 | Official university app | What TUHH, and later other universities, check before adopting it: German and English, privacy policy and impact assessment, accessibility statement, TUHH sign-in, staging and monitoring |
+| 9 | Daily campus life | Reasons to open the app every day: campus events from the AStA with "I'm going", a Mensa moment at lunch, happy hour, who's free, study spaces, a planner |
 
 How it all fits together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). How it's run
 (monitoring, backups, incidents): [`docs/OPERATIONS.md`](docs/OPERATIONS.md). Emulator test

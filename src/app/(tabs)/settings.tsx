@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { DeleteAccountButton } from "@/features/account/DeleteAccountButton";
+import { DownloadDataRow } from "@/features/account/DownloadDataRow";
 import { DisplayNameRow } from "@/features/account/DisplayNameRow";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useSession } from "@/features/auth/SessionProvider";
@@ -78,6 +79,8 @@ export default function Settings() {
       </Section>
       <Section title={s.sectionAccount}>
         <SignOutButton />
+        <Divider />
+        <DownloadDataRow />
         <Divider />
         <DeleteAccountButton />
       </Section>

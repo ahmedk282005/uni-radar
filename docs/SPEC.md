@@ -170,7 +170,20 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** someone with no friends on campus sees how many people are there and in which
   buildings, and no stranger's name, id or arrival time ever reaches their app
 
-### F9 — Home-screen widget (#29, Android first)
+### F9 — Campus events (milestone 9, being built)
+- "This week at TUHH": events for and by students (AStA, Fachschaften) from the AStA's public
+  calendar, which the server reads at most once an hour (the `import-events` Edge Function, started
+  when someone opens the events); the weekly AStA newsletter's items follow (#218)
+- **"I'm going"** on each event: your groups and friends see your name, everyone else only a number
+  ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers. Nothing to
+  do with detection or location
+- Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events and Mensa; and one line
+  on the radar, only when friends are going to something today
+- No history: events and who was going are deleted a day after the event
+- **Done when:** this week's AStA events show up without anyone typing them in, and friends see
+  each other's "I'm going"
+
+### F10 — Home-screen widget (#29, Android first)
 - A 2 × 2 widget (resizable): "Campus Radar", the number big in the "at uni" colour, "friends at uni",
   "Updated Tue 14:05". "Nobody at uni yet" without a number; "Open Campus Radar to see who's at uni"
   before the first start and after signing out. Follows the phone's light/dark mode and the app's
@@ -240,6 +253,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `feedback` | `id`, `user_id` (nullable = anonymous), `message` (1–2000), `created_at` | Written only through `send_feedback()`; nobody can read it from the app. Named feedback is deleted with the account |
 | `private.last_active` | `user_id` (PK), `opened_on`, `at_uni_on` | Usage numbers (#175): the last German day the app was opened (`note_app_open()`) and the last day at uni (trigger on `presence`), overwritten, deleted with the account. Not readable from the app |
 | `private.usage_daily` | `day` (PK) and numbers only: `sign_ups`, `accounts_deleted`, `opened`, `at_uni`, `plans`, `plans_with_two_in` (counted as it happens), `accounts`, `opened_7d`, `opened_28d`, `at_uni_7d`, `peak_at_uni`, `week4_cohort`, `week4_opened` (hourly `pg_cron` check) | No user ids. Read in the dashboard, also by week (`private.usage_weekly`); see docs/OPERATIONS.md |
+| `events` | `id`, `source` (`asta` \| `newsletter` \| `editor`), `source_uid`, `title` (≤ 200), `description` (≤ 2000), `location`, `url` (web links only), `starts_at`, `ends_at`, `all_day`, `updated_at` | Campus events (F9, #217), public information: every signed-in person reads them, only the `import-events` Edge Function writes them (`save_events()`). Deleted a day after they end (`pg_cron`, nightly) |
+| `event_going` | `event_id`, `user_id`, `created_at` | "I'm going", written only through `set_event_going()`. Readable for yourself, your groups and your friends; everyone else only gets numbers (`event_going_counts()`, without people who left Everyone). Goes with the event or the account |
+| `private.event_imports` | `source` (PK), `started_at`, `finished_at`, `event_count`, `error` | When each calendar was last read, so it's read at most once an hour (`claim_event_import()`); one row per source, overwritten |
 
 **Row-level security (required on every table):**
 - A user can read `profiles` and `presence` rows only of users who share a group with them or are their accepted friends (`private.my_people_ids()`)
@@ -271,7 +287,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
    over the radar (not to accounts made after the update), again from Settings → About (#87)
 10. **New version ready** — a banner at the top of any screen with "Restart" when a new version
     is waiting (#114)
-11. **Home-screen widget** (Android) — "3 friends at uni" outside the app (F9, #29)
+11. **Home-screen widget** (Android) — "3 friends at uni" outside the app (F10, #29)
 
 ## 11. Platform notes
 
@@ -284,7 +300,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 Planned work lives in [GitHub Issues](https://github.com/ahmedk282005/uni-radar/issues),
 grouped into [milestones](https://github.com/ahmedk282005/uni-radar/milestones), each with a
 goal: 1 Beta-ready · 2 Easy to use · 3 iPhone app · 4 Notifications · 5 Campus app ·
-6 One-to-one friends · 7 Everyone on campus · 8 Official university app.
+6 One-to-one friends · 7 Everyone on campus · 8 Official university app · 9 Daily campus life.
 Open product questions (e.g. how precisely to show where on campus someone is) are issues too.
 Done so far: sections 5–11 above, plus the 2026-12 redesign (all-groups radar with filter
 chips, notes, plans, light/dark mode in TUHH-inspired colours).

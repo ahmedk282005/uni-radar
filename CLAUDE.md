@@ -13,7 +13,7 @@ coordinator with its task. A thread starts work as soon as its instructions say 
 
 - **All work lives in GitHub Issues**, grouped into milestones (1 Beta-ready, 2 Easy to use,
   3 iPhone app, 4 Notifications, 5 Campus app, 6 One-to-one friends, 7 Everyone on campus,
-  8 Official university app) and labelled `area: …`, type, `priority: …`.
+  8 Official university app, 9 Daily campus life) and labelled `area: …`, type, `priority: …`.
   New feedback or ideas → create an issue (`triage` skill), never a loose list in a file.
   Issues are public: no testers' names, quotes or contact details in them.
 - **Who's next** — every open issue has one of these labels:
