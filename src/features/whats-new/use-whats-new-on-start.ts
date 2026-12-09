@@ -22,14 +22,16 @@ export function useWhatsNewOnStart() {
     if (createdAt === null || pendingCode !== null) {
       return;
     }
-    const tour = tourToShow(TOURS, readSeenTour(), createdAt, TOUR_PLATFORM);
+    const seen = readSeenTour();
+    const tour = tourToShow(TOURS, seen, createdAt, TOUR_PLATFORM);
     if (tour === null) {
       return;
     }
     const timer = setTimeout(() => {
       // Seen as soon as it opens: once means once, even if the app is closed halfway through.
       rememberTourSeen(tour.id);
-      router.push("/whats-new");
+      // The tour it had seen before, so cards that already came then are skipped.
+      router.push(seen === null ? "/whats-new" : { pathname: "/whats-new", params: { seen } });
     }, OPEN_DELAY_MS);
     return () => clearTimeout(timer);
   }, [createdAt, pendingCode, router]);
