@@ -19,6 +19,7 @@ coordinator with its task. A thread starts work as soon as its instructions say 
   - `ready`: a thread can do it alone, start to finish.
   - `needs-owner`: waiting on the owner (device test, account, payment or product decision);
     a comment on the issue says exactly what. Ask the owner only for things like these.
+  - `parked`: the owner put it aside on purpose; a comment says how to pick it up again.
   Move the label when that changes (decision made → `ready`; blocked on the owner → `needs-owner`).
 - **One issue, one thread, one small PR.** Branch `<number>-short-name` from fresh `master`,
   small commits that each leave the app working, PR body says `Closes #<n>` so merging closes

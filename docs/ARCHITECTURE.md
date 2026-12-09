@@ -1,7 +1,7 @@
 # How Uni Radar works
 
 What runs where, who hosts it, and what happens when someone arrives at campus.
-For the reasons behind each choice, see the decisions log in `CLAUDE.md`.
+For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`.
 
 ## The pieces
 
@@ -50,6 +50,8 @@ a table rule (row-level security) or a small SQL function in `supabase/migration
 | Supabase | yours (project "uni-radar") | all user data | free plan |
 | Expo | yours (`ahmeddkhamiss`) | build machines, update hosting | free plan |
 | GitHub | yours (`ahmedk282005`) | code, tests, download page, APKs | free (public repo) |
+| Apple Developer Program | yours | the iPhone app's signing, TestFlight, push key | 99 USD a year |
+| Firebase | yours (project "Uni Radar") | only the Android push key (FCM), uploaded to Expo; no data | free |
 
 Keys: the **publishable key** is inside the app and the web page. It's public by design: by
 itself it can't read anything, every request is checked against the row-level security rules.
@@ -181,7 +183,9 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
   ready · Restart" banner offers it (#114).
 - **Native change** (new library, permission): new EAS builds (`preview` for the maintainer,
   `production` for friends) → `release-android.sh` with the `production` APK → friends download
-  again from the page.
+  again from the page. The iPhone app gets a new build the same way (`eas build --platform ios
+  --profile production --auto-submit`), which lands in TestFlight; the exact steps are in the
+  `release` skill (`.claude/skills/release/SKILL.md`).
 - **Fresh APK when updates pile up**: a new install starts with the JS inside its APK. APKs with
   the update check from #81 switch to the latest update during their first start if it arrives
   within a few seconds (older APKs only on their second start), so the APK is still rebuilt
