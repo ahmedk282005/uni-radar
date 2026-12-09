@@ -29,7 +29,8 @@ render android-foreground.svg 512 "$out/assets/images/android-icon-foreground.pn
 render android-monochrome.svg 432 "$out/assets/images/android-icon-monochrome.png"
 render android-foreground.svg 512 "$out/assets/images/splash-icon.png"
 render icon-rounded.svg 48 "$out/assets/images/favicon.png"
-# The iPhone home-screen icon of the web version (apple-touch-icon); iOS rounds it itself.
+# The logo at the top of the confirm / reset emails (supabase/templates), served by GitHub Pages.
+# Keep it there: emails already sent load it from that address.
 render icon.svg 180 "$out/site/app-icon.png"
 # Android's small notification icon (status bar): white on transparent, cropped close to the
 # radar mark (the monochrome icon keeps the launcher's safe-zone padding, too small up there).

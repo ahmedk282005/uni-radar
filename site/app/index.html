@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uni Radar</title>
+  <meta name="robots" content="noindex">
+  <!-- Reset and confirm links carry login tokens; never hand this address to another site. -->
+  <meta name="referrer" content="no-referrer">
+  <!--
+    This page replaced the web version of the app (retired Dec 9, 2026, see docs/DECISIONS.md).
+    Old links still point here, so it sends each one on to the app:
+      /uni-radar/app/?join=K7QX3M             QR codes and invite links   → uniradar://?join=K7QX3M
+      /uni-radar/app/reset-password#tokens     "Forgot password" emails    → uniradar://reset-password#tokens
+      /uni-radar/app/confirm-email#tokens      "Confirm your email" emails → uniradar://confirm-email#tokens
+      anything else (old home-screen icon)     "Uni Radar is an app now", with TestFlight and the APK
+    GitHub Pages answers unknown paths with the site's 404.html; the Pages workflow copies this
+    file there, so the paths after /app/ land here too.
+  -->
+  <style>
+    :root {
+      --blue: #1a73e8;
+      --text: #1f1f1f;
+      --muted: #5f6368;
+      --line: #e3e5e8;
+      --card: #f4f6f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: #ffffff;
+      line-height: 1.5;
+    }
+    main { max-width: 480px; margin: 0 auto; padding: 40px 24px 56px; }
+    header { text-align: center; }
+    .logo { width: 72px; height: 72px; }
+    h1 { margin: 16px 0 8px; font-size: 28px; }
+    .lead { margin: 0; font-size: 17px; color: var(--muted); }
+    section { margin-top: 32px; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    .button {
+      display: block;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+    }
+    .button.secondary { background: #ffffff; color: var(--blue); border: 2px solid var(--blue); padding: 14px; }
+    .button:active { opacity: 0.85; }
+    .small { margin-top: 8px; font-size: 14px; color: var(--muted); text-align: center; }
+    .code {
+      margin: 16px 0 24px;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    ol { margin: 16px 0 0; padding-left: 22px; }
+    li { margin-bottom: 10px; }
+    .card { padding: 16px 18px; border-radius: 12px; background: var(--card); }
+    .card p { margin: 0 0 8px; }
+    .card p:last-child { margin-bottom: 0; }
+    .platforms { display: flex; flex-direction: column; }
+    .android-first #android { order: -1; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <svg class="logo" viewBox="0 0 88 88" aria-hidden="true">
+        <!-- Same mark as the app icon: assets/icon-source/icon-rounded.svg -->
+        <rect width="88" height="88" rx="20" fill="#005E73" />
+        <circle cx="44" cy="44" r="28" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3" />
+        <circle cx="44" cy="44" r="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="3" />
+        <circle cx="44" cy="44" r="5" fill="#FFFFFF" />
+        <circle cx="62" cy="30" r="5.5" fill="#5AFFC5" stroke="#005E73" stroke-width="2" />
+      </svg>
+    </header>
+
+    <!-- An invite: a scanned QR code or an opened invite link. -->
+    <div id="join" hidden>
+      <header>
+        <h1>Join a group on Uni Radar</h1>
+        <p class="lead">Your friend's invite code:</p>
+      </header>
+      <p class="code" id="join-code"></p>
+      <a class="button" id="join-open" href="uniradar://">Open in Uni Radar</a>
+      <p class="small">Uni Radar then asks whether to join.</p>
+      <section>
+        <h2>No app yet?</h2>
+        <p>Get Uni Radar for iPhone or Android, create an account and type in the code above.</p>
+        <a class="button secondary" href="/uni-radar/">Get the app</a>
+      </section>
+    </div>
+
+    <!-- The link from a "Forgot password" or "Confirm your email" email. -->
+    <div id="email" hidden>
+      <header>
+        <h1 id="email-title">Choose a new password</h1>
+        <p class="lead">Tap the button to finish in the app.</p>
+      </header>
+      <section>
+        <a class="button" id="email-open" href="uniradar://">Open in Uni Radar</a>
+        <p class="small">Use the phone that has Uni Radar on it.</p>
+      </section>
+      <section class="card">
+        <p><strong>Nothing happens?</strong> Get the app first, then <span id="email-retry">ask for a new link on the sign-in screen (Forgot password?)</span>.</p>
+        <p><a href="/uni-radar/">Get the app</a></p>
+      </section>
+    </div>
+
+    <!-- Everything else, e.g. the web version's old home-screen icon. Shown without JavaScript too. -->
+    <div id="moved">
+      <header>
+        <h1>Uni Radar is an app now</h1>
+        <p class="lead">The web version has stopped. Your account, groups and friends are all still there: install the app and sign in with the same email and password.</p>
+      </header>
+
+      <div class="platforms" id="platforms">
+        <section id="ios">
+          <h2>iPhone</h2>
+          <a class="button" href="https://testflight.apple.com/join/fPuPrEjT">Get it on TestFlight</a>
+          <p class="small">TestFlight is Apple's app for test versions · not in the App Store yet</p>
+          <ol>
+            <li>Install <a href="https://apps.apple.com/app/testflight/id899247664"><strong>TestFlight</strong></a> from the App Store.</li>
+            <li>Come back here, tap <strong>Get it on TestFlight</strong>, then <strong>Accept</strong> and <strong>Install</strong>.</li>
+            <li>Open Uni Radar and sign in with the same email and password.</li>
+            <li>Allow location <strong>Always</strong> when the app asks: it then notices by itself when you arrive at and leave campus.</li>
+          </ol>
+        </section>
+
+        <section id="android">
+          <h2>Android</h2>
+          <a class="button" href="/uni-radar/">Get it for Android</a>
+          <p class="small">Opens the download page with the steps</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <p><strong>Used the web version?</strong> Once the app is set up:</p>
+        <p>Delete the old Uni Radar icon from your home screen, and the two Uni Radar automations in the Shortcuts app (Automation tab): the app does their job now.</p>
+        <p>Your library card and enrollment certificate were saved in the browser only. Add them again on the app's Wallet tab.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      // The app's own links (app.json "scheme"). What follows ? and # is passed on unchanged:
+      // the app reads the invite code, the login tokens or Supabase's error from it.
+      var APP = "uniradar://";
+      var path = location.pathname.replace(/\/+$/, "");
+      var join = /[?&]join=([^&#]*)/.exec(location.search);
+
+      function show(id) {
+        document.getElementById("moved").hidden = true;
+        document.getElementById(id).hidden = false;
+      }
+
+      if (join) {
+        var code = "";
+        try {
+          code = decodeURIComponent(join[1]).toUpperCase().replace(/[\s-]/g, "");
+        } catch (e) {
+          code = "";
+        }
+        // Same format as the app's invite codes (src/features/groups/invite-code.ts): 6 characters,
+        // no 0/O or 1/I/L. Nothing else goes into the page or the app link.
+        if (/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/.test(code)) {
+          show("join");
+          document.getElementById("join-code").textContent = code;
+          document.getElementById("join-open").href = APP + "?join=" + code;
+          return;
+        }
+      }
+
+      var screen = /\/reset-password$/.test(path) ? "reset-password" : /\/confirm-email$/.test(path) ? "confirm-email" : null;
+      if (screen) {
+        show("email");
+        document.getElementById("email-open").href = APP + screen + location.search + location.hash;
+        document.title = "Choose a new password · Uni Radar";
+        if (screen === "confirm-email") {
+          document.title = "Confirm your email · Uni Radar";
+          document.getElementById("email-title").textContent = "Confirm your email";
+          document.getElementById("email-retry").textContent = "sign in there to get a new link";
+        }
+        // The tokens now live in the button only: out of the address bar and the browser history.
+        history.replaceState(null, "", location.pathname);
+        return;
+      }
+
+      // Android phones see their section first; everyone else (mostly iPhones) sees iPhone first.
+      if (/Android/.test(navigator.userAgent)) {
+        document.getElementById("platforms").classList.add("android-first");
+      }
+    })();
+  </script>
+</body>
+</html>
