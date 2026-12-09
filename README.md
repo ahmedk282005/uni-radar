@@ -18,17 +18,28 @@ You need an invite code from a group to see anyone.
 
 > 🚧 **In beta with friends** since December 2026. Automatic detection, ghost mode, several
 > groups, a radar with notes and plans, dark mode and over-the-air updates, a feedback box, password reset and the iPhone app are done. Next:
-> making the beta smooth, one-to-one friends and Everyone on campus. See the
+> making the beta smooth and checking Everyone on campus on real phones. See the
 > [roadmap](#roadmap).
 
 <p align="center">
-  <img src="docs/screenshots/radar-light.png" width="250" alt="The radar: you in the middle of a round radar, 3 friends at uni on the rings, with notes like 'library, 2nd floor'">
+  <img src="docs/screenshots/radar-light.png" width="190" alt="The radar with the Everyone filter: you in the middle of a round radar, friends at uni and an anonymous animal avatar on its rings, '34 people at uni', and the campus number '35 Campus Radar users at TUHH' with a Map button">
   &nbsp;
-  <img src="docs/screenshots/plans-dark.png" width="250" alt="Plans in dark mode: 'Mensa in 22 min', with I'm in and Not today buttons">
+  <img src="docs/screenshots/campus-map-light.png" width="190" alt="The TUHH campus map: building outlines with the number of people in each one, 35 people at TUHH right now">
   &nbsp;
-  <img src="docs/screenshots/status-light.png" width="250" alt="Your status sheet: at uni, not at uni or ghost mode, plus a note for your friends">
+  <img src="docs/screenshots/groups-light.png" width="190" alt="The Groups tab: a friend request to accept, two friends without a group, and two groups with faces, 'at uni now' counts and invite codes">
+  &nbsp;
+  <img src="docs/screenshots/mensa-light.png" width="190" alt="The Mensa tab: today's menu with counters, student prices and vegan or vegetarian tags, the other days as chips">
 </p>
-<p align="center"><sub>The radar across all your groups · Plans (dark mode) · Your status and a note<br>Made-up people on a local test database</sub></p>
+<p align="center">
+  <img src="docs/screenshots/radar-dark.png" width="190" alt="The same radar in dark mode, with the Everyone, Friends and My groups filters">
+  &nbsp;
+  <img src="docs/screenshots/plans-dark.png" width="190" alt="Plans in dark mode: 'Mensa' and 'Coffee at the kiosk', each with I'm in and Not today buttons, under the list of friends at uni">
+  &nbsp;
+  <img src="docs/screenshots/status-dark.png" width="190" alt="Your status sheet in dark mode: at uni, not at uni or ghost mode, plus a note for your friends">
+  &nbsp;
+  <img src="docs/screenshots/wallet-dark.png" width="190" alt="The Wallet tab in dark mode: the library card as a barcode with a Show at the desk button, and the enrollment certificate">
+</p>
+<p align="center"><sub>Light: radar (Everyone) · campus map · Groups with friends · Mensa menu<br>Dark: radar · plans · your status and a note · wallet<br>Made-up people on a local test database, made with <code>scripts/take-screenshots.mjs</code></sub></p>
 
 ---
 
@@ -272,7 +283,7 @@ node scripts/version.js tag <commit>  # tag a master commit by hand (the workflo
 | ✅ | Redesign: all-groups radar, notes, plans, light/dark mode |
 | ✅ | Notifications (milestone 4): plans, "tell me when she arrives", quick pings |
 | ✅ | Mensa menu and Wallet tabs, campus number, QR invites, "What's new" cards |
-| 🧪 | In testing: friends without a group, which building |
+| 🧪 | In testing: friends without a group, Everyone and the campus map, which building |
 
 Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 [issues](https://github.com/ahmedk282005/uni-radar/issues):
