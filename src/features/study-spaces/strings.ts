@@ -84,7 +84,7 @@ export const studySpacesStrings = defineStrings({
     lots: "Viel Platz",
     few: "Ein paar Plätze",
     full: "Voll",
-    noReports: "Noch keine Meldung",
+    noReports: "Keine Meldung",
     justNow: "gerade eben",
     minutesAgo: (minutes) => `vor ${minutes} Min.`,
     reports: (count) => (count === 1 ? "1 Meldung" : `${count} Meldungen`),
