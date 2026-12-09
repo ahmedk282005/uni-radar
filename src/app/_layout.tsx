@@ -14,6 +14,7 @@ import { useAccountLanguage } from "@/features/auth/use-account-language";
 import { usePushUpkeep } from "@/features/notifications/use-push-upkeep";
 import { UpdateBanner } from "@/features/updates/UpdateBanner";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
+import { useAppOpenUpkeep } from "@/features/usage/use-app-open-upkeep";
 import { FriendLinkSheet } from "@/features/friends/FriendLinkSheet";
 import { hasSomeoneToSee } from "@/features/friends/friend-list";
 import { MyFriendsProvider, useMyFriends } from "@/features/friends/MyFriendsProvider";
@@ -109,6 +110,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
 
   useDetectionUpkeep(isSignedIn);
   usePushUpkeep(session?.user.id ?? null);
+  useAppOpenUpkeep(session?.user.id ?? null);
   useAccountLanguage(session);
   useNotificationResponses();
 

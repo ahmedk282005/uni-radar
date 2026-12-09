@@ -190,11 +190,22 @@ sent, so they learn nothing about the other phone.
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.
 
+**Counting usage (#175).** No analytics library: the database counts it itself, in
+`private.usage_daily`, one row of plain numbers per day (German days). When the app comes to the
+front it calls `note_app_open()` once a day; a presence row turning or staying "at uni" fires a
+trigger; a new or deleted profile fires another. Each of these keeps one date per person in
+`private.last_active` (last day opened, last day at uni, overwritten) and adds one to the day's
+counter only the first time that day. The plan clean-up job counts expired plans, and how many
+got a second "I'm in", right before deleting them. At minute 59 of every hour `record_usage()`
+fills the day's 7- and 28-day numbers, the most people at uni at once and four-week retention
+(of the people who signed up 28 days earlier, how many opened the app in the last 7 days).
+`private.usage_weekly` adds the days up by week. Nothing of this is readable from the app.
+
 ## What's stored
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, current plans and answers | positions, location history, old notes or plans |
+| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only) | positions, location history, old notes or plans, who did what on which day |
 | Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent | |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |
