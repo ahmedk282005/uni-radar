@@ -18,6 +18,7 @@ Facts about outside services were checked on 2026-12-09 and can change: check th
 | iPhone app | Apple Developer Program, TestFlight | Paid yearly | maintainer |
 | Code, CI, releases (APKs), download page | GitHub (public repo, Actions, Releases, Pages) | Free | maintainer |
 | Mensa menu | OpenMensa (public API, no account) | — | — |
+| Campus events | The AStA's public calendar (an `.ics` link on its website, no account), read by the `import-events` Edge Function at most hourly | — | — |
 
 The phone keeps everything about positions to itself; the server only gets a status, a building
 letter (if switched on), notes, plans and the social graph. See the privacy rules in CLAUDE.md.
@@ -37,6 +38,10 @@ letter (if switched on), notes, plans and the social graph. See the privacy rule
   app function (that's the design: all writes go through functions that check `auth.uid()`),
   "RLS enabled, no policy" on `private` tables and `feedback` (nobody reads them directly), two
   unindexed foreign keys and two tables without a primary key (#185).
+- **Campus events import:** `select * from private.event_imports` (dashboard → SQL editor) shows
+  when each calendar was last read, how many events it had and the last error. An error is retried
+  an hour later on its own; if the AStA changes its calendar link, update `_shared/event-sources.ts`
+  and deploy `import-events`.
 - **Logs:** Supabase dashboard → Logs (API, Postgres, Auth, Edge Functions). The free plan keeps
   them for **1 day**, so look soon after a report.
 - **Crashes on phones:** not collected yet. Testers report through Settings → Feedback (stored in

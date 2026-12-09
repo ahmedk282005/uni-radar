@@ -24,6 +24,7 @@ const KEY_ORDER = [
   "last_arrival",
   "pings_sent",
   "pings_received",
+  "events_going",
   "feedback",
   "status_link",
   "push_tokens",
