@@ -251,7 +251,7 @@ export default function Radar() {
 
         <CoachTip id="here" visible={tipTargets} />
 
-        <CampusCountCard count={campus.count} error={campus.error} />
+        <CampusCountCard count={campus.count} error={campus.error} onOpenMap={() => router.push("/campus-map")} />
 
         {/* "Jonas wants to be friends", answered right here (#97). */}
         <FriendRequestCards />

@@ -60,6 +60,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you, or friends you accepted | ✅ |
 | 🏫 | **Campus number**: "37 Campus Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
 | 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); pick your avatar or leave Everyone in Settings | 🚧 in progress |
+| 🗺️ | **Campus map**: "Map" on the campus card opens TUHH drawn in the app's colours from the OpenStreetMap outlines, with how many people are in each building right now (numbers only, no dots); pinch, drag, double tap, tap a building for its name | 🚧 in progress |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
@@ -174,6 +175,7 @@ src/
     plans/             # group plans: posting, answers, cards
     campus/            # the campus number on the radar and its Settings switch
     everyone/          # Everyone: avatars of people you don't know, your own avatar
+    campus-map/        # the TUHH map: building shapes, zoom and drag maths, numbers per building
     geofence/          # circles, background task, sync with retries, diagnostics log
     building/          # which campus building the phone is in (on the phone only)
     mensa/             # Mensa menu from OpenMensa: reading the feed, which day to show, cache
@@ -190,6 +192,7 @@ supabase/
   tests/               # pgTAP row-level security tests
   functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
+assets/campus-map/     # building pictures for the map (scripts/render-campus-map.mjs draws them)
 site/                  # download page, and app/: forwards old web-version links to the app (GitHub Pages)
 docs/                  # spec, architecture, decisions, geofence lab results
 ```

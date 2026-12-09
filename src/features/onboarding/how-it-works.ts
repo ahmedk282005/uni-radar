@@ -11,7 +11,7 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
   },
   {
     title: "Everyone",
-    text: "The radar opens on Everyone: who is at TUHH right now, not just your friends. People you know show with their name, everyone else as an animal avatar, never a name. The card under the radar counts them all; ghost mode is never counted. Pick your avatar, or leave Everyone, in Settings → Privacy.",
+    text: "The radar opens on Everyone: who is at TUHH right now, not just your friends. People you know show with their name, everyone else as an animal avatar, never a name. The card under the radar counts them all, and its “Map” button shows how many are in each building (only people who share their building; nobody named). Ghost mode is never counted. Pick your avatar, or leave Everyone, in Settings → Privacy.",
   },
   {
     title: "Your status",
