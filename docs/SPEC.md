@@ -105,6 +105,14 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   request, and not again for a new request from the same person within 14 days (taking a request
   back and sending it again doesn't ring their phone twice); at most 10 an hour per sender
 
+- **Mensa at 11:00** (#219): opt-in in Settings → Notifications, per phone. On days the menu has
+  dishes, "🍽 Today at the Mensa: Schnitzel mit Pommes" / "Also: Linsencurry · Kürbissuppe" at
+  11:00, with a **"Who's coming to lunch?"** button that opens the app on "+ New plan" filled with
+  "Mensa" in an hour (nothing is posted without a tap). A local notification: the phone sets it
+  from the menu it already loads (OpenMensa), on every app open for the days the menu covers, so
+  no server is involved; no menu (weekend, holiday, closed) = no reminder. Not "3 friends at uni"
+  yet: that isn't known in advance (would need a server push at 11:00)
+
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
 - Shown as "Mensa (I)" / "Building K" on the radar and "near the Mensa (I)" / "near building K" on the group page; if the reading is too imprecise or between two buildings, no building (only "At uni")

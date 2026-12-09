@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -57,6 +57,8 @@ import { useTheme } from "@/theme/ThemeProvider";
 // on Everyone, so a filter can never hide friends unnoticed.
 export default function Radar() {
   const router = useRouter();
+  // `plan=lunch`: opened from "Who's coming to lunch?" under the Mensa reminder (#219).
+  const { plan: planParam } = useLocalSearchParams<{ plan?: string }>();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const s = useStrings(presenceStrings);
@@ -354,6 +356,8 @@ export default function Radar() {
               error={plansError}
               onChanged={load}
               tip={<CoachTip id="plan" visible={tipTargets} pointTo="right" />}
+              startWith={planParam === "lunch" ? "lunch" : null}
+              onStartHandled={() => router.setParams({ plan: undefined })}
             />
           </View>
         )}
