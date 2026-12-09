@@ -18,7 +18,7 @@ import { HowItWorksRow } from "@/features/onboarding/HowItWorksRow";
 import { AppearanceRow } from "@/features/settings/AppearanceRow";
 import { LanguageRow } from "@/features/settings/LanguageRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
-import { CAN_ASK_FOR_SUPPORT, SupportRow } from "@/features/settings/SupportRow";
+import { PrivacyPolicyRow } from "@/features/settings/PrivacyPolicyRow";
 import { StatusLinkRow } from "@/features/status-link/StatusLinkRow";
 import { VersionRow } from "@/features/updates/VersionRow";
 import { WhatsNewRow } from "@/features/whats-new/WhatsNewRow";
@@ -89,12 +89,8 @@ export default function Settings() {
         <Divider />
         <HowItWorksRow />
         <Divider />
-        {CAN_ASK_FOR_SUPPORT && (
-          <>
-            <SupportRow />
-            <Divider />
-          </>
-        )}
+        <PrivacyPolicyRow />
+        <Divider />
         <VersionRow />
       </Section>
     </KeyboardScrollView>
