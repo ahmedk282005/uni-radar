@@ -57,12 +57,16 @@ mkdir -p ~/campus-radar-backups && chmod 700 ~/campus-radar-backups
 d=~/campus-radar-backups/$(date +%Y-%m-%d-%H%M)
 npx supabase db dump --remote=<ref> -f "$d-schema.sql"
 npx supabase db dump --remote=<ref> --data-only -f "$d-data.sql"
+# Copies older than 30 days go (owner, Dec 9; the privacy policy promises it):
+find ~/campus-radar-backups -type f -mtime +30 -delete
 ```
 
 Not yet tried on the live project: if it asks for the database password, add `-p` (the password
 is in the dashboard under Database settings, or reset it there). Check once that the data file
-contains `auth.users`; if not, dump that schema too (`--schema auth`). Delete copies older than
-a few weeks: old copies keep data of people who deleted their account.
+contains `auth.users`; if not, dump that schema too (`--schema auth`). Copies are deleted after
+**30 days** (the `find … -delete` line above; owner's pick, Dec 9, and promised in the privacy
+policy): old copies keep data of people who deleted their account. If no push happens for a
+while, run that line by hand.
 
 **Restoring** (only after thinking twice and with the maintainer): a new Supabase project, apply
 `supabase/migrations/` with `db push`, then load the data file with `psql`. Phones need the new
