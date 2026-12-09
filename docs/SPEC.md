@@ -62,6 +62,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   the others move along the rings to their new places; rows in "At uni now", plans and a group's
   member list fade in and out while the rest slides (#66). No motion at all with Reduce Motion /
   "Remove animations"
+- **"I'm free"** (#221): in your status sheet while at uni, one tap on 30 min / 1 hour / 2 hours.
+  Friends see "free till 13:30" on your row (it replaces "just arrived") and a small cup on your
+  face on the radar; your own line says "You: free till 13:30". Ends by itself, with "Not free
+  anymore", or on leaving campus / going ghost. People in Everyone never see it
 - **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and
   hidden after midnight
 - **Plans** ("Mensa in 20 min"): right below the friends, started from "+ New plan" in the Plans
@@ -244,7 +248,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `private.everyone_avatars` | `user_id` (PK), `avatar` (one of 36 animals), `updated_at` | Everyone's avatar (#122), random at sign-up. Not readable from the app: only `my_everyone_avatar()` / `set_my_everyone_avatar()` for your own, and `everyone_at_uni()`, which returns only the avatars of people at uni you don't know (no id, name or time). `campus_counts()` gives the campus map's number per building (#125) |
 | `groups` | `id`, `name`, `invite_code` (unique), `created_by`, `created_at` | |
 | `group_members` | `group_id`, `user_id`, `joined_at` | Primary key (group_id, user_id) |
-| `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at` | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note outside "at uni" |
+| `presence` | `user_id` (PK), `status` (`at_uni` \| `not_at_uni` \| `hidden`), `building` (nullable), `status_since`, `updated_at`, `note` (nullable, ≤ 40), `note_set_at`, `free_until` (nullable) | Current state only, no history. `status_since` = when the status began ("at uni since"), `updated_at` = last refresh (12 h rule); both set by a trigger, which also deletes the note and `free_until` outside "at uni" (and a passed `free_until`). `free_until` is only set through `set_free(minutes)` (30, 60, 120, or 0 to end it) |
 | `plans` | `id`, `group_id`, `created_by`, `title` (≤ 40), `starts_at`, `created_at` | Visible to the group until an hour after `starts_at`, then deleted (`pg_cron`, every 15 min) |
 | `plan_answers` | `plan_id`, `user_id`, `answer` (`in` \| `out`), `answered_at` | Written only through `answer_plan()` |
 | `arrival_alerts` | `follower_id`, `friend_id`, `created_at` | "Tell me when X arrives" (#25): only while the friend allows it (`profiles.arrival_alerts_allowed`) and hasn't blocked you (`arrival_alert_blocks`, readable only by whoever blocks). Written only through `set_arrival_alert()` / `set_arrival_block()` |

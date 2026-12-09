@@ -44,8 +44,9 @@ export const presenceStrings = defineStrings({
     youStatus: (status: string) => `You: ${lowerFirst(status)}`,
     tapToAddNote: "tap to add a note",
     tapToChange: "tap your circle to change",
-    yourStatusLabel: (status: string, note: string | null) =>
-      `Your status: ${status}${note !== null ? `, note “${note}”` : ""}. Change`,
+    youFree: (time: string) => `You: free till ${time}`,
+    yourStatusLabel: (status: string, note: string | null, freeTill: string | null) =>
+      `Your status: ${status}${freeTill !== null ? `, free till ${freeTill}` : ""}${note !== null ? `, note “${note}”` : ""}. Change`,
     ghostMode: "ghost mode",
 
     // Filters
@@ -55,9 +56,10 @@ export const presenceStrings = defineStrings({
     allGroups: "All groups",
 
     // A friend's row
-    friendLabel: (name: string, place: string | null, note: string | null) =>
-      `${name}, at uni${place !== null ? `, ${place}` : ""}${note !== null ? `. Note: ${note}` : ""}`,
+    friendLabel: (name: string, place: string | null, note: string | null, freeTill: string | null) =>
+      `${name}, at uni${freeTill !== null ? `, free till ${freeTill}` : ""}${place !== null ? `, ${place}` : ""}${note !== null ? `. Note: ${note}` : ""}`,
     justArrived: "just arrived",
+    freeTill: (time: string) => `free till ${time}`,
     ping: (name: string) => `Ping ${name}`,
 
     // The radar screen
@@ -93,6 +95,13 @@ export const presenceStrings = defineStrings({
     noteGone: "Gone when you leave campus or at midnight.",
     removeNote: "Remove",
     postNote: "Post note",
+    imFree: "I'm free",
+    imFreeText: "Friends see “free till …” by your name. Ends by itself.",
+    freeFor: (minutes: number) => (minutes < 60 ? `${minutes} min` : minutes === 60 ? "1 hour" : `${minutes / 60} hours`),
+    freeForLabel: (minutes: number) =>
+      `Free for ${minutes < 60 ? `${minutes} minutes` : minutes === 60 ? "1 hour" : `${minutes / 60} hours`}`,
+    youreFreeTill: (time: string) => `Free till ${time}`,
+    notFreeAnymore: "Not free anymore",
 
     // Errors
     loadGroupError: "Couldn't load your group. Check your connection and try again.",
@@ -102,6 +111,8 @@ export const presenceStrings = defineStrings({
     statusNotChanged: "Your status wasn't changed: ghost mode is on, or you're no longer signed in.",
     saveNoteError: "Couldn't save your note. Check your connection and try again.",
     notesOnlyAtUni: "Notes are only for when you're at uni.",
+    saveFreeError: "Couldn't save that you're free. Check your connection and try again.",
+    freeOnlyAtUni: "“I'm free” is only for when you're at uni.",
   },
   de: {
     atUni: "An der Uni",
@@ -125,7 +136,9 @@ export const presenceStrings = defineStrings({
     youStatus: (status) => `Du: ${lowerFirst(status)}`,
     tapToAddNote: "tippen für eine Notiz",
     tapToChange: "tipp auf deinen Kreis zum Ändern",
-    yourStatusLabel: (status, note) => `Dein Status: ${status}${note !== null ? `, Notiz „${note}“` : ""}. Ändern`,
+    youFree: (time) => `Du: frei bis ${time}`,
+    yourStatusLabel: (status, note, freeTill) =>
+      `Dein Status: ${status}${freeTill !== null ? `, frei bis ${freeTill}` : ""}${note !== null ? `, Notiz „${note}“` : ""}. Ändern`,
     ghostMode: "Geistmodus",
 
     everyone: "Alle",
@@ -133,10 +146,11 @@ export const presenceStrings = defineStrings({
     myGroups: "Meine Gruppen",
     allGroups: "Alle Gruppen",
 
-    friendLabel: (name, place, note) =>
-      `${name}, an der Uni${place !== null ? `, ${place}` : ""}${note !== null ? `. Notiz: ${note}` : ""}`,
+    friendLabel: (name, place, note, freeTill) =>
+      `${name}, an der Uni${freeTill !== null ? `, frei bis ${freeTill}` : ""}${place !== null ? `, ${place}` : ""}${note !== null ? `. Notiz: ${note}` : ""}`,
     // Short on purpose: it shares the line with the building, e.g. "Bibliothek (J)".
     justArrived: "gerade da",
+    freeTill: (time) => `frei bis ${time}`,
     ping: (name) => `${name} anpingen`,
 
     atUniNow: "Jetzt an der Uni",
@@ -170,6 +184,13 @@ export const presenceStrings = defineStrings({
     noteGone: "Verschwindet, wenn du den Campus verlässt, oder um Mitternacht.",
     removeNote: "Entfernen",
     postNote: "Notiz posten",
+    imFree: "Ich hab Zeit",
+    imFreeText: "Deine Freunde sehen „frei bis …“ bei deinem Namen. Endet von selbst.",
+    freeFor: (minutes) => (minutes < 60 ? `${minutes} Min.` : minutes === 60 ? "1 Stunde" : `${minutes / 60} Stunden`),
+    freeForLabel: (minutes) =>
+      `Zeit für ${minutes < 60 ? `${minutes} Minuten` : minutes === 60 ? "1 Stunde" : `${minutes / 60} Stunden`}`,
+    youreFreeTill: (time) => `Frei bis ${time}`,
+    notFreeAnymore: "Doch keine Zeit",
 
     loadGroupError: "Deine Gruppe konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch mal.",
     loadFriendsError: "Deine Freunde konnten nicht geladen werden. Prüf deine Verbindung und versuch es noch mal.",
@@ -179,5 +200,7 @@ export const presenceStrings = defineStrings({
       "Dein Status wurde nicht geändert: Der Geistmodus ist an, oder du bist nicht mehr angemeldet.",
     saveNoteError: "Deine Notiz konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es noch mal.",
     notesOnlyAtUni: "Notizen gibt es nur, während du an der Uni bist.",
+    saveFreeError: "Konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es noch mal.",
+    freeOnlyAtUni: "„Ich hab Zeit“ gibt es nur, während du an der Uni bist.",
   },
 });

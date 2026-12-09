@@ -20,6 +20,7 @@ function makeMember(overrides: Partial<Member>): Member {
     updatedAt: hoursBefore(1),
     note: null,
     noteSetAt: null,
+    freeUntil: null,
     ...overrides,
   };
 }

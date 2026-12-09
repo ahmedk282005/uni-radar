@@ -14,18 +14,20 @@ import Reanimated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmojiAvatar } from "@/features/everyone/EmojiAvatar";
 import { haptic } from "@/lib/haptics";
 import { useReduceMotion } from "@/lib/reduce-motion";
+import { formatTime } from "@/lib/time";
 import { useStrings } from "@/lib/i18n/strings";
 import { presenceStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { myRadarHint, myRadarLine, type RadarMember } from "./radar";
 import { nearestTurn, pointOnRing, radarSlots, type RadarRing } from "./radar-layout";
-import { getDisplayStatus, getStatusLabel, visibleNote } from "./status-display";
+import { getDisplayStatus, getStatusLabel, visibleFreeUntil, visibleNote } from "./status-display";
 
 type RadarCircleProps = {
   // You, in the middle. Undefined only if your own row couldn't be loaded.
@@ -50,6 +52,8 @@ const ME = 72;
 const FACE_BORDER = 3;
 const STATUS_RING = 4;
 const STATUS_GAP = 3;
+// The little cup on someone who is free (#221).
+const FREE_BADGE = 18;
 // The sweep: thin slices sharing one leading edge, so it's strongest at the front and fades
 // behind (views can't draw gradients without a new library).
 const SWEEP_SLICES = Array.from({ length: 15 }, (_, i) => (i + 1) * 6);
@@ -94,10 +98,15 @@ export function RadarCircle({ me, friends, avatars = [], headline, now, onPressM
       ? colors.border
       : { at_uni: colors.here, not_at_uni: colors.controlOff, hidden: colors.hidden, unknown: colors.unknown }[status];
   const note = me === undefined ? null : visibleNote(me, now);
+  const myFreeUntil = me === undefined ? null : visibleFreeUntil(me, now);
   const meLabel =
     me === undefined
       ? ""
-      : s.yourStatusLabel(status === "hidden" ? s.ghostMode : getStatusLabel(me, now), note);
+      : s.yourStatusLabel(
+          status === "hidden" ? s.ghostMode : getStatusLabel(me, now),
+          note,
+          myFreeUntil === null ? null : formatTime(myFreeUntil),
+        );
 
   return (
     <View style={styles.wrap}>
@@ -156,6 +165,7 @@ export function RadarCircle({ me, friends, avatars = [], headline, now, onPressM
               return (
                 <RadarFace key={friend.id} {...place} style={{ borderColor: colors.background }}>
                   <Avatar userId={friend.id} name={friend.displayName} size={face} />
+                  {visibleFreeUntil(friend, now) !== null && <FreeBadge size={Math.round(FREE_BADGE * scale)} />}
                 </RadarFace>
               );
             })}
@@ -180,6 +190,7 @@ export function RadarCircle({ me, friends, avatars = [], headline, now, onPressM
             ]}
           >
             <Avatar userId={me.id} name={me.displayName} size={meSize} />
+            {myFreeUntil !== null && <FreeBadge size={Math.round(FREE_BADGE * 1.25 * scale)} />}
           </Pressable>
         )}
       </View>
@@ -198,6 +209,22 @@ export function RadarCircle({ me, friends, avatars = [], headline, now, onPressM
           </AppText>
         </Pressable>
       )}
+    </View>
+  );
+}
+
+// A small cup at the bottom right of a face: this person is free right now (#221). Decoration:
+// the row below (and your circle's label) says it in words.
+function FreeBadge({ size }: { size: number }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[
+        styles.freeBadge,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primary, borderColor: colors.background },
+      ]}
+    >
+      <Icon name={{ ios: "cup.and.saucer.fill", android: "coffee" }} size={Math.round(size * 0.6)} color={colors.onPrimary} />
     </View>
   );
 }
@@ -327,6 +354,14 @@ const styles = StyleSheet.create({
   quarter: { position: "absolute", top: 0, opacity: 0.035 },
   face: { position: "absolute", borderWidth: FACE_BORDER, alignItems: "center", justifyContent: "center" },
   more: { fontWeight: "700" },
+  freeBadge: {
+    position: "absolute",
+    right: -FACE_BORDER - 2,
+    bottom: -FACE_BORDER - 2,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   me: { position: "absolute", borderWidth: STATUS_RING, padding: STATUS_GAP },
   pressed: { opacity: 0.8 },
   headline: { marginTop: 12, textAlign: "center" },

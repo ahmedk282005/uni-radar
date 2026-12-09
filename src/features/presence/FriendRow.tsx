@@ -4,10 +4,11 @@ import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { useStrings } from "@/lib/i18n/strings";
+import { formatTime } from "@/lib/time";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import type { RadarMember } from "./radar";
-import { shortBuildingName, visibleNote } from "./status-display";
+import { shortBuildingName, visibleFreeUntil, visibleNote } from "./status-display";
 import { presenceStrings } from "./strings";
 
 // Arrivals this recent get a "just arrived" tag: the radar should feel alive.
@@ -20,14 +21,18 @@ type FriendRowProps = {
   onPing: () => void;
 };
 
-// A friend who is at uni: who, where if they share it, and their note. Nothing more (#127): a
-// glance at the radar should be enough, and since when is on the group page. No "At uni" line:
-// the list is headed "At uni now" (#202).
+// A friend who is at uni: who, where if they share it, whether they're free (#221) and their note.
+// Nothing more (#127): a glance at the radar should be enough, and since when is on the group page.
+// No "At uni" line: the list is headed "At uni now" (#202).
 export function FriendRow({ member, now, onPing }: FriendRowProps) {
   const { colors } = useTheme();
   const s = useStrings(presenceStrings);
   const note = visibleNote(member, now);
-  const justArrived = now.getTime() - member.since.getTime() < JUST_ARRIVED_MS;
+  const freeUntil = visibleFreeUntil(member, now);
+  const freeTill = freeUntil === null ? null : formatTime(freeUntil);
+  // One tag at most, so the line still fits a small phone: "free till 13:30" is the one people can
+  // act on, so it wins over "just arrived".
+  const justArrived = freeTill === null && now.getTime() - member.since.getTime() < JUST_ARRIVED_MS;
   const where = member.building === null ? null : shortBuildingName(member.building);
 
   return (
@@ -36,7 +41,7 @@ export function FriendRow({ member, now, onPing }: FriendRowProps) {
       <View
         style={styles.who}
         accessible
-        accessibilityLabel={s.friendLabel(member.displayName, where, note)}
+        accessibilityLabel={s.friendLabel(member.displayName, where, note, freeTill)}
       >
         <Avatar userId={member.id} name={member.displayName} isHere />
         <View style={styles.text}>
@@ -45,8 +50,15 @@ export function FriendRow({ member, now, onPing }: FriendRowProps) {
           </AppText>
           {/* The tag sits with the building, not next to the name: beside a long name it was
               squeezed until its text was cut off (#202). Nothing to show means no second line. */}
-          {(justArrived || where !== null) && (
+          {(justArrived || freeTill !== null || where !== null) && (
             <View style={styles.detailLine}>
+              {freeTill !== null && (
+                <View style={[styles.tag, { backgroundColor: colors.accentSoft }]}>
+                  <AppText variant="caption" tone="primary" numberOfLines={1} style={styles.tagText}>
+                    {s.freeTill(freeTill)}
+                  </AppText>
+                </View>
+              )}
               {justArrived && (
                 <View style={[styles.tag, { backgroundColor: colors.hereSoft }]}>
                   <AppText variant="caption" tone="here" numberOfLines={1} style={styles.tagText}>

@@ -76,6 +76,15 @@ export function visibleNote(member: Member, now: Date): string | null {
   return member.note;
 }
 
+// Until when the person is free (#221), if they are right now: only while they count as at uni,
+// and only until the time they picked (the server keeps a passed time until the row's next update).
+export function visibleFreeUntil(member: Member, now: Date): Date | null {
+  if (member.freeUntil === null || member.freeUntil.getTime() <= now.getTime()) {
+    return null;
+  }
+  return getDisplayStatus(member, now) === "at_uni" ? member.freeUntil : null;
+}
+
 // People at uni first, then everyone else; alphabetical within each group.
 // Returns a new array and leaves the input untouched, because React relies on
 // state never being changed in place.

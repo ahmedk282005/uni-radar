@@ -22,4 +22,7 @@ export type Member = {
   // deletes it when the person leaves; the app hides one from before today (status-display.ts).
   note: string | null;
   noteSetAt: Date | null;
+  // "I'm free" (#221): free for a chat or a coffee until this time, while at uni. The server
+  // deletes it when the person leaves; the app hides one that has passed (status-display.ts).
+  freeUntil: Date | null;
 };

@@ -4,6 +4,7 @@ import {
   radarStatusText,
   shortBuildingName,
   sortMembers,
+  visibleFreeUntil,
   visibleNote,
 } from "./status-display";
 import type { Member } from "./types";
@@ -27,6 +28,7 @@ function makeMember(overrides: Partial<Member>): Member {
     updatedAt: hoursBefore(1),
     note: null,
     noteSetAt: null,
+    freeUntil: null,
     ...overrides,
   };
 }
@@ -160,5 +162,28 @@ describe("visibleNote", () => {
 
   test("is null without a note", () => {
     expect(visibleNote(makeMember({}), NOW)).toBeNull();
+  });
+});
+
+describe("visibleFreeUntil (#221)", () => {
+  const inHalfAnHour = new Date(NOW.getTime() + 30 * 60 * 1000);
+
+  test("shows the time while it's still ahead and the person is at uni", () => {
+    expect(visibleFreeUntil(makeMember({ freeUntil: inHalfAnHour }), NOW)).toEqual(inHalfAnHour);
+  });
+
+  test("hides a time that has passed (the server keeps it until the next update)", () => {
+    expect(visibleFreeUntil(makeMember({ freeUntil: hoursBefore(0.1) }), NOW)).toBeNull();
+    expect(visibleFreeUntil(makeMember({ freeUntil: NOW }), NOW)).toBeNull();
+  });
+
+  test("hides it once the status is stale, hidden or not at uni", () => {
+    expect(visibleFreeUntil(makeMember({ updatedAt: hoursBefore(13), freeUntil: inHalfAnHour }), NOW)).toBeNull();
+    expect(visibleFreeUntil(makeMember({ status: "hidden", freeUntil: inHalfAnHour }), NOW)).toBeNull();
+    expect(visibleFreeUntil(makeMember({ status: "not_at_uni", freeUntil: inHalfAnHour }), NOW)).toBeNull();
+  });
+
+  test("is null when not free", () => {
+    expect(visibleFreeUntil(makeMember({}), NOW)).toBeNull();
   });
 });
