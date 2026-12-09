@@ -68,6 +68,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | ✨ | Friends pop up on the radar and slide along its rings as others come and go; new rows and plans fade in. All of it off with the phone's "Remove animations" / Reduce Motion | ✅ |
 | 📳 | Light vibration on taps, a "done" buzz when your status or a group is saved (Android's own touch feedback, so it follows the phone's setting) | ✅ |
 | 🌗 | Light and dark mode (follows the phone, or pick one in Settings), TUHH-inspired turquoise | ✅ |
+| 🇩🇪 | **German and English**: follows the phone's language, or pick one in Settings. Every text sits in a `strings.ts` per feature with both languages side by side, and TypeScript refuses a missing German text. No translation library | 🧪 being tested |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you, or friends you accepted | ✅ |
 | 🏫 | **Campus number**: "37 Campus Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
 | 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); pick your avatar or leave Everyone in Settings | 🚧 in progress |
@@ -202,7 +203,7 @@ src/
     whats-new/         # "What's new" cards after an update (tours.ts: the wording, one tour per update)
   components/ui/       # shared building blocks: text, buttons, cards, chips, sheets, QR codes, barcodes
   theme/               # light/dark colours, appearance setting, avatars
-  lib/                 # Supabase client, platform helpers
+  lib/                 # Supabase client, platform helpers, i18n/ (German and English texts)
 supabase/
   migrations/          # schema, RLS policies, triggers, RPC functions
   tests/               # pgTAP row-level security tests
