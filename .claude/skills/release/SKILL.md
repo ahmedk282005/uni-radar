@@ -10,6 +10,8 @@ Every step that changes something live needs the user's OK in this conversation.
 1. **Checks:** `npx tsc --noEmit`, `npm test`, and for database changes `npm run test:db`.
    The branch is merged into `master` through a pull request with green CI.
 2. **Database first** (only if `supabase/migrations/` changed): the new app may need it.
+   **Back up first**: the free plan has no backups, so dump the live database on the Mac
+   (commands in `docs/OPERATIONS.md` → Backups; never into the repo or a chat).
    `npx supabase db push --remote=<ref> --dry-run`, then without `--dry-run --yes`. Verify
    read-only and run `npx supabase db advisors --remote=<ref>`.
 3. **JS-only or native?** Compare
