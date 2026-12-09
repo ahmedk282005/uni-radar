@@ -18,7 +18,7 @@ You need an invite code from a group to see anyone.
 
 > 🚧 **In beta with friends** since December 2026. Automatic detection, ghost mode, several
 > groups, a radar with notes and plans, dark mode and over-the-air updates, a feedback box, password reset and the iPhone app are done. Next:
-> making the beta smooth, one-to-one friends and Everyone on campus. See the
+> making the beta smooth and checking Everyone on campus on real phones. See the
 > [roadmap](#roadmap).
 
 <p align="center">
@@ -283,7 +283,7 @@ node scripts/version.js tag <commit>  # tag a master commit by hand (the workflo
 | ✅ | Redesign: all-groups radar, notes, plans, light/dark mode |
 | ✅ | Notifications (milestone 4): plans, "tell me when she arrives", quick pings |
 | ✅ | Mensa menu and Wallet tabs, campus number, QR invites, "What's new" cards |
-| 🧪 | In testing: friends without a group, which building |
+| 🧪 | In testing: friends without a group, Everyone and the campus map, which building |
 
 Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 [issues](https://github.com/ahmedk282005/uni-radar/issues):
