@@ -203,6 +203,13 @@ the number. A nightly `pg_cron` job deletes events a day after they end, with wh
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.
 
+**App lock (#241).** Optional, per phone (`uni-radar.app-lock` in the phone's storage). A cover
+drawn over the whole app by the root layout (`AppLockScreen`), not a route, so the open screen,
+detection and notifications carry on underneath. `use-app-lock.ts` decides when: on a cold start
+with a stored login, and after a minute in the background (`lock-rules.ts`). The check itself is
+`expo-local-authentication`: the phone asks for Face ID, a fingerprint or its own code and only
+answers yes or no; nothing goes to the server.
+
 **Counting usage (#175).** No analytics library: the database counts it itself, in
 `private.usage_daily`, one row of plain numbers per day (German days). When the app comes to the
 front it calls `note_app_open()` once a day; a presence row turning or staying "at uni" fires a

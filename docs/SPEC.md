@@ -133,6 +133,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 ### F5 — Privacy controls and onboarding
 - Onboarding screen that explains *why* the app needs "Always" location permission, before the system dialog appears
 - **Ghost mode** toggle: stops sharing immediately and shows me as "Hidden"
+- **App lock** (#241, optional, off by default): Face ID / fingerprint (or the phone's code) when the
+  app opens and after a minute away, so someone holding my unlocked phone can't see where my
+  friends are or open my Wallet. The phone does the check; nothing is sent. It only covers the
+  screen: detection and notifications keep working while locked
 - Delete account → removes all my data
 - **Done when:** with ghost mode on, friends see "Hidden" and no updates are sent
 
@@ -287,7 +291,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 2. **Location permission explainer** → system permission dialogs
 3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97)
 4. **Who's at uni** — main list (default screen)
-5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
+5. **Settings** — ghost mode, app lock, detection, appearance, display name, sign out, delete account
 6. **Mensa** — today's menu and the rest of the week (#28)
 7. **Wallet** — library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
