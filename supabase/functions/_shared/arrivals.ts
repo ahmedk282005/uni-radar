@@ -19,11 +19,11 @@ export async function sendArrivalNotifications(admin: SupabaseClient): Promise<n
   let sent = 0;
   for (const arrival of data as Claim[]) {
     try {
-      sent += await sendPush(admin, arrival.recipient_ids, {
-        ...arrivalMessage(arrival.arriver_name),
+      sent += await sendPush(admin, arrival.recipient_ids, (language) => ({
+        ...arrivalMessage(arrival.arriver_name, language),
         data: { kind: "arrival", userId: arrival.arriver_id },
         expiresAt: arrivalExpiry(new Date()),
-      });
+      }));
     } catch (e) {
       // Already claimed, so it isn't retried: one missed "is at uni" beats a duplicate later.
       console.error("Arrival not sent:", e instanceof Error ? e.message : e);

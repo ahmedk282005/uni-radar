@@ -300,11 +300,11 @@
       // paste the same subject + HTML in the dashboard under Authentication → Emails.
       "template": {
         "confirmation": {
-          "subject": "Confirm your email for Campus Radar",
+          "subject": "{{ if and .Data.language (eq .Data.language \"de\") }}Bestätige deine E-Mail für Campus Radar{{ else }}Confirm your email for Campus Radar{{ end }}",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "Choose a new password for Campus Radar",
+          "subject": "{{ if and .Data.language (eq .Data.language \"de\") }}Wähle ein neues Passwort für Campus Radar{{ else }}Choose a new password for Campus Radar{{ end }}",
           "content_path": "./supabase/templates/recovery.html"
         }
       },

@@ -12,7 +12,7 @@ Facts about outside services were checked on 2026-12-09 and can change: check th
 | Part | Service | Plan | Who has access |
 |---|---|---|---|
 | Database, sign-in, live updates, Edge Functions, scheduled clean-ups (`pg_cron`) | Supabase, Frankfurt (`eu-central-1`) | Free | maintainer |
-| Sign-in emails (confirm, reset password) | Supabase custom SMTP through a dedicated Gmail account | Free | maintainer |
+| Sign-in emails (confirm, reset password), German or English by the account's saved language: HTML and subjects are pasted by hand under Authentication → Emails, from `supabase/templates/` and `supabase/config.jsonc` (keep in sync) | Supabase custom SMTP through a dedicated Gmail account | Free | maintainer |
 | App builds, over-the-air updates, push credentials (FCM, APNs) | Expo / EAS | Free | maintainer |
 | Push delivery | Expo push service → Google FCM (Android), Apple APNs (iPhone) | Free | maintainer (Firebase project, Apple account) |
 | iPhone app | Apple Developer Program, TestFlight | Paid yearly | maintainer |

@@ -10,6 +10,7 @@ import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
 import { SignOutButton } from "@/features/account/SignOutButton";
 import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
 import { useNotificationResponses } from "@/features/notifications/notification-responses";
+import { useAccountLanguage } from "@/features/auth/use-account-language";
 import { usePushUpkeep } from "@/features/notifications/use-push-upkeep";
 import { UpdateBanner } from "@/features/updates/UpdateBanner";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
@@ -108,6 +109,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
 
   useDetectionUpkeep(isSignedIn);
   usePushUpkeep(session?.user.id ?? null);
+  useAccountLanguage(session);
   useNotificationResponses();
 
   // Until we know who is signed in and whether they have a group (or friends), we don't know

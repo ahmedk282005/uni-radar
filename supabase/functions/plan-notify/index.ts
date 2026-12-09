@@ -52,18 +52,19 @@ Deno.serve(async (request) => {
 
   const startsAt = new Date(claim.plan_starts_at);
   try {
-    const sent = await sendPush(admin, claim.recipient_ids, {
+    const sent = await sendPush(admin, claim.recipient_ids, (language) => ({
       ...planMessage({
         posterName: claim.poster_name,
         groupName: claim.group_name,
         title: claim.plan_title,
         startsAt,
         now: new Date(),
+        language,
       }),
       data: { kind: "plan", planId: String(planId) },
       categoryId: "plan",
       expiresAt: planExpiry(startsAt),
-    });
+    }));
     return reply(200, { sent });
   } catch (e) {
     console.error("plan-notify failed:", e instanceof Error ? e.message : e);
