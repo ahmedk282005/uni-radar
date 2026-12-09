@@ -13,6 +13,7 @@ export type MemberQueryRow = {
       updated_at: string;
       note?: string | null;
       note_set_at?: string | null;
+      free_until?: string | null;
     } | null;
   } | null;
 };
@@ -43,6 +44,7 @@ export function memberFromRow(row: MemberQueryRow): Member | null {
       updatedAt: new Date(0),
       note: null,
       noteSetAt: null,
+      freeUntil: null,
     };
   }
 
@@ -55,5 +57,6 @@ export function memberFromRow(row: MemberQueryRow): Member | null {
     updatedAt: parseTimestamp(presence.updated_at),
     note: presence.note ?? null,
     noteSetAt: presence.note_set_at ? parseTimestamp(presence.note_set_at) : null,
+    freeUntil: presence.free_until ? parseTimestamp(presence.free_until) : null,
   };
 }
