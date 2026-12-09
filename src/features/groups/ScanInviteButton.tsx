@@ -13,7 +13,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { readScannedCode } from "@/features/friends/friend-link";
 
 // What the scanner is looking for: a group's invite QR, or a friend's QR (#97). Both are links
-// to the web version (`?join=` / `?friend=`), so it can tell them apart and points to the right
+// to the invite page (`?join=` / `?friend=`), so it can tell them apart and points to the right
 // place instead of joining a group with a friend's code or the other way round.
 type ScanTarget = "group" | "friend";
 

@@ -1,8 +1,8 @@
 # CLAUDE.md — Uni Radar
 
 Expo (React Native) + TypeScript app for a private friend group at TUHH: geofencing detects who
-is on campus, the radar shows friends at uni, plus notes and plans. Android APK + a web version
-for iPhones (Shortcuts automations) until the iOS app. In beta with real friends since 2026-12-04.
+is on campus, the radar shows friends at uni, plus notes and plans. Android APK + iPhone app on
+TestFlight (the web version was retired on 2026-12-09). In beta with real friends since 2026-12-04.
 Product: `docs/SPEC.md` · how it works: `docs/ARCHITECTURE.md` · why: `docs/DECISIONS.md`.
 
 ## How we work
@@ -33,7 +33,8 @@ coordinator with its task. A thread starts work as soon as its instructions say 
   first, then to `production` (friends) only after the owner OKs it. A promotion copies a whole
   update group, i.e. everything merged so far, so only one thread (or the coordinator)
   promotes at a time, after the owner has OKed everything on `preview`. Native changes need a
-  new EAS build and a GitHub release. The web version deploys itself on push to `master`.
+  new EAS build and a GitHub release. The download page (`site/`) deploys itself when a push to
+  `master` changes it.
 - Ask the owner before adding dependencies, before deleting or overwriting real data, before
   any live database or hosted change, and when a product decision isn't covered by an issue
   or the spec.
@@ -87,7 +88,7 @@ npm run db:start               # local Supabase in Docker (colima start first)
 npm run test:db                # RLS tests (pgTAP) on the local database
 npx supabase migration new <name>   # new migration
 npx supabase db query "<sql>"  # SQL on the local database
-bash scripts/build-web.sh      # web version into site/app
+npx expo start --web           # local web build, only for visual checks (not published)
 gh issue list --label ready     # what a thread can pick up
 gh issue list --label needs-owner   # what waits on the owner
 ```

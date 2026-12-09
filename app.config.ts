@@ -15,12 +15,6 @@ const withLabCleartext: ConfigPlugin = (config) =>
 // Everything else lives in app.json; this file only adds the lab switch.
 export default ({ config }: ConfigContext): ExpoConfig => {
   const base = config as ExpoConfig;
-  // Web build for GitHub Pages (scripts/build-web.sh): the app lives under /uni-radar/app.
-  // Only set while exporting the web version, so phone builds never change because of it.
-  const webBaseUrl = process.env.UNI_RADAR_WEB_BASE_URL;
-  if (webBaseUrl) {
-    return { ...base, experiments: { ...base.experiments, baseUrl: webBaseUrl } };
-  }
   if (process.env.UNI_RADAR_LAB !== "1") {
     return base;
   }

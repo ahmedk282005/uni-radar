@@ -1,18 +1,19 @@
 import { DOWNLOAD_PAGE_URL } from "./share-invite";
 import { normalizeInviteCode, validateInviteCode } from "./invite-code";
 
-// The web version, so a QR code works for everyone: an iPhone's Camera app opens it in the
-// browser, and Android scans it inside the app. A query parameter on the start page instead of
-// a /join route: every screen in the app is behind a sign-in guard, and the start page is the
-// one address that always opens, signed in or not.
-export const WEB_APP_URL = `${DOWNLOAD_PAGE_URL}app/`;
+// A web page, so a QR code works with any camera: Scan QR code in Uni Radar reads the code
+// straight from it, and a phone's own Camera app opens the page (site/app/index.html), which
+// shows the code and an "Open in Uni Radar" button (uniradar://?join=…). It was the web
+// version's start page until Dec 9, 2026; the address stays so QR codes and invite links already
+// shared keep working.
+export const INVITE_PAGE_URL = `${DOWNLOAD_PAGE_URL}app/`;
 const JOIN_PARAM = "join";
 
 export function inviteLink(inviteCode: string): string {
-  return `${WEB_APP_URL}?${JOIN_PARAM}=${encodeURIComponent(normalizeInviteCode(inviteCode))}`;
+  return `${INVITE_PAGE_URL}?${JOIN_PARAM}=${encodeURIComponent(normalizeInviteCode(inviteCode))}`;
 }
 
-// Reads the invite code from a scanned QR code or an opened link. Accepts our link (web or
+// Reads the invite code from a scanned QR code or an opened link. Accepts our link (the page or
 // uniradar://), and a bare code, so a QR made by hand from just "K7QX3M" works too.
 // Returns null for anything else, e.g. a random QR code on a poster.
 export function inviteCodeFromText(text: string): string | null {

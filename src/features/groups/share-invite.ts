@@ -2,7 +2,7 @@ import { Share } from "react-native";
 
 import type { Group } from "./types";
 
-// The download page (GitHub Pages): Android APK, plus the web version for iPhones. Public anyway,
+// The download page (GitHub Pages): the Android APK, and TestFlight for iPhones. Public anyway,
 // and a friend who gets the code usually doesn't have the app yet.
 export const DOWNLOAD_PAGE_URL = "https://ahmedk282005.github.io/uni-radar/";
 
@@ -11,7 +11,7 @@ export const DOWNLOAD_PAGE_URL = "https://ahmedk282005.github.io/uni-radar/";
 export function inviteMessage(group: Group): string {
   return [
     `Join my group "${group.name}" on Uni Radar, then we can see who's at uni right now.`,
-    `1. Get the app: ${DOWNLOAD_PAGE_URL} (iPhone: open the web version there)`,
+    `1. Get the app for Android or iPhone: ${DOWNLOAD_PAGE_URL}`,
     `2. Enter the invite code ${group.inviteCode}`,
   ].join("\n");
 }

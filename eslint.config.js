@@ -8,8 +8,6 @@ module.exports = defineConfig([
   {
     ignores: [
       'dist/*',
-      // Generated web build (scripts/build-web.sh).
-      'site/app/*',
       // Supabase Edge Functions run on Deno and import `npm:` packages, which Node's
       // resolver can't follow. They're small and checked by `supabase functions serve`.
       'supabase/functions/*',

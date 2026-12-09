@@ -1,15 +1,15 @@
 import { normalizeInviteCode, validateInviteCode } from "@/features/groups/invite-code";
-import { inviteCodeFromText, WEB_APP_URL } from "@/features/groups/invite-link";
+import { inviteCodeFromText, INVITE_PAGE_URL } from "@/features/groups/invite-link";
 import { DOWNLOAD_PAGE_URL } from "@/features/groups/share-invite";
 
-// Friend links work like group invite links (#65): the web version's start page with a query
-// parameter, `?friend=` instead of `?join=`, so an iPhone's Camera app opens it in the browser
-// and Android scans it inside the app. The start page is the one address that always opens,
-// signed in or not.
+// Friend links work like group invite links (#65): the invite page (site/app/index.html) with a
+// query parameter, `?friend=` instead of `?join=`. Scan QR code in Uni Radar reads the code from
+// it; a phone's Camera app or a tapped link opens the page, whose "Open in Uni Radar" button
+// hands `uniradar://?friend=…` to the app.
 const FRIEND_PARAM = "friend";
 
 export function friendLink(code: string): string {
-  return `${WEB_APP_URL}?${FRIEND_PARAM}=${encodeURIComponent(normalizeInviteCode(code))}`;
+  return `${INVITE_PAGE_URL}?${FRIEND_PARAM}=${encodeURIComponent(normalizeInviteCode(code))}`;
 }
 
 // The code from an opened friend link, or null. Unlike group invites, a bare code doesn't count
@@ -45,7 +45,7 @@ export function readScannedCode(text: string): ScannedCode | null {
   return { kind: /[?&]join=/.test(text) ? "group" : "either", code: groupCode };
 }
 
-// The message behind "Share link": the link for anyone (it opens the web version), the code for
+// The message behind "Share link": the link for anyone (it opens the invite page), the code for
 // someone who already has the app, and where to get it.
 export function friendShareMessage(code: string): string {
   return [

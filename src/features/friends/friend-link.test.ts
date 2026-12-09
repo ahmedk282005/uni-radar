@@ -1,10 +1,10 @@
-import { inviteLink, WEB_APP_URL } from "@/features/groups/invite-link";
+import { inviteLink, INVITE_PAGE_URL } from "@/features/groups/invite-link";
 
 import { friendCodeFromLink, friendLink, friendShareMessage, readScannedCode, withoutFriendParam } from "./friend-link";
 
 describe("friendLink", () => {
   it("points to the web version's start page with the code", () => {
-    expect(friendLink("r4tn-8k")).toBe(`${WEB_APP_URL}?friend=R4TN8K`);
+    expect(friendLink("r4tn-8k")).toBe(`${INVITE_PAGE_URL}?friend=R4TN8K`);
   });
 });
 
@@ -12,25 +12,25 @@ describe("friendCodeFromLink", () => {
   it("reads our own link back, and app links", () => {
     expect(friendCodeFromLink(friendLink("R4TN8K"))).toBe("R4TN8K");
     expect(friendCodeFromLink("uniradar://?friend=r4tn8k")).toBe("R4TN8K");
-    expect(friendCodeFromLink(`${WEB_APP_URL}?utm=x&friend=R4TN8K#top`)).toBe("R4TN8K");
+    expect(friendCodeFromLink(`${INVITE_PAGE_URL}?utm=x&friend=R4TN8K#top`)).toBe("R4TN8K");
   });
 
   it("ignores group invites, bare codes and codes that can't exist", () => {
     expect(friendCodeFromLink(inviteLink("K7QX3M"))).toBeNull();
     expect(friendCodeFromLink("R4TN8K")).toBeNull();
-    expect(friendCodeFromLink(`${WEB_APP_URL}?friend=R4TN`)).toBeNull();
-    expect(friendCodeFromLink(`${WEB_APP_URL}?friend=R0TN8K`)).toBeNull();
-    expect(friendCodeFromLink(`${WEB_APP_URL}?befriend=R4TN8K`)).toBeNull();
+    expect(friendCodeFromLink(`${INVITE_PAGE_URL}?friend=R4TN`)).toBeNull();
+    expect(friendCodeFromLink(`${INVITE_PAGE_URL}?friend=R0TN8K`)).toBeNull();
+    expect(friendCodeFromLink(`${INVITE_PAGE_URL}?befriend=R4TN8K`)).toBeNull();
     expect(friendCodeFromLink("")).toBeNull();
   });
 });
 
 describe("withoutFriendParam", () => {
   it("removes only the friend parameter", () => {
-    expect(withoutFriendParam(`${WEB_APP_URL}?friend=R4TN8K`)).toBe(WEB_APP_URL);
-    expect(withoutFriendParam(`${WEB_APP_URL}?friend=R4TN8K&a=1`)).toBe(`${WEB_APP_URL}?a=1`);
-    expect(withoutFriendParam(`${WEB_APP_URL}?a=1&friend=R4TN8K#x`)).toBe(`${WEB_APP_URL}?a=1#x`);
-    expect(withoutFriendParam(`${WEB_APP_URL}?join=K7QX3M`)).toBe(`${WEB_APP_URL}?join=K7QX3M`);
+    expect(withoutFriendParam(`${INVITE_PAGE_URL}?friend=R4TN8K`)).toBe(INVITE_PAGE_URL);
+    expect(withoutFriendParam(`${INVITE_PAGE_URL}?friend=R4TN8K&a=1`)).toBe(`${INVITE_PAGE_URL}?a=1`);
+    expect(withoutFriendParam(`${INVITE_PAGE_URL}?a=1&friend=R4TN8K#x`)).toBe(`${INVITE_PAGE_URL}?a=1#x`);
+    expect(withoutFriendParam(`${INVITE_PAGE_URL}?join=K7QX3M`)).toBe(`${INVITE_PAGE_URL}?join=K7QX3M`);
   });
 });
 
