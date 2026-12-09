@@ -78,10 +78,23 @@ function withProviderThatOpensApp(config) {
         ...androidPackage.split("."),
         `${NAME}Provider.kt`,
       );
-      if (!fs.existsSync(file)) {
-        throw new Error(`with-home-screen-widget: expo-widgets didn't write ${file}; check the plugin order.`);
+      // Opened once and replaced through that handle ("r+" fails if the file is missing), rather
+      // than checked first and written after, so nothing can swap the file in between.
+      let handle;
+      try {
+        handle = fs.openSync(file, "r+");
+      } catch (error) {
+        if (error.code === "ENOENT") {
+          throw new Error(`with-home-screen-widget: expo-widgets didn't write ${file}; check the plugin order.`);
+        }
+        throw error;
       }
-      fs.writeFileSync(file, providerSource(androidPackage));
+      try {
+        fs.ftruncateSync(handle, 0);
+        fs.writeSync(handle, providerSource(androidPackage), 0);
+      } finally {
+        fs.closeSync(handle);
+      }
       return mod;
     },
   ]);
