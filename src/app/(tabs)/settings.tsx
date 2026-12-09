@@ -78,13 +78,16 @@ export default function Settings() {
           </>
         )}
       </Section>
+      <Section title={s.sectionProfile}>
+        <DisplayNameRow userId={userId} />
+      </Section>
       <Section title={s.sectionLook}>
         <AppearanceRow />
         <Divider />
         <LanguageRow />
       </Section>
-      <Section title={s.sectionProfile}>
-        <DisplayNameRow userId={userId} />
+      <Section title={s.sectionFeedback}>
+        <FeedbackRow />
       </Section>
       <Section title={s.sectionAccount}>
         <SignOutButton />
@@ -92,9 +95,6 @@ export default function Settings() {
         <DownloadDataRow />
         <Divider />
         <DeleteAccountButton />
-      </Section>
-      <Section title={s.sectionFeedback}>
-        <FeedbackRow />
       </Section>
       <Section title={s.sectionAbout}>
         <WhatsNewRow />
