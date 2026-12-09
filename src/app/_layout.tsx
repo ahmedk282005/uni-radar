@@ -172,6 +172,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
         <Stack.Screen name="iphone-setup" options={{ title: s.automaticOnIphone }} />
         <Stack.Screen name="how-it-works" options={{ title: s.howItWorks }} />
         <Stack.Screen name="campus-map" options={{ title: s.tuhhCampus }} />
+        <Stack.Screen name="study-spaces" options={{ title: s.studySpaces }} />
         <Stack.Screen name="whats-new" options={{ headerShown: false, animation: "fade_from_bottom" }} />
         {/* Asked once (#159); no swipe-away, so it's answered with a button. */}
         <Stack.Screen
