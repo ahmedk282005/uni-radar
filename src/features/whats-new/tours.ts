@@ -96,6 +96,14 @@ const EVENTS_CARD: TourCard = {
   text: "The Mensa tab is now Campus: Events shows what's on at TUHH from the AStA's calendar, and the Mensa menu is one tap away. Tap “I'm going” so your friends see it. When friends are going to something today, the radar tells you.",
 };
 
+// The course planner (#227), in the timetable tour and again in the Mensa ratings tour after it.
+const TIMETABLE_CARD: TourCard = {
+  id: "timetable",
+  art: "timetable",
+  title: "Your timetable in Wallet",
+  text: "Add your TUNE timetable once, and Wallet shows your lectures and Gruppenübungen day by day, only on your phone. Tap a course to open your Stud.IP courses and their files. Stud.IP and TUNE now have buttons there too.",
+};
+
 // One-to-one friends (#97), in the friends tour and again in the Everyone tour after it.
 const FRIENDS_CARD: TourCard = {
   id: "friends",
@@ -264,11 +272,26 @@ export const TOURS: Tour[] = [
       { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
       { ...MAP_CARD, firstIn: "2026-12-09c" },
       { ...EVENTS_CARD, firstIn: "2026-12-09d" },
+      TIMETABLE_CARD,
+    ],
+  },
+  {
+    // Mensa dish ratings (#245): stars on today's dishes, everyone's averages, "Last time" for
+    // dishes that come back. Brings the Dec 9 cards again for phones that missed them.
+    id: "2026-12-09f",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T16:30:00Z",
+    cards: [
+      { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
+      { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
+      { ...MAP_CARD, firstIn: "2026-12-09c" },
+      { ...EVENTS_CARD, firstIn: "2026-12-09d" },
+      { ...TIMETABLE_CARD, firstIn: "2026-12-09e" },
       {
-        id: "timetable",
-        art: "timetable",
-        title: "Your timetable in Wallet",
-        text: "Add your TUNE timetable once, and Wallet shows your lectures and Gruppenübungen day by day, only on your phone. Tap a course to open your Stud.IP courses and their files. Stud.IP and TUNE now have buttons there too.",
+        id: "mensa-ratings",
+        art: "mensa",
+        title: "Rate the Mensa",
+        text: "Ate at the Mensa? Give today's dish 1 to 5 stars under Campus → Mensa. Everyone sees the average, nobody sees who rated what. Dishes that come back show what people thought last time.",
       },
     ],
   },

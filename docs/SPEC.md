@@ -149,6 +149,12 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Fetched by the phone (or browser) itself, no server of ours involved; kept on the phone, reloaded
   when an hour old; "No menu right now" / "No menu for the next days" when there's nothing to show
 - **Done when:** the tab shows the same dishes as the Mensa's own menu on a normal weekday
+- **Dish ratings** (#245): on today's menu every dish has "How was it?" with 1–5 stars; tapping
+  your stars again takes the rating back. Under each dish "★ 4.3 · 7 ratings", plus "Last time 3.8
+  (12)" when a dish of the same name was rated on earlier days; later days' dishes show only "Last
+  time". One rating per person per dish per day, today only (Hamburg time, checked by the server).
+  Anonymous: nobody sees who rated what. Who rated is kept only for the day; after it, ratings
+  become anonymous totals per dish name (sum and count) within an hour
 
 ### F7 — Wallet: library card and enrollment certificate (#104, #106)
 - Its own tab, Groups · Campus · Radar · **Wallet** · Settings (owner's pick over a row in Settings),

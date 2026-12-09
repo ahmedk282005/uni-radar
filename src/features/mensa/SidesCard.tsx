@@ -3,13 +3,20 @@ import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Card, Divider } from "@/components/ui/Card";
 
-import { DietTag, mealDescription } from "./MealCard";
+import { DishRating } from "./DishRating";
+import { DietTag, mealDescription, type RatingProps } from "./MealCard";
 import { MealDetails } from "./MealDetails";
 import { formatPrice, mealTitle, smallPrint } from "./menu";
+import { NO_RATING, type DishRating as Rating } from "./ratings";
 import type { Meal } from "./types";
 
 // The pasta and vegetable bars: cheap extras, so one compact list instead of a card each.
-export function SidesCard({ meals }: { meals: Meal[] }) {
+export function SidesCard({
+  meals,
+  ratings,
+  canRate,
+  onRate,
+}: { meals: Meal[]; ratings: Map<string, Rating> } & Omit<RatingProps, "rating">) {
   return (
     <Card padded={false}>
       {meals.map((meal, index) => {
@@ -30,6 +37,12 @@ export function SidesCard({ meals }: { meals: Meal[] }) {
                   <DietTag meal={meal} />
                 </View>
               </View>
+              <DishRating
+                dishTitle={mealTitle(meal)}
+                rating={ratings.get(mealTitle(meal)) ?? NO_RATING}
+                canRate={canRate}
+                onRate={(stars) => onRate(mealTitle(meal), stars)}
+              />
               <MealDetails meal={meal} />
             </View>
           </View>

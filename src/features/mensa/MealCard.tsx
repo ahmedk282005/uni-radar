@@ -4,13 +4,23 @@ import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { useTheme } from "@/theme/ThemeProvider";
 
+import { DishRating } from "./DishRating";
 import { MealDetails } from "./MealDetails";
 import { dietLabel, dietOf, formatPrice, mealTitle, smallPrint } from "./menu";
+import type { DishRating as Rating } from "./ratings";
 import type { Meal } from "./types";
 
+// Everyone's stars for a dish and how to give your own (#245).
+export type RatingProps = {
+  rating: Rating;
+  canRate: boolean;
+  onRate: (dish: string, stars: number) => void;
+};
+
 // One main dish: where it's served, its name, the student price and the diet first (that's
-// what decides), then every other label and code, folded away, for anyone with an allergy.
-export function MealCard({ meal }: { meal: Meal }) {
+// what decides), then what people thought of it, then every other label and code, folded away,
+// for anyone with an allergy.
+export function MealCard({ meal, rating, canRate, onRate }: { meal: Meal } & RatingProps) {
   const { colors } = useTheme();
   const price = formatPrice(meal.studentPrice);
 
@@ -37,6 +47,12 @@ export function MealCard({ meal }: { meal: Meal }) {
           <DietTag meal={meal} />
         </View>
       </View>
+      <DishRating
+        dishTitle={mealTitle(meal)}
+        rating={rating}
+        canRate={canRate}
+        onRate={(stars) => onRate(mealTitle(meal), stars)}
+      />
       <MealDetails meal={meal} />
     </View>
   );
