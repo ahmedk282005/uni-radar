@@ -18,7 +18,6 @@ import { StrangersRow } from "@/features/everyone/StrangersRow";
 import { useStrangersAtUni } from "@/features/everyone/use-strangers-at-uni";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
-import { GroupFilter } from "@/features/groups/GroupFilter";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { CoachTip } from "@/features/onboarding/CoachTip";
 import { currentTip, type TipId } from "@/features/onboarding/coach-tips";
@@ -33,13 +32,14 @@ import { FriendRow } from "@/features/presence/FriendRow";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
 import {
   buildRadarView,
-  everyoneHeadline,
-  radarHeadline,
+  filterHeadline,
+  mainFilter,
   validFilter,
   type RadarFilter,
   type RadarMember,
 } from "@/features/presence/radar";
 import { RadarCircle } from "@/features/presence/RadarCircle";
+import { RadarFilters } from "@/features/presence/RadarFilters";
 import { StatusSheet } from "@/features/presence/StatusSheet";
 import { useLivePresence } from "@/features/presence/use-live-presence";
 import { IphoneSetupCard } from "@/features/status-link/IphoneSetupCard";
@@ -51,8 +51,8 @@ const PLANS_ERROR = "Couldn't load plans. Pull down to try again.";
 
 // The radar: who is at uni, the answer first, and nobody else (#72: who is in a group is on the
 // Groups tab). It opens on Everyone (#122): your groups and friends by name, everyone else at TUHH
-// as an avatar. Chips narrow it to your friends or one group; the app always opens on Everyone,
-// so a filter can never hide friends unnoticed.
+// as an avatar. The chips narrow it to your friends or your groups (#126); the app always opens
+// on Everyone, so a filter can never hide friends unnoticed.
 export default function Radar() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -73,7 +73,7 @@ export default function Radar() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [plansError, setPlansError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<RadarFilter>("all");
+  const [filter, setFilter] = useState<RadarFilter>("everyone");
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   // The friend whose ping sheet is open (#26), or null.
   const [pingFriend, setPingFriend] = useState<{ id: string; name: string } | null>(null);
@@ -195,20 +195,21 @@ export default function Radar() {
   }
 
   const hasFriends = members.some((member) => member.isFriend);
-  const shownFilter = validFilter(filter, groups, hasFriends);
+  const shownFilter = validFilter(filter, groups);
   const view = buildRadarView(members, groups, shownFilter, userId, now);
-  const filteredGroup = groups.find((group) => group.id === shownFilter);
   const names = new Map(members.map((member) => [member.id, member.displayName]));
 
   // People you don't know only ever show on Everyone (#122), as avatars after your friends.
-  const isEveryone = shownFilter === "all";
-  const strangersShown = isEveryone ? strangers.avatars : [];
+  const strangersShown = shownFilter === "everyone" ? strangers.avatars : [];
+  const headline = filterHeadline(shownFilter, view.here.length, strangersShown.length);
 
-  const headline = isEveryone
-    ? everyoneHeadline(view.here.length, strangersShown.length)
-    : filteredGroup === undefined
-      ? radarHeadline(view.here.length)
-      : `${view.here.length} at uni`;
+  // Friends or My groups with nobody in them yet says how to change that (#126) instead of a list.
+  const emptyFilter =
+    mainFilter(shownFilter) === "friends" && !hasFriends
+      ? { title: "No friends yet", text: "Add someone with their friend code to see them here.", button: "Add a friend" }
+      : mainFilter(shownFilter) === "groups" && groups.length === 0
+        ? { title: "No groups yet", text: "Join a group with its invite code, or start one.", button: "Join or start a group" }
+        : null;
 
   return (
     <>
@@ -236,14 +237,16 @@ export default function Radar() {
         />
         <CoachTip id="you" visible={tipTargets} pointTo="center" />
 
-        <GroupFilter
+        <RadarFilters
           groups={groups}
-          hasFriends={hasFriends}
           filter={shownFilter}
           onChange={setFilter}
-          allCount={view.hereCount.all + strangers.avatars.length}
-          friendsCount={view.hereCount.friends}
-          countByGroup={view.hereCount.byGroup}
+          counts={{
+            everyone: view.hereCount.all + strangers.avatars.length,
+            friends: view.hereCount.friends,
+            groups: view.hereCount.groups,
+            byGroup: view.hereCount.byGroup,
+          }}
         />
 
         <CoachTip id="here" visible={tipTargets} />
@@ -263,7 +266,17 @@ export default function Radar() {
           </AppText>
         )}
 
-        {(!hasNoFriends || strangersShown.length > 0) && (
+        {emptyFilter !== null && (
+          <Card>
+            <AppText variant="heading">{emptyFilter.title}</AppText>
+            <AppText variant="caption" style={styles.cardText}>
+              {emptyFilter.text}
+            </AppText>
+            <Button title={emptyFilter.button} style={styles.cardButton} onPress={() => router.navigate("/groups")} />
+          </Card>
+        )}
+
+        {emptyFilter === null && (!hasNoFriends || strangersShown.length > 0) && (
           <View>
             <SectionTitle title="At uni now" />
             {/* One card for all, so the first friend fades in where "Nobody here yet" was (#66). */}
@@ -298,7 +311,7 @@ export default function Radar() {
           </View>
         )}
 
-        {hasNoFriends && (
+        {emptyFilter === null && hasNoFriends && (
           <Card>
             {/* Someone who only sent friend requests sees who they're waiting for (#97). */}
             <AppText variant="heading">

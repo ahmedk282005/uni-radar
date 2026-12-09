@@ -42,16 +42,17 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** walking onto campus with the app closed updates my status on a friend's phone within ~2 minutes, on both an iPhone and an Android phone
 
 ### F3 — Who's at uni (main screen: the radar)
-- Everyone from all your groups and your friends at once, the answer first: "3 friends at uni".
-  A person in two groups, or a friend who is also in one of your groups, is counted once. Chips
-  ("Everyone 31 · Friends 1 · Lerngruppe 2 · Mathe II 2") narrow it to your friends or one group;
-  the app always opens on "Everyone" (F8: people you know plus everyone else at TUHH as avatars,
-  #122), "Friends" only appears once you have one, and there are no chips with only one of them
-  (#98). (Planned: Everyone · Friends · My groups, see F8.)
+- Who is at uni, the answer first: "10 people at uni". Three chips, from wide to close (#126):
+  **Everyone** (your groups and friends by name plus everyone else at TUHH as avatars, F8),
+  **Friends** (mutual friends only) and **My groups** (everyone from your groups; with two or more
+  groups a second row narrows it: "All groups · Lerngruppe 2 · Mathe II 1"). Each chip keeps its
+  count, all three are always there, and the app always opens on Everyone. A person in two groups,
+  or a friend who is also in one of your groups, is counted once. Friends without any friends, or
+  My groups without a group, show a card with a button to the Groups tab instead of a list
 - "At uni now": latest arrival first, one short line ("At uni", or "At uni · Mensa (I)" for
   people who share their building) and their note. No arrival time, date or group names (#127):
-  since when someone is here is on the group page. Only friends at uni are on the radar (on "All"
-  and every chip); who is in a group is on the Groups tab
+  since when someone is here is on the group page. Only people at uni are on the radar (on every
+  chip); who is in a group is on the Groups tab
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
   opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
   current chip) sit on the rings, evenly spaced by order of arrival, never by where they are; more
@@ -64,7 +65,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   hidden after midnight
 - **Plans** ("Mensa in 20 min"): right below the friends, started from "+ New plan" in the Plans
   heading (the only plan button),
-  posted to one group (picked when posting from "All"), answered with "I'm in" / "Not today",
+  posted to one group (picked when posting from anywhere but one group's chip), answered with "I'm in" / "Not today",
   gone an hour after their time. The rest of the group gets a notification ("Jonas asked: Mensa
   at 12:30", phones with notifications on) with the same two buttons, which answer without
   opening the app (#24)
@@ -137,9 +138,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ### F8 — Everyone on campus (milestone 7, being built)
-- The radar's filters, from wide to close: **Everyone · Friends · My groups** (#126). Everyone is every
-  Campus Radar user at uni at TUHH, Friends only mutual friends, My groups can be narrowed to one group.
-  Replaces "All" plus one chip per group; the round radar stays for all three, and it opens on Everyone
+- The radar's filters, from wide to close: **Everyone · Friends · My groups** (#126, built). Everyone is
+  every Campus Radar user at uni at TUHH, Friends only mutual friends, My groups can be narrowed to one
+  group. Replaces "All" plus one chip per group; the round radar stays for all three, and it opens on
+  Everyone (details in F3)
 - In Everyone nobody is named: people you don't know appear as an **avatar**, an emoji (#122), people you
   already see (friends, your groups) as themselves. Everyone gets a random avatar and can change it in
   Settings → Privacy → "Your avatar" (36 animals, no free text). On the radar the avatars sit on the

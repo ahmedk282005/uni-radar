@@ -33,8 +33,8 @@ type PlansSectionProps = {
 // a second one in the empty card was one too many.
 export function PlansSection({ plans, groups, filter, now, myId, names, error, onChanged, tip }: PlansSectionProps) {
   const [isComposing, setIsComposing] = useState(false);
-  // Plans belong to groups: only a group's chip narrows them down. "All" and "Friends" (#98) show
-  // every current plan.
+  // Plans belong to groups: only a group's chip narrows them down. Everyone, Friends and My groups
+  // (#126) show every current plan.
   const groupId = typeof filter === "number" ? filter : null;
   const shown = sortPlans(
     plans.filter((plan) => isPlanCurrent(plan, now) && (groupId === null || plan.groupId === groupId)),
