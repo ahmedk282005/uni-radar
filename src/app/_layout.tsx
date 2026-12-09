@@ -13,6 +13,7 @@ import { useNotificationResponses } from "@/features/notifications/notification-
 import { usePushUpkeep } from "@/features/notifications/use-push-upkeep";
 import { UpdateBanner } from "@/features/updates/UpdateBanner";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
+import { useAppOpenUpkeep } from "@/features/usage/use-app-open-upkeep";
 import { FriendLinkSheet } from "@/features/friends/FriendLinkSheet";
 import { hasSomeoneToSee } from "@/features/friends/friend-list";
 import { MyFriendsProvider, useMyFriends } from "@/features/friends/MyFriendsProvider";
@@ -108,6 +109,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
 
   useDetectionUpkeep(isSignedIn);
   usePushUpkeep(session?.user.id ?? null);
+  useAppOpenUpkeep(session?.user.id ?? null);
   useNotificationResponses();
 
   // Until we know who is signed in and whether they have a group (or friends), we don't know
