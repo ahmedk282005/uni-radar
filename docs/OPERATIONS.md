@@ -25,7 +25,7 @@ letter (if switched on), notes, plans and the social graph. See the privacy rule
 ## Noticing problems
 
 - **Uptime check (hourly):** `.github/workflows/uptime.yml` checks the download page, the APK
-  link and (once the `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` repo secrets exist) sign-in,
+  link and (once the `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` repo secrets exist, #183) sign-in,
   the database and the Edge Functions. Something down three tries in a row → an issue
   "Campus Radar is down" and a failure email; it closes itself when everything answers again.
   Run it by hand: Actions → Uptime → Run workflow, or `node scripts/check-uptime.js`.
