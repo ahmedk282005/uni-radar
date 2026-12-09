@@ -1,7 +1,8 @@
 import { Platform } from "react-native";
 
-// The web version is for iPhones until the iOS app exists: it has no background location, so
-// automatic status comes from Apple Shortcuts instead (src/features/status-link).
+// The web build: no longer published (retired Dec 9, 2026, iPhones have the app), but still run
+// locally for visual checks (`npx expo start --web`). It has no background location; its
+// Shortcuts setup (src/features/status-link) is left from when iPhones used it.
 export const IS_WEB = Platform.OS === "web";
 
 // Which phone the app runs on, for wording that differs (the web counts as an iPhone, since

@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Barcode } from "@/components/ui/Barcode";
 import { QrCode } from "@/components/ui/QrCode";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
-import { WEB_APP_URL } from "@/features/groups/invite-link";
+import { DOWNLOAD_PAGE_URL } from "@/features/groups/share-invite";
 import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
 import { Sweep } from "@/features/presence/RadarCircle";
 import { useReduceMotion } from "@/lib/reduce-motion";
@@ -211,13 +211,13 @@ function NotificationMock({ title, text, actions = [] }: { title: string; text: 
   );
 }
 
-// A QR code like the one on a group's page. It holds the web version's start page, not an
-// invite: scanning the picture must never put anyone into a group.
+// A QR code like the one on a group's page. It holds the download page, not an invite:
+// scanning the picture must never put anyone into a group.
 function QrArt() {
   const { colors } = useTheme();
   return (
     <View style={[styles.qrCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <QrCode value={WEB_APP_URL} size={150} accessibilityLabel="" />
+      <QrCode value={DOWNLOAD_PAGE_URL} size={150} accessibilityLabel="" />
       <AppText variant="caption" tone="default" style={styles.bold}>
         Join “Lerngruppe”
       </AppText>

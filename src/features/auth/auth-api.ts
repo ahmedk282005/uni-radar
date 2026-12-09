@@ -100,12 +100,13 @@ export async function getSignedInUserId(): Promise<string | null> {
   return data.session?.user.id ?? null;
 }
 
-// Where an email's link leads: the app itself on Android (uniradar://reset-password,
-// uniradar://confirm-email), the web version's page on iPhones. All of them must be in the
-// Supabase project's Redirect URLs list, or Supabase sends people to the Site URL instead.
+// Where an email's link leads: the app itself (uniradar://reset-password,
+// uniradar://confirm-email), on Android and iPhone. All of them must be in the Supabase
+// project's Redirect URLs list, or Supabase sends people to the Site URL instead.
 function emailLinkRedirectUrl(screen: "reset-password" | "confirm-email"): string {
   if (IS_WEB) {
-    // The web build lives under a base path (/uni-radar/app); empty in development.
+    // Only the local web build (visual checks, http://localhost:8081) since the web version was
+    // retired; its old GitHub Pages addresses now forward to the app (site/app/index.html).
     return `${window.location.origin}${process.env.EXPO_BASE_URL ?? ""}/${screen}`;
   }
   return Linking.createURL(screen);
