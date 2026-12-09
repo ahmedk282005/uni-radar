@@ -66,6 +66,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | ☕ | **"I'm free"**: one tap tells friends you have time for 30 min, 1 or 2 hours ("Lena · free till 13:30"), ends by itself | 🧪 being tested |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
 | 🍽️ | **Plans** for one group ("Mensa in 20 min · I'm in / Not today"), gone an hour after their time | ✅ |
+| 📨 | **Share a plan** with people who aren't on the app yet: "Mensa at 12:30, come along!" plus a link to a small page with the plan and the group's invite code (in English or German), which opens the app's "Join this group?" with the plan | 🧪 being tested |
 | ✨ | Friends pop up on the radar and slide along its rings as others come and go; new rows and plans fade in. All of it off with the phone's "Remove animations" / Reduce Motion | ✅ |
 | 📳 | Light vibration on taps, a "done" buzz when your status or a group is saved (Android's own touch feedback, so it follows the phone's setting) | ✅ |
 | 🌗 | Light and dark mode (follows the phone, or pick one in Settings), TUHH-inspired turquoise | ✅ |

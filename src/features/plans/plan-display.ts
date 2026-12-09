@@ -10,7 +10,7 @@ const MINUTE_MS = 60 * 1000;
 // screen right in between).
 export const PLAN_VISIBLE_AFTER_START_MS = 60 * MINUTE_MS;
 
-export function isPlanCurrent(plan: Plan, now: Date): boolean {
+export function isPlanCurrent(plan: Pick<Plan, "startsAt">, now: Date): boolean {
   return plan.startsAt.getTime() > now.getTime() - PLAN_VISIBLE_AFTER_START_MS;
 }
 

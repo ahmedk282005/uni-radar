@@ -3,6 +3,8 @@ import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { PillButton } from "@/components/ui/PillButton";
+import type { Group } from "@/features/groups/types";
 import { confirmAction } from "@/lib/dialogs";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
@@ -10,6 +12,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 
 import { myAnswer, planSummary, planTimeLabel } from "./plan-display";
 import { answerPlan, deletePlan } from "./plans-api";
+import { sharePlan } from "./share-plan";
 import { planStrings } from "./strings";
 import type { Plan, PlanAnswer } from "./types";
 
@@ -20,10 +23,12 @@ type PlanCardProps = {
   names: Map<string, string>;
   // Shown unless one group's chip is picked, where it isn't obvious which group a plan is for.
   groupName: string | null;
+  // The plan's group, for its invite code when sharing. Null while the groups are still loading.
+  group: Group | null;
   onChanged: () => Promise<void>;
 };
 
-export function PlanCard({ plan, now, myId, names, groupName, onChanged }: PlanCardProps) {
+export function PlanCard({ plan, now, myId, names, groupName, group, onChanged }: PlanCardProps) {
   const { colors } = useTheme();
   const [busy, setBusy] = useState<PlanAnswer | "delete" | null>(null);
   const s = useStrings(planStrings);
@@ -58,9 +63,22 @@ export function PlanCard({ plan, now, myId, names, groupName, onChanged }: PlanC
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <AppText variant="label" tone="primary">
-        {[time, groupName].filter(Boolean).join(" · ")}
-      </AppText>
+      <View style={styles.header}>
+        <AppText variant="label" tone="primary" style={styles.flex}>
+          {[time, groupName].filter(Boolean).join(" · ")}
+        </AppText>
+        {/* Any member can share: it's the group's invite, which every member can already send. */}
+        {group !== null && (
+          <View style={styles.share}>
+            <PillButton
+              title={s.share}
+              icon={{ ios: "square.and.arrow.up", android: "share" }}
+              accessibilityLabel={s.sharePlan(plan.title)}
+              onPress={() => void sharePlan(plan, group)}
+            />
+          </View>
+        )}
+      </View>
       <AppText variant="title" style={styles.title}>
         {plan.title}
       </AppText>
@@ -108,6 +126,9 @@ export function PlanCard({ plan, now, myId, names, groupName, onChanged }: PlanC
 
 const styles = StyleSheet.create({
   card: { padding: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
+  header: { flexDirection: "row", alignItems: "center", gap: 8 },
+  // The pill's 44 pt touch area overlaps the card's padding instead of making the card taller.
+  share: { marginVertical: -12, marginRight: -6 },
   title: { marginTop: 4, marginBottom: 2 },
   actions: { flexDirection: "row", gap: 10, marginTop: 14 },
   flex: { flex: 1 },
