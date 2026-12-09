@@ -5,7 +5,10 @@ description: Ship Campus Radar changes to phones — live database migrations, o
 
 # Release
 
-Every step that changes something live needs the user's OK in this conversation.
+Steps that reach the owner's own phone only (an update or build on the `preview` channel) need
+no OK: the owner said so on Dec 9, 2026. Every step that reaches friends or changes something
+live for everyone (promotion to `production`, friends' APK, TestFlight external group, live
+database changes) needs the user's OK in this conversation.
 
 1. **Checks:** `npx tsc --noEmit`, `npm test`, and for database changes `npm run test:db`.
    The branch is merged into `master` through a pull request with green CI.
