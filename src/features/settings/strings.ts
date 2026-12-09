@@ -16,6 +16,8 @@ export const settingsStrings = defineStrings({
     appearanceSystem: "System",
     appearanceLight: "Light",
     appearanceDark: "Dark",
+    language: "Language",
+    languageSystem: "Phone",
 
     ghostMode: "Ghost mode",
     ghostModeInfo1:
@@ -71,6 +73,8 @@ export const settingsStrings = defineStrings({
     appearanceSystem: "System",
     appearanceLight: "Hell",
     appearanceDark: "Dunkel",
+    language: "Sprache",
+    languageSystem: "Handy",
 
     ghostMode: "Geistmodus",
     ghostModeInfo1:

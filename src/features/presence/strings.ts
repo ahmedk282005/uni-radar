@@ -165,7 +165,7 @@ export const presenceStrings = defineStrings({
     noteIdea1: "Mensa um 12?",
     noteIdea2: "in der Bibliothek",
     noteIdea3: "ab 14 Uhr frei",
-    noteIdea4: "Prüfungsphase, bitte nicht stören",
+    noteIdea4: "Prüfungsmodus",
     noteGone: "Verschwindet, wenn du den Campus verlässt, oder um Mitternacht.",
     removeNote: "Entfernen",
     postNote: "Notiz posten",

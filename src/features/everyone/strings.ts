@@ -25,7 +25,7 @@ export const everyoneStrings = defineStrings({
     saveError: "Couldn't save. Check your connection and try again.",
   },
   de: {
-    strangers: (count) => (count === 1 ? "1 Person, die du nicht kennst" : `${count} Personen, die du nicht kennst`),
+    strangers: (count) => (count === 1 ? "1 Person, die du nicht kennst" : `${count} Leute, die du nicht kennst`),
     everyoneInfoTitle: "Alle",
     everyoneInfo1:
       "„Alle“ auf dem Radar zeigt, wer gerade an der TUHH ist. Wer dich nicht kennt, sieht deinen Avatar, nie deinen Namen.",

@@ -1,3 +1,6 @@
+import { setLanguageForTests } from "@/lib/i18n/strings";
+
+import { GERMAN_TOUR_CARDS } from "./tour-strings";
 import { cardsFor, latestTour, TOURS, tourToShow, type Tour, type TourPlatform } from "./tours";
 
 const PLATFORMS: TourPlatform[] = ["android", "ios", "web"];
@@ -161,7 +164,8 @@ describe("TOURS", () => {
     TOURS.forEach((t) => expect(Number.isNaN(Date.parse(t.since))).toBe(false));
   });
 
-  it("stay short on every platform: 6 cards at most, each quick to read", () => {
+  it.each(["en", "de"] as const)("stay short on every platform: 6 cards at most, each quick to read (%s)", (language) => {
+    setLanguageForTests(language);
     for (const t of TOURS) {
       for (const platform of PLATFORMS) {
         const cards = cardsFor(t, platform);
@@ -176,6 +180,29 @@ describe("TOURS", () => {
         expect(new Set(cards.map((card) => card.id)).size).toBe(cards.length);
       }
     }
+    setLanguageForTests("en");
+  });
+
+  // A new card needs its German in tour-strings.ts, with the same parts as the English one.
+  it("have German for every card", () => {
+    for (const t of TOURS) {
+      for (const card of t.cards) {
+        const german = GERMAN_TOUR_CARDS[card.id];
+        expect({ card: card.id, hasGerman: german !== undefined }).toEqual({ card: card.id, hasGerman: true });
+        expect(german.text !== undefined).toBe(card.text !== undefined);
+        expect(german.webText !== undefined).toBe(card.webText !== undefined);
+        expect(german.points?.length ?? 0).toBe(card.points?.length ?? 0);
+      }
+    }
+  });
+
+  it("show German cards when the app is in German", () => {
+    setLanguageForTests("de");
+    const cards = cardsFor(latestTour()!, "android");
+    setLanguageForTests("en");
+    expect(cards.map((card) => card.title)).toEqual(
+      cards.map((card) => GERMAN_TOUR_CARDS[card.id].title),
+    );
   });
 
   it("has a newest tour", () => {

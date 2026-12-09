@@ -16,6 +16,7 @@ import { ArrivalSharingRow } from "@/features/notifications/ArrivalSharingRow";
 import { NotificationsRow } from "@/features/notifications/NotificationsRow";
 import { HowItWorksRow } from "@/features/onboarding/HowItWorksRow";
 import { AppearanceRow } from "@/features/settings/AppearanceRow";
+import { LanguageRow } from "@/features/settings/LanguageRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
 import { CAN_ASK_FOR_SUPPORT, SupportRow } from "@/features/settings/SupportRow";
 import { StatusLinkRow } from "@/features/status-link/StatusLinkRow";
@@ -69,6 +70,8 @@ export default function Settings() {
       </Section>
       <Section title={s.sectionLook}>
         <AppearanceRow />
+        <Divider />
+        <LanguageRow />
       </Section>
       <Section title={s.sectionProfile}>
         <DisplayNameRow userId={userId} />

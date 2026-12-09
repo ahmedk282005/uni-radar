@@ -103,3 +103,8 @@ export function useStrings<T extends StringTable>(table: Strings<T>): T {
 export function useLanguage(): Language {
   return useSyncExternalStore(subscribe, currentLanguage, currentLanguage);
 }
+
+// "system", "en" or "de", for the Settings row.
+export function useLanguagePreference(): LanguagePreference {
+  return useSyncExternalStore(subscribe, currentLanguagePreference, currentLanguagePreference);
+}

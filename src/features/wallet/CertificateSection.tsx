@@ -100,7 +100,7 @@ export function CertificateSection({ userId }: { userId: string }) {
         <View style={styles.flex}>
           {/* A fixed title: German file names are long single words that would break mid-word in
               big type. */}
-          <AppText variant="heading">{s.certificate}</AppText>
+          <AppText variant="heading">{s.certificateCard}</AppText>
           <AppText variant="caption" numberOfLines={2} style={styles.gapTop}>
             {certificateFileLabel(meta.fileName)}
           </AppText>

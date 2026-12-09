@@ -1,4 +1,4 @@
-import { I18nManager, Platform } from "react-native";
+import { I18nManager } from "react-native";
 
 // The languages the app speaks. English is the fallback for every other phone language.
 export type Language = "en" | "de";
@@ -7,9 +7,10 @@ export type Language = "en" | "de";
 // Stored on this phone only, like light/dark mode.
 export type LanguagePreference = "system" | Language;
 
-// German stays off until every screen has its German text (#154), so nobody sees an app that is
-// half German and half English. Flip to true in the PR that translates the last screen.
-export const GERMAN_READY = false;
+// German was kept off until every screen had its German text (#154), so nobody saw an app that
+// was half German and half English. Every screen has it now. Setting this back to false turns
+// German off everywhere again (the Settings row hides itself too).
+export const GERMAN_READY = true;
 
 const LANGUAGE_KEY = "uni-radar.language";
 
@@ -48,18 +49,24 @@ export function languageFromLocale(locale: string | null | undefined): Language 
 }
 
 // The phone's language, read without a new library (expo-localization would need a new build).
-// Android tells React Native its locale directly. iPhones don't, so there it comes from the
-// JavaScript engine's Intl, which follows the phone's language settings. Whether iOS reports
-// German before the app declares German in its native settings is checked on a real iPhone
-// (#154); the Settings row lets anyone pick the language by hand either way.
+// React Native's I18nManager reports the phone's locale ("de_DE"); the JavaScript engine's Intl
+// is the fallback. iOS may only report German once the app declares German in its native
+// settings (CFBundleLocalizations): that is checked on a real iPhone (#154), and the Settings
+// row lets anyone pick the language by hand either way.
+// In unit tests it's always English, so tests don't change with the computer's language.
 export function phoneLocale(): string | null {
+  if (process.env.NODE_ENV === "test") {
+    return null;
+  }
   try {
-    if (Platform.OS === "android") {
-      const fromAndroid = I18nManager.getConstants().localeIdentifier;
-      if (typeof fromAndroid === "string" && fromAndroid !== "") {
-        return fromAndroid;
-      }
+    const fromPhone = I18nManager.getConstants().localeIdentifier;
+    if (typeof fromPhone === "string" && fromPhone !== "") {
+      return fromPhone;
     }
+  } catch {
+    // Not every platform has it (the local web build for visual checks doesn't): Intl below.
+  }
+  try {
     return Intl.DateTimeFormat().resolvedOptions().locale;
   } catch {
     return null;

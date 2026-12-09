@@ -12,9 +12,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { whatsNewStrings } from "@/features/whats-new/strings";
 import { TourPage } from "@/features/whats-new/TourPage";
 import { cardsFor, latestTour } from "@/features/whats-new/tours";
 import { TOUR_PLATFORM } from "@/features/whats-new/whats-new-storage";
+import { useStrings } from "@/lib/i18n/strings";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -22,6 +24,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 // by itself once after an update (use-whats-new-on-start.ts) and from Settings → About.
 export default function WhatsNew() {
   const { colors } = useTheme();
+  const s = useStrings(whatsNewStrings);
   const router = useRouter();
   const reduceMotion = useReduceMotion();
   // Set when it opens by itself after an update: skip cards that phone already saw (`firstIn`).
@@ -73,9 +76,9 @@ export default function WhatsNew() {
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.top}>
         <AppText variant="label" tone="primary">
-          What's new
+          {s.whatsNew}
         </AppText>
-        {!isLast && <Button title="Skip" variant="plain" onPress={close} />}
+        {!isLast && <Button title={s.skip} variant="plain" onPress={close} />}
       </View>
 
       <View style={styles.pages} onLayout={(event) => setPageWidth(event.nativeEvent.layout.width)}>
@@ -96,7 +99,7 @@ export default function WhatsNew() {
         )}
       </View>
 
-      <View style={styles.dots} accessibilityLabel={`Card ${index + 1} of ${cards.length}`}>
+      <View style={styles.dots} accessibilityLabel={s.cardOf(index + 1, cards.length)}>
         {cards.map((card, cardIndex) => (
           <View
             key={card.id}
@@ -111,9 +114,9 @@ export default function WhatsNew() {
 
       <View style={styles.buttons}>
         {isLast ? (
-          <Button title="Let's go" onPress={close} />
+          <Button title={s.letsGo} onPress={close} />
         ) : (
-          <Button title="Next" onPress={() => goTo(index + 1)} />
+          <Button title={s.next} onPress={() => goTo(index + 1)} />
         )}
       </View>
     </SafeAreaView>

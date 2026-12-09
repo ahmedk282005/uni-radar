@@ -11,12 +11,17 @@ import {
   turnOnNotifications,
 } from "@/features/notifications/push-registration";
 import type { NotificationsState } from "@/features/notifications/push-token";
+import { notificationStrings } from "@/features/notifications/strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
+
+import { whatsNewStrings } from "./strings";
 
 // "Turn on notifications" right on the tour card: the same opt-in as Settings → Notifications
 // and the radar's card, so trying it is one tap instead of a search through Settings.
 export function NotificationsAction() {
   const { colors } = useTheme();
+  const s = useStrings(whatsNewStrings);
   const { session } = useSession();
   const userId = session?.user.id ?? null;
   // null until we know.
@@ -43,7 +48,7 @@ export function NotificationsAction() {
     try {
       setState(await turnOnNotifications(id));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't turn on notifications.");
+      setError(e instanceof Error ? e.message : strings(notificationStrings).couldNotTurnOn);
     } finally {
       setIsBusy(false);
     }
@@ -55,17 +60,17 @@ export function NotificationsAction() {
         <View style={styles.done} accessibilityLiveRegion="polite">
           <Icon name={{ ios: "checkmark.circle.fill", android: "check_circle" }} size={22} color={colors.here} />
           <AppText variant="bodyStrong" tone="here">
-            Notifications are on
+            {s.notificationsOn}
           </AppText>
         </View>
       )}
-      {state === "off" && <Button title="Turn on notifications" onPress={() => turnOn(userId)} loading={isBusy} />}
+      {state === "off" && <Button title={strings(notificationStrings).turnOnNotifications} onPress={() => turnOn(userId)} loading={isBusy} />}
       {state === "blocked" && (
         <>
           <AppText variant="caption" style={styles.center}>
-            Your phone blocks notifications from Campus Radar. Allow them in the phone's settings.
+            {s.phoneBlocks}
           </AppText>
-          <Button title="Open phone settings" variant="secondary" onPress={() => Linking.openSettings()} />
+          <Button title={strings(notificationStrings).openPhoneSettings} variant="secondary" onPress={() => Linking.openSettings()} />
         </>
       )}
       {error !== null && (
