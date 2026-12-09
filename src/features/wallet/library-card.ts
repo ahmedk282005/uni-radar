@@ -1,4 +1,7 @@
 import { barcodeShape, type BarcodeFormat } from "@/components/ui/barcode-pattern";
+import { strings } from "@/lib/i18n/strings";
+
+import { walletStrings } from "./strings";
 
 // A typed-in number is drawn as Code 128: the one format practically every barcode scanner
 // reads out of the box. The library's system only receives the number the scanner reads, not
@@ -13,12 +16,12 @@ export type CardInput = { ok: true; number: string; format: BarcodeFormat } | { 
 export function cardFromTyped(text: string): CardInput {
   const typed = text.replace(/\s+/g, "");
   if (typed.length === 0) {
-    return { ok: false, message: "Type the number printed under the barcode." };
+    return { ok: false, message: strings(walletStrings).typeNumberError };
   }
   // Checked before capitalising: "ß" would turn into "SS".
   const number = /^[\x21-\x7E]+$/.test(typed) ? typed.toUpperCase() : "";
   if (number.length === 0 || number.length > 40 || barcodeShape(TYPED_FORMAT, number) === null) {
-    return { ok: false, message: "Use only the letters and digits printed under the barcode." };
+    return { ok: false, message: strings(walletStrings).onlyPrintedCharacters };
   }
   return { ok: true, number, format: TYPED_FORMAT };
 }

@@ -1,4 +1,7 @@
 import type { InfoText } from "@/components/ui/InfoButton";
+import { strings } from "@/lib/i18n/strings";
+
+import { campusStrings } from "./strings";
 
 // The campus number (#100): how many Campus Radar users are at TUHH right now, counted by the
 // database (supabase/migrations/…_campus_count.sql). The exact number, also when it's small
@@ -15,25 +18,22 @@ export function parseCampusCount(data: unknown): CampusCount | null {
 }
 
 export function campusCountText(count: CampusCount): CampusCountText {
+  const s = strings(campusStrings);
   if (count === 0) {
-    return { amount: null, line: "Nobody on campus yet" };
+    return { amount: null, line: s.nobodyOnCampusYet };
   }
-  return { amount: String(count), line: count === 1 ? "Campus Radar user at TUHH" : "Campus Radar users at TUHH" };
+  return { amount: String(count), line: s.usersAtTuhh(count) };
 }
 
 // One sentence for screen readers, e.g. "Campus right now: 37 Campus Radar users at TUHH".
 export function campusCountLabel(count: CampusCount): string {
   const { amount, line } = campusCountText(count);
-  return `Campus right now: ${amount === null ? line : `${amount} ${line}`}`;
+  return strings(campusStrings).campusRightNowLabel(amount === null ? line : `${amount} ${line}`);
 }
 
 // Behind the ⓘ on the radar card and next to the Settings switch (#117: explanations go there,
 // not under the card).
-export const CAMPUS_NUMBER_INFO: InfoText = {
-  title: "Campus number",
-  text: [
-    "How many people using Campus Radar are at TUHH right now, not just your friends.",
-    "Nobody is named, and ghost mode is never counted.",
-    "To leave yourself out, turn off “Show me in Everyone” in Settings → Privacy.",
-  ],
-};
+export function campusNumberInfo(): InfoText {
+  const s = strings(campusStrings);
+  return { title: s.infoTitle, text: [s.info1, s.info2, s.info3] };
+}

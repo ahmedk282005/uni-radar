@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
-import { fetchCampusCounts } from "./campus-map-api";
+import { strings } from "@/lib/i18n/strings";
+
 import type { CampusCounts } from "./campus-counts";
+import { fetchCampusCounts } from "./campus-map-api";
+import { campusMapStrings } from "./strings";
 
 // Like the campus number: not live (Realtime only sees people you know), so the map asks when it
 // opens, when you come back to the app, and every 2 minutes while it's open.
@@ -33,7 +36,7 @@ export function useCampusCounts(): {
       }
     } catch (e) {
       if (request === latestRequest.current) {
-        setError(e instanceof Error ? e.message : "Couldn't load the campus map's numbers.");
+        setError(e instanceof Error ? e.message : strings(campusMapStrings).couldNotLoad);
       }
     } finally {
       if (request === latestRequest.current) {

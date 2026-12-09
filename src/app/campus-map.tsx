@@ -5,10 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
+import { campusMapInfo, mapTotalText, peopleText, somewhereText } from "@/features/campus-map/campus-counts";
 import { CampusMap } from "@/features/campus-map/CampusMap";
-import { CAMPUS_MAP_INFO, mapTotalText, peopleText, somewhereText } from "@/features/campus-map/campus-counts";
+import { campusMapStrings } from "@/features/campus-map/strings";
 import { useCampusCounts } from "@/features/campus-map/use-campus-counts";
 import { shortBuildingName } from "@/features/presence/status-display";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // The map data's licence (ODbL) asks for this credit wherever the map is shown.
@@ -18,6 +21,8 @@ const OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright";
 // Campus Radar are in each building right now. Numbers only, never who (CLAUDE.md privacy rule 6).
 export default function CampusMapScreen() {
   const { colors } = useTheme();
+  const s = useStrings(campusMapStrings);
+  const common = useStrings(commonStrings);
   const insets = useSafeAreaInsets();
   const { counts, error, isRefreshing, refresh } = useCampusCounts();
   const [selected, setSelected] = useState<string | null>(null);
@@ -30,7 +35,7 @@ export default function CampusMapScreen() {
       <View style={[styles.header, { borderColor: colors.border, backgroundColor: colors.surface }]}>
         {counts !== null ? (
           <>
-            <TitleWithInfo title={mapTotalText(counts.total)} variant="heading" info={CAMPUS_MAP_INFO} />
+            <TitleWithInfo title={mapTotalText(counts.total)} variant="heading" info={campusMapInfo()} />
             {somewhere !== null && <AppText variant="caption">{somewhere}</AppText>}
           </>
         ) : error !== null ? (
@@ -38,12 +43,12 @@ export default function CampusMapScreen() {
             <AppText variant="caption" tone="danger" style={styles.errorText}>
               {error}
             </AppText>
-            <Button title="Try again" variant="secondary" onPress={refresh} loading={isRefreshing} />
+            <Button title={common.retry} variant="secondary" onPress={refresh} loading={isRefreshing} />
           </View>
         ) : (
           <View style={styles.loadingRow}>
             <ActivityIndicator color={colors.primary} />
-            <AppText variant="caption">Counting who's on campus…</AppText>
+            <AppText variant="caption">{s.counting}</AppText>
           </View>
         )}
       </View>
@@ -69,7 +74,7 @@ export default function CampusMapScreen() {
           style={[styles.credit, { backgroundColor: colors.surface }]}
         >
           <AppText variant="caption" style={styles.creditText}>
-            © OpenStreetMap contributors
+            {s.osmCredit}
           </AppText>
         </Pressable>
       </View>

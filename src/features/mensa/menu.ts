@@ -1,3 +1,6 @@
+import { strings } from "@/lib/i18n/strings";
+
+import { mensaStrings } from "./strings";
 import type { Meal, MenuDay } from "./types";
 
 // Pure rules for the Mensa tab (#28): reading OpenMensa's answer, which day to show first, and
@@ -10,8 +13,6 @@ export const LUNCH_OVER_HOUR = 15;
 // A fresh menu at most once an hour: dishes hardly change during the day, and OpenMensa itself
 // only reads the Studierendenwerk's site a few times a day.
 export const REFRESH_AFTER_MS = 60 * 60 * 1000;
-
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 // "2026-12-08" for the phone's local day (not UTC: just after midnight UTC is still "yesterday"
 // in some time zones and already "tomorrow" in Germany).
@@ -60,7 +61,7 @@ function parseMeal(value: unknown): Meal | null {
 // feed is written by a volunteer's parser and may change.
 export function parseMenuDays(json: unknown): MenuDay[] {
   if (!Array.isArray(json)) {
-    throw new Error("The menu came back in an unexpected format.");
+    throw new Error(strings(mensaStrings).unexpectedFormat);
   }
   const days: MenuDay[] = [];
   for (const value of json) {
@@ -100,18 +101,19 @@ export function defaultDayKey(days: MenuDay[], now: Date): string | null {
 // The chip for a day: "Today", "Tomorrow", "Thu", and with the date once the weekday alone
 // could mean this week or next ("Mon 5.1.").
 export function dayChipLabel(key: string, now: Date): string {
+  const s = strings(mensaStrings);
   const ahead = daysAhead(key, now);
-  if (ahead === 0) return "Today";
-  if (ahead === 1) return "Tomorrow";
+  if (ahead === 0) return s.today;
+  if (ahead === 1) return s.tomorrow;
   const date = dateFromKey(key);
-  const weekday = WEEKDAYS[date.getDay()].slice(0, 3);
+  const weekday = s.weekdayShort(date.getDay());
   return ahead < 7 ? weekday : `${weekday} ${date.getDate()}.${date.getMonth() + 1}.`;
 }
 
 // The line above the dishes: "Tuesday 8.12.".
 export function dayTitle(key: string): string {
   const date = dateFromKey(key);
-  return `${WEEKDAYS[date.getDay()]} ${date.getDate()}.${date.getMonth() + 1}.`;
+  return `${strings(mensaStrings).weekday(date.getDay())} ${date.getDate()}.${date.getMonth() + 1}.`;
 }
 
 // Short marks in brackets inside a dish's name, "(Mi,Sf,GlW,GlG)": the Studierendenwerk's codes
@@ -172,7 +174,10 @@ export function dietOf(meal: Meal): Diet | null {
   return null;
 }
 
-export const DIET_LABEL: Record<Diet, string> = { vegan: "Vegan", vegetarian: "Vegetarian" };
+// "Vegan", "Vegetarian", in the app's language.
+export function dietLabel(diet: Diet): string {
+  return strings(mensaStrings).diet(diet);
+}
 
 // The labels that aren't the diet (allergens, additives, "Schwein"), word for word as the
 // Studierendenwerk writes them: for allergies, an exact German label beats a loose translation.
@@ -183,7 +188,7 @@ export function otherNotes(meal: Meal): string[] {
 // The small print under a dish: every other label, then the codes from its name.
 export function smallPrint(meal: Meal): string | null {
   const codes = mealCodes(meal);
-  const parts = [...otherNotes(meal), ...(codes.length > 0 ? [`Codes: ${codes.join(", ")}`] : [])];
+  const parts = [...otherNotes(meal), ...(codes.length > 0 ? [strings(mensaStrings).codes(codes.join(", "))] : [])];
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 

@@ -7,12 +7,14 @@ import { AppText } from "@/components/ui/AppText";
 import { CAMPUS_BUILDINGS, UNNAMED_ANNEX } from "@/constants/campus-buildings";
 import { shortBuildingName } from "@/features/presence/status-display";
 import { haptic } from "@/lib/haptics";
+import { strings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { peopleText } from "./campus-counts";
 import { campusBounds, labelPoint, pictureBox, type MapBox, type MapPoint } from "./map-geometry";
 import { ANNEX_PICTURE, BUILDING_PICTURES } from "./map-pictures";
 import { doubleTapView, fitView, moveBy, zoomAt, type MapView, type Size } from "./map-view";
+import { campusMapStrings } from "./strings";
 
 type CampusMapProps = {
   // Building id → people in it right now (only buildings with someone).
@@ -166,7 +168,7 @@ function BuildingLabel({ at, view, letter, name, count, isSelected, onPress }: B
         onPress={onPress}
         accessibilityRole="button"
         accessibilityState={{ selected: isSelected }}
-        accessibilityLabel={`${name}: ${peopleText(count)}`}
+        accessibilityLabel={strings(campusMapStrings).buildingPeople(name, peopleText(count))}
         style={styles.labelTouch}
       >
         {count > 0 ? (

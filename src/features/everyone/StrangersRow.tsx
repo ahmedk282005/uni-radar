@@ -1,6 +1,8 @@
 import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { EmojiAvatar } from "./EmojiAvatar";
@@ -15,11 +17,12 @@ type StrangersRowProps = {
 // of a row each, "🦊 🐼 🐸 +25 · 28 people you don't know". No names, no times, nothing to tap.
 export function StrangersRow({ avatars }: StrangersRowProps) {
   const { colors } = useTheme();
+  const common = useStrings(commonStrings);
   const preview = strangersPreview(avatars);
   const line = strangersLine(avatars.length);
 
   return (
-    <View style={styles.row} accessible accessibilityLabel={`${line}, at uni`}>
+    <View style={styles.row} accessible accessibilityLabel={common.atUni(line)}>
       <View style={styles.stack}>
         {preview.avatars.map((avatar, index) => (
           <View

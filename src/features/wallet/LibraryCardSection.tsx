@@ -12,16 +12,19 @@ import { Sheet } from "@/components/ui/Sheet";
 import { TextField } from "@/components/ui/TextField";
 import { confirmAction } from "@/lib/dialogs";
 import { haptic } from "@/lib/haptics";
+import { useStrings } from "@/lib/i18n/strings";
 import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { cardFromTyped, needsNumberCheck } from "./library-card";
 import { loadLibraryCard, removeLibraryCard, saveLibraryCard, type LibraryCard } from "./library-card-storage";
 import { ShowCardModal } from "./ShowCardModal";
+import { walletStrings } from "./strings";
 
 // The TUB library card on the Wallet tab: type its number in once, then tap it at the desk.
 // No camera scanning any more (#124): it saved wrong numbers.
 export function LibraryCardSection({ userId }: { userId: string }) {
+  const s = useStrings(walletStrings);
   const [card, setCard] = useState<LibraryCard | null>(() => loadLibraryCard(userId));
   const [isTyping, setIsTyping] = useState(false);
   const [isShowing, setIsShowing] = useState(false);
@@ -33,9 +36,9 @@ export function LibraryCardSection({ userId }: { userId: string }) {
 
   function confirmRemove() {
     confirmAction({
-      title: "Remove your library card?",
-      message: "It's only saved on this phone. You can add it again any time.",
-      confirmLabel: "Remove",
+      title: s.removeCardTitle,
+      message: s.cardOnlyHere,
+      confirmLabel: s.remove,
       isDestructive: true,
       onConfirm: () => {
         removeLibraryCard();
@@ -53,11 +56,11 @@ export function LibraryCardSection({ userId }: { userId: string }) {
           {needsNumberCheck(card) && (
             <View style={styles.check}>
               <InfoCard
-                title="Check the number"
-                text="The old scanner often read cards wrong. Does this number match the one on your card?"
+                title={s.checkNumber}
+                text={s.checkNumberText}
                 tone="warning"
-                primary={{ label: "Type it in", onPress: () => setIsTyping(true) }}
-                secondary={{ label: "It matches", onPress: () => save({ ...card, isChecked: true }) }}
+                primary={{ label: s.typeItIn, onPress: () => setIsTyping(true) }}
+                secondary={{ label: s.itMatches, onPress: () => save({ ...card, isChecked: true }) }}
               />
             </View>
           )}
@@ -80,6 +83,7 @@ export function LibraryCardSection({ userId }: { userId: string }) {
 
 function EmptyCard({ onType }: { onType: () => void }) {
   const { colors } = useTheme();
+  const s = useStrings(walletStrings);
   return (
     <Card>
       <View style={styles.emptyHeader}>
@@ -88,17 +92,18 @@ function EmptyCard({ onType }: { onType: () => void }) {
         </View>
         <View style={styles.flex}>
           {/* How it works is behind the ⓘ in the section title (#117). */}
-          <AppText variant="heading">Add your library card</AppText>
+          <AppText variant="heading">{s.addLibraryCard}</AppText>
         </View>
       </View>
       {/* Full width, like "Choose PDF" under it: one way in, so one big button. */}
-      <Button title="Type the number" onPress={onType} style={styles.firstButton} />
+      <Button title={s.typeTheNumber} onPress={onType} style={styles.firstButton} />
     </Card>
   );
 }
 
 function SavedCard({ card, onShow, onRemove }: { card: LibraryCard; onShow: () => void; onRemove: () => void }) {
   const { colors } = useTheme();
+  const s = useStrings(walletStrings);
   const { width } = useWindowDimensions();
   // The card's inner width: screen (or the web's 520 pt column) minus page and card padding.
   const barcodeWidth = Math.min(width, 520) - 40 - 32 - 24;
@@ -110,7 +115,7 @@ function SavedCard({ card, onShow, onRemove }: { card: LibraryCard; onShow: () =
           onShow();
         }}
         accessibilityRole="button"
-        accessibilityLabel={`Library card ${card.number}. Show it big for the scanner`}
+        accessibilityLabel={s.cardLabel(card.number)}
         style={({ pressed }) => [
           styles.cardFace,
           { backgroundColor: colors.qrLight, borderColor: colors.border },
@@ -122,18 +127,18 @@ function SavedCard({ card, onShow, onRemove }: { card: LibraryCard; onShow: () =
           value={card.number}
           maxWidth={barcodeWidth}
           height={84}
-          accessibilityLabel={`Barcode for ${card.number}`}
+          accessibilityLabel={s.barcodeFor(card.number)}
         />
         <AppText variant="bodyStrong" style={[styles.number, { color: colors.qrDark }]}>
           {card.number}
         </AppText>
       </Pressable>
-      <Button title="Show at the desk" onPress={onShow} style={styles.showButton} />
+      <Button title={s.showAtDesk} onPress={onShow} style={styles.showButton} />
       <View style={styles.footer}>
         <AppText variant="caption" style={styles.flex}>
-          {FORMAT_LABELS[card.format]} · {card.isTyped ? "typed in" : "scanned from your card"}
+          {FORMAT_LABELS[card.format]} · {card.isTyped ? s.typedIn : s.scanned}
         </AppText>
-        <Button title="Remove" variant="danger" onPress={onRemove} />
+        <Button title={s.remove} variant="danger" onPress={onRemove} />
       </View>
     </Card>
   );
@@ -148,6 +153,7 @@ function TypeNumberSheet({
   onClose: () => void;
   onNumber: (number: string, format: BarcodeFormat) => void;
 }) {
+  const s = useStrings(walletStrings);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -166,12 +172,12 @@ function TypeNumberSheet({
     <Sheet
       isOpen={isOpen}
       onClose={onClose}
-      title="Type your card number"
-      subtitle="The number printed under the barcode on your library card, letters included."
+      title={s.typeCardNumber}
+      subtitle={s.typeCardNumberText}
     >
       <View style={styles.form}>
         <TextField
-          label="Card number"
+          label={s.cardNumber}
           value={text}
           onChangeText={(value) => {
             setText(value);
@@ -188,11 +194,11 @@ function TypeNumberSheet({
             {error}
           </AppText>
         )}
-        <Button title="Save card" onPress={submit} />
+        <Button title={s.saveCard} onPress={submit} />
         <AppText variant="caption">
           {IS_WEB
-            ? "Saved only in this browser on this phone, never uploaded."
-            : "Saved only on this phone, never uploaded."}
+            ? s.savedInBrowser
+            : s.savedOnPhone}
         </AppText>
       </View>
     </Sheet>
