@@ -10,6 +10,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { AppText, type TextVariant } from "./AppText";
 import { Button } from "./Button";
 import { Sheet } from "./Sheet";
+import { titleVerticalMargin } from "./title-tuck";
 
 // What an ⓘ explains: the sheet's title and one or more short paragraphs.
 export type InfoText = {
@@ -77,10 +78,13 @@ export function TitleWithInfo({
   tuck?: boolean;
   style?: ViewStyle;
 }) {
+  // How many lines the title takes (known after the first layout). A title that wraps must not
+  // be tucked: see title-tuck.ts.
+  const [lineCount, setLineCount] = useState(1);
   return (
-    <View style={[styles.titleRow, tuck && styles.tucked, style]}>
+    <View style={[styles.titleRow, { marginVertical: titleVerticalMargin(tuck, lineCount) }, style]}>
       {/* flexShrink: a long title wraps instead of pushing the ⓘ off the card. */}
-      <AppText variant={variant} style={styles.title}>
+      <AppText variant={variant} style={styles.title} onTextLayout={(event) => setLineCount(event.nativeEvent.lines.length)}>
         {title}
       </AppText>
       <InfoButton title={info.title} text={info.text} />
@@ -99,8 +103,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.5 },
   done: { marginTop: 8 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  // 44 pt row, 22 pt title line: 11 pt into the padding above and below. Only where the parent
-  // has that padding, since touches outside the parent's bounds never arrive.
-  tucked: { marginVertical: -11 },
   title: { flexShrink: 1 },
 });
