@@ -21,14 +21,16 @@ type NewPlanSheetProps = {
   initialGroupId: number;
   // A title picked from the radar's quick ideas, if any.
   initialTitle: string;
+  // One of START_OPTIONS; "Now" unless the sheet was opened for something later (lunch, #219).
+  initialMinutes?: number;
   onPosted: () => Promise<void>;
 };
 
 // What, when, and for which group. Every plan belongs to one group, so nobody sees the names of
 // people they don't share a group with.
-export function NewPlanSheet({ isOpen, onClose, groups, initialGroupId, initialTitle, onPosted }: NewPlanSheetProps) {
+export function NewPlanSheet({ isOpen, onClose, groups, initialGroupId, initialTitle, initialMinutes = 0, onPosted }: NewPlanSheetProps) {
   const [title, setTitle] = useState(initialTitle);
-  const [minutes, setMinutes] = useState<number>(0);
+  const [minutes, setMinutes] = useState<number>(initialMinutes);
   const [groupId, setGroupId] = useState(initialGroupId);
   const [isPosting, setIsPosting] = useState(false);
   const s = useStrings(planStrings);
