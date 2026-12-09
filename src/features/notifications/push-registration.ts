@@ -10,7 +10,7 @@ import { Platform } from "react-native";
 import { PLAN_BUTTONS, PLAN_CATEGORY } from "./notification-actions";
 import { registerPushToken, unregisterPushToken } from "./notifications-api";
 import { encodeStoredToken, isExpoPushToken, notificationsState, tokenForUser, type NotificationsState } from "./push-token";
-import { strings } from "@/lib/i18n/strings";
+import { currentLanguage, strings } from "@/lib/i18n/strings";
 import { notificationStrings } from "./strings";
 
 export const PUSH_SUPPORTED = true;
@@ -44,9 +44,14 @@ async function ensureAndroidChannel(): Promise<void> {
 // The buttons under a plan's notification (#24). The phone stores them, so notifications get
 // them even while the app is closed. They answer without opening the app (notification-task.ts).
 async function ensureButtons(): Promise<void> {
+  const s = strings(notificationStrings);
   await Notifications.setNotificationCategoryAsync(
     PLAN_CATEGORY,
-    PLAN_BUTTONS.map(({ identifier, buttonTitle }) => ({ identifier, buttonTitle, options: { opensAppToForeground: false } })),
+    PLAN_BUTTONS.map(({ identifier, answer }) => ({
+      identifier,
+      buttonTitle: answer === "in" ? s.buttonImIn : s.buttonNotToday,
+      options: { opensAppToForeground: false },
+    })),
   );
 }
 
@@ -95,7 +100,7 @@ export async function turnOnNotifications(userId: string): Promise<Notifications
     return "blocked";
   }
   const token = await currentPushToken();
-  await registerPushToken(token, platformName());
+  await registerPushToken(token, platformName(), currentLanguage());
   localStorage.setItem(TOKEN_KEY, encodeStoredToken(userId, token));
   return "on";
 }
@@ -117,7 +122,7 @@ export async function refreshPushToken(userId: string): Promise<void> {
   }
   await prepareNotifications();
   const token = await currentPushToken();
-  await registerPushToken(token, platformName());
+  await registerPushToken(token, platformName(), currentLanguage());
   if (token !== oldToken) {
     localStorage.setItem(TOKEN_KEY, encodeStoredToken(userId, token));
     await unregisterPushToken(oldToken);

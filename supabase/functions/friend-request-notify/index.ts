@@ -47,11 +47,11 @@ Deno.serve(async (request) => {
     return reply(200, { ok: true });
   }
   try {
-    await sendPush(admin, [to], {
-      ...friendRequestMessage(claim.sender_name),
+    await sendPush(admin, [to], (language) => ({
+      ...friendRequestMessage(claim.sender_name, language),
       data: { kind: "friend-request", from: userId },
       expiresAt: friendRequestExpiry(new Date()),
-    });
+    }));
     return reply(200, { ok: true });
   } catch (e) {
     console.error("friend-request-notify failed:", e instanceof Error ? e.message : e);
