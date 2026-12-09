@@ -1,5 +1,4 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { TitleWithInfo } from "@/components/ui/InfoButton";
@@ -21,16 +20,9 @@ type BuildingSharingRowProps = {
 export function BuildingSharingRow({ userId }: BuildingSharingRowProps) {
   const { colors } = useTheme();
   const s = useStrings(buildingStrings);
+  // The tabs stay open in the background: this follows changes made on the radar's card (#202).
   const isOn = useBuildingSharing(userId);
   const [isBusy, setIsBusy] = useState(false);
-
-  // The tabs stay open in the background, so this row was built before the radar's card (#202)
-  // switched sharing on: read it again whenever Settings comes back to the front.
-  useFocusEffect(
-    useCallback(() => {
-      setIsOn(isBuildingSharingOn(userId));
-    }, [userId]),
-  );
 
   async function handleChange(value: boolean) {
     setBuildingSharing(userId, value);
