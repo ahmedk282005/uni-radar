@@ -12,6 +12,7 @@ import { useDetectionUpkeep } from "@/features/geofence/use-detection-upkeep";
 import { useNotificationResponses } from "@/features/notifications/notification-responses";
 import { useAccountLanguage } from "@/features/auth/use-account-language";
 import { usePushUpkeep } from "@/features/notifications/use-push-upkeep";
+import { useReminderUpkeep } from "@/features/reminders/use-reminder-upkeep";
 import { UpdateBanner } from "@/features/updates/UpdateBanner";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
 import { useAppOpenUpkeep } from "@/features/usage/use-app-open-upkeep";
@@ -113,6 +114,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
   useAppOpenUpkeep(session?.user.id ?? null);
   useAccountLanguage(session);
   useNotificationResponses();
+  useReminderUpkeep(isSessionLoading ? null : isSignedIn);
 
   // Until we know who is signed in and whether they have a group (or friends), we don't know
   // which screens to allow — so show a spinner instead of guessing.
