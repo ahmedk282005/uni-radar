@@ -73,6 +73,15 @@ where p.name = b.name and pr.user_id = p.id;
 update public.presence set status = 'at_uni'
 where user_id in (select id from auth.users where email like 'crowd%@screenshots.local');
 
+-- ...spread over the campus buildings (most of them at the Mensa and the library), so the
+-- campus map has something to show. Weighted by listing some buildings more than once.
+update public.presence pr set building = (
+  array['I','I','I','I','K','K','K','B','B','E','E','F','A','H','C/D','C/D','G','L','M','N'])[
+    1 + (c.n % 20)]
+from (select id, row_number() over (order by email) as n from auth.users
+      where email like 'crowd%@screenshots.local') c
+where pr.user_id = c.id;
+
 -- Arrived at different times, so not everyone is "just arrived". The trigger that stamps
 -- status_since is switched off for this one update (local database only).
 alter table public.presence disable trigger presence_set_timestamps;

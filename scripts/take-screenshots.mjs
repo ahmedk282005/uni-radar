@@ -189,6 +189,8 @@ try {
     await open("/groups", appearance);
     await shot(`groups-${appearance}`);
     sql(`delete from private.friendships where status = 'pending'`);
+    await open("/campus-map", appearance);
+    await shot(`campus-map-${appearance}`);
     await open("/mensa", appearance);
     await shot(`mensa-${appearance}`);
     await open("/wallet", appearance);
