@@ -2,6 +2,8 @@ import { supabase } from "@/lib/supabase";
 import { settingsStrings } from "@/features/settings/strings";
 import { strings } from "@/lib/i18n/strings";
 
+import { asDataExport, type DataExport } from "./data-export";
+
 
 export async function fetchMyDisplayName(userId: string): Promise<string> {
   const { data, error } = await supabase
@@ -35,4 +37,15 @@ export async function deleteMyAccount(): Promise<void> {
   if (error) {
     throw new Error(strings(settingsStrings).deleteAccountError);
   }
+}
+
+// Everything the server keeps about the signed-in person (#162), from the database function
+// export_my_data, which only ever returns the caller's own data.
+export async function fetchMyDataExport(): Promise<DataExport> {
+  const { data, error } = await supabase.rpc("export_my_data");
+  const result = asDataExport(data);
+  if (error || result === null) {
+    throw new Error(strings(settingsStrings).downloadDataError);
+  }
+  return result;
 }
