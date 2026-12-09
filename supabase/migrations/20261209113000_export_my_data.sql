@@ -144,12 +144,17 @@ begin
       where a.user_id = caller
     ), '[]'::jsonb),
 
-    -- Who you asked to be told about when they arrive, and who you don't want to follow you.
-    -- Not who follows you: the app doesn't show that either.
+    -- Whose arrivals you follow, who follows yours (the app shows both), and whom you keep out.
     'arrival_alerts_you_follow', coalesce((
       select jsonb_agg(jsonb_build_object('name', o.display_name, 'since', aa.created_at) order by aa.created_at)
       from public.arrival_alerts aa join public.profiles o on o.id = aa.friend_id
       where aa.follower_id = caller
+    ), '[]'::jsonb),
+
+    'arrival_alerts_following_you', coalesce((
+      select jsonb_agg(jsonb_build_object('name', o.display_name, 'since', aa.created_at) order by aa.created_at)
+      from public.arrival_alerts aa join public.profiles o on o.id = aa.follower_id
+      where aa.friend_id = caller
     ), '[]'::jsonb),
 
     'arrival_alert_blocks', coalesce((

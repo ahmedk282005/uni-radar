@@ -19,6 +19,7 @@ const KEY_ORDER = [
   "plans_created",
   "plan_answers",
   "arrival_alerts_you_follow",
+  "arrival_alerts_following_you",
   "arrival_alert_blocks",
   "last_arrival",
   "pings_sent",
