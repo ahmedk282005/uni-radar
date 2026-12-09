@@ -97,6 +97,7 @@ export function PlansSection({
                 myId={myId}
                 names={names}
                 groupName={groupId === null && groups.length > 1 ? groupName(plan.groupId) : null}
+                group={groups.find((group) => group.id === plan.groupId) ?? null}
                 onChanged={onChanged}
               />
             </AnimatedListItem>
