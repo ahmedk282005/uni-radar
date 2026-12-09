@@ -146,7 +146,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - People outside your groups and friends only ever get numbers and avatars: never a name, user id or
   arrival time
 - TUHH only
-- Still open (Dec 8): whether "on by default" fits GDPR's privacy-by-default rule (#100)
+- On by default without asking first (owner's choice, Dec 9), knowing GDPR's privacy-by-default rule may
+  expect people to opt in themselves
 - **Done when:** someone with no friends on campus sees how many people are there and in which
   buildings, and no stranger's name, id or arrival time ever reaches their app
 
