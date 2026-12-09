@@ -117,10 +117,11 @@ or nothing when the reading is too imprecise or between two buildings. The posit
 never stored or sent. Leaving campus, ghost mode or the manual switch removes the building.
 
 **Someone opens the radar.** The app asks the Data API for the members of all their groups
-with their statuses and notes, plus the current plans of those groups. Row-level security only
-returns people who share a group with them or are their friends, and plans of their own groups. The phone merges
-people who are in several groups, counts them per group for the chips, and hides notes from
-before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
+with their statuses and notes, their friends (`my_friends()`), and the current plans of those
+groups; friends who share no group with them get their status from one more request. Row-level
+security only returns people who share a group with them or are their friends, and plans of
+their own groups. The phone merges people who are in several groups or both a friend and a group
+member, counts them per group and for the Friends chip, and hides notes from before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
 campus).
 
 The same load asks `campus_count()` for the campus number (#100), and the radar asks again
