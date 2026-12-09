@@ -10,6 +10,10 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
     text: "The radar shows who from all your groups is at uni right now: on the rings around you, and listed below, latest arrival first. Friends who aren't there don't show up; the Groups tab shows who is in each group. A status that hasn't been refreshed for 12 hours counts as “Unknown” rather than at uni (for example when a phone died on campus).",
   },
   {
+    title: "Campus number",
+    text: "The card under the radar counts everyone using Uni Radar who is at TUHH right now, not just your friends. Nobody is named, and ghost mode is never counted. To leave yourself out, turn off “Count me on campus” in Settings → Privacy.",
+  },
+  {
     title: "Your status",
     text: IS_WEB
       ? "On iPhone, the Shortcuts app can set your status when you arrive and leave (Settings → Location). You can always tap your circle in the middle of the radar to change it by hand."

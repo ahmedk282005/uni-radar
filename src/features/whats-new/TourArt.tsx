@@ -5,6 +5,7 @@ import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Barcode } from "@/components/ui/Barcode";
 import { QrCode } from "@/components/ui/QrCode";
+import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { WEB_APP_URL } from "@/features/groups/invite-link";
 import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
 import { Sweep } from "@/features/presence/RadarCircle";
@@ -35,6 +36,12 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
       {kind === "extras" && <Badge icon={{ ios: "sparkles", android: "auto_awesome" }} />}
       {kind === "mensa" && <Badge icon={{ ios: "fork.knife", android: "restaurant" }} />}
       {kind === "wallet" && <WalletArt />}
+      {kind === "campus" && (
+        // The real card with a made-up number.
+        <View style={styles.column}>
+          <CampusCountCard count={37} error={null} decorative />
+        </View>
+      )}
     </View>
   );
 }

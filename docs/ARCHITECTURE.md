@@ -118,6 +118,13 @@ people who are in several groups, counts them per group for the chips, and hides
 before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
 campus).
 
+The same load asks `campus_count()` for the campus number (#100), and the radar asks again
+every 2 minutes while it's open. That SQL function reads everyone's `presence` (row-level
+security would only show your groups, so it runs with its owner's rights), counts who is at uni
+with a fresh status, isn't hidden and hasn't turned off "Count me on campus"
+(`profiles.counted_on_campus`), and hands out only that total. Nothing is stored and no name
+leaves the database.
+
 **The home-screen widget shows a number (Android).** The widget can't run code or load data by
 itself: Android draws it from the last content the app gave it (`expo-widgets`, which keeps it in
 the app's own phone storage, and draws it in a small separate JavaScript engine). The app hands it
