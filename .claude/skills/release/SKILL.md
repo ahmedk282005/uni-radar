@@ -5,7 +5,10 @@ description: Ship Campus Radar changes to phones — live database migrations, o
 
 # Release
 
-Every step that changes something live needs the user's OK in this conversation.
+Every step that changes something live needs the user's OK in this conversation, with one
+exception: an over-the-air update to the `preview` channel (only the maintainer's phone) is
+published without asking (owner's standing OK, Dec 9). Anything for friends (`production`,
+APK releases, TestFlight "Friends"), live database changes and the download page still need it.
 
 1. **Checks:** `npx tsc --noEmit`, `npm test`, and for database changes `npm run test:db`.
    The branch is merged into `master` through a pull request with green CI.
@@ -32,7 +35,7 @@ Every step that changes something live needs the user's OK in this conversation.
    tag; on the Mac: `git fetch origin --tags && git worktree add --detach /tmp/uni-radar-ota vX.Y.Z`.
    (By hand, e.g. for a commit that merged without a bump: `node scripts/version.js tag <commit>`
    on the Mac.)
-   - Same → over-the-air update. Maintainer's phone first:
+   - Same → over-the-air update. Maintainer's phone first (no need to ask):
      `npx eas-cli@latest update --channel preview --environment preview --platform all -m "X.Y.Z: <what changed>"`.
      Once the user has checked it on their phone (one app start; phones without #81 yet need two) and says OK, promote that
      exact update to friends (it keeps its number, so friends may jump from 1.1.0 to 1.1.2):

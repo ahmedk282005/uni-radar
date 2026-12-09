@@ -31,7 +31,8 @@ coordinator with its task. A thread starts work as soon as its instructions say 
   checklist to the issue (exact steps) and label it `needs-owner`; the owner does several in
   one sitting instead of being pinged one by one.
 - **Shipping** (`release` skill): JS changes go as an OTA update to `preview` (owner's phone)
-  first, then to `production` (friends) only after the owner OKs it. A promotion copies a whole
+  first, without asking (the owner's standing OK, Dec 9), then to `production` (friends) only
+  after the owner OKs it. A promotion copies a whole
   update group, i.e. everything merged so far, so only one thread (or the coordinator)
   promotes at a time, after the owner has OKed everything on `preview`. Native changes need a
   new EAS build and a GitHub release. The download page (`site/`) deploys itself when a push to
