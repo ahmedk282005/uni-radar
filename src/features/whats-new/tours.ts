@@ -17,7 +17,9 @@ export type TourArtKind =
   | "mensa"
   | "wallet"
   | "campus"
-  | "friends";
+  | "friends"
+  | "everyone"
+  | "map";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -61,7 +63,15 @@ const CAMPUS_CARD: TourCard = {
   id: "campus",
   art: "campus",
   title: "Who's on campus",
-  text: "Under the radar you now see how many Uni Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
+  text: "Under the radar you now see how many Campus Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
+};
+
+// One-to-one friends (#97), in the friends tour and again in the Everyone tour after it.
+const FRIENDS_CARD: TourCard = {
+  id: "friends",
+  art: "friends",
+  title: "Friends, no group needed",
+  text: "Someone outside your groups? Open Groups, tap “+\u00A0Add a friend” and share your friend code, link or QR code. They get a request and decide. Once they accept, you both see when the other is at uni.",
 };
 
 // Oldest first; only the last one is ever shown by itself.
@@ -182,11 +192,29 @@ export const TOURS: Tour[] = [
     since: "2026-12-09T06:00:00Z",
     cards: [
       { ...CAMPUS_CARD, firstIn: "2026-12-09" },
+      FRIENDS_CARD,
+    ],
+  },
+  {
+    // Everyone on campus (milestone 7): avatars (#122), the Everyone / Friends / My groups chips
+    // (#126) and the campus map (#125), all in one update. Brings the friends card again for
+    // phones that skipped 1.1.8, so nobody misses it.
+    id: "2026-12-09c",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T08:00:00Z",
+    cards: [
+      { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
       {
-        id: "friends",
-        art: "friends",
-        title: "Friends, no group needed",
-        text: "Someone outside your groups? Open Groups, tap “+\u00A0Add a friend” and share your friend code, link or QR code. They get a request and decide. Once they accept, you both see when the other is at uni.",
+        id: "everyone",
+        art: "everyone",
+        title: "Everyone at TUHH",
+        text: "The radar now opens on Everyone: who's at TUHH right now. People you know show by name, the rest as animal avatars, never named. Friends and My groups narrow it down. Pick your avatar, or leave Everyone, in Settings → Privacy.",
+      },
+      {
+        id: "map",
+        art: "map",
+        title: "The campus map",
+        text: "Tap “Map” on the campus card under the radar to see how many people are in each TUHH building right now. Numbers only, nobody named. You count in a building when “Show my building” is on (Settings → Location).",
       },
     ],
   },

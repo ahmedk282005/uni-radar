@@ -8,20 +8,26 @@ import { SectionTitle } from "@/components/ui/Card";
 import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { useSession } from "@/features/auth/SessionProvider";
 import { FriendsSection } from "@/features/friends/FriendsSection";
+import { friendStrings } from "@/features/friends/strings";
 import { CreateGroupForm } from "@/features/groups/CreateGroupForm";
-import { GroupCard } from "@/features/groups/GroupCard";
 import { summarizeGroup } from "@/features/groups/group-summary";
+import { GroupCard } from "@/features/groups/GroupCard";
 import { JoinGroupForm } from "@/features/groups/JoinGroupForm";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
+import { groupStrings } from "@/features/groups/strings";
 import type { Group } from "@/features/groups/types";
 import { fetchRadarMembers } from "@/features/presence/fetch-members";
 import type { RadarMember } from "@/features/presence/radar";
 import { useLivePresence } from "@/features/presence/use-live-presence";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 export default function Groups() {
   const router = useRouter();
   const { colors } = useTheme();
+  const s = useStrings(groupStrings);
+  const common = useStrings(commonStrings);
   const { groups, addGroup } = useMyGroups();
   const { session } = useSession();
   const userId = session?.user.id ?? null;
@@ -46,7 +52,7 @@ export default function Groups() {
     } catch (loadError) {
       if (request !== latestRequest.current) return;
       // The cards still work without faces (name, code, invite), so this stays a small line.
-      setError(loadError instanceof Error ? loadError.message : "Couldn't load your friends.");
+      setError(loadError instanceof Error ? loadError.message : strings(friendStrings).couldNotLoadFriends);
     }
   }
 
@@ -88,7 +94,7 @@ export default function Groups() {
       <FriendsSection />
 
       {/* With only friends there are no groups to list yet; "Add a group" below still is. */}
-      {groups.length > 0 && <SectionTitle title="Your groups" />}
+      {groups.length > 0 && <SectionTitle title={s.yourGroups} />}
       <View style={styles.cards}>
         {groups.map((group) => (
           <GroupCard
@@ -105,11 +111,11 @@ export default function Groups() {
           <AppText variant="caption" tone="muted" style={styles.errorText}>
             {error}
           </AppText>
-          <Button title="Try again" variant="plain" onPress={load} />
+          <Button title={common.retry} variant="plain" onPress={load} />
         </View>
       )}
 
-      <SectionTitle title="Add a group" />
+      <SectionTitle title={s.addAGroup} />
       <View style={styles.forms}>
         <JoinGroupForm onJoined={handleJoined} />
         <CreateGroupForm onCreated={handleCreated} />

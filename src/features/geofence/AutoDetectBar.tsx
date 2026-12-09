@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { ALWAYS_ALLOW } from "@/lib/platform";
+import { strings, useStrings } from "@/lib/i18n/strings";
+import { detectionStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import {
@@ -18,26 +20,21 @@ import {
 import type { DetectionState } from "./detection-state";
 
 // Only a problem gets a line under the title; what detection does is behind the ⓘ (#117).
-const HINTS: Record<DetectionState, string | null> = {
-  off: null,
-  on: null,
-  "needs-permission": `Paused: Uni Radar needs location access set to "${ALWAYS_ALLOW}".`,
-  "location-off": "Paused: your phone's location is off.",
-};
-
-const INFO = {
-  title: "Automatic detection",
-  text: [
-    "Your status changes by itself when you arrive at the TUHH campus and when you leave, even with the app closed.",
-    "Your phone only works out whether you're on campus. Your position never leaves it.",
-  ],
-};
-
-const CHECK_ERROR = "Couldn't check automatic detection.";
-const CHANGE_ERROR = "Couldn't change automatic detection. Please try again.";
+function hint(state: DetectionState): string | null {
+  const s = strings(detectionStrings);
+  switch (state) {
+    case "needs-permission":
+      return s.pausedNeedsPermission(ALWAYS_ALLOW);
+    case "location-off":
+      return s.pausedLocationOff;
+    default:
+      return null;
+  }
+}
 
 // The "Automatic detection" row in Settings.
 export function AutoDetectBar() {
+  const s = useStrings(detectionStrings);
   const router = useRouter();
   const { colors } = useTheme();
   // null until the first check has finished.
@@ -51,7 +48,7 @@ export function AutoDetectBar() {
       setState(await checkDetection());
       setError(null);
     } catch {
-      setError(CHECK_ERROR);
+      setError(strings(detectionStrings).checkError);
     }
   }
 
@@ -83,7 +80,7 @@ export function AutoDetectBar() {
       }
       await refresh();
     } catch {
-      setError(CHANGE_ERROR);
+      setError(strings(detectionStrings).changeError);
     } finally {
       setIsBusy(false);
     }
@@ -93,19 +90,19 @@ export function AutoDetectBar() {
     <View style={styles.bar}>
       <View style={styles.row}>
         <View style={styles.text}>
-          <TitleWithInfo title="Automatic detection" tuck info={INFO} />
-          {state !== null && HINTS[state] !== null && <AppText variant="caption">{HINTS[state]}</AppText>}
+          <TitleWithInfo title={s.automaticDetection} tuck info={{ title: s.automaticDetection, text: [s.info1, s.info2] }} />
+          {state !== null && hint(state) !== null && <AppText variant="caption">{hint(state)}</AppText>}
         </View>
         {(state === null || isBusy) && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
         <Toggle
           value={state !== null && state !== "off"}
           onValueChange={handleChange}
           disabled={state === null || isBusy}
-          accessibilityLabel="Automatic detection"
+          accessibilityLabel={s.automaticDetection}
         />
       </View>
       {state === "needs-permission" && (
-        <Button title="Open phone settings" variant="secondary" onPress={() => Linking.openSettings()} style={styles.settingsButton} />
+        <Button title={s.openPhoneSettings} variant="secondary" onPress={() => Linking.openSettings()} style={styles.settingsButton} />
       )}
       {error !== null && (
         <AppText variant="caption" tone="danger" style={styles.error}>

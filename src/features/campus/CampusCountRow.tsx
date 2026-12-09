@@ -5,19 +5,26 @@ import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
+import { campusStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
+import { everyoneInfo } from "@/features/everyone/everyone";
+
 import { fetchCountedOnCampus, setCountedOnCampus } from "./campus-api";
-import { CAMPUS_NUMBER_INFO } from "./campus-count";
 
 type CampusCountRowProps = {
   userId: string;
 };
 
-// Settings → Privacy → "Count me on campus" (#100). On by default (the owner's pick,
-// so the number means something from day one); ghost mode is never counted either way.
+// Settings → Privacy → "Show me in Everyone" (#122; "Count me on campus" in #100, same switch).
+// On by default (the owner's pick, Dec 8–9): people who don't know you see your avatar, never your
+// name, and you're counted on campus. Off, you're neither. Ghost mode is never in either way.
 export function CampusCountRow({ userId }: CampusCountRowProps) {
   const { colors } = useTheme();
+  const s = useStrings(campusStrings);
+  const common = useStrings(commonStrings);
   // null until loaded.
   const [isOn, setIsOn] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -29,7 +36,7 @@ export function CampusCountRow({ userId }: CampusCountRowProps) {
         setIsOn(value);
         setError(null);
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't load this setting."));
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : strings(campusStrings).couldNotLoadSetting));
   }, [userId]);
 
   useEffect(load, [load]);
@@ -41,7 +48,7 @@ export function CampusCountRow({ userId }: CampusCountRowProps) {
       await setCountedOnCampus(userId, value);
       setIsOn(value);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't save.");
+      setError(e instanceof Error ? e.message : s.couldNotSave);
     } finally {
       setIsSaving(false);
     }
@@ -51,16 +58,16 @@ export function CampusCountRow({ userId }: CampusCountRowProps) {
     <View style={styles.row}>
       <View style={styles.line}>
         <View style={styles.text}>
-          <TitleWithInfo title="Count me on campus" tuck info={CAMPUS_NUMBER_INFO} />
+          <TitleWithInfo title={s.showMeInEveryone} tuck info={everyoneInfo()} />
           {/* Only the state that isn't the default stays visible (#117). */}
-          {isOn === false && <AppText variant="caption">Off: you're not counted.</AppText>}
+          {isOn === false && <AppText variant="caption">{s.everyoneOff}</AppText>}
         </View>
         {(isOn === null || isSaving) && error === null && <ActivityIndicator style={styles.spinner} color={colors.primary} />}
         <Toggle
           value={isOn ?? false}
           onValueChange={handleChange}
           disabled={isOn === null || isSaving}
-          accessibilityLabel="Count me on campus"
+          accessibilityLabel={s.showMeInEveryone}
         />
       </View>
       {error !== null && (
@@ -68,7 +75,7 @@ export function CampusCountRow({ userId }: CampusCountRowProps) {
           <AppText variant="caption" tone="danger">
             {error}
           </AppText>
-          {isOn === null && <Button title="Try again" variant="plain" onPress={load} />}
+          {isOn === null && <Button title={common.retry} variant="plain" onPress={load} />}
         </View>
       )}
     </View>

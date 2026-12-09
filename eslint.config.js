@@ -3,6 +3,9 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
+// Names that hold (part of) a position, for the privacy rule below.
+const POSITION_NAMES = '/^(coords|latitude|longitude|lat|lng|lon)$/';
+
 module.exports = defineConfig([
   expoConfig,
   {
@@ -23,6 +26,25 @@ module.exports = defineConfig([
       // visible without rewriting screens just for the linter.
       'react-hooks/refs': 'warn',
       'react-hooks/set-state-in-effect': 'warn',
+      // Privacy rules 1 and 3 in CLAUDE.md, checked on every lint run (#165): a position must never
+      // reach a log (console, or the detection log on the phone) or a call to the server. This
+      // catches the obvious slips: a name like coords/latitude/lng inside such a call. The
+      // building's letter and a reading's accuracy are fine and don't match.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: `CallExpression[callee.object.name='console'] Identifier[name=${POSITION_NAMES}]`,
+          message: 'Never log a position (CLAUDE.md, privacy rule 3).',
+        },
+        {
+          selector: `CallExpression[callee.name='addLogEntry'] Identifier[name=${POSITION_NAMES}]`,
+          message: 'The detection log never holds a position (CLAUDE.md, privacy rule 3).',
+        },
+        {
+          selector: `CallExpression[callee.property.name=/^(rpc|insert|upsert|update|invoke)$/] Identifier[name=${POSITION_NAMES}]`,
+          message: 'Positions never go to the server: send the status or the building letter only (CLAUDE.md, privacy rule 1).',
+        },
+      ],
     },
   },
 ]);

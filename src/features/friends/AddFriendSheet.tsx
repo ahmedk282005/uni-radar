@@ -10,6 +10,9 @@ import { INVITE_CODE_LENGTH } from "@/features/groups/invite-code";
 import { ScanInviteButton } from "@/features/groups/ScanInviteButton";
 import { confirmAction } from "@/lib/dialogs";
 import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
+import { friendStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { validateFriendCode } from "./friend-errors";
@@ -22,6 +25,8 @@ type Message = { text: string; isError: boolean };
 // "Add a friend" (#97): your own code to give away (big, as a QR and as a link), and a field for
 // theirs. No search by name: a stranger can't find you, and a new code ends the old one.
 export function AddFriendSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const s = useStrings(friendStrings);
+  const common = useStrings(commonStrings);
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const { myCode, loadMyCode, renewMyCode, sendRequest } = useMyFriends();
@@ -42,7 +47,7 @@ export function AddFriendSheet({ isOpen, onClose }: { isOpen: boolean; onClose: 
     let isCurrent = true;
     loadMyCode().catch((e: unknown) => {
       if (isCurrent) {
-        setCodeError(e instanceof Error ? e.message : "Couldn't load your friend code.");
+        setCodeError(e instanceof Error ? e.message : strings(friendStrings).couldNotLoadCode);
       }
     });
     return () => {
@@ -64,20 +69,20 @@ export function AddFriendSheet({ isOpen, onClose }: { isOpen: boolean; onClose: 
     try {
       await loadMyCode();
     } catch (e) {
-      setCodeError(e instanceof Error ? e.message : "Couldn't load your friend code.");
+      setCodeError(e instanceof Error ? e.message : strings(friendStrings).couldNotLoadCode);
     }
   }
 
   async function share(code: string) {
     const outcome = await shareFriendLink(code);
-    setShareNote(outcome === "copied" ? "Link copied. Paste it into a chat." : null);
+    setShareNote(outcome === "copied" ? s.linkCopied : null);
   }
 
   function confirmNewCode() {
     confirmAction({
-      title: "Make a new friend code?",
-      message: "Your current code and link stop working. Requests already sent stay, and so do your friends.",
-      confirmLabel: "New code",
+      title: s.newCodeTitle,
+      message: s.newCodeMessage,
+      confirmLabel: s.newCode,
       onConfirm: handleNewCode,
     });
   }
@@ -87,9 +92,9 @@ export function AddFriendSheet({ isOpen, onClose }: { isOpen: boolean; onClose: 
     setShareNote(null);
     try {
       await renewMyCode();
-      setShareNote("New code ready. The old one no longer works.");
+      setShareNote(s.newCodeReady);
     } catch (e) {
-      setShareNote(e instanceof Error ? e.message : "Something went wrong.");
+      setShareNote(e instanceof Error ? e.message : common.somethingWentWrong);
     } finally {
       setIsRenewing(false);
     }
@@ -111,34 +116,34 @@ export function AddFriendSheet({ isOpen, onClose }: { isOpen: boolean; onClose: 
       setMessage({
         text:
           sent.status === "accepted"
-            ? `You and ${sent.displayName} are now friends.`
-            : `Request sent to ${sent.displayName}. Not who you expected? Take it back in the Friends list.`,
+            ? s.nowFriends(sent.displayName)
+            : s.requestSentTo(sent.displayName),
         isError: false,
       });
     } catch (e) {
       haptic("error");
-      setMessage({ text: e instanceof Error ? e.message : "Something went wrong.", isError: true });
+      setMessage({ text: e instanceof Error ? e.message : common.somethingWentWrong, isError: true });
     } finally {
       setIsSending(false);
     }
   }
 
   return (
-    <Sheet isOpen={isOpen} onClose={close} title="Add a friend">
+    <Sheet isOpen={isOpen} onClose={close} title={s.addAFriend}>
       <AppText variant="label" style={styles.label}>
-        Your friend code
+        {s.yourFriendCode}
       </AppText>
       <View style={styles.mine}>
         {myCode === null ? (
           <View style={[styles.placeholder, { height: qrSize }]}>
             {codeError === null ? (
-              <ActivityIndicator color={colors.primary} accessibilityLabel="Loading your friend code" />
+              <ActivityIndicator color={colors.primary} accessibilityLabel={s.loadingYourCode} />
             ) : (
               <>
                 <AppText variant="caption" style={styles.center}>
                   {codeError}
                 </AppText>
-                <Button title="Try again" variant="plain" onPress={retryCode} />
+                <Button title={common.retry} variant="plain" onPress={retryCode} />
               </>
             )}
           </View>
@@ -147,15 +152,15 @@ export function AddFriendSheet({ isOpen, onClose }: { isOpen: boolean; onClose: 
             <AppText
               style={[styles.code, { color: colors.primary }]}
               selectable
-              accessibilityLabel={`Your friend code ${myCode.split("").join(" ")}`}
+              accessibilityLabel={s.yourFriendCodeLabel(myCode.split("").join(" "))}
             >
               {myCode}
             </AppText>
-            <QrCode value={friendLink(myCode)} size={qrSize} accessibilityLabel="QR code of your friend link" />
+            <QrCode value={friendLink(myCode)} size={qrSize} accessibilityLabel={s.qrOfLink} />
             <View style={styles.row}>
-              <Button title="Share link" onPress={() => share(myCode)} style={styles.flex} />
+              <Button title={s.shareLink} onPress={() => share(myCode)} style={styles.flex} />
               <Button
-                title="New code"
+                title={s.newCode}
                 variant="secondary"
                 onPress={confirmNewCode}
                 loading={isRenewing}
@@ -172,12 +177,12 @@ export function AddFriendSheet({ isOpen, onClose }: { isOpen: boolean; onClose: 
       </View>
 
       <AppText variant="label" style={styles.label}>
-        Or enter their code
+        {s.orEnterTheirCode}
       </AppText>
       <View style={styles.row}>
         <TextField
           style={styles.field}
-          placeholder="e.g. R4TN8K"
+          placeholder={s.codePlaceholder}
           value={theirCode}
           onChangeText={(text) => {
             setTheirCode(text);
@@ -188,9 +193,9 @@ export function AddFriendSheet({ isOpen, onClose }: { isOpen: boolean; onClose: 
           // A little room for spaces/dashes pasted from a chat; they are removed anyway.
           maxLength={INVITE_CODE_LENGTH + 4}
           onSubmitEditing={() => send()}
-          accessibilityLabel="Your friend's code"
+          accessibilityLabel={s.theirCode}
         />
-        <Button title="Send" onPress={() => send()} loading={isSending} />
+        <Button title={s.send} onPress={() => send()} loading={isSending} />
       </View>
       {/* Scanning sends at once: pointing the camera at a friend's code is the decision, like
           joining a group by scan. */}
@@ -208,7 +213,7 @@ export function AddFriendSheet({ isOpen, onClose }: { isOpen: boolean; onClose: 
         </AppText>
       )}
       <AppText variant="caption" style={styles.footnote}>
-        They get a request and decide. Nothing is shared until they say yes.
+        {s.theyDecide}
       </AppText>
     </Sheet>
   );

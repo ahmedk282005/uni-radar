@@ -6,6 +6,8 @@ import { showMessage } from "@/lib/dialogs";
 import { bellState, type BellState } from "./arrival-alerts";
 import { fetchBells, setBell } from "./arrival-alerts-api";
 import { PUSH_SUPPORTED, readNotificationsState, turnOnNotifications } from "./push-registration";
+import { strings } from "@/lib/i18n/strings";
+import { notificationStrings } from "./strings";
 
 type Bells = { allows: Set<string>; following: Set<string> };
 
@@ -46,8 +48,8 @@ export function useArrivalBells(myId: string | null, peopleKey = ""): ArrivalBel
     const now = state === "off" ? await turnOnNotifications(userId) : state;
     if (now !== "on") {
       showMessage(
-        "Notifications are blocked",
-        "Your phone's settings block notifications from Uni Radar. Allow them there, then tap the bell again.",
+        strings(notificationStrings).blockedTitle,
+        strings(notificationStrings).blockedText,
       );
       return false;
     }
@@ -72,7 +74,7 @@ export function useArrivalBells(myId: string | null, peopleKey = ""): ArrivalBel
       });
     } catch (e) {
       haptic("error");
-      showMessage("Couldn't save", e instanceof Error ? e.message : "Please try again.");
+      showMessage(strings(notificationStrings).couldNotSaveTitle, e instanceof Error ? e.message : strings(notificationStrings).pleaseTryAgain);
     } finally {
       setBusyId(null);
     }
@@ -86,8 +88,8 @@ export function useArrivalBells(myId: string | null, peopleKey = ""): ArrivalBel
     if (state === "not-allowed") {
       // Same words whether their switch is off or they keep this person out (never "blocked").
       showMessage(
-        `${friend.name} hasn't turned this on`,
-        `Once ${friend.name} turns on "Tell friends when I arrive" in Settings → Notifications, you can tap the bell to hear when they get to uni.`,
+        strings(notificationStrings).notTurnedOnTitle(friend.name),
+        strings(notificationStrings).notTurnedOnText(friend.name),
       );
       return;
     }

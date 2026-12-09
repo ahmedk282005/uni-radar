@@ -1,0 +1,73 @@
+# Checks every hour that the download page, the APK download and the server answer (#171), and
+# opens an issue when something is down, so the maintainer hears about it before friends do.
+# What is checked and why: scripts/check-uptime.js. Run it by hand from the Actions tab
+# ("Uptime" → "Run workflow").
+name: Uptime
+
+on:
+  schedule:
+    # Every hour at :17 (GitHub may start scheduled runs a few minutes late).
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # To open and close the "Campus Radar is down" issue.
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Secrets, not variables: secrets are masked in the public log, and the Supabase address
+      # contains the project ref. Without them only the download page and the APK are checked.
+      - name: Check
+        id: check
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -o pipefail
+          node scripts/check-uptime.js | tee report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # One open issue per outage: opened on the first failed run, left alone while it lasts, and
+      # closed by the first run where everything is up again.
+      - name: Open or close the outage issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Campus Radar is down"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$OUTCOME" = "failure" ] && [ -z "$open" ]; then
+            {
+              echo "The hourly uptime check failed 3 times in a row ([run]($RUN_URL)):"
+              echo
+              cat report.md
+              echo
+              echo "Next steps: open the Supabase dashboard (project status, logs) and https://status.supabase.com,"
+              echo "or GitHub's status page for the download page. This issue closes itself once everything answers again."
+            } > body.md
+            gh issue create --title "$title" --body-file body.md --label bug --label "priority: high" --label ready
+          elif [ "$OUTCOME" = "success" ] && [ -n "$open" ]; then
+            gh issue close "$open" --comment "Everything answers again ([run]($RUN_URL))."
+          fi
+
+      # Keep the run red while something is down, so GitHub's failure email goes out too.
+      - name: Fail if something is down
+        if: steps.check.outcome == 'failure'
+        run: exit 1

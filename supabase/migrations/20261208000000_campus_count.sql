@@ -1,4 +1,4 @@
--- The campus number (#100): "37 Uni Radar users at TUHH", one number for the whole campus,
+-- The campus number (#100): "37 Campus Radar users at TUHH", one number for the whole campus,
 -- the same for everyone who is signed in, whether or not they know anyone there.
 --
 -- Rules, all here:

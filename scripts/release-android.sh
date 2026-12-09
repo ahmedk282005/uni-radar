@@ -34,7 +34,7 @@ cp "$apk" "$tmp/uni-radar.apk"
 
 gh release create "$tag" "$tmp/uni-radar.apk" \
   --verify-tag \
-  --title "Uni Radar ${version} for Android ($(date +%Y-%m-%d))" \
+  --title "Campus Radar ${version} for Android ($(date +%Y-%m-%d))" \
   --notes "$notes" \
   --latest
 rm -r "$tmp"

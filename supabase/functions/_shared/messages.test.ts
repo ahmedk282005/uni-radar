@@ -89,7 +89,7 @@ describe("pingMessage", () => {
 describe("friendRequestMessage", () => {
   it("says who asked and that nothing is shared yet", () => {
     expect(friendRequestMessage("Jonas")).toEqual({
-      title: "Jonas wants to be friends on Uni Radar",
+      title: "Jonas wants to be friends on Campus Radar",
       body: "Nothing is shared until you say yes.",
     });
   });

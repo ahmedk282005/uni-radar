@@ -78,11 +78,11 @@ export function pingExpiry(now: Date): Date {
   return new Date(now.getTime() + 30 * MINUTE_MS);
 }
 
-// "Jonas wants to be friends on Uni Radar" / "Nothing is shared until you say yes." (#99). The
+// "Jonas wants to be friends on Campus Radar" / "Nothing is shared until you say yes." (#99). The
 // second line answers the first worry ("can they see me now?"). The answer happens in the app,
 // never on the notification, so no buttons.
 export function friendRequestMessage(senderName: string): NotificationText {
-  return { title: `${senderName} wants to be friends on Uni Radar`, body: "Nothing is shared until you say yes." };
+  return { title: `${senderName} wants to be friends on Campus Radar`, body: "Nothing is shared until you say yes." };
 }
 
 // A request waits 14 days for an answer (#96), so the notification is worth delivering until then.

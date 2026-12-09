@@ -6,6 +6,8 @@ import { StatusScreen } from "@/components/ui/StatusScreen";
 
 import { useEmailConfirmation } from "@/features/auth/EmailConfirmationProvider";
 import { forgetLinkInAddressBar } from "@/features/auth/PasswordRecoveryProvider";
+import { authStrings } from "@/features/auth/strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // Where the link from the "confirm your email" email lands. A working link signs the person in
@@ -13,6 +15,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 // the wait or a broken link.
 export default function ConfirmEmail() {
   const { colors } = useTheme();
+  const s = useStrings(authStrings);
   const { isStarting, isConfirmed, problem, finish } = useEmailConfirmation();
 
   // Web: keep the tokens out of the address bar (see reset-password.tsx for why it's repeated).
@@ -25,9 +28,9 @@ export default function ConfirmEmail() {
     return (
       <StatusScreen
         tone="done"
-        title="Email confirmed"
-        text="Welcome to Uni Radar! You're signed in."
-        button={{ label: "Let's go", onPress: finish }}
+        title={s.emailConfirmed}
+        text={s.emailConfirmedText}
+        button={{ label: s.letsGo, onPress: finish }}
       />
     );
   }
@@ -36,7 +39,7 @@ export default function ConfirmEmail() {
     return (
       <View style={[styles.centered, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <AppText tone="muted">Confirming your email…</AppText>
+        <AppText tone="muted">{s.confirmingEmail}</AppText>
       </View>
     );
   }
@@ -44,9 +47,9 @@ export default function ConfirmEmail() {
   return (
     <StatusScreen
       tone="problem"
-      title="Link not working"
+      title={s.linkNotWorking}
       text={problem}
-      button={{ label: "Go to sign in", onPress: finish }}
+      button={{ label: s.goToSignIn, onPress: finish }}
     />
   );
 }

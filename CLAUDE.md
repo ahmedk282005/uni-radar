@@ -1,9 +1,10 @@
-# CLAUDE.md — Uni Radar
+# CLAUDE.md — Campus Radar
 
 Expo (React Native) + TypeScript app for a private friend group at TUHH: geofencing detects who
 is on campus, the radar shows friends at uni, plus notes and plans. Android APK + iPhone app on
 TestFlight (the web version was retired on 2026-12-09). In beta with real friends since 2026-12-04.
-Product: `docs/SPEC.md` · how it works: `docs/ARCHITECTURE.md` · why: `docs/DECISIONS.md`.
+Product: `docs/SPEC.md` · how it works: `docs/ARCHITECTURE.md` · why: `docs/DECISIONS.md` ·
+running it (monitoring, backups, incidents, keys): `docs/OPERATIONS.md`.
 
 ## How we work
 
@@ -11,8 +12,8 @@ Several Claude threads work on this repo at the same time, each started by the p
 coordinator with its task. A thread starts work as soon as its instructions say so.
 
 - **All work lives in GitHub Issues**, grouped into milestones (1 Beta-ready, 2 Easy to use,
-  3 iPhone app, 4 Notifications, 5 Campus app, 6 One-to-one friends, 7 Everyone on campus)
-  and labelled `area: …`, type, `priority: …`.
+  3 iPhone app, 4 Notifications, 5 Campus app, 6 One-to-one friends, 7 Everyone on campus,
+  8 Official university app) and labelled `area: …`, type, `priority: …`.
   New feedback or ideas → create an issue (`triage` skill), never a loose list in a file.
   Issues are public: no testers' names, quotes or contact details in them.
 - **Who's next** — every open issue has one of these labels:
@@ -42,7 +43,9 @@ coordinator with its task. A thread starts work as soon as its instructions say 
 - Add a line to `docs/DECISIONS.md` whenever something important is decided.
 - **Keep `README.md` current without being asked**: features, roadmap, setup commands,
   structure or download link change → update it in the same PR. The repo is public
-  (CV showcase): check every push for keys, the Supabase project ref, real invite codes, emails.
+  (CV showcase): check every push for keys, the Supabase project ref, real invite codes, emails
+  (CI's `node scripts/check-public-repo.js` catches keys, the ref and personal emails; invite
+  codes only a reader can spot).
 
 ## Privacy rules — never break these
 
@@ -69,6 +72,8 @@ coordinator with its task. A thread starts work as soon as its instructions say 
   route); everything else in `src/features/<feature>/`, shared UI in `src/components/ui/`,
   colours only from `src/theme/` (no hex values in screens).
 - Supabase calls only inside `src/features/*`, never in screens.
+- Every text people see comes from a `strings.ts` (English + German side by side, `useStrings`),
+  never a literal in a screen (#154). German uses "du".
 - Every screen that fetches data handles loading and error states.
 - Unit-test pure logic (`*.test.ts`), never real GPS.
 - Before saying something is done: `npx tsc --noEmit`, `npm run lint`, `npm test` (and `npm run test:db` for
@@ -84,6 +89,7 @@ npx expo run:android           # dev build on a device/emulator (emulator: -Prea
 npx tsc --noEmit               # type-check
 npm run lint                   # ESLint (errors fail CI)
 npm test                       # unit tests (Jest)
+npx deno@2 check supabase/functions/*/index.ts   # type-check Edge Functions (CI does it too)
 npm run db:start               # local Supabase in Docker (colima start first)
 npm run test:db                # RLS tests (pgTAP) on the local database
 npx supabase migration new <name>   # new migration

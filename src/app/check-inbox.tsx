@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/Button";
 
 import { resendConfirmationEmail } from "@/features/auth/auth-api";
 import { takeHandedOverEmail, takeHandedOverReason } from "@/features/auth/email-handoff";
+import { authStrings } from "@/features/auth/strings";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // Supabase allows one confirmation email per address per minute; waiting here avoids a
@@ -17,6 +20,8 @@ const RESEND_WAIT_SECONDS = 60;
 // link in the email has been opened. The link opens the app again (confirm-email screen).
 export default function CheckInbox() {
   const { colors } = useTheme();
+  const s = useStrings(authStrings);
+  const common = useStrings(commonStrings);
   const router = useRouter();
   // The address from the sign-in screen (in memory, never in the URL).
   const [email] = useState(takeHandedOverEmail);
@@ -40,10 +45,10 @@ export default function CheckInbox() {
     setNote(null);
     try {
       await resendConfirmationEmail(email);
-      setNote({ text: "Sent. The newest link is the one that works.", isError: false });
+      setNote({ text: s.sentNewest, isError: false });
       setSecondsLeft(RESEND_WAIT_SECONDS);
     } catch (e) {
-      setNote({ text: e instanceof Error ? e.message : "Something went wrong.", isError: true });
+      setNote({ text: e instanceof Error ? e.message : common.somethingWentWrong, isError: true });
     } finally {
       setIsSending(false);
     }
@@ -63,15 +68,15 @@ export default function CheckInbox() {
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.container}>
       <AppText variant="title" accessibilityRole="header">
-        Confirm your email
+        {s.confirmYourEmail}
       </AppText>
       <AppText variant="body" style={styles.text}>
-        {cameFromSignIn && "Your account isn't confirmed yet. "}
-        {canResend ? `We sent a link to ${email}.` : "We sent you a link by email."} Open it on this
-        phone: it brings you straight back into Uni Radar, signed in.
+        {cameFromSignIn && s.notConfirmedYet}
+        {canResend ? s.sentLinkTo(email) : s.sentLink}
+        {s.openOnThisPhone}
       </AppText>
       <AppText variant="caption" tone="muted" style={styles.text}>
-        Nothing after a few minutes? Check your spam folder too.
+        {s.checkSpam}
       </AppText>
 
       {note !== null && (
@@ -83,14 +88,14 @@ export default function CheckInbox() {
       <View style={styles.actions}>
         {canResend && (
           <Button
-            title={secondsLeft > 0 ? `Send again (in ${secondsLeft} s)` : "Send again"}
+            title={secondsLeft > 0 ? s.sendAgainIn(secondsLeft) : s.sendAgain}
             variant="secondary"
             onPress={handleResend}
             loading={isSending}
             disabled={secondsLeft > 0}
           />
         )}
-        <Button title="Back to sign in" variant="plain" onPress={backToSignIn} />
+        <Button title={common.backToSignIn} variant="plain" onPress={backToSignIn} />
       </View>
     </ScrollView>
   );

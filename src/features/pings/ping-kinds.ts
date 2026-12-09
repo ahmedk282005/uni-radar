@@ -2,13 +2,18 @@
 // The server words the notification itself (supabase/functions/_shared/messages.ts) and only
 // accepts these kinds.
 
+import { strings } from "@/lib/i18n/strings";
+
+import { pingStrings } from "./strings";
+
 export type PingKind = "wave" | "coffee" | "mensa" | "study";
 
-export const PING_CHOICES: readonly { kind: PingKind; emoji: string; label: string }[] = [
-  { kind: "wave", emoji: "👋", label: "Wave" },
-  { kind: "coffee", emoji: "☕", label: "Coffee?" },
-  { kind: "mensa", emoji: "🍽️", label: "Mensa?" },
-  { kind: "study", emoji: "📚", label: "Study together?" },
+// Their words come from pingStrings.label.
+export const PING_CHOICES: readonly { kind: PingKind; emoji: string }[] = [
+  { kind: "wave", emoji: "👋" },
+  { kind: "coffee", emoji: "☕" },
+  { kind: "mensa", emoji: "🍽️" },
+  { kind: "study", emoji: "📚" },
 ];
 
 // What the server answered (supabase/functions/ping).
@@ -21,18 +26,17 @@ export function isPingResult(value: unknown): value is PingResult {
 // The line in the sheet after sending. `sent` = phones that got it; 0 means their notifications
 // are off. No pronouns: names only.
 export function pingOutcome(result: PingResult, sent: number, name: string): { text: string; isSent: boolean } {
+  const s = strings(pingStrings);
   switch (result) {
     case "ok":
-      return sent > 0
-        ? { text: `Sent. ${name} gets a notification.`, isSent: true }
-        : { text: `${name} has notifications off, so this ping won't arrive.`, isSent: false };
+      return sent > 0 ? { text: s.sent(name), isSent: true } : { text: s.notificationsOff(name), isSent: false };
     case "too_soon":
-      return { text: `You pinged ${name} a moment ago. Try again in a few minutes.`, isSent: false };
+      return { text: s.tooSoon(name), isSent: false };
     case "too_many":
-      return { text: "That's a lot of pings for one hour. Try again later.", isSent: false };
+      return { text: s.tooMany, isSent: false };
     case "not_here":
-      return { text: `${name} isn't at uni any more.`, isSent: false };
+      return { text: s.notHere(name), isSent: false };
     case "not_friends":
-      return { text: `You're no longer in a group with ${name}.`, isSent: false };
+      return { text: s.notFriends(name), isSent: false };
   }
 }

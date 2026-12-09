@@ -9,9 +9,23 @@ on:
     branches: ['**']
   pull_request:
 
+# CI only reads the code. Without this block, push runs get whatever default token the repo
+# settings hand out; asking for read access only means no step could push, tag or edit issues.
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run pointless: cancel it, so results come
+# sooner and nobody reads a stale red cross. Never on master, where every merge is checked.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A normal run takes about 2 minutes; this only stops a hung step from holding a runner for
+    # GitHub's default of 6 hours.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -24,6 +38,10 @@ jobs:
       # `npm ci` installs exactly what package-lock.json says (no surprise upgrades).
       - run: npm ci
 
+      # The repo is public: no keys, Supabase project address or personal emails (#168).
+      - name: Nothing private in the repo
+        run: node scripts/check-public-repo.js
+
       - name: Type-check
         run: npx tsc --noEmit
 
@@ -31,13 +49,33 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Edge Functions (supabase/functions) run on Deno, so tsc and ESLint skip them (#163).
+      # Without this, a type error there only shows up when the function is deployed live.
+      # `npx deno@2` downloads Deno for this run only; nothing is added to package.json.
+      - name: Type-check Edge Functions
+        run: npx --yes deno@2 check supabase/functions/*/index.ts
+
+      # Coverage over all of src/, not only the files a test happens to import, so the number
+      # is honest. Shown in the run's summary for information; it doesn't fail the build.
       - name: Unit tests
-        run: npm test -- --ci
+        run: |
+          set -o pipefail  # a failing test must still fail the step, despite the pipe into tee
+          npm test -- --ci --coverage --coverageReporters=text-summary \
+            --collectCoverageFrom='src/**/*.{ts,tsx}' --collectCoverageFrom='!src/**/*.test.ts' \
+            | tee test-output.txt
+          {
+            echo '### Unit test coverage'
+            echo '```'
+            sed -n '/Coverage summary/,/^=*$/p' test-output.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # Applies every migration to a fresh Postgres and runs the row-level security tests in
   # supabase/tests, so a policy that leaks data fails CI instead of reaching the live project.
   database:
     runs-on: ubuntu-latest
+    # Pulling the Supabase images takes most of the time (about 3–5 minutes).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 

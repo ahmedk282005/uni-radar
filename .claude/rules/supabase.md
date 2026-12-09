@@ -14,7 +14,8 @@ paths:
 - Every table: RLS on, policies + explicit grants (nothing for `anon`) in the same migration,
   pgTAP tests impersonating users (`set_config('request.jwt.claims', …)` + `set local role
   authenticated`) including a stranger who must see nothing. Copy the setup of an existing file
-  in `supabase/tests/`.
+  in `supabase/tests/`. `15_schema_guards.test.sql` checks the rules below for every table and
+  function at once: when it fails, fix the migration rather than loosening the guard.
 - Writes that need checks go through `security definer` functions in `public` with
   `set search_path = ''`, an `auth.uid()` check, `execute` revoked from `public`/`anon`; RLS
   helpers live in schema `private`.

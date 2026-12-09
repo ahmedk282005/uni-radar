@@ -4,19 +4,22 @@ import { Button } from "@/components/ui/Button";
 import { showMessage } from "@/lib/dialogs";
 
 import { signOutHere } from "./sign-out-here";
+import { settingsStrings } from "@/features/settings/strings";
+import { useStrings } from "@/lib/i18n/strings";
 
 export function SignOutButton() {
+  const s = useStrings(settingsStrings);
   async function handlePress() {
     try {
       await signOutHere();
     } catch (e) {
-      showMessage("Couldn't sign out", e instanceof Error ? e.message : "Please try again.");
+      showMessage(s.couldNotSignOut, e instanceof Error ? e.message : s.pleaseTryAgain);
     }
   }
 
   return (
     <View style={styles.row}>
-      <Button title="Sign out" variant="plain" onPress={handlePress} style={styles.button} />
+      <Button title={s.signOut} variant="plain" onPress={handlePress} style={styles.button} />
     </View>
   );
 }

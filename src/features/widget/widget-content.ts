@@ -8,6 +8,8 @@
 import { darkColors, lightColors, type ThemeColors } from "../../theme/colors";
 import { formatTime } from "../../lib/time";
 
+import type { WidgetTexts } from "./strings";
+
 // Must match the widget's name in plugins/with-home-screen-widget.js: Android finds the widget
 // by it (its provider class is called FriendsAtUniProvider).
 export const WIDGET_NAME = "FriendsAtUni";
@@ -39,26 +41,25 @@ function widgetColors(colors: ThemeColors): WidgetColors {
 
 const COLORS = { light: widgetColors(lightColors), dark: widgetColors(darkColors) };
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 // "Updated Tue 14:05". The widget can't redraw itself as time passes, so "today" would turn
 // into a lie overnight; a weekday stays true when the phone hasn't updated it for a while.
-export function updatedLabel(at: Date): string {
-  return `Updated ${WEEKDAYS[at.getDay()]} ${formatTime(at)}`;
+export function updatedLabel(at: Date, texts: WidgetTexts): string {
+  return texts.updated(at.getDay(), formatTime(at));
 }
 
 // The same words as the radar's headline (radarHeadline in presence/radar.ts), with the number
-// split off so the widget can show it big.
-export function friendsAtUniContent(count: number, updatedAt: Date): FriendsWidgetProps {
-  const detail = updatedLabel(updatedAt);
+// split off so the widget can show it big. In the app's language when it's saved: the widget
+// keeps it until the next refresh.
+export function friendsAtUniContent(count: number, updatedAt: Date, texts: WidgetTexts): FriendsWidgetProps {
+  const detail = updatedLabel(updatedAt, texts);
   if (count === 0) {
-    return { count: "", label: "Nobody at uni yet", detail, ...COLORS };
+    return { count: "", label: texts.nobodyAtUniYet, detail, ...COLORS };
   }
-  return { count: String(count), label: count === 1 ? "friend at uni" : "friends at uni", detail, ...COLORS };
+  return { count: String(count), label: texts.friendsAtUni(count), detail, ...COLORS };
 }
 
 // Before the app has run once after installing, and after signing out: nothing about anyone,
 // just what to do.
-export function signedOutContent(): FriendsWidgetProps {
-  return { count: "", label: "Open Uni Radar to see who's at uni", detail: "", ...COLORS };
+export function signedOutContent(texts: WidgetTexts): FriendsWidgetProps {
+  return { count: "", label: texts.openToSee, detail: "", ...COLORS };
 }

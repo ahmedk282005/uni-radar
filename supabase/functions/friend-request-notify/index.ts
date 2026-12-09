@@ -1,5 +1,5 @@
 // Right after someone sends a friend request, the app calls this so the other person hears about
-// it (#99): "Jonas wants to be friends on Uni Radar". Tapping it opens the Groups tab, where the
+// it (#99): "Jonas wants to be friends on Campus Radar". Tapping it opens the Groups tab, where the
 // request waits with Accept / Not now (no buttons on the notification itself).
 //   POST /functions/v1/friend-request-notify  {"to": "<their user id>"}  (signed in; the app's login token)
 // claim_friend_request_notification (supabase/migrations/…_friend_request_notifications.sql)

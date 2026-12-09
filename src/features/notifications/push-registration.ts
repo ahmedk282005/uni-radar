@@ -10,6 +10,8 @@ import { Platform } from "react-native";
 import { PLAN_BUTTONS, PLAN_CATEGORY } from "./notification-actions";
 import { registerPushToken, unregisterPushToken } from "./notifications-api";
 import { encodeStoredToken, isExpoPushToken, notificationsState, tokenForUser, type NotificationsState } from "./push-token";
+import { strings } from "@/lib/i18n/strings";
+import { notificationStrings } from "./strings";
 
 export const PUSH_SUPPORTED = true;
 
@@ -34,7 +36,7 @@ async function ensureAndroidChannel(): Promise<void> {
     return;
   }
   await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
-    name: "Friends and plans",
+    name: strings(notificationStrings).channelName,
     importance: AndroidImportance.HIGH,
   });
 }
@@ -57,13 +59,13 @@ async function prepareNotifications(): Promise<void> {
 async function currentPushToken(): Promise<string> {
   const projectId: unknown = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
   if (typeof projectId !== "string") {
-    throw new Error("This build can't receive notifications (no EAS project id).");
+    throw new Error(strings(notificationStrings).noProjectId);
   }
   try {
     return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
   } catch {
     // Typical causes: no internet, or a phone/emulator without Google Play services.
-    throw new Error("Couldn't set up notifications on this phone. Check your connection and try again.");
+    throw new Error(strings(notificationStrings).setupError);
   }
 }
 

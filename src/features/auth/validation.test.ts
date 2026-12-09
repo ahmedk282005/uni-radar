@@ -1,3 +1,5 @@
+import { setLanguageForTests } from "@/lib/i18n/strings";
+
 import { getAuthErrorMessage } from "./auth-errors";
 import { validateDisplayName, validateEmail, validatePassword } from "./validation";
 
@@ -65,5 +67,16 @@ describe("getAuthErrorMessage", () => {
     const fallback = "Something went wrong. Check your connection and try again.";
     expect(getAuthErrorMessage("something_new")).toBe(fallback);
     expect(getAuthErrorMessage(undefined)).toBe(fallback);
+  });
+});
+
+describe("messages in German", () => {
+  afterEach(() => setLanguageForTests("en"));
+
+  it("uses the German texts when the app runs in German", () => {
+    setLanguageForTests("de");
+    expect(validateEmail("")).toBe("Bitte gib deine E-Mail-Adresse ein.");
+    expect(validatePassword("abc")).toBe("Das Passwort braucht mindestens 6 Zeichen.");
+    expect(getAuthErrorMessage("invalid_credentials")).toBe("E-Mail oder Passwort falsch.");
   });
 });

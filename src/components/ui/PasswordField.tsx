@@ -3,6 +3,8 @@ import { Pressable, StyleSheet } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { TextField } from "@/components/ui/TextField";
+import { authStrings } from "@/features/auth/strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 type PasswordFieldProps = Omit<ComponentProps<typeof TextField>, "secureTextEntry" | "trailing">;
@@ -11,6 +13,7 @@ type PasswordFieldProps = Omit<ComponentProps<typeof TextField>, "secureTextEntr
 // phone keyboard is easy to spot. Hidden by default, like every password field people know.
 export function PasswordField(props: PasswordFieldProps) {
   const { colors } = useTheme();
+  const s = useStrings(authStrings);
   const [isVisible, setIsVisible] = useState(false);
   return (
     <TextField
@@ -22,7 +25,7 @@ export function PasswordField(props: PasswordFieldProps) {
         <Pressable
           onPress={() => setIsVisible((visible) => !visible)}
           accessibilityRole="button"
-          accessibilityLabel={isVisible ? "Hide password" : "Show password"}
+          accessibilityLabel={isVisible ? s.hidePassword : s.showPassword}
           hitSlop={4}
           style={({ pressed }) => [styles.eye, pressed && styles.pressed]}
         >

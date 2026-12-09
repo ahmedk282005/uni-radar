@@ -5,6 +5,8 @@ import { IS_WEB } from "@/lib/platform";
 
 import { signOut, startRecoverySession } from "./auth-api";
 import { parseRecoveryLink } from "./recovery-link";
+import { strings } from "@/lib/i18n/strings";
+import { authStrings } from "./strings";
 
 type RecoveryState = {
   // True from opening a reset link until the new password is saved or the person cancels.
@@ -54,7 +56,7 @@ export function PasswordRecoveryProvider({ children }: { children: ReactNode }) 
     setProblem(null);
     setIsStarting(true);
     startRecoverySession(link.accessToken, link.refreshToken)
-      .catch((e: unknown) => setProblem(e instanceof Error ? e.message : "This link didn't work."))
+      .catch((e: unknown) => setProblem(e instanceof Error ? e.message : strings(authStrings).linkDidNotWork))
       .finally(() => setIsStarting(false));
   }, [url, handledUrl]);
 

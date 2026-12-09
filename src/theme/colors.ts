@@ -1,5 +1,5 @@
 // The app's colours, light and dark. Inspired by TUHH's web palette (turquoise #00C1D4, dark
-// teal #005E73, mint #5AFFC5) without copying its logo or layout: Uni Radar is not an official
+// teal #005E73, mint #5AFFC5) without copying its logo or layout: Campus Radar is not an official
 // TUHH app and must not look like one.
 //
 // Every colour used in the app comes from here, so dark mode can never miss a spot. Text colours

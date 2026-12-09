@@ -1,4 +1,4 @@
-# How Uni Radar works
+# How Campus Radar works
 
 What runs where, who hosts it, and what happens when someone arrives at campus.
 For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`.
@@ -131,17 +131,38 @@ campus).
 The same load asks `campus_count()` for the campus number (#100), and the radar asks again
 every 2 minutes while it's open. That SQL function reads everyone's `presence` (row-level
 security would only show your groups, so it runs with its owner's rights), counts who is at uni
-with a fresh status, isn't hidden and hasn't turned off "Count me on campus"
-(`profiles.counted_on_campus`), and hands out only that total. Nothing is stored and no name
-leaves the database.
+with a fresh status, isn't hidden and hasn't turned off "Show me in Everyone"
+(`profiles.counted_on_campus`, "Count me on campus" before #122), and hands out only that total.
+Nothing is stored and no name leaves the database.
+
+Everyone (#122) works the same way: the same load asks `everyone_at_uni()`, which returns one row
+per person in that count whom you can't already see (not you, not your groups, not your friends,
+via `private.my_people_ids()`), with nothing but their avatar from `private.everyone_avatars`,
+sorted by avatar rather than arrival. The radar puts those avatars after the people you know, on
+the rings and as one line in "At uni now", only on the Everyone chip. Avatars are handed out at
+random when a profile is created (a trigger), changed only through `set_my_everyone_avatar()`,
+which accepts only the 36 animals in `private.everyone_avatar_choices()`; the app's copy of that
+list (`src/features/everyone/avatars.ts`) is checked against the migration by a unit test.
+`campus_counts()` gives the campus map (#125) the same people counted per building id the app
+knows, with everyone else as "somewhere on campus".
+
+The campus map (#125) draws without a map library or SVG (both would need a new app install):
+`scripts/render-campus-map.mjs` turns each outline in `src/constants/campus-buildings.ts` into a
+white-on-transparent PNG (4 pixels per metre, north up) in `assets/campus-map/`, and the app tints
+them with the theme's colours (`Image tintColor`), so light and dark mode share the pictures and
+they ship in an over-the-air update. `map-geometry.ts` places them (metres from a fixed point on
+campus) and finds where each number goes (the point deepest inside the outline); `map-view.ts`
+holds the pinch, drag and double-tap maths as plain functions with tests, run on the UI thread by
+Reanimated. A unit test checks that the pictures still match the outlines.
 
 **The home-screen widget shows a number (Android).** The widget can't run code or load data by
 itself: Android draws it from the last content the app gave it (`expo-widgets`, which keeps it in
 the app's own phone storage, and draws it in a small separate JavaScript engine). The app hands it
 "3 friends at uni" plus the time whenever the radar loads, and the background re-check (only with
 automatic detection on) loads the same members to refresh it. Only the number and the time are
-stored, never a name; signing out replaces it with "Open Uni Radar". A tap on it opens the app (a
-small provider class from `plugins/with-home-screen-widget.js`).
+stored, never a name; signing out replaces it with "Open Campus Radar". Its words are in the app's
+language (English or German) as of the last refresh. A tap on it opens the app (a small provider
+class from `plugins/with-home-screen-widget.js`).
 
 **Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
 today, stores the plan and marks them as "in". The app then asks the `plan-notify` Edge
@@ -166,7 +187,7 @@ the `friend-request-notify` Edge Function with the other person's id.
 last 10 minutes that still waits for an answer, that this sender hasn't notified them in the last
 14 days and hasn't sent 10 such notifications this hour, and notes it in
 `private.friend_request_notifications` (a `pg_cron` job deletes rows older than 14 days). Their
-phone shows "Jonas wants to be friends on Uni Radar"; tapping it opens the Groups tab, where the
+phone shows "Jonas wants to be friends on Campus Radar"; tapping it opens the Groups tab, where the
 request waits with Accept / Not now. The function answers the sender the same whether anything was
 sent, so they learn nothing about the other phone.
 
@@ -189,8 +210,9 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 - **JS-only change** (screens, texts, logic): `eas update` to `preview` → checked on the
   maintainer's phone → `eas update:republish` to `production` → friends get it the next time they
   open the app (the loading screen waits a few seconds for it) or come back to it after a break.
-  Whenever a new version is downloaded but the app didn't switch to it by itself, a "New version
-  ready · Restart" banner offers it (#114).
+  While the app is open it also looks every few minutes and whenever it comes back to the front;
+  a new version found then (or any it didn't switch to by itself) is offered by a "New version
+  ready · Restart" banner (#114, #143).
 - **Native change** (new library, permission): new EAS builds (`preview` for the maintainer,
   `production` for friends) → `release-android.sh` with the `production` APK → friends download
   again from the page. The iPhone app gets a new build the same way (`eas build --platform ios
@@ -212,4 +234,4 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
   `/app` (the web version's old address) a small page forwards links to the app: invite and
   friend QR codes and links (`?join=K7QX3M` → `uniradar://?join=K7QX3M`, `?friend=` the same,
   with the code shown for people without the app) and the email links (`/app/reset-password`, `/app/confirm-email`, tokens passed on);
-  anything else there says "Uni Radar is an app now" with TestFlight and the APK.
+  anything else there says "Campus Radar is an app now" with TestFlight and the APK.

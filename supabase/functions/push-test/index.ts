@@ -22,7 +22,7 @@ Deno.serve(async (request) => {
   }
   try {
     const sent = await sendPush(admin, [userId], {
-      title: "Uni Radar",
+      title: "Campus Radar",
       body: "Notifications work. You'll hear from your friends here.",
       data: { kind: "test" },
     });

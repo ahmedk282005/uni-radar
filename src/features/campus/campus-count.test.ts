@@ -19,13 +19,13 @@ describe("parseCampusCount", () => {
 describe("campusCountText", () => {
   it("says nobody, or the exact number", () => {
     expect(campusCountText(0)).toEqual({ amount: null, line: "Nobody on campus yet" });
-    expect(campusCountText(1)).toEqual({ amount: "1", line: "Uni Radar user at TUHH" });
-    expect(campusCountText(37)).toEqual({ amount: "37", line: "Uni Radar users at TUHH" });
+    expect(campusCountText(1)).toEqual({ amount: "1", line: "Campus Radar user at TUHH" });
+    expect(campusCountText(37)).toEqual({ amount: "37", line: "Campus Radar users at TUHH" });
   });
 
   it("reads as one sentence for screen readers", () => {
-    expect(campusCountLabel(37)).toBe("Campus right now: 37 Uni Radar users at TUHH");
-    expect(campusCountLabel(1)).toBe("Campus right now: 1 Uni Radar user at TUHH");
+    expect(campusCountLabel(37)).toBe("Campus right now: 37 Campus Radar users at TUHH");
+    expect(campusCountLabel(1)).toBe("Campus right now: 1 Campus Radar user at TUHH");
     expect(campusCountLabel(0)).toBe("Campus right now: Nobody on campus yet");
   });
 });

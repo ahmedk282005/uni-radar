@@ -19,7 +19,7 @@ type OnboardingState = {
   tipsSeen: TipId[];
   markTipSeen: (id: TipId) => void;
   skipTips: () => void;
-  // "Show the tips again" on the How Uni Radar works page.
+  // "Show the tips again" on the How Campus Radar works page.
   resetTips: () => void;
 };
 

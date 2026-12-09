@@ -10,6 +10,9 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { usePendingInvite } from "@/features/groups/PendingInviteProvider";
 import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
+import { friendStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { useMyFriends } from "./MyFriendsProvider";
@@ -23,6 +26,8 @@ import type { SentRequest } from "./types";
 // request is sent, with a way to take it back if it's not who you expected.
 // Shown only to signed-in people, so a link opened before signing up waits for the account.
 export function FriendLinkSheet() {
+  const s = useStrings(friendStrings);
+  const common = useStrings(commonStrings);
   const { colors } = useTheme();
   const { pendingFriendCode, clearPendingFriendCode } = usePendingFriendLink();
   const { pendingCode: pendingGroupCode } = usePendingInvite();
@@ -67,7 +72,7 @@ export function FriendLinkSheet() {
       setSent(result);
     } catch (e) {
       haptic("error");
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
     } finally {
       setIsSending(false);
     }
@@ -77,11 +82,11 @@ export function FriendLinkSheet() {
     <Sheet
       isOpen
       onClose={close}
-      title="Send a friend request?"
-      subtitle="If they accept, you both see when the other is at uni. You can remove each other any time."
+      title={s.sendRequestTitle}
+      subtitle={s.sendRequestSubtitle}
     >
       <View style={styles.body}>
-        <AppText variant="caption">Friend code</AppText>
+        <AppText variant="caption">{s.friendCode}</AppText>
         <AppText style={[styles.code, { color: colors.primary }]}>{pendingFriendCode}</AppText>
         {error !== null && (
           <AppText variant="caption" tone="danger" style={styles.error}>
@@ -89,8 +94,8 @@ export function FriendLinkSheet() {
           </AppText>
         )}
         <View style={styles.buttons}>
-          <Button title="Send request" onPress={() => send(pendingFriendCode)} loading={isSending} />
-          <Button title="Not now" variant="secondary" onPress={close} disabled={isSending} />
+          <Button title={s.sendRequest} onPress={() => send(pendingFriendCode)} loading={isSending} />
+          <Button title={s.notNow} variant="secondary" onPress={close} disabled={isSending} />
         </View>
       </View>
     </Sheet>

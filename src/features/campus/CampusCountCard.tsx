@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Card } from "@/components/ui/Card";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
+import { PillButton } from "@/components/ui/PillButton";
 
 import { CAMPUS_NUMBER_INFO, campusCountLabel, campusCountText, type CampusCount } from "./campus-count";
 
@@ -12,21 +13,41 @@ type CampusCountCardProps = {
   error: string | null;
   // The picture on the "What's new" card: the same card, without an ⓘ to tap.
   decorative?: boolean;
+  // Opens the campus map (#125); without it, no map button.
+  onOpenMap?: () => void;
 };
 
-// "CAMPUS RIGHT NOW · 37 Uni Radar users at TUHH" on the radar (#100): everyone at TUHH using the
-// app, not just your friends, nobody named. What it counts is behind the ⓘ (#117).
-export function CampusCountCard({ count, error, decorative = false }: CampusCountCardProps) {
+// "CAMPUS RIGHT NOW · 37 Campus Radar users at TUHH" on the radar (#100): everyone at TUHH using the
+// app, not just your friends, nobody named. What it counts is behind the ⓘ (#117). "Map" opens
+// the same people as numbers per building (#125).
+export function CampusCountCard({ count, error, decorative = false, onOpenMap }: CampusCountCardProps) {
   if (count === null && error === null) {
     // Before the first answer the radar shows its own spinner.
     return null;
   }
 
-  const title = decorative ? (
+  const label = decorative ? (
     <AppText variant="label">Campus right now</AppText>
   ) : (
     <TitleWithInfo title="Campus right now" variant="label" tuck info={CAMPUS_NUMBER_INFO} />
   );
+  const title =
+    onOpenMap === undefined ? (
+      label
+    ) : (
+      <View style={styles.titleRow}>
+        <View style={styles.titleText}>{label}</View>
+        {/* The pill's 44 pt touch area reaches into the card's padding, like the ⓘ. */}
+        <View style={styles.tucked}>
+          <PillButton
+            title="Map"
+            icon={{ ios: "map", android: "map" }}
+            onPress={onOpenMap}
+            accessibilityLabel="Open the campus map"
+          />
+        </View>
+      </View>
+    );
 
   if (count === null) {
     return (
@@ -59,6 +80,9 @@ export function CampusCountCard({ count, error, decorative = false }: CampusCoun
 }
 
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  titleText: { flex: 1 },
+  tucked: { marginVertical: -11 },
   numberRow: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: 10, marginTop: 6 },
   line: { flexShrink: 1 },
   error: { marginTop: 6 },

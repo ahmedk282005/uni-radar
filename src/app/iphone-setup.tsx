@@ -84,7 +84,7 @@ export default function IphoneSetup() {
       </AppText>
       <AppText style={styles.paragraph}>
         The Shortcuts app on your iPhone can set you to "At uni" when you arrive at TUHH and "Not at
-        uni" when you leave. Your iPhone checks where it is by itself; Uni Radar only gets "at uni"
+        uni" when you leave. Your iPhone checks where it is by itself; Campus Radar only gets "at uni"
         or "not at uni".
       </AppText>
 

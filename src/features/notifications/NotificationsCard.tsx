@@ -7,6 +7,8 @@ import { InfoCard } from "@/components/ui/InfoCard";
 
 import { PUSH_SUPPORTED, readNotificationsState, turnOnNotifications } from "./push-registration";
 import type { NotificationsState } from "./push-token";
+import { useStrings } from "@/lib/i18n/strings";
+import { notificationStrings } from "./strings";
 
 // "Not now" hides the invitation on this phone for good; Settings → Notifications keeps it.
 const DISMISSED_KEY = "uni-radar.notifications-card-dismissed";
@@ -18,6 +20,7 @@ type NotificationsCardProps = {
 // On the radar: invites people to turn on notifications, since nobody finds the switch in
 // Settings by themselves (testers don't read instructions). One tap asks Android right here.
 export function NotificationsCard({ userId }: NotificationsCardProps) {
+  const s = useStrings(notificationStrings);
   const [state, setState] = useState<NotificationsState | null>(null);
   const [isDismissed, setIsDismissed] = useState(() => localStorage.getItem(DISMISSED_KEY) === "yes");
   const [isBusy, setIsBusy] = useState(false);
@@ -43,12 +46,12 @@ export function NotificationsCard({ userId }: NotificationsCardProps) {
       const result = await turnOnNotifications(userId);
       if (result === "blocked") {
         // Android said no (or was told "don't ask again"): only the phone's settings can allow it.
-        setError("Your phone blocks notifications from Uni Radar. Settings → Notifications shows how to allow them.");
+        setError(s.phoneBlocks);
         return;
       }
       setState(result);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't turn on notifications.");
+      setError(e instanceof Error ? e.message : s.couldNotTurnOn);
     } finally {
       setIsBusy(false);
     }
@@ -61,15 +64,15 @@ export function NotificationsCard({ userId }: NotificationsCardProps) {
 
   return (
     <InfoCard
-      title="Turn on notifications"
+      title={s.turnOnNotifications}
       // Only an error shows on the card itself; what notifications are is behind the ⓘ (#117).
       text={error ?? undefined}
       info={{
-        title: "Notifications",
-        text: "Find out when friends make a plan or want to meet up. Only about Uni Radar, and never where you are.",
+        title: s.notifications,
+        text: s.cardInfo,
       }}
-      primary={{ label: isBusy ? "Turning on…" : "Turn on", onPress: isBusy ? () => {} : turnOn }}
-      secondary={{ label: "Not now", onPress: notNow }}
+      primary={{ label: isBusy ? s.turningOn : s.turnOn, onPress: isBusy ? () => {} : turnOn }}
+      secondary={{ label: s.notNow, onPress: notNow }}
     />
   );
 }

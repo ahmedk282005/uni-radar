@@ -3,6 +3,8 @@ import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { showMessage } from "@/lib/dialogs";
+import { settingsStrings } from "./strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 const PAYPAL_URL = "https://www.paypal.me/Ahmedkhamis05";
@@ -14,12 +16,13 @@ export const CAN_ASK_FOR_SUPPORT = Platform.OS !== "ios";
 // Settings → About: an optional PayPal donation.
 export function SupportRow() {
   const { colors } = useTheme();
+  const s = useStrings(settingsStrings);
 
   async function openPayPal() {
     try {
       await Linking.openURL(PAYPAL_URL);
     } catch {
-      showMessage("Couldn't open PayPal", PAYPAL_URL);
+      showMessage(s.couldNotOpenPayPal, PAYPAL_URL);
     }
   }
 
@@ -28,11 +31,11 @@ export function SupportRow() {
       onPress={openPayPal}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceMuted }]}
       accessibilityRole="link"
-      accessibilityHint="Opens PayPal"
+      accessibilityHint={s.opensPayPal}
     >
       <View style={styles.text}>
-        <AppText variant="bodyStrong">Support Uni Radar</AppText>
-        <AppText variant="caption">Say thanks with a coffee via PayPal.</AppText>
+        <AppText variant="bodyStrong">{s.support}</AppText>
+        <AppText variant="caption">{s.supportText}</AppText>
       </View>
       <Icon name={{ ios: "arrow.up.right", android: "open_in_new" }} size={18} color={colors.textMuted} />
     </Pressable>

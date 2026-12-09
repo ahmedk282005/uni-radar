@@ -1,3 +1,8 @@
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { strings } from "@/lib/i18n/strings";
+
+import { groupStrings } from "./strings";
+
 // Must match the alphabet in private.generate_invite_code() (groups migration):
 // no 0/O and 1/I/L, so codes are easy to read out and type.
 export const INVITE_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -16,11 +21,11 @@ export function normalizeInviteCode(input: string): string {
 export function validateInviteCode(input: string): string | null {
   const code = normalizeInviteCode(input);
   if (code === "") {
-    return "Please enter an invite code.";
+    return strings(groupStrings).enterInviteCode;
   }
   const usesOnlyAllowedCharacters = [...code].every((char) => INVITE_CODE_ALPHABET.includes(char));
   if (code.length !== INVITE_CODE_LENGTH || !usesOnlyAllowedCharacters) {
-    return "Invite codes have 6 letters and digits, e.g. K7QX3M.";
+    return strings(groupStrings).inviteCodeFormat;
   }
   return null;
 }
@@ -28,15 +33,17 @@ export function validateInviteCode(input: string): string | null {
 export function validateGroupName(name: string): string | null {
   const trimmed = name.trim();
   if (trimmed === "") {
-    return "Please give your group a name.";
+    return strings(groupStrings).enterGroupName;
   }
   if (trimmed.length > MAX_GROUP_NAME_LENGTH) {
-    return `Group names can be at most ${MAX_GROUP_NAME_LENGTH} characters.`;
+    return strings(groupStrings).groupNameTooLong(MAX_GROUP_NAME_LENGTH);
   }
   return null;
 }
 
-export const NO_GROUP_WITH_CODE = "No group with this invite code.";
+export function noGroupWithCode(): string {
+  return strings(groupStrings).noGroupWithCode;
+}
 
 // Turns Postgres error codes from the group functions into messages a user can act on.
 export function getGroupErrorMessage(code: string | undefined): string {
@@ -44,17 +51,17 @@ export function getGroupErrorMessage(code: string | undefined): string {
     // Raised by the first version of join_group for an unknown code (the current one returns
     // no row instead, see joinGroup).
     case "P0002":
-      return NO_GROUP_WITH_CODE;
+      return noGroupWithCode();
     // join_group after 10 wrong codes within an hour.
     case "UR429":
-      return "Too many wrong invite codes. Please try again in an hour.";
+      return strings(groupStrings).tooManyWrongCodes;
     // Check constraint on groups.name.
     case "23514":
-      return `Group names must be 1–${MAX_GROUP_NAME_LENGTH} characters.`;
+      return strings(groupStrings).groupNameLength(MAX_GROUP_NAME_LENGTH);
     // Raised when the caller isn't signed in (e.g. the session expired).
     case "42501":
-      return "Please sign in again.";
+      return strings(groupStrings).signInAgain;
     default:
-      return "Something went wrong. Check your connection and try again.";
+      return strings(commonStrings).tryAgainConnection;
   }
 }

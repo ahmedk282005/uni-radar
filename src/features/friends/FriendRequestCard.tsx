@@ -5,14 +5,19 @@ import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
+import { friendStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { useMyFriends } from "./MyFriendsProvider";
 import type { FriendRequest } from "./types";
 
-// "Jonas wants to be friends on Uni Radar" with Accept / Not now, on the Groups tab and the
+// "Jonas wants to be friends on Campus Radar" with Accept / Not now, on the Groups tab and the
 // radar (#97). "Not now" is silent: Jonas keeps seeing "Request sent" until it expires.
 export function FriendRequestCard({ request }: { request: FriendRequest }) {
+  const s = useStrings(friendStrings);
+  const common = useStrings(commonStrings);
   const { colors } = useTheme();
   const { answerRequest } = useMyFriends();
   const [busy, setBusy] = useState<"accept" | "decline" | null>(null);
@@ -27,21 +32,21 @@ export function FriendRequestCard({ request }: { request: FriendRequest }) {
       // The card disappears with the request, so there's nothing to reset.
     } catch (e) {
       haptic("error");
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
       setBusy(null);
     }
   }
 
   return (
     <View style={[styles.card, { backgroundColor: colors.accentSoft, borderColor: colors.border }]}>
-      <View style={styles.who} accessible accessibilityLabel={`${request.displayName} wants to be friends on Uni Radar`}>
+      <View style={styles.who} accessible accessibilityLabel={s.wantsToBeFriendsLabel(request.displayName)}>
         <Avatar userId={request.personId} name={request.displayName} size={40} />
         <View style={styles.text}>
           <AppText variant="bodyStrong" numberOfLines={1}>
             {request.displayName}
           </AppText>
           <AppText variant="caption" tone="default">
-            wants to be friends on Uni Radar
+            {s.wantsToBeFriends}
           </AppText>
         </View>
       </View>
@@ -52,21 +57,21 @@ export function FriendRequestCard({ request }: { request: FriendRequest }) {
       )}
       <View style={styles.buttons}>
         <Button
-          title="Accept"
+          title={s.accept}
           onPress={() => answer(true)}
           loading={busy === "accept"}
           disabled={busy !== null}
           style={styles.flex}
-          accessibilityLabel={`Accept ${request.displayName}'s friend request`}
+          accessibilityLabel={s.acceptLabel(request.displayName)}
         />
         <Button
-          title="Not now"
+          title={s.notNow}
           variant="secondary"
           onPress={() => answer(false)}
           loading={busy === "decline"}
           disabled={busy !== null}
           style={styles.flex}
-          accessibilityLabel={`Not now for ${request.displayName}'s friend request`}
+          accessibilityLabel={s.notNowLabel(request.displayName)}
         />
       </View>
     </View>

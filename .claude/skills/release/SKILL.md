@@ -1,6 +1,6 @@
 ---
 name: release
-description: Ship Uni Radar changes to phones — live database migrations, over-the-air updates, new Android APKs and iPhone (TestFlight) builds, the download page. Use when the user asks to ship, release, publish or deploy.
+description: Ship Campus Radar changes to phones — live database migrations, over-the-air updates, new Android APKs and iPhone (TestFlight) builds, the download page. Use when the user asks to ship, release, publish or deploy.
 ---
 
 # Release
@@ -10,6 +10,8 @@ Every step that changes something live needs the user's OK in this conversation.
 1. **Checks:** `npx tsc --noEmit`, `npm test`, and for database changes `npm run test:db`.
    The branch is merged into `master` through a pull request with green CI.
 2. **Database first** (only if `supabase/migrations/` changed): the new app may need it.
+   **Back up first**: the free plan has no backups, so dump the live database on the Mac
+   (commands in `docs/OPERATIONS.md` → Backups; never into the repo or a chat).
    `npx supabase db push --remote=<ref> --dry-run`, then without `--dry-run --yes`. Verify
    read-only and run `npx supabase db advisors --remote=<ref>`.
 3. **JS-only or native?** Compare
@@ -70,4 +72,5 @@ Every step that changes something live needs the user's OK in this conversation.
 5. **Wrap up:** README current, issues closed (`Fixes #n`), a `docs/DECISIONS.md` line if
    something was decided, and exact steps for the user to test it on their phone
    (an OTA update shows up on the first open, or after coming back from a 5+ minute break;
-   a phone that doesn't have #81 yet needs two starts).
+   while the app stays open, or after a shorter break, the "New version ready · Restart" banner
+   offers it within about 5 minutes (#143); a phone that doesn't have #81 yet needs two starts).

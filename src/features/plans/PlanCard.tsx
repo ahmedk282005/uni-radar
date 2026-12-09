@@ -4,10 +4,13 @@ import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { confirmAction } from "@/lib/dialogs";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { myAnswer, planSummary, planTimeLabel } from "./plan-display";
 import { answerPlan, deletePlan } from "./plans-api";
+import { planStrings } from "./strings";
 import type { Plan, PlanAnswer } from "./types";
 
 type PlanCardProps = {
@@ -15,7 +18,7 @@ type PlanCardProps = {
   now: Date;
   myId: string | null;
   names: Map<string, string>;
-  // Shown in the "All" view, where it isn't obvious which group a plan is for.
+  // Shown unless one group's chip is picked, where it isn't obvious which group a plan is for.
   groupName: string | null;
   onChanged: () => Promise<void>;
 };
@@ -23,6 +26,8 @@ type PlanCardProps = {
 export function PlanCard({ plan, now, myId, names, groupName, onChanged }: PlanCardProps) {
   const { colors } = useTheme();
   const [busy, setBusy] = useState<PlanAnswer | "delete" | null>(null);
+  const s = useStrings(planStrings);
+  const common = useStrings(commonStrings);
   const [error, setError] = useState<string | null>(null);
   const answer = myAnswer(plan, myId);
   const isMine = plan.createdBy === myId;
@@ -35,7 +40,7 @@ export function PlanCard({ plan, now, myId, names, groupName, onChanged }: PlanC
       await action();
       await onChanged();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
     } finally {
       setBusy(null);
     }
@@ -43,9 +48,9 @@ export function PlanCard({ plan, now, myId, names, groupName, onChanged }: PlanC
 
   function confirmDelete() {
     confirmAction({
-      title: `Call off "${plan.title}"?`,
-      message: "It disappears for everyone in the group.",
-      confirmLabel: "Call off",
+      title: s.callOffTitle(plan.title),
+      message: s.callOffMessage,
+      confirmLabel: s.callOff,
       isDestructive: true,
       onConfirm: () => run("delete", () => deletePlan(plan.id)),
     });
@@ -64,7 +69,7 @@ export function PlanCard({ plan, now, myId, names, groupName, onChanged }: PlanC
       <View style={styles.actions}>
         {isMine ? (
           <Button
-            title="Call off"
+            title={s.callOff}
             variant="secondary"
             style={styles.flex}
             loading={busy === "delete"}
@@ -74,7 +79,7 @@ export function PlanCard({ plan, now, myId, names, groupName, onChanged }: PlanC
         ) : (
           <>
             <Button
-              title={answer === "in" ? "You're in ✓" : "I'm in"}
+              title={answer === "in" ? s.youreIn : s.imIn}
               variant={answer === "in" ? "primary" : "secondary"}
               style={styles.flex}
               loading={busy === "in"}
@@ -82,7 +87,7 @@ export function PlanCard({ plan, now, myId, names, groupName, onChanged }: PlanC
               onPress={() => run("in", () => answerPlan(plan.id, "in"))}
             />
             <Button
-              title={answer === "out" ? "Not today ✓" : "Not today"}
+              title={answer === "out" ? s.notTodayChosen : s.notToday}
               variant="secondary"
               style={styles.flex}
               loading={busy === "out"}

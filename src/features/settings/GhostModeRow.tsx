@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/Button";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { fetchMyStatus, rememberGhostMode } from "@/features/presence/ghost-mode";
+import { settingsStrings } from "./strings";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { setGhostMode } from "./ghost-mode-switch";
@@ -16,6 +19,8 @@ type GhostModeRowProps = {
 
 export function GhostModeRow({ userId }: GhostModeRowProps) {
   const { colors } = useTheme();
+  const s = useStrings(settingsStrings);
+  const common = useStrings(commonStrings);
   // null until loaded.
   const [isOn, setIsOn] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -29,7 +34,7 @@ export function GhostModeRow({ userId }: GhostModeRowProps) {
       rememberGhostMode(hidden);
       setIsOn(hidden);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't load ghost mode.");
+      setError(e instanceof Error ? e.message : s.couldNotLoadGhostMode);
     }
   }
 
@@ -44,7 +49,7 @@ export function GhostModeRow({ userId }: GhostModeRowProps) {
       await setGhostMode(userId, value);
       setIsOn(value);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't change ghost mode.");
+      setError(e instanceof Error ? e.message : s.couldNotChangeGhostMode);
     } finally {
       setIsSaving(false);
     }
@@ -55,14 +60,11 @@ export function GhostModeRow({ userId }: GhostModeRowProps) {
       <View style={styles.line}>
         <View style={styles.text}>
           <TitleWithInfo
-            title="Ghost mode"
+            title={s.ghostMode}
             tuck
             info={{
-              title: "Ghost mode",
-              text: [
-                'Hides you from everyone, your groups and your friends: they see "Hidden" instead of your status, until you turn it off.',
-                "While it's on, nothing about you is sent.",
-              ],
+              title: s.ghostMode,
+              text: [s.ghostModeInfo1, s.ghostModeInfo2],
             }}
           />
         </View>
@@ -71,7 +73,7 @@ export function GhostModeRow({ userId }: GhostModeRowProps) {
           value={isOn ?? false}
           onValueChange={handleChange}
           disabled={isOn === null || isSaving}
-          accessibilityLabel="Ghost mode"
+          accessibilityLabel={s.ghostMode}
         />
       </View>
       {error !== null && (
@@ -79,7 +81,7 @@ export function GhostModeRow({ userId }: GhostModeRowProps) {
           <AppText variant="caption" tone="danger">
             {error}
           </AppText>
-          {isOn === null && <Button title="Try again" variant="plain" onPress={load} />}
+          {isOn === null && <Button title={common.retry} variant="plain" onPress={load} />}
         </View>
       )}
     </View>

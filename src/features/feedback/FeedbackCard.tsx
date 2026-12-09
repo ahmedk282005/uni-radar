@@ -5,6 +5,9 @@ import { useState } from "react";
 import { InfoCard } from "@/components/ui/InfoCard";
 
 import { FeedbackSheet } from "./FeedbackSheet";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
+import { feedbackStrings } from "./strings";
 
 // "Close" hides the card on this device for good; Settings → Feedback stays.
 const DISMISSED_KEY = "uni-radar.feedback-card-dismissed";
@@ -14,6 +17,8 @@ const DISMISSED_KEY = "uni-radar.feedback-card-dismissed";
 export function FeedbackCard() {
   const [isDismissed, setIsDismissed] = useState(() => localStorage.getItem(DISMISSED_KEY) === "yes");
   const [isOpen, setIsOpen] = useState(false);
+  const s = useStrings(feedbackStrings);
+  const common = useStrings(commonStrings);
 
   if (isDismissed) {
     return null;
@@ -21,10 +26,10 @@ export function FeedbackCard() {
   return (
     <>
       <InfoCard
-        title="Uni Radar is in beta"
-        primary={{ label: "Send feedback", onPress: () => setIsOpen(true) }}
+        title={s.inBeta}
+        primary={{ label: s.sendFeedback, onPress: () => setIsOpen(true) }}
         secondary={{
-          label: "Close",
+          label: common.close,
           onPress: () => {
             localStorage.setItem(DISMISSED_KEY, "yes");
             setIsDismissed(true);

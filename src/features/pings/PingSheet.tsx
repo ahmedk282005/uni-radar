@@ -4,10 +4,12 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Sheet } from "@/components/ui/Sheet";
 import { haptic } from "@/lib/haptics";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { PING_CHOICES, pingOutcome, type PingKind } from "./ping-kinds";
 import { sendPing } from "./pings-api";
+import { pingStrings } from "./strings";
 
 type PingSheetProps = {
   // The friend at uni to ping, or null when closed.
@@ -22,6 +24,7 @@ const CLOSE_AFTER_SENT_MS = 1200;
 // chat, no free text, nothing about where anyone is.
 export function PingSheet({ friend, onClose }: PingSheetProps) {
   const { colors } = useTheme();
+  const s = useStrings(pingStrings);
   const [busyKind, setBusyKind] = useState<PingKind | null>(null);
   const [outcome, setOutcome] = useState<{ text: string; isSent: boolean } | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -60,7 +63,7 @@ export function PingSheet({ friend, onClose }: PingSheetProps) {
       }
     } catch (e) {
       haptic("error");
-      setOutcome({ text: e instanceof Error ? e.message : "Couldn't send.", isSent: false });
+      setOutcome({ text: e instanceof Error ? e.message : s.couldNotSend, isSent: false });
     } finally {
       setBusyKind(null);
     }
@@ -70,8 +73,8 @@ export function PingSheet({ friend, onClose }: PingSheetProps) {
     <Sheet
       isOpen={friend !== null}
       onClose={close}
-      title={friend === null ? "Ping" : `Ping ${friend.name}`}
-      subtitle="One tap sends one notification. Nothing about where you are."
+      title={friend === null ? s.ping : s.pingName(friend.name)}
+      subtitle={s.subtitle}
     >
       <View style={styles.grid}>
         {PING_CHOICES.map((choice) => (
@@ -80,7 +83,7 @@ export function PingSheet({ friend, onClose }: PingSheetProps) {
             onPress={() => ping(choice.kind)}
             disabled={busyKind !== null || outcome?.isSent === true}
             accessibilityRole="button"
-            accessibilityLabel={`${choice.label} to ${friend?.name ?? "friend"}`}
+            accessibilityLabel={s.choiceLabel(s.label(choice.kind), friend?.name ?? null)}
             style={({ pressed }) => [
               styles.choice,
               { backgroundColor: colors.surfaceMuted, borderColor: colors.border },
@@ -92,7 +95,7 @@ export function PingSheet({ friend, onClose }: PingSheetProps) {
             ) : (
               <AppText style={styles.emoji}>{choice.emoji}</AppText>
             )}
-            <AppText variant="bodyStrong">{choice.label}</AppText>
+            <AppText variant="bodyStrong">{s.label(choice.kind)}</AppText>
           </Pressable>
         ))}
       </View>

@@ -2,20 +2,23 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import type { AppearancePreference } from "@/theme/appearance";
+import { settingsStrings } from "./strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
-const OPTIONS: { value: AppearancePreference; label: string }[] = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
+const OPTIONS: { value: AppearancePreference; label: "appearanceSystem" | "appearanceLight" | "appearanceDark" }[] = [
+  { value: "system", label: "appearanceSystem" },
+  { value: "light", label: "appearanceLight" },
+  { value: "dark", label: "appearanceDark" },
 ];
 
 // Light, dark, or whatever the phone uses (the default).
 export function AppearanceRow() {
   const { colors, preference, setPreference } = useTheme();
+  const s = useStrings(settingsStrings);
   return (
     <View style={styles.row}>
-      <AppText variant="bodyStrong">Appearance</AppText>
+      <AppText variant="bodyStrong">{s.appearance}</AppText>
       <View
         style={[styles.segments, { backgroundColor: colors.surfaceMuted }]}
         accessibilityRole="radiogroup"
@@ -31,7 +34,7 @@ export function AppearanceRow() {
               style={[styles.segment, isSelected && { backgroundColor: colors.surface }]}
             >
               <AppText variant={isSelected ? "bodyStrong" : "body"} tone={isSelected ? "primary" : "muted"}>
-                {option.label}
+                {s[option.label]}
               </AppText>
             </Pressable>
           );
