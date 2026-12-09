@@ -43,6 +43,17 @@ export const settingsStrings = defineStrings({
     couldNotSignOut: "Couldn't sign out",
     pleaseTryAgain: "Please try again.",
 
+    downloadData: "Download my data",
+    downloadDataText: "A file with everything Campus Radar's server keeps about you.",
+    downloadDataInfo1:
+      "Your account, name, status, groups, friends, plans, arrival notifications, pings and feedback, as one JSON file you can open in any text editor.",
+    downloadDataInfo2:
+      "Not in it: where exactly you are and your wallet. They never leave this phone, so the server doesn't have them.",
+    downloadDataSavedTitle: "Saved",
+    downloadDataSaved: (fileName: string) => `${fileName} is in the folder you picked.`,
+    couldNotDownloadData: "Couldn't download your data.",
+    downloadDataError: "Couldn't load your data. Check your connection and try again.",
+
     deleteAccount: "Delete account",
     deleteAccountTitle: "Delete your account?",
     deleteAccountMessage:
@@ -99,6 +110,17 @@ export const settingsStrings = defineStrings({
     signOut: "Abmelden",
     couldNotSignOut: "Abmelden hat nicht geklappt",
     pleaseTryAgain: "Bitte versuch es noch mal.",
+
+    downloadData: "Meine Daten herunterladen",
+    downloadDataText: "Eine Datei mit allem, was der Server von Campus Radar über dich speichert.",
+    downloadDataInfo1:
+      "Dein Konto, Name, Status, Gruppen, Freunde, Pläne, Ankunfts-Mitteilungen, Pings und Feedback, als eine JSON-Datei, die du mit jedem Texteditor öffnen kannst.",
+    downloadDataInfo2:
+      "Nicht drin: wo genau du bist und deine Wallet. Beides verlässt dieses Handy nie, deshalb hat der Server es nicht.",
+    downloadDataSavedTitle: "Gespeichert",
+    downloadDataSaved: (fileName) => `${fileName} liegt im Ordner, den du ausgewählt hast.`,
+    couldNotDownloadData: "Deine Daten konnten nicht heruntergeladen werden.",
+    downloadDataError: "Deine Daten konnten nicht geladen werden. Prüf deine Verbindung und versuch es noch mal.",
 
     deleteAccount: "Konto löschen",
     deleteAccountTitle: "Konto löschen?",
