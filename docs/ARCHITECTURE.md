@@ -181,8 +181,9 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 - **JS-only change** (screens, texts, logic): `eas update` to `preview` → checked on the
   maintainer's phone → `eas update:republish` to `production` → friends get it the next time they
   open the app (the loading screen waits a few seconds for it) or come back to it after a break.
-  Whenever a new version is downloaded but the app didn't switch to it by itself, a "New version
-  ready · Restart" banner offers it (#114).
+  While the app is open it also looks every few minutes and whenever it comes back to the front;
+  a new version found then (or any it didn't switch to by itself) is offered by a "New version
+  ready · Restart" banner (#114, #143).
 - **Native change** (new library, permission): new EAS builds (`preview` for the maintainer,
   `production` for friends) → `release-android.sh` with the `production` APK → friends download
   again from the page. The iPhone app gets a new build the same way (`eas build --platform ios

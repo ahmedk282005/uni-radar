@@ -4,9 +4,14 @@
 // Coming back from a permission dialog or the phone's settings also brings the app to the
 // foreground; restarting it then would break that flow. A real "came back to the app" is longer.
 export const MIN_AWAY_MS = 5 * 60 * 1000;
-// Asking the update server on every switch between apps would be wasteful; fixes don't ship
-// that often. The check expo-updates makes at every start counts too.
-export const MIN_BETWEEN_CHECKS_MS = 30 * 60 * 1000;
+// A check is one small request to the update server, so the app asks often enough that a new
+// version shows up within minutes while someone is using it (#143): every time it comes back to
+// the front, when it's left, and every few minutes while it's open. Never twice within a minute,
+// so quickly switching between apps doesn't ask each time. The check expo-updates makes at every
+// start counts too.
+export const MIN_BETWEEN_CHECKS_MS = 60 * 1000;
+// How often the app asks while it stays open in front of someone.
+export const CHECK_WHILE_OPEN_EVERY_MS = 5 * 60 * 1000;
 // How long the loading screen may stay up at start while a new version may still be on its way.
 // Long enough for the check and a typical download, short enough not to feel stuck on a bad
 // connection; whatever arrives later is used the next time the app is opened.
@@ -72,18 +77,23 @@ type BannerState = {
   isRestarting: boolean;
   // A password-reset or email-confirmation link is being used.
   isBusy: boolean;
+  // The app is open in front of someone and has decided not to switch by itself right now. False
+  // while the loading screen is up at start and from leaving the app until it's back: at those
+  // moments the app may still switch silently, and the banner would only flash before it (#143).
+  isSettled: boolean;
   restartCount: number;
 };
 
 // Whether to offer "New version ready · Restart" (#114). The automatic switch above only happens
 // at moments nobody notices; whenever a new version is ready but wasn't used at such a moment
-// (slow download at start, a short break, found only after coming back), people are told instead
-// of having to close and reopen the app.
+// (slow download at start, a short break, found while the app is open or just after coming back),
+// people are told instead of having to close and reopen the app.
 export function offersRestart(state: BannerState): boolean {
   return (
     state.isUpdatePending &&
     !state.isRestarting &&
     !state.isBusy &&
+    state.isSettled &&
     state.restartCount < MAX_RELOADS_PER_LAUNCH
   );
 }

@@ -57,13 +57,18 @@ function ThemedRoot() {
   const { colors } = useTheme();
   const { isRecovering } = usePasswordRecovery();
   const { isConfirming } = useEmailConfirmation();
+  // Either email link takes over the whole app until it's dealt with.
+  const isUsingLink = isRecovering || isConfirming;
+  // Here rather than in RootNavigator because the update banner needs to know too: it waits
+  // while the app may still switch to a new version by itself (#143).
+  const { isOpening, isSettled } = useAppUpdates(isUsingLink);
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <View style={IS_WEB ? styles.webColumn : styles.fill}>
-        <RootNavigator />
+        <RootNavigator isLookingForUpdate={isOpening} />
         {/* "New version ready · Restart" over whichever screen is open (#114), never while an
             email link is being used. */}
-        <UpdateBanner isBusy={isRecovering || isConfirming} />
+        <UpdateBanner isBusy={isUsingLink} isSettled={isSettled} />
         {/* "Join this group?" and "Send a friend request?" over whichever screen is open, once
             someone is signed in. */}
         <InviteSheet />
@@ -74,7 +79,8 @@ function ThemedRoot() {
 }
 
 // A separate component because the hooks below only work *inside* the providers.
-function RootNavigator() {
+// `isLookingForUpdate`: at start, a new version that's on its way is used before anything shows.
+function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) {
   const { session, isLoading: isSessionLoading } = useSession();
   const { introSeen } = useOnboarding();
   const { isRecovering } = usePasswordRecovery();
@@ -96,7 +102,6 @@ function RootNavigator() {
   const isPeopleLoading = isGroupLoading || (!hasGroup && isFriendsLoading);
 
   useDetectionUpkeep(isSignedIn);
-  const isLookingForUpdate = useAppUpdates(isUsingLink);
   usePushUpkeep(session?.user.id ?? null);
   useNotificationResponses();
 

@@ -21,8 +21,9 @@ function runningScripts(): string[] {
 const APP_ROOT = appRoot(runningScripts());
 
 // The web version's side of the update banner (#114): a newer copy of the app on GitHub Pages
-// (see web-version.ts), or null. Same shape as the app's use-new-version.ts.
-export function useNewVersion(isBusy: boolean): NewVersion | null {
+// (see web-version.ts), or null. Same shape as the app's use-new-version.ts; `isSettled` is
+// always true here (the web version never switches by itself).
+export function useNewVersion(isBusy: boolean, isSettled: boolean): NewVersion | null {
   // The newest copy's scripts, while they differ from the running page's.
   const [newBuild, setNewBuild] = useState<string | null>(null);
 
@@ -71,7 +72,7 @@ export function useNewVersion(isBusy: boolean): NewVersion | null {
     };
   }, []);
 
-  if (newBuild === null || isBusy || APP_ROOT === null) {
+  if (newBuild === null || isBusy || !isSettled || APP_ROOT === null) {
     return null;
   }
   const root = APP_ROOT;

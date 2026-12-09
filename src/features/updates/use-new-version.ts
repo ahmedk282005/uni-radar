@@ -16,11 +16,12 @@ export type NewVersion = {
 // in use-app-updates.ts doesn't always get to use it (a slow download at start, a short break,
 // a version found only after coming back), and then the update banner offers the restart.
 // `isBusy`: a password-reset or email-confirmation link is being used, never offer it then.
+// `isSettled`: from useAppUpdates, false while the app may still switch by itself (#143).
 // The web version has its own (use-new-version.web.ts): it has no expo-updates.
-export function useNewVersion(isBusy: boolean): NewVersion | null {
+export function useNewVersion(isBusy: boolean, isSettled: boolean): NewVersion | null {
   const { colors } = useTheme();
   const { isUpdatePending, isRestarting, downloadedUpdate, restartCount } = Updates.useUpdates();
-  if (!IS_ACTIVE || !offersRestart({ isUpdatePending, isRestarting, isBusy, restartCount })) {
+  if (!IS_ACTIVE || !offersRestart({ isUpdatePending, isRestarting, isBusy, isSettled, restartCount })) {
     return null;
   }
   return {
