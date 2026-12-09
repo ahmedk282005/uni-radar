@@ -63,6 +63,10 @@ export function phoneLocale(): string | null {
     if (typeof fromPhone === "string" && fromPhone !== "") {
       return fromPhone;
     }
+  } catch {
+    // Not every platform has it (the local web build for visual checks doesn't): Intl below.
+  }
+  try {
     return Intl.DateTimeFormat().resolvedOptions().locale;
   } catch {
     return null;

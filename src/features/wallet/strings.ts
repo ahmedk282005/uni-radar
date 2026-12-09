@@ -9,6 +9,8 @@ export const walletStrings = defineStrings({
     libraryCardInfo:
       "Type in the number under the barcode on your TUB library card once. Then show it at the desk or self-checkout instead of the plastic card.",
     certificate: "Enrollment certificate",
+    // On the card: German has a shorter word, so it doesn't break mid-word in big type.
+    certificateCard: "Enrollment certificate",
     certificateInfo:
       "Your Immatrikulationsbescheinigung as a PDF, from the TUHH portal. Ready whenever someone asks you to prove you're a student.",
     cardOnlyHere: "It's only saved on this phone. You can add it again any time.",
@@ -69,6 +71,7 @@ export const walletStrings = defineStrings({
     libraryCardInfo:
       "Tipp die Nummer unter dem Barcode deines TUB-Bibliotheksausweises einmal ein. Dann zeig ihn an der Theke oder an der Selbstverbuchung statt der Plastikkarte.",
     certificate: "Immatrikulationsbescheinigung",
+    certificateCard: "Studienbescheinigung",
     certificateInfo:
       "Deine Immatrikulationsbescheinigung als PDF aus dem TUHH-Portal. Immer bereit, wenn jemand einen Studierendennachweis sehen will.",
     cardOnlyHere: "Er ist nur auf diesem Handy gespeichert. Du kannst ihn jederzeit wieder hinzufügen.",
@@ -101,7 +104,7 @@ export const walletStrings = defineStrings({
     onlyPrintedCharacters: "Nutz nur die Buchstaben und Ziffern unter dem Barcode.",
 
     removeCertificateTitle: "Bescheinigung entfernen?",
-    addCertificate: "Immatrikulationsbescheinigung hinzufügen",
+    addCertificate: "Studienbescheinigung hinzufügen",
     choosePdf: "PDF auswählen",
     added: (day) => `Hinzugefügt am ${day}`,
     showCertificate: "Bescheinigung zeigen",
