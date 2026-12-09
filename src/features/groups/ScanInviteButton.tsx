@@ -10,12 +10,23 @@ import { haptic } from "@/lib/haptics";
 import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
-import { inviteCodeFromText } from "./invite-link";
+import { readScannedCode } from "@/features/friends/friend-link";
 
-// "Scan QR code" next to "Join with a code" (Android app). The camera picture is only read on
-// the phone, by the scanner built into expo-camera; nothing is recorded or sent.
-// Not on the web: iPhones scan with the Camera app, which opens the invite link directly.
-export function ScanInviteButton({ onCode, style }: { onCode: (code: string) => void; style?: ViewStyle }) {
+// What the scanner is looking for: a group's invite QR, or a friend's QR (#97). Both are links
+// to the invite page (`?join=` / `?friend=`), so it can tell them apart and points to the right
+// place instead of joining a group with a friend's code or the other way round.
+type ScanTarget = "group" | "friend";
+
+type ScanInviteButtonProps = {
+  onCode: (code: string) => void;
+  target?: ScanTarget;
+  style?: ViewStyle;
+};
+
+// "Scan QR code" next to "Join with a code" and in "Add a friend" (Android app). The camera
+// picture is only read on the phone, by the scanner built into expo-camera; nothing is recorded
+// or sent. Not on the web: iPhones scan with the Camera app, which opens the link directly.
+export function ScanInviteButton({ onCode, target = "group", style }: ScanInviteButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   if (IS_WEB) {
     return null;
@@ -25,6 +36,7 @@ export function ScanInviteButton({ onCode, style }: { onCode: (code: string) => 
       <Button title="Scan QR code" variant="secondary" onPress={() => setIsOpen(true)} style={style} />
       {isOpen && (
         <ScannerModal
+          target={target}
           onClose={() => setIsOpen(false)}
           onCode={(code) => {
             setIsOpen(false);
@@ -36,7 +48,9 @@ export function ScanInviteButton({ onCode, style }: { onCode: (code: string) => 
   );
 }
 
-function ScannerModal({ onClose, onCode }: { onClose: () => void; onCode: (code: string) => void }) {
+type ScannerModalProps = { target: ScanTarget; onClose: () => void; onCode: (code: string) => void };
+
+function ScannerModal({ target, onClose, onCode }: ScannerModalProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
@@ -48,14 +62,27 @@ function ScannerModal({ onClose, onCode }: { onClose: () => void; onCode: (code:
     if (isDone.current) {
       return;
     }
-    const code = inviteCodeFromText(result.data);
-    if (code === null) {
-      setHint("That's not a Uni Radar invite. Ask your friend for Show QR code in their group.");
+    const scanned = readScannedCode(result.data);
+    if (scanned === null) {
+      setHint(
+        target === "group"
+          ? "That's not a Uni Radar invite. Ask your friend for Show QR code in their group."
+          : "That's not a Uni Radar friend code. Ask your friend to open Groups → Add a friend.",
+      );
+      return;
+    }
+    // A bare code (a QR made by hand) could be either: it's taken as what you're looking for.
+    if (scanned.kind === "friend" && target === "group") {
+      setHint("That's a friend's code. Scan it under Groups → Add a friend.");
+      return;
+    }
+    if (scanned.kind === "group" && target === "friend") {
+      setHint("That's a group invite. Scan it under Groups → Join with a code.");
       return;
     }
     isDone.current = true;
     haptic("success");
-    onCode(code);
+    onCode(scanned.code);
   }
 
   return (
@@ -79,7 +106,7 @@ function ScannerModal({ onClose, onCode }: { onClose: () => void; onCode: (code:
         ) : (
           <View style={styles.permission}>
             <AppText variant="title" style={styles.center}>
-              Scan an invite
+              {target === "group" ? "Scan an invite" : "Scan a friend's code"}
             </AppText>
             <AppText tone="muted" style={styles.center}>
               Uni Radar needs the camera to read the QR code. The picture stays on your phone.

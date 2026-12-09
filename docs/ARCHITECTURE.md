@@ -77,6 +77,11 @@ policies use, include each other, so the radar, Realtime updates, pings and arri
 like in a shared group. "Not now" is stored as declined but shown to the sender as still
 waiting; unaccepted requests expire after 14 days and a daily `pg_cron` job deletes them.
 `remove_friend()` ends it for both at once.
+The app keeps the lists in `MyFriendsProvider` and loads them again every minute while it's open,
+when it comes back to the foreground and on pull-to-refresh: the friendship tables are private,
+so Realtime can't announce a new request. A friend link is the invite page (`/uni-radar/app/`) with
+`?friend=CODE`, kept on the phone through sign-up like a group invite (`?join=`), then a sheet
+asks before sending. Anyone with a group, a friend or an open request gets past the start screen.
 
 **An Android user arrives at campus (app closed).**
 1. Android itself (Google Play services) watches two circles around the campus: 300 m and 450 m.
@@ -191,7 +196,7 @@ code path that sends a status skips hidden rows, so nothing can switch it back b
 - **Database change**: new migration → tested locally (`npm run test:db`) → `db push` to the
   live project.
 - **Download page**: a push to `master` that changes `site/` → GitHub Pages publishes it. Under
-  `/app` (the web version's old address) a small page forwards old links to the app: invite QR
-  codes (`?join=K7QX3M` → `uniradar://?join=K7QX3M`, with the code shown for people without the
-  app) and the email links (`/app/reset-password`, `/app/confirm-email`, tokens passed on);
+  `/app` (the web version's old address) a small page forwards links to the app: invite and
+  friend QR codes and links (`?join=K7QX3M` → `uniradar://?join=K7QX3M`, `?friend=` the same,
+  with the code shown for people without the app) and the email links (`/app/reset-password`, `/app/confirm-email`, tokens passed on);
   anything else there says "Uni Radar is an app now" with TestFlight and the APK.

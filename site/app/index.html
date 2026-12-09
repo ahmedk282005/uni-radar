@@ -10,7 +10,8 @@
   <!--
     This page replaced the web version of the app (retired Dec 9, 2026, see docs/DECISIONS.md).
     Old links still point here, so it sends each one on to the app:
-      /uni-radar/app/?join=K7QX3M             QR codes and invite links   → uniradar://?join=K7QX3M
+      /uni-radar/app/?join=K7QX3M             group invite QR codes/links → uniradar://?join=K7QX3M
+      /uni-radar/app/?friend=R4TN8K           friend QR codes and links   → uniradar://?friend=R4TN8K
       /uni-radar/app/reset-password#tokens     "Forgot password" emails    → uniradar://reset-password#tokens
       /uni-radar/app/confirm-email#tokens      "Confirm your email" emails → uniradar://confirm-email#tokens
       anything else (old home-screen icon)     "Uni Radar is an app now", with TestFlight and the APK
@@ -85,18 +86,18 @@
       </svg>
     </header>
 
-    <!-- An invite: a scanned QR code or an opened invite link. -->
+    <!-- An invite to a group or a friend request: a scanned QR code or an opened link. -->
     <div id="join" hidden>
       <header>
-        <h1>Join a group on Uni Radar</h1>
-        <p class="lead">Your friend's invite code:</p>
+        <h1 id="join-title">Join a group on Uni Radar</h1>
+        <p class="lead" id="join-lead">Your friend's invite code:</p>
       </header>
       <p class="code" id="join-code"></p>
       <a class="button" id="join-open" href="uniradar://">Open in Uni Radar</a>
-      <p class="small">Uni Radar then asks whether to join.</p>
+      <p class="small" id="join-after">Uni Radar then asks whether to join.</p>
       <section>
         <h2>No app yet?</h2>
-        <p>Get Uni Radar for iPhone or Android, create an account and type in the code above.</p>
+        <p>Get Uni Radar for iPhone or Android, create an account and type in the code above<span id="join-where"></span>.</p>
         <a class="button secondary" href="/uni-radar/">Get the app</a>
       </section>
     </div>
@@ -159,27 +160,45 @@
       var APP = "uniradar://";
       var path = location.pathname.replace(/\/+$/, "");
       var join = /[?&]join=([^&#]*)/.exec(location.search);
+      var friend = /[?&]friend=([^&#]*)/.exec(location.search);
 
       function show(id) {
         document.getElementById("moved").hidden = true;
         document.getElementById(id).hidden = false;
       }
 
-      if (join) {
+      // Same format as the app's invite and friend codes (src/features/groups/invite-code.ts):
+      // 6 characters, no 0/O or 1/I/L. Nothing else goes into the page or the app link.
+      function readCode(match) {
+        if (!match) {
+          return null;
+        }
         var code = "";
         try {
-          code = decodeURIComponent(join[1]).toUpperCase().replace(/[\s-]/g, "");
+          code = decodeURIComponent(match[1]).toUpperCase().replace(/[\s-]/g, "");
         } catch (e) {
-          code = "";
+          return null;
         }
-        // Same format as the app's invite codes (src/features/groups/invite-code.ts): 6 characters,
-        // no 0/O or 1/I/L. Nothing else goes into the page or the app link.
-        if (/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/.test(code)) {
-          show("join");
-          document.getElementById("join-code").textContent = code;
-          document.getElementById("join-open").href = APP + "?join=" + code;
-          return;
+        return /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/.test(code) ? code : null;
+      }
+
+      // A friend link first, like the app's scanner (src/features/friends/friend-link.ts).
+      var friendCode = readCode(friend);
+      var joinCode = friendCode ? null : readCode(join);
+      if (friendCode || joinCode) {
+        show("join");
+        document.getElementById("join-code").textContent = friendCode || joinCode;
+        document.getElementById("join-open").href = APP + (friendCode ? "?friend=" + friendCode : "?join=" + joinCode);
+        if (friendCode) {
+          document.title = "Add a friend · Uni Radar";
+          document.getElementById("join-title").textContent = "Add a friend on Uni Radar";
+          document.getElementById("join-lead").textContent = "Your friend's code:";
+          document.getElementById("join-after").textContent = "Uni Radar then asks whether to send a friend request.";
+          document.getElementById("join-where").textContent = " (Groups → Add a friend)";
+        } else {
+          document.title = "Join a group · Uni Radar";
         }
+        return;
       }
 
       var screen = /\/reset-password$/.test(path) ? "reset-password" : /\/confirm-email$/.test(path) ? "confirm-email" : null;

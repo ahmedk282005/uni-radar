@@ -42,6 +42,7 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
           <CampusCountCard count={37} error={null} decorative />
         </View>
       )}
+      {kind === "friends" && <FriendsArt />}
     </View>
   );
 }
@@ -241,6 +242,39 @@ function WalletArt() {
   );
 }
 
+// A friend request card like the one on the Groups tab and the radar (#97).
+function FriendsArt() {
+  const { colors } = useTheme();
+  const jonas = SAMPLE_FRIENDS[1];
+  return (
+    <View style={styles.column}>
+      <View style={[styles.card, { backgroundColor: colors.accentSoft, borderColor: colors.border }]}>
+        <View style={styles.requestTop}>
+          <Avatar userId={jonas.id} name={jonas.name} size={40} />
+          <View style={styles.flex}>
+            <AppText variant="bodyStrong">{jonas.name}</AppText>
+            <AppText variant="caption" tone="default">
+              wants to be friends on Uni Radar
+            </AppText>
+          </View>
+        </View>
+        <View style={styles.answers}>
+          <View style={[styles.pill, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+            <AppText variant="caption" tone="onPrimary" style={styles.bold}>
+              Accept
+            </AppText>
+          </View>
+          <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <AppText variant="caption" tone="default" style={styles.bold}>
+              Not now
+            </AppText>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 function Badge({ icon, size = 112 }: { icon: Parameters<typeof Icon>[0]["name"]; size?: number }) {
   const { colors } = useTheme();
   return (
@@ -288,4 +322,5 @@ const styles = StyleSheet.create({
   qrCard: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 14, alignItems: "center", gap: 8 },
   barcodeBox: { borderRadius: 12, paddingVertical: 10 },
   badge: { alignItems: "center", justifyContent: "center" },
+  requestTop: { flexDirection: "row", alignItems: "center", gap: 12 },
 });
