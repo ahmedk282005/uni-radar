@@ -43,7 +43,8 @@
     }
     .button:active { opacity: 0.85; }
     .small { margin-top: 8px; font-size: 14px; color: var(--muted); text-align: center; }
-    ol { margin: 16px 0 0; padding-left: 22px; }
+    /* Steps come before the button (#203): testers tapped the button first and skipped them. */
+    ol { margin: 0 0 16px; padding-left: 22px; }
     li { margin-bottom: 10px; }
     .card { padding: 16px 18px; border-radius: 12px; background: var(--card); }
     .card p { margin: 0; }
@@ -72,27 +73,27 @@
     <div class="platforms" id="platforms">
       <section id="android">
         <h2>Android</h2>
-        <a class="button" href="https://github.com/ahmedk282005/uni-radar/releases/latest/download/uni-radar.apk">
-          Download for Android
-        </a>
-        <p class="small">Test version · not in the Play Store yet</p>
         <ol>
-          <li>Tap the button and open the downloaded file.</li>
+          <li>Tap <strong>Download for Android</strong> below and open the downloaded file.</li>
           <li>If your phone asks, allow your browser to <strong>install unknown apps</strong>, then go back.</li>
           <li>If Play Protect warns that the app is unknown, tap <strong>More details → Install anyway</strong>. That's because it doesn't come from the Play Store.</li>
           <li>Open Campus Radar, create an account and enter the <strong>group code</strong> your friend gives you.</li>
         </ol>
+        <a class="button" href="https://github.com/ahmedk282005/uni-radar/releases/latest/download/uni-radar.apk">
+          Download for Android
+        </a>
+        <p class="small">Test version · not in the Play Store yet</p>
       </section>
 
       <section id="ios">
         <h2>iPhone</h2>
-        <a class="button" href="https://testflight.apple.com/join/fPuPrEjT">Get it on TestFlight</a>
-        <p class="small">TestFlight is Apple's app for test versions · not in the App Store yet</p>
         <ol>
           <li>Install <a href="https://apps.apple.com/app/testflight/id899247664"><strong>TestFlight</strong></a> from the App Store.</li>
-          <li>Come back here, tap <strong>Get it on TestFlight</strong>, then <strong>Accept</strong> and <strong>Install</strong>.</li>
+          <li>Come back here, tap <strong>Get it on TestFlight</strong> below, then <strong>Accept</strong> and <strong>Install</strong>.</li>
           <li>Open Campus Radar, create an account and enter the <strong>group code</strong> your friend gives you.</li>
         </ol>
+        <a class="button" href="https://testflight.apple.com/join/fPuPrEjT">Get it on TestFlight</a>
+        <p class="small">TestFlight is Apple's app for test versions · not in the App Store yet</p>
       </section>
     </div>
 
