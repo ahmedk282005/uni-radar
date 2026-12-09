@@ -72,6 +72,8 @@ coordinator with its task. A thread starts work as soon as its instructions say 
   route); everything else in `src/features/<feature>/`, shared UI in `src/components/ui/`,
   colours only from `src/theme/` (no hex values in screens).
 - Supabase calls only inside `src/features/*`, never in screens.
+- Every text people see comes from a `strings.ts` (English + German side by side, `useStrings`),
+  never a literal in a screen (#154). German uses "du".
 - Every screen that fetches data handles loading and error states.
 - Unit-test pure logic (`*.test.ts`), never real GPS.
 - Before saying something is done: `npx tsc --noEmit`, `npm run lint`, `npm test` (and `npm run test:db` for

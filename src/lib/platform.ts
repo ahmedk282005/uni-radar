@@ -1,5 +1,7 @@
 import { Platform } from "react-native";
 
+import { languageFromLocale, phoneLocale, type Language } from "@/lib/i18n/language";
+
 // The web build: no longer published (retired Dec 9, 2026, iPhones have the app), but still run
 // locally for visual checks (`npx expo start --web`). It has no background location; its
 // Shortcuts setup (src/features/status-link) is left from when iPhones used it.
@@ -11,8 +13,12 @@ export type PhoneOs = "ios" | "android";
 export const PHONE_OS: PhoneOs = Platform.OS === "android" ? "android" : "ios";
 
 // The name of the location option that lets detection run with the app closed, exactly as the
-// phone's own settings and dialog call it.
-export function alwaysAllowLabel(os: PhoneOs): string {
+// phone's own settings and dialog call it. Those are in the phone's language, whatever language
+// the app is set to, so a German phone gets the German button name even in English text.
+export function alwaysAllowLabel(os: PhoneOs, phoneLanguage: Language = "en"): string {
+  if (phoneLanguage === "de") {
+    return os === "ios" ? "Immer" : "Immer zulassen";
+  }
   return os === "ios" ? "Always" : "Allow all the time";
 }
-export const ALWAYS_ALLOW = alwaysAllowLabel(PHONE_OS);
+export const ALWAYS_ALLOW = alwaysAllowLabel(PHONE_OS, languageFromLocale(phoneLocale()));

@@ -22,5 +22,10 @@ paths:
   localStorage via `lib/install-local-storage`, content in a 520 px column (sheets too).
 - Expo Router guards: when a guard turns false the router falls back to the allowed screen
   with the shortest name — keep guards mutually exclusive.
+- Texts (#154): every word people see or hear (labels, `accessibilityLabel`s, errors) goes in
+  the feature's `strings.ts` with its German version (`defineStrings`, `useStrings` in components,
+  `strings()` elsewhere; shared words in `src/lib/i18n/common-strings.ts`). German says "du", keeps
+  it short and avoids gendered nouns where a neutral word works ("deine Leute"). Until every screen
+  is done, `GERMAN_READY` keeps the app English; test German with `setLanguageForTests("de")`.
 - Check UI changes visually: local Supabase + `npx expo start --web` with fake local users
   (`EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`), never real accounts.

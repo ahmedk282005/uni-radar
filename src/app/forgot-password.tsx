@@ -10,12 +10,17 @@ import { TextField } from "@/components/ui/TextField";
 import { requestPasswordReset } from "@/features/auth/auth-api";
 import { takeHandedOverEmail } from "@/features/auth/email-handoff";
 import { validateEmail } from "@/features/auth/validation";
+import { authStrings } from "@/features/auth/strings";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // "Forgot password?" from the sign-in screen: sends an email with a link that opens the app,
 // where the reset screen asks for the new password.
 export default function ForgotPassword() {
   const { colors } = useTheme();
+  const s = useStrings(authStrings);
+  const common = useStrings(commonStrings);
   const router = useRouter();
   // The address typed on the sign-in screen, so nobody has to type it twice.
   const [email, setEmail] = useState(takeHandedOverEmail);
@@ -35,7 +40,7 @@ export default function ForgotPassword() {
       await requestPasswordReset(email);
       setSentTo(email.trim());
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : common.somethingWentWrong);
     } finally {
       setIsSending(false);
     }
@@ -48,17 +53,17 @@ export default function ForgotPassword() {
       keyboardShouldPersistTaps="handled"
     >
       <AppText variant="title" accessibilityRole="header">
-        {sentTo === null ? "Forgot your password?" : "Check your email"}
+        {sentTo === null ? s.forgotYourPassword : s.checkYourEmail}
       </AppText>
 
       {sentTo === null ? (
         <>
           <AppText variant="body" tone="muted" style={styles.text}>
-            Enter your email and we'll send you a link to choose a new password.
+            {s.forgotIntro}
           </AppText>
           <TextField
-            label="Email"
-            placeholder="you@example.com"
+            label={common.email}
+            placeholder={common.emailPlaceholder}
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -71,21 +76,20 @@ export default function ForgotPassword() {
               {error}
             </AppText>
           )}
-          <Button title="Send link" onPress={handleSend} loading={isSending} style={styles.button} />
+          <Button title={s.sendLink} onPress={handleSend} loading={isSending} style={styles.button} />
         </>
       ) : (
         <>
           {/* Worded so it doesn't reveal whether an account exists for this address. */}
           <AppText variant="body" style={styles.text}>
-            If there's an account for {sentTo}, an email with a link is on its way. Open it on this
-            phone: the link brings you back here to choose a new password.
+            {s.resetSent(sentTo)}
           </AppText>
           <AppText variant="caption" style={styles.text}>
-            Nothing after a few minutes? Check your spam folder, or try again.
+            {s.resetCheckSpam}
           </AppText>
           <View style={styles.actions}>
-            <Button title="Back to sign in" onPress={() => router.back()} />
-            <Button title="Send again" variant="plain" onPress={() => setSentTo(null)} />
+            <Button title={common.backToSignIn} onPress={() => router.back()} />
+            <Button title={s.sendAgain} variant="plain" onPress={() => setSentTo(null)} />
           </View>
         </>
       )}

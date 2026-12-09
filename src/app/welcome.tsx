@@ -5,24 +5,31 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
-import { INTRO_PAGES } from "@/features/onboarding/intro-pages";
+import { introPages } from "@/features/onboarding/intro-pages";
 import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
+import { onboardingStrings } from "@/features/onboarding/strings";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // First start only: what Campus Radar is, what it shares, and what automatic detection needs.
 export default function Welcome() {
   const { colors } = useTheme();
   const { finishIntro } = useOnboarding();
+  const s = useStrings(onboardingStrings);
+  const common = useStrings(commonStrings);
   const [pageIndex, setPageIndex] = useState(0);
+  // Built on every draw (three small objects), so a language change shows at once.
+  const pages = introPages();
 
-  const page = INTRO_PAGES[pageIndex];
-  const isLast = pageIndex === INTRO_PAGES.length - 1;
+  const page = pages[pageIndex];
+  const isLast = pageIndex === pages.length - 1;
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.top}>
         {!isLast && (
-          <Button title="Skip" variant="plain" onPress={() => setPageIndex(INTRO_PAGES.length - 1)} />
+          <Button title={common.skip} variant="plain" onPress={() => setPageIndex(pages.length - 1)} />
         )}
       </View>
 
@@ -38,8 +45,8 @@ export default function Welcome() {
         </AppText>
       </View>
 
-      <View style={styles.dots} accessibilityLabel={`Page ${pageIndex + 1} of ${INTRO_PAGES.length}`}>
-        {INTRO_PAGES.map((p, index) => (
+      <View style={styles.dots} accessibilityLabel={common.pageOf(pageIndex + 1, pages.length)}>
+        {pages.map((p, index) => (
           <View
             key={p.title}
             style={[
@@ -54,11 +61,11 @@ export default function Welcome() {
       <View style={styles.buttons}>
         {isLast ? (
           <>
-            <Button title="Create account" onPress={() => finishIntro("sign-up")} />
-            <Button title="I already have an account" variant="plain" onPress={() => finishIntro("sign-in")} />
+            <Button title={s.createAccount} onPress={() => finishIntro("sign-up")} />
+            <Button title={s.haveAccount} variant="plain" onPress={() => finishIntro("sign-in")} />
           </>
         ) : (
-          <Button title="Next" onPress={() => setPageIndex(pageIndex + 1)} />
+          <Button title={common.next} onPress={() => setPageIndex(pageIndex + 1)} />
         )}
       </View>
     </SafeAreaView>
