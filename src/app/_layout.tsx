@@ -13,6 +13,10 @@ import { useNotificationResponses } from "@/features/notifications/notification-
 import { usePushUpkeep } from "@/features/notifications/use-push-upkeep";
 import { UpdateBanner } from "@/features/updates/UpdateBanner";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
+import { FriendLinkSheet } from "@/features/friends/FriendLinkSheet";
+import { hasSomeoneToSee } from "@/features/friends/friend-list";
+import { MyFriendsProvider, useMyFriends } from "@/features/friends/MyFriendsProvider";
+import { PendingFriendLinkProvider } from "@/features/friends/PendingFriendLinkProvider";
 import { InviteSheet } from "@/features/groups/InviteSheet";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { PendingInviteProvider } from "@/features/groups/PendingInviteProvider";
@@ -29,11 +33,15 @@ export default function RootLayout() {
             <EmailConfirmationProvider>
               {/* Inside SessionProvider because it needs to know who is signed in. */}
               <MyGroupsProvider>
-                {/* Outside the guards: an invite link opened before signing up is kept until
-                    the account exists. */}
-                <PendingInviteProvider>
-                  <ThemedRoot />
-                </PendingInviteProvider>
+                <MyFriendsProvider>
+                  {/* Outside the guards: an invite or friend link opened before signing up is
+                      kept until the account exists. */}
+                  <PendingInviteProvider>
+                    <PendingFriendLinkProvider>
+                      <ThemedRoot />
+                    </PendingFriendLinkProvider>
+                  </PendingInviteProvider>
+                </MyFriendsProvider>
               </MyGroupsProvider>
             </EmailConfirmationProvider>
           </PasswordRecoveryProvider>
@@ -56,8 +64,10 @@ function ThemedRoot() {
         {/* "New version ready · Restart" over whichever screen is open (#114), never while an
             email link is being used. */}
         <UpdateBanner isBusy={isRecovering || isConfirming} />
-        {/* "Join this group?" over whichever screen is open, once someone is signed in. */}
+        {/* "Join this group?" and "Send a friend request?" over whichever screen is open, once
+            someone is signed in. */}
         <InviteSheet />
+        <FriendLinkSheet />
       </View>
     </View>
   );
@@ -74,21 +84,27 @@ function RootNavigator() {
   // Either email link takes over the whole app until it's dealt with.
   const isUsingLink = isRecovering || isConfirming;
   const { groups, isLoading: isGroupLoading, error: groupError, reload } = useMyGroups();
+  const { friends, incoming, outgoing, isLoading: isFriendsLoading } = useMyFriends();
   const { colors } = useTheme();
 
   const isSignedIn = session !== null;
   const hasGroup = groups.length > 0;
+  // A group, a friend or an open friend request gets you into the app (#97): a couple needs no
+  // "group of two". The friends list only matters without a group, so a group member never
+  // waits for it. If it can't be loaded, the start screen says so and offers "Try again".
+  const hasPeople = hasSomeoneToSee(groups.length, friends, [...incoming, ...outgoing]);
+  const isPeopleLoading = isGroupLoading || (!hasGroup && isFriendsLoading);
 
   useDetectionUpkeep(isSignedIn);
   const isLookingForUpdate = useAppUpdates(isUsingLink);
   usePushUpkeep(session?.user.id ?? null);
   useNotificationResponses();
 
-  // Until we know who is signed in and whether they have a group, we don't know which
-  // screens to allow — so show a spinner instead of guessing.
+  // Until we know who is signed in and whether they have a group (or friends), we don't know
+  // which screens to allow — so show a spinner instead of guessing.
   // While a reset link is being used, only the reset screen counts (groups don't matter yet).
   // At start, a new version that's on its way is used before anything shows (a few seconds at most).
-  if (isLookingForUpdate || isSessionLoading || (isSignedIn && isGroupLoading && !isUsingLink)) {
+  if (isLookingForUpdate || isSessionLoading || (isSignedIn && isPeopleLoading && !isUsingLink)) {
     return (
       <View style={[styles.centered, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -129,7 +145,7 @@ function RootNavigator() {
         <Stack.Screen name="confirm-email" options={{ title: "Confirm email" }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={!isUsingLink && isSignedIn && hasGroup}>
+      <Stack.Protected guard={!isUsingLink && isSignedIn && hasPeople}>
         {/* The tabs bring their own headers. When a guard turns false, Expo Router falls back to
             the allowed screen with the shortest name, but a group like "(tabs)" always comes
             first, so signing in lands on the radar. */}
@@ -141,10 +157,11 @@ function RootNavigator() {
         <Stack.Screen name="how-it-works" options={{ title: "How Uni Radar works" }} />
         <Stack.Screen name="whats-new" options={{ headerShown: false, animation: "fade_from_bottom" }} />
       </Stack.Protected>
-      <Stack.Protected guard={!isUsingLink && isSignedIn && !hasGroup}>
+      <Stack.Protected guard={!isUsingLink && isSignedIn && !hasPeople}>
+        {/* Nobody to see yet: join or create a group, or add a friend. */}
         <Stack.Screen
           name="group-setup"
-          options={{ title: "Your group", headerRight: () => <SignOutButton /> }}
+          options={{ title: "Get started", headerRight: () => <SignOutButton /> }}
         />
       </Stack.Protected>
 
