@@ -63,6 +63,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 📡 | **Radar**: you in the middle of a round radar with people at uni on its rings, the answer first ("10 people at uni"), everyone counted once; chips **Everyone · Friends · My groups** (narrowed to one group in a second row), each with its count | ✅ |
 | 🍽️ | **Mensa tab**: today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
+| 🔗 | **Stud.IP and TUNE** one tap away at the top of the Wallet tab: Stud.IP opens on your courses, TUNE on its start page, both in the phone's browser where you're already signed in (Campus Radar never sees a TUHH password) | 🧪 being tested |
 | ☕ | **"I'm free"**: one tap tells friends you have time for 30 min, 1 or 2 hours ("Lena · free till 13:30"), ends by itself | 🧪 being tested |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
 | 🍽️ | **Plans** for one group ("Mensa in 20 min · I'm in / Not today"), gone an hour after their time | ✅ |
@@ -205,6 +206,7 @@ src/
     building/          # which campus building the phone is in (on the phone only)
     mensa/             # Mensa menu from OpenMensa: reading the feed, which day to show, cache
     wallet/            # library card (typed in, full-screen barcode) and enrollment certificate PDF, phone only
+    uni-links/         # Stud.IP and TUNE buttons (TUHH's addresses in one file)
     status-link/       # iPhone Shortcuts links (retired web version)
     notifications/     # push opt-in, token registration, buttons under notifications
     reminders/         # reminders the phone sets for itself (Mensa at 11:00, happy hour), no server

@@ -161,6 +161,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   account"; a new phone means adding them again
 - Limits: older laser scanners can't read phone screens; the Open Library door may need the chip
   on the plastic card
+- **Stud.IP and TUNE** (#228) at the top of the tab (owner's pick, the tab keeps its name): two
+  buttons that open Stud.IP's "My courses" and TUNE's start page in the phone's browser, where
+  students are already signed in; Campus Radar never asks for or sees a TUHH password
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ### F8 — Everyone on campus (milestone 7, being built)
@@ -289,7 +292,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
 6. **Mensa** — today's menu and the rest of the week (#28)
-7. **Wallet** — library card barcode to show at the desk (#104), enrollment certificate (#106)
+7. **Wallet** — Stud.IP and TUNE buttons (#228), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)
