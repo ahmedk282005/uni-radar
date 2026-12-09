@@ -63,6 +63,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 📡 | **Radar**: you in the middle of a round radar with people at uni on its rings, the answer first ("10 people at uni"), everyone counted once; chips **Everyone · Friends · My groups** (narrowed to one group in a second row), each with its count | ✅ |
 | 🍽️ | **Mensa tab**: today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
+| ☕ | **"I'm free"**: one tap tells friends you have time for 30 min, 1 or 2 hours ("Lena · free till 13:30"), ends by itself | 🧪 being tested |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
 | 🍽️ | **Plans** for one group ("Mensa in 20 min · I'm in / Not today"), gone an hour after their time | ✅ |
 | ✨ | Friends pop up on the radar and slide along its rings as others come and go; new rows and plans fade in. All of it off with the phone's "Remove animations" / Reduce Motion | ✅ |
@@ -144,7 +145,7 @@ allowed to.
 |---|---|---|
 | `profiles` | own row + people who share a group + accepted friends | own `display_name` / `avatar_url` / `arrival_alerts_allowed` only |
 | `arrival_alerts` / `arrival_alert_blocks` | whom you follow and who follows you / whom you keep out (only you) | only via `set_arrival_alert()` / `set_arrival_block()` |
-| `presence` | own row + people who share a group + accepted friends | own `status` / `building` / `note` only; timestamps are stamped by a trigger, which also deletes the note outside "at uni" |
+| `presence` | own row + people who share a group + accepted friends | own `status` / `building` / `note` only, `free_until` only via `set_free()`; timestamps are stamped by a trigger, which also deletes the note and `free_until` outside "at uni" |
 | `plans` / `plan_answers` | current plans of your groups (hidden an hour after their time, then deleted by `pg_cron`) | only via `create_plan()` / `answer_plan()` / `delete_plan()` |
 | `feedback` | nobody (the maintainer reads it in the dashboard) | only via `send_feedback()`, with your name or anonymously |
 | `groups` | groups you're a member of | only via `create_group()` |
