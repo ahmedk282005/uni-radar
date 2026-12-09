@@ -2,6 +2,8 @@
 // use storage before anything else needs it.
 import "@/lib/install-local-storage";
 
+import type { PromptRecord } from "./building-prompt";
+
 // Both values stay on this phone. Each remembers whose it is, so another account signed in on
 // the same phone starts with sharing off.
 const SHARING_KEY = "uni-radar.building-sharing";
@@ -39,6 +41,18 @@ export function setBuildingSharing(userId: string, isOn: boolean): void {
   } else {
     localStorage.removeItem(SHARING_KEY);
   }
+}
+
+const PROMPT_KEY = "uni-radar.building-prompt";
+
+// The nudge to turn sharing on (#202): how often it was dismissed, and when last.
+export function loadPromptRecord(userId: string): PromptRecord {
+  const stored = readJson<PromptRecord>(PROMPT_KEY);
+  return stored !== null && stored.userId === userId ? stored : { userId, dismissals: 0, lastDismissedAt: null };
+}
+
+export function storePromptRecord(record: PromptRecord): void {
+  localStorage.setItem(PROMPT_KEY, JSON.stringify(record));
 }
 
 export function loadBuildingRecord(userId: string): BuildingRecord {
