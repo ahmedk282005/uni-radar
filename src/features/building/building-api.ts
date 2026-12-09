@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
 import type { StatusWriteResult } from "@/features/presence/my-status";
+import { notifyOwnPresenceSaved } from "@/features/presence/own-presence-events";
 import { strings } from "@/lib/i18n/strings";
 import { buildingStrings } from "./strings";
 
@@ -18,5 +19,10 @@ export async function setMyBuilding(userId: string, building: string | null): Pr
   if (error || data === null) {
     throw new Error(strings(buildingStrings).saveError);
   }
-  return data.length === 1 ? "ok" : "unchanged";
+  if (data.length !== 1) {
+    return "unchanged";
+  }
+  // So the radar shows the building at once (see own-presence-events.ts).
+  notifyOwnPresenceSaved();
+  return "ok";
 }
