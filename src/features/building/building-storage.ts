@@ -35,12 +35,24 @@ export function isBuildingSharingOn(userId: string): boolean {
   return readJson<{ userId: string }>(SHARING_KEY)?.userId === userId;
 }
 
+// Screens that show the setting and stay mounted (the Settings tab) listen here, so a change
+// made elsewhere (the radar's card) shows at once instead of after a restart.
+const sharingListeners = new Set<() => void>();
+
+export function subscribeBuildingSharing(listener: () => void): () => void {
+  sharingListeners.add(listener);
+  return () => {
+    sharingListeners.delete(listener);
+  };
+}
+
 export function setBuildingSharing(userId: string, isOn: boolean): void {
   if (isOn) {
     localStorage.setItem(SHARING_KEY, JSON.stringify({ userId }));
   } else {
     localStorage.removeItem(SHARING_KEY);
   }
+  sharingListeners.forEach((listener) => listener());
 }
 
 const PROMPT_KEY = "uni-radar.building-prompt";
