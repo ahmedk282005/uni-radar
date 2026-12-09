@@ -5,7 +5,6 @@ import { defineStrings } from "@/lib/i18n/strings";
 export const detectionStrings = defineStrings({
   en: {
     automaticDetection: "Automatic detection",
-    phonesOnly: "Only on phones. A tablet's location is too rough, so your phone decides when you're at uni.",
     info1:
       "Your status changes by itself when you arrive at the TUHH campus and when you leave, even with the app closed.",
     info2: "Your phone only works out whether you're on campus. Your position never leaves it.",
@@ -43,7 +42,6 @@ export const detectionStrings = defineStrings({
   },
   de: {
     automaticDetection: "Automatische Erkennung",
-    phonesOnly: "Nur auf dem Handy. Der Standort eines Tablets ist zu ungenau, deshalb entscheidet dein Handy, ob du an der Uni bist.",
     info1:
       "Dein Status ändert sich von selbst, wenn du am TUHH-Campus ankommst und wenn du gehst, auch wenn die App geschlossen ist.",
     info2: "Dein Handy prüft nur, ob du auf dem Campus bist. Dein Standort verlässt es nie.",

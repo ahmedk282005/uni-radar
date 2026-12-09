@@ -13,7 +13,6 @@ import { CampusCountRow } from "@/features/campus/CampusCountRow";
 import { AvatarRow } from "@/features/everyone/AvatarRow";
 import { FeedbackRow } from "@/features/feedback/FeedbackRow";
 import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
-import { TabletDetectionNote } from "@/features/geofence/TabletDetectionNote";
 import { ArrivalSharingRow } from "@/features/notifications/ArrivalSharingRow";
 import { NotificationsRow } from "@/features/notifications/NotificationsRow";
 import { HowItWorksRow } from "@/features/onboarding/HowItWorksRow";
@@ -25,7 +24,7 @@ import { PrivacyPolicyRow } from "@/features/settings/PrivacyPolicyRow";
 import { StatusLinkRow } from "@/features/status-link/StatusLinkRow";
 import { VersionRow } from "@/features/updates/VersionRow";
 import { WhatsNewRow } from "@/features/whats-new/WhatsNewRow";
-import { IS_TABLET, IS_WEB } from "@/lib/platform";
+import { IS_WEB } from "@/lib/platform";
 import { settingsStrings } from "@/features/settings/strings";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -71,9 +70,6 @@ export default function Settings() {
         {/* The web version (iPhones for now) has no geofencing; Shortcuts links instead. */}
         {IS_WEB ? (
           <StatusLinkRow />
-        ) : IS_TABLET ? (
-          // Tablets leave detection, and so the building, to the phone.
-          <TabletDetectionNote />
         ) : (
           <>
             <AutoDetectBar />

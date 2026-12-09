@@ -39,7 +39,6 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - On entering the campus geofence → status becomes **"At uni"** with timestamp
 - On leaving → status becomes **"Not at uni"**
 - Works with the app closed / in the background
-- Phones only: tablets (iPads, Android tablets) show the radar but never detect, so a tablet left at home or guessing its position from Wi-Fi can't overwrite what the phone says (Dec 9)
 - **Done when:** walking onto campus with the app closed updates my status on a friend's phone within ~2 minutes, on both an iPhone and an Android phone
 
 ### F3 — Who's at uni (main screen: the radar)
@@ -104,6 +103,13 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "☕ Jonas: Coffee?" / "Jonas saw you're at uni." No free text (not a chat). Only to friends
   who are at uni right now (so never to someone in ghost mode), at most one per friend every
   10 minutes and 10 an hour.
+- **Missed pings and plans** (#254): when notifications are off on a phone, the radar's "Turn on
+  notifications" card says what was missed instead: "You missed 3 pings", "2 plans made without
+  you" or "Missed: 3 pings, 2 plans". Pings are counted by the server when nobody could be notified
+  (a number only: no sender, no kind); plans are those of friends that you haven't answered, which
+  the radar already has. "Not now" keeps it away for two weeks, it comes back only with something
+  new, and the third "Not now" ends it. Not counted: phones that block notifications in the phone's
+  settings (the server can't tell), arrivals.
 - **Friend requests** (#99): "Jonas wants to be friends on Campus Radar" / "Nothing is shared until
   you say yes." Tapping it opens the Groups tab with the request on top; no Accept button in the
   notification (sharing your status shouldn't be one accidental tap on the lock screen). Once per

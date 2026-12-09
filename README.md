@@ -17,9 +17,11 @@ Android APK, or the iPhone app on TestFlight.
 You need an invite code from a group to see anyone.
 
 > 🚧 **In beta with friends** since December 2026. Automatic detection, ghost mode, several
-> groups, a radar with notes and plans, dark mode and over-the-air updates, a feedback box, password reset and the iPhone app are done. Next:
-> making the beta smooth and checking Everyone on campus on real phones. See the
-> [roadmap](#roadmap).
+> groups, friends, a radar with notes and plans, Everyone and the campus map, the Campus tab
+> (events, Mensa with ratings, study spaces), "I'm free", German and English, dark mode and
+> over-the-air updates, a feedback box, password reset and the iPhone app are done. Next:
+> trying the newest features with more friends, then the native batch (home-screen widget,
+> app lock) and the official-university-app groundwork. See the [roadmap](#roadmap).
 
 <p align="center">
   <img src="docs/screenshots/radar-light.png" width="190" alt="The radar with the Everyone filter: you in the middle of a round radar, friends at uni and an anonymous animal avatar on its rings, '34 people at uni', and the campus number '35 Campus Radar users at TUHH' with a Map button">
@@ -75,10 +77,10 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🇩🇪 | **German and English**: follows the phone's language, or pick one in Settings. Every text sits in a `strings.ts` per feature with both languages side by side, and TypeScript refuses a missing German text. No translation library | 🧪 being tested |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you, or friends you accepted | ✅ |
 | 🏫 | **Campus number**: "37 Campus Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
-| 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); pick your avatar or leave Everyone in Settings | 🚧 in progress |
-| 🗺️ | **Campus map**: "Map" on the campus card opens TUHH drawn in the app's colours from the OpenStreetMap outlines, with how many people are in each building right now (numbers only, no dots); pinch, drag, double tap, tap a building for its name | 🚧 in progress |
+| 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); asked once on first open, pick your avatar or leave Everyone in Settings | ✅ |
+| 🗺️ | **Campus map**: "Map" on the campus card opens TUHH drawn in the app's colours from the OpenStreetMap outlines, with how many people are in each building right now (numbers only, no dots); pinch, drag, double tap, tap a building for its name | ✅ |
 | 📚 | **Study spaces** (Campus tab, next to Events and Mensa; also from the campus map): TUHH's learning rooms, one tap says "Lots of space · A few seats · Full", shown anonymously for 45 minutes with how old it is, next to how many people are in that building. Only people at uni can report, with limits against flooding | 🧪 being tested |
-| 🎉 | **Campus events** (Campus tab, next to the Mensa): what's coming up at TUHH from the AStA's public calendar, imported by the server at most once an hour, by day with "I'm going" (your groups and friends see your name, everyone else only a number). One line on the radar when friends are going to something today | 🚧 in progress |
+| 🎉 | **Campus events** (Campus tab, next to the Mensa): what's coming up at TUHH from the AStA's public calendar, imported by the server at most once an hour, by day with "I'm going" (your groups and friends see your name, everyone else only a number). One line on the radar when friends are going to something today | ✅ |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
@@ -98,6 +100,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🍽️ | **Mensa at 11:00** (opt-in): on weekdays a notification with today's dishes and a "Who's coming to lunch?" button that opens "+ New plan" with Mensa filled in. Set by the phone itself from the menu it already has, no server | 🧪 being tested |
 | 🥗 | **Happy hour reminder** (opt-in): 15 minutes before half-price time at the Cafeteria Harburg (salad, pasta and vegetable bars, soups) and Café insgrüne (snacks), weekdays only, skipping holidays and closures; pick the places in Settings | 🧪 being tested |
 | 🔔 | **Quick pings**: a wave button next to each friend at uni sends one notification, 👋 Wave, ☕ Coffee?, 🍽️ Mensa? or 📚 Study together? (no free text; at most one per friend every 10 minutes) | ✅ |
+| 🔔 | **Missed pings and plans**: with notifications off, the radar says "You missed 3 pings" / "2 plans made without you" and offers to turn them on (rare: "Not now" = two weeks, third = never) | 🧪 being tested |
 | 🔔 | **Friend requests**: "Jonas wants to be friends on Campus Radar"; tapping it opens Groups with the request on top (no Accept button on the lock screen; once per person in 14 days) | 🧪 being tested |
 
 ## Privacy by design
@@ -309,7 +312,8 @@ node scripts/version.js tag <commit>  # tag a master commit by hand (the workflo
 | ✅ | Redesign: all-groups radar, notes, plans, light/dark mode |
 | ✅ | Notifications (milestone 4): plans, "tell me when she arrives", quick pings |
 | ✅ | Mensa menu and Wallet tabs, campus number, QR invites, "What's new" cards |
-| 🧪 | In testing: friends without a group, Everyone and the campus map, which building |
+| ✅ | Everyone, the campus map, campus events, Mensa ratings, study spaces, "I'm free", plan invite links |
+| 🧪 | In testing: friends without a group, which building, reminders (Mensa 11:00, happy hour), download my data |
 
 Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 [issues](https://github.com/ahmedk282005/uni-radar/issues):

@@ -24,6 +24,7 @@ import { useFriendsGoingToday } from "@/features/events/use-friends-going-today"
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { shareInvite } from "@/features/groups/share-invite";
+import { openPlansWithoutYou } from "@/features/notifications/missed-nudge";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { currentTip, type TipId } from "@/features/onboarding/coach-tips";
 import { CoachTip } from "@/features/onboarding/CoachTip";
@@ -51,7 +52,7 @@ import { useLivePresence } from "@/features/presence/use-live-presence";
 import { IphoneSetupCard } from "@/features/status-link/IphoneSetupCard";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { strings, useStrings } from "@/lib/i18n/strings";
-import { CAN_DETECT, IS_WEB } from "@/lib/platform";
+import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // The radar: who is at uni, the answer first, and nobody else (#72: who is in a group is on the
@@ -277,11 +278,13 @@ export default function Radar() {
         {/* "Jonas wants to be friends", answered right here (#97). */}
         <FriendRequestCards />
 
-        {IS_WEB ? <IphoneSetupCard /> : CAN_DETECT && <DetectionCard />}
+        {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
         {/* Now and then, for people who keep "Show my building" off (#202). */}
-        {CAN_DETECT && userId !== null && <BuildingPromptCard userId={userId} />}
+        {!IS_WEB && userId !== null && <BuildingPromptCard userId={userId} />}
         {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
-        {!IS_WEB && !hasNoFriends && userId !== null && <NotificationsCard userId={userId} />}
+        {!IS_WEB && !hasNoFriends && userId !== null && (
+          <NotificationsCard userId={userId} plansWithoutYou={openPlansWithoutYou(plans, userId, now)} />
+        )}
 
         {error !== null && (
           <AppText variant="caption" tone="danger">
