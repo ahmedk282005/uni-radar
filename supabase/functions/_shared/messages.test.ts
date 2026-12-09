@@ -5,10 +5,12 @@ import {
   friendRequestExpiry,
   friendRequestMessage,
   isPingKind,
+  messageLanguage,
   pingExpiry,
   pingMessage,
   planExpiry,
   planMessage,
+  testMessage,
 } from "./messages";
 
 // 11:00 UTC on a December day is 12:00 in Hamburg (winter time).
@@ -96,5 +98,59 @@ describe("friendRequestMessage", () => {
 
   it("lasts as long as the request: 14 days", () => {
     expect(friendRequestExpiry(NOON).toISOString()).toBe("2026-12-21T11:00:00.000Z");
+  });
+});
+
+describe("German notifications (#155)", () => {
+  it("only German is German; anything else is English", () => {
+    expect(messageLanguage("de")).toBe("de");
+    expect(messageLanguage("en")).toBe("en");
+    expect(messageLanguage("fr")).toBe("en");
+    expect(messageLanguage(null)).toBe("en");
+    expect(messageLanguage(undefined)).toBe("en");
+  });
+
+  it("words a plan in German, with the same German time", () => {
+    const plan = { posterName: "Jonas", groupName: "Lerngruppe", title: "Mensa", language: "de" as const };
+    expect(planMessage({ ...plan, startsAt: new Date("2026-12-07T11:30:00Z"), now: NOON })).toEqual({
+      title: "Jonas fragt: Mensa um 12:30",
+      body: "Lerngruppe · Bist du dabei?",
+    });
+    expect(planMessage({ ...plan, startsAt: NOON, now: NOON }).title).toBe("Jonas fragt: Mensa jetzt");
+  });
+
+  it("words an arrival in German, still never saying where", () => {
+    expect(arrivalMessage("Lena", "de")).toEqual({
+      title: "Lena ist an der Uni",
+      body: "Du wolltest wissen, wann Lena ankommt.",
+    });
+  });
+
+  it("words every kind of ping in German", () => {
+    expect(pingMessage("coffee", "Jonas", "de")).toEqual({
+      title: "☕ Jonas: Kaffee?",
+      body: "Jonas hat gesehen, dass du an der Uni bist.",
+    });
+    expect(pingMessage("wave", "Jonas", "de").title).toBe("👋 Jonas winkt dir zu");
+    expect(pingMessage("mensa", "Jonas", "de").title).toBe("🍽️ Jonas: Mensa?");
+    expect(pingMessage("study", "Jonas", "de").title).toBe("📚 Jonas: Zusammen lernen?");
+  });
+
+  it("words a friend request in German, with the same reassurance", () => {
+    expect(friendRequestMessage("Jonas", "de")).toEqual({
+      title: "Jonas möchte auf Campus Radar mit dir befreundet sein",
+      body: "Es wird nichts geteilt, bis du Ja sagst.",
+    });
+  });
+
+  it("words the test in both languages", () => {
+    expect(testMessage("de").body).toBe("Mitteilungen funktionieren. Hier hörst du von deinen Freunden.");
+    expect(testMessage().body).toBe("Notifications work. You'll hear from your friends here.");
+  });
+
+  it("keeps English as the default everywhere", () => {
+    expect(arrivalMessage("Lena").title).toBe("Lena is at uni");
+    expect(pingMessage("wave", "Jonas").title).toBe("👋 Jonas waves at you");
+    expect(friendRequestMessage("Jonas").title).toBe("Jonas wants to be friends on Campus Radar");
   });
 });

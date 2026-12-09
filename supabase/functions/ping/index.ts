@@ -43,11 +43,11 @@ Deno.serve(async (request) => {
     return reply(200, { result: claim.result, sent: 0 });
   }
   try {
-    const sent = await sendPush(admin, [to], {
-      ...pingMessage(kind, claim.sender_name ?? "A friend"),
+    const sent = await sendPush(admin, [to], (language) => ({
+      ...pingMessage(kind, claim.sender_name ?? (language === "de" ? "Jemand" : "A friend"), language),
       data: { kind: "ping", from: userId },
       expiresAt: pingExpiry(new Date()),
-    });
+    }));
     // sent 0: their phone has notifications off (or the app isn't installed any more).
     return reply(200, { result: "ok", sent });
   } catch (e) {

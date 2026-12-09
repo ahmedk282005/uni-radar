@@ -3,6 +3,7 @@
 //   POST /functions/v1/push-test  (signed in; the app's login token in Authorization)
 import { adminClient, callerId } from "../_shared/admin-client.ts";
 import { sendPush } from "../_shared/expo-push.ts";
+import { testMessage } from "../_shared/messages.ts";
 
 function reply(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {
@@ -21,11 +22,7 @@ Deno.serve(async (request) => {
     return reply(401, { error: "Not signed in." });
   }
   try {
-    const sent = await sendPush(admin, [userId], {
-      title: "Campus Radar",
-      body: "Notifications work. You'll hear from your friends here.",
-      data: { kind: "test" },
-    });
+    const sent = await sendPush(admin, [userId], (language) => ({ ...testMessage(language), data: { kind: "test" } }));
     return reply(200, { sent });
   } catch (e) {
     console.error("push-test failed:", e instanceof Error ? e.message : e);

@@ -8,6 +8,8 @@
 // Never put a location into a message.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
+import { messageLanguage, type MessageLanguage } from "./messages.ts";
+
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 // Expo accepts at most 100 messages per request.
 const BATCH_SIZE = 100;
@@ -26,10 +28,15 @@ export type PushMessage = {
   expiresAt?: Date;
 };
 
+// What to send: one message, or a function that words it in each phone's language (#155). Use the
+// function for anything people read; a plain message goes out as written to every phone.
+export type PushContent = PushMessage | ((language: MessageLanguage) => PushMessage);
+
 type Ticket = { status: "ok"; id: string } | { status: "error"; message: string; details?: { error?: string } };
 
-// Sends the message to every phone of these people. Returns how many phones Expo accepted.
-export async function sendPush(admin: SupabaseClient, userIds: string[], message: PushMessage): Promise<number> {
+// Sends the message to every phone of these people, each in its own language. Returns how many
+// phones Expo accepted.
+export async function sendPush(admin: SupabaseClient, userIds: string[], content: PushContent): Promise<number> {
   if (userIds.length === 0) {
     return 0;
   }
@@ -37,7 +44,13 @@ export async function sendPush(admin: SupabaseClient, userIds: string[], message
   if (error) {
     throw new Error(`Couldn't load push tokens: ${error.message}`);
   }
-  const tokens = (data as { token: string }[]).map((row) => row.token);
+  const rows = data as { token: string; language: string | null }[];
+  // One message per language, so the text is worded once per language and not once per phone.
+  const languages = [...new Set(rows.map((row) => messageLanguage(row.language)))];
+  const groups = languages.map((language) => ({
+    message: typeof content === "function" ? content(language) : content,
+    tokens: rows.filter((row) => messageLanguage(row.language) === language).map((row) => row.token),
+  }));
 
   const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
   // Optional: with "Enhanced push security" on in the Expo project, Expo only accepts
@@ -49,41 +62,43 @@ export async function sendPush(admin: SupabaseClient, userIds: string[], message
 
   let accepted = 0;
   const dead: string[] = [];
-  for (let start = 0; start < tokens.length; start += BATCH_SIZE) {
-    const batch = tokens.slice(start, start + BATCH_SIZE);
-    const response = await fetch(EXPO_PUSH_URL, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(
-        batch.map((to) => ({
-          to,
-          title: message.title,
-          body: message.body,
-          data: message.data ?? {},
-          sound: "default",
-          priority: "high",
-          // The Android channel the app creates (src/features/notifications/push-registration.ts).
-          channelId: "default",
-          ...(message.categoryId ? { categoryId: message.categoryId } : {}),
-          ...(message.expiresAt ? { expiration: Math.floor(message.expiresAt.getTime() / 1000) } : {}),
-        })),
-      ),
-    });
-    if (!response.ok) {
-      throw new Error(`Expo push service answered ${response.status}`);
-    }
-    const tickets = ((await response.json()) as { data: Ticket[] }).data;
-    tickets.forEach((ticket, index) => {
-      if (ticket.status === "ok") {
-        accepted += 1;
-      } else if (ticket.details?.error === "DeviceNotRegistered") {
-        // The app was uninstalled or notifications were turned off in the phone's settings.
-        dead.push(batch[index]);
-      } else {
-        // No token in the log: it identifies a phone.
-        console.error("Push not accepted:", ticket.details?.error ?? ticket.message);
+  for (const { message, tokens } of groups) {
+    for (let start = 0; start < tokens.length; start += BATCH_SIZE) {
+      const batch = tokens.slice(start, start + BATCH_SIZE);
+      const response = await fetch(EXPO_PUSH_URL, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(
+          batch.map((to) => ({
+            to,
+            title: message.title,
+            body: message.body,
+            data: message.data ?? {},
+            sound: "default",
+            priority: "high",
+            // The Android channel the app creates (src/features/notifications/push-registration.ts).
+            channelId: "default",
+            ...(message.categoryId ? { categoryId: message.categoryId } : {}),
+            ...(message.expiresAt ? { expiration: Math.floor(message.expiresAt.getTime() / 1000) } : {}),
+          })),
+        ),
+      });
+      if (!response.ok) {
+        throw new Error(`Expo push service answered ${response.status}`);
       }
-    });
+      const tickets = ((await response.json()) as { data: Ticket[] }).data;
+      tickets.forEach((ticket, index) => {
+        if (ticket.status === "ok") {
+          accepted += 1;
+        } else if (ticket.details?.error === "DeviceNotRegistered") {
+          // The app was uninstalled or notifications were turned off in the phone's settings.
+          dead.push(batch[index]);
+        } else {
+          // No token in the log: it identifies a phone.
+          console.error("Push not accepted:", ticket.details?.error ?? ticket.message);
+        }
+      });
+    }
   }
 
   if (dead.length > 0) {

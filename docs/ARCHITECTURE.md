@@ -112,7 +112,12 @@ Expo push token (`register_push_token`, stored in `private.push_tokens`, unreada
 An Edge Function looks up the tokens of the people to notify and posts the message to Expo's
 push service, which delivers it through Google (FCM) on Android or Apple (APNs) on iPhone with
 the credentials kept in the EAS project. Supabase never holds Firebase or Apple keys, and a
-message never contains a position. Tokens Expo reports as dead are deleted.
+message never contains a position. Tokens Expo reports as dead are deleted. Each token also
+carries the phone's language (`en` or `de`, sent by the app with the token and again whenever
+the language changes in Settings), and `sendPush` words the message once per language
+(`_shared/messages.ts`), so a German phone gets "Jonas fragt: Mensa um 12:30". The sign-in emails
+(confirm, reset) pick their language from `user_metadata.language`, which the app saves in the
+account; the templates in `supabase/templates/` and their subjects test it with a Go-template `if`.
 
 **Someone with "Show my building" on is on campus (Android).** After each detection check
 (arrival, app opened, background re-check) the phone takes one position reading, matches it to
