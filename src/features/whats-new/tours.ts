@@ -258,7 +258,7 @@ export const TOURS: Tour[] = [
     // the tours before it again for phones that missed them (friends are still on 1.1.19).
     id: "2026-12-09e",
     // About when this tour was written; move it to the shipping time if that's much later.
-    since: "2026-12-09T14:00:00Z",
+    since: "2026-12-09T16:00:00Z",
     cards: [
       { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
       { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
