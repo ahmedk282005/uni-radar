@@ -4,8 +4,10 @@ import { AppText } from "@/components/ui/AppText";
 import { Card } from "@/components/ui/Card";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { PillButton } from "@/components/ui/PillButton";
+import { useStrings } from "@/lib/i18n/strings";
 
-import { CAMPUS_NUMBER_INFO, campusCountLabel, campusCountText, type CampusCount } from "./campus-count";
+import { campusCountLabel, campusNumberInfo, campusCountText, type CampusCount } from "./campus-count";
+import { campusStrings } from "./strings";
 
 type CampusCountCardProps = {
   // null until the first answer arrived.
@@ -21,15 +23,16 @@ type CampusCountCardProps = {
 // app, not just your friends, nobody named. What it counts is behind the ⓘ (#117). "Map" opens
 // the same people as numbers per building (#125).
 export function CampusCountCard({ count, error, decorative = false, onOpenMap }: CampusCountCardProps) {
+  const s = useStrings(campusStrings);
   if (count === null && error === null) {
     // Before the first answer the radar shows its own spinner.
     return null;
   }
 
   const label = decorative ? (
-    <AppText variant="label">Campus right now</AppText>
+    <AppText variant="label">{s.campusRightNow}</AppText>
   ) : (
-    <TitleWithInfo title="Campus right now" variant="label" tuck info={CAMPUS_NUMBER_INFO} />
+    <TitleWithInfo title={s.campusRightNow} variant="label" tuck info={campusNumberInfo()} />
   );
   const title =
     onOpenMap === undefined ? (
@@ -40,10 +43,10 @@ export function CampusCountCard({ count, error, decorative = false, onOpenMap }:
         {/* The pill's 44 pt touch area reaches into the card's padding, like the ⓘ. */}
         <View style={styles.tucked}>
           <PillButton
-            title="Map"
+            title={s.map}
             icon={{ ios: "map", android: "map" }}
             onPress={onOpenMap}
-            accessibilityLabel="Open the campus map"
+            accessibilityLabel={s.openMap}
           />
         </View>
       </View>

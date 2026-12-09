@@ -21,6 +21,9 @@ import { InviteSheet } from "@/features/groups/InviteSheet";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { PendingInviteProvider } from "@/features/groups/PendingInviteProvider";
 import { OnboardingProvider, useOnboarding } from "@/features/onboarding/OnboardingProvider";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { navigationStrings } from "@/lib/i18n/navigation-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { IS_WEB } from "@/lib/platform";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 
@@ -81,6 +84,8 @@ function ThemedRoot() {
 // A separate component because the hooks below only work *inside* the providers.
 // `isLookingForUpdate`: at start, a new version that's on its way is used before anything shows.
 function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) {
+  const s = useStrings(navigationStrings);
+  const common = useStrings(commonStrings);
   const { session, isLoading: isSessionLoading } = useSession();
   const { introSeen } = useOnboarding();
   const { isRecovering } = usePasswordRecovery();
@@ -123,7 +128,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
         <AppText tone="muted" style={styles.errorText}>
           {groupError}
         </AppText>
-        <Button title="Try again" onPress={reload} />
+        <Button title={common.retry} onPress={reload} />
         <View style={styles.signOut}>
           <SignOutButton />
         </View>
@@ -144,10 +149,10 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
       }}
     >
       <Stack.Protected guard={isRecovering}>
-        <Stack.Screen name="reset-password" options={{ title: "New password" }} />
+        <Stack.Screen name="reset-password" options={{ title: s.newPassword }} />
       </Stack.Protected>
       <Stack.Protected guard={isConfirming}>
-        <Stack.Screen name="confirm-email" options={{ title: "Confirm email" }} />
+        <Stack.Screen name="confirm-email" options={{ title: s.confirmEmail }} />
       </Stack.Protected>
 
       <Stack.Protected guard={!isUsingLink && isSignedIn && hasPeople}>
@@ -155,19 +160,19 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
             the allowed screen with the shortest name, but a group like "(tabs)" always comes
             first, so signing in lands on the radar. */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Campus Radar" }} />
-        <Stack.Screen name="group/[id]" options={{ title: "Group" }} />
-        <Stack.Screen name="location-permission" options={{ title: "Automatic detection" }} />
-        <Stack.Screen name="detection-log" options={{ title: "Detection log" }} />
-        <Stack.Screen name="iphone-setup" options={{ title: "Automatic on iPhone" }} />
-        <Stack.Screen name="how-it-works" options={{ title: "How Campus Radar works" }} />
-        <Stack.Screen name="campus-map" options={{ title: "TUHH campus" }} />
+        <Stack.Screen name="group/[id]" options={{ title: s.group }} />
+        <Stack.Screen name="location-permission" options={{ title: s.automaticDetection }} />
+        <Stack.Screen name="detection-log" options={{ title: s.detectionLog }} />
+        <Stack.Screen name="iphone-setup" options={{ title: s.automaticOnIphone }} />
+        <Stack.Screen name="how-it-works" options={{ title: s.howItWorks }} />
+        <Stack.Screen name="campus-map" options={{ title: s.tuhhCampus }} />
         <Stack.Screen name="whats-new" options={{ headerShown: false, animation: "fade_from_bottom" }} />
       </Stack.Protected>
       <Stack.Protected guard={!isUsingLink && isSignedIn && !hasPeople}>
         {/* Nobody to see yet: join or create a group, or add a friend. */}
         <Stack.Screen
           name="group-setup"
-          options={{ title: "Get started", headerRight: () => <SignOutButton /> }}
+          options={{ title: s.getStarted, headerRight: () => <SignOutButton /> }}
         />
       </Stack.Protected>
 
@@ -177,8 +182,8 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
       <Stack.Protected guard={!isUsingLink && !isSignedIn && introSeen}>
         {/* "sign-in" is the shortest name here, so it's where the router falls back to. */}
         <Stack.Screen name="sign-in" options={{ title: "Campus Radar" }} />
-        <Stack.Screen name="forgot-password" options={{ title: "Reset password" }} />
-        <Stack.Screen name="check-inbox" options={{ title: "Check your email" }} />
+        <Stack.Screen name="forgot-password" options={{ title: s.resetPassword }} />
+        <Stack.Screen name="check-inbox" options={{ title: s.checkYourEmail }} />
       </Stack.Protected>
     </Stack>
   );

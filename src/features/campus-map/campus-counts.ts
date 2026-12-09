@@ -1,4 +1,7 @@
 import type { InfoText } from "@/components/ui/InfoButton";
+import { strings } from "@/lib/i18n/strings";
+
+import { campusMapStrings } from "./strings";
 
 // The campus map's numbers (#125) from `rpc("campus_counts")`
 // (supabase/migrations/…_everyone_on_campus.sql): how many people in Everyone are in each building,
@@ -45,31 +48,21 @@ export function parseCampusCounts(data: unknown, knownIds: readonly string[]): C
 
 // The line at the top of the map.
 export function mapTotalText(total: number): string {
-  if (total === 0) {
-    return "Nobody at TUHH right now";
-  }
-  return total === 1 ? "1 person at TUHH right now" : `${total} people at TUHH right now`;
+  return strings(campusMapStrings).total(total);
 }
 
 // Under it: the people the map can't put in a building, or nothing when there are none.
 export function somewhereText(count: number): string | null {
-  return count === 0 ? null : `${count} somewhere on campus`;
+  return count === 0 ? null : strings(campusMapStrings).somewhere(count);
 }
 
 // A building's number, written out for the sheet and screen readers: "2 people", "nobody".
 export function peopleText(count: number): string {
-  if (count === 0) {
-    return "Nobody here right now";
-  }
-  return count === 1 ? "1 person here right now" : `${count} people here right now`;
+  return strings(campusMapStrings).people(count);
 }
 
 // Behind the ⓘ on the map.
-export const CAMPUS_MAP_INFO: InfoText = {
-  title: "Campus map",
-  text: [
-    "How many people using Campus Radar are in each TUHH building right now. Nobody is named and nobody is drawn as a dot: only numbers.",
-    "A building only counts people who share their building (Settings → Location → “Show my building”). Everyone else at uni is “somewhere on campus”.",
-    "Ghost mode is never counted, and nor is anyone who turned off “Show me in Everyone”.",
-  ],
-};
+export function campusMapInfo(): InfoText {
+  const s = strings(campusMapStrings);
+  return { title: s.infoTitle, text: [s.info1, s.info2, s.info3] };
+}

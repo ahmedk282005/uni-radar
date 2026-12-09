@@ -7,6 +7,8 @@ import { RaisedTabIcon, raisedTabIconSlotStyle } from "@/components/ui/RaisedTab
 import { useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { useNotificationTaps } from "@/features/notifications/use-notification-taps";
 import { useWhatsNewOnStart } from "@/features/whats-new/use-whats-new-on-start";
+import { navigationStrings } from "@/lib/i18n/navigation-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // The radar is the home screen even though it isn't the first tab: without this, opening the app
@@ -23,6 +25,7 @@ export const unstable_settings = {
 // inside one of these tabs.
 export default function TabsLayout() {
   const { colors } = useTheme();
+  const s = useStrings(navigationStrings);
   // A dot on Groups while a friend request waits for your answer (#97).
   const { incoming } = useMyFriends();
   const requestCount = incoming.length;
@@ -50,11 +53,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="groups"
         options={{
-          title: "Groups",
-          tabBarAccessibilityLabel:
-            requestCount === 0
-              ? "Groups"
-              : `Groups, ${requestCount} friend ${requestCount === 1 ? "request" : "requests"}`,
+          title: s.groups,
+          tabBarAccessibilityLabel: requestCount === 0 ? s.groups : s.groupsWithRequests(requestCount),
           tabBarIcon: ({ color }) => (
             <TabIcon name={{ ios: "person.3", android: "groups" }} color={color} hasDot={requestCount > 0} />
           ),
@@ -63,7 +63,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="mensa"
         options={{
-          title: "Mensa",
+          title: s.mensa,
           tabBarIcon: ({ color }) => (
             <TabIcon name={{ ios: "fork.knife", android: "restaurant" }} color={color} />
           ),
@@ -74,8 +74,8 @@ export default function TabsLayout() {
         options={{
           // The radar draws its own headline.
           headerShown: false,
-          title: "Radar",
-          tabBarLabel: "Radar",
+          title: s.radar,
+          tabBarLabel: s.radar,
           tabBarIconStyle: raisedTabIconSlotStyle,
           tabBarIcon: ({ focused }) => (
             <RaisedTabIcon
@@ -88,7 +88,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="wallet"
         options={{
-          title: "Wallet",
+          title: s.wallet,
           tabBarIcon: ({ color }) => (
             <TabIcon name={{ ios: "wallet.pass", android: "wallet" }} color={color} />
           ),
@@ -97,7 +97,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: "Settings",
+          title: s.settings,
           tabBarIcon: ({ color }) => (
             <TabIcon name={{ ios: "gearshape", android: "settings" }} color={color} />
           ),

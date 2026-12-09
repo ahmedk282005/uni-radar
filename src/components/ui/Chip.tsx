@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { haptic } from "@/lib/haptics";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { AppText } from "./AppText";
@@ -16,6 +18,7 @@ type ChipProps = {
 // A pill-shaped choice: filters on the radar, quick picks in sheets.
 export function Chip({ label, onPress, isSelected = false, count }: ChipProps) {
   const { colors } = useTheme();
+  const common = useStrings(commonStrings);
   const background = isSelected ? colors.primary : colors.surface;
   const textColor = isSelected ? colors.onPrimary : colors.text;
 
@@ -27,7 +30,7 @@ export function Chip({ label, onPress, isSelected = false, count }: ChipProps) {
       }}
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
-      accessibilityLabel={count === undefined ? label : `${label}, ${count} at uni`}
+      accessibilityLabel={count === undefined ? label : common.countAtUni(label, count)}
       style={({ pressed }) => [
         styles.chip,
         { backgroundColor: background, borderColor: isSelected ? colors.primary : colors.border },

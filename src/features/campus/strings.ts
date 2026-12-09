@@ -10,6 +10,19 @@ export const campusStrings = defineStrings({
     loadCountError: "Couldn't load the campus number. Pull down to try again.",
     loadSettingError: "Couldn't load this setting. Check your connection and try again.",
     saveError: "Couldn't save. Check your connection and try again.",
+    couldNotLoadCount: "Couldn't load the campus number.",
+
+    // The card on the radar: "CAMPUS RIGHT NOW · 37 Campus Radar users at TUHH"
+    campusRightNow: "Campus right now",
+    nobodyOnCampusYet: "Nobody on campus yet",
+    usersAtTuhh: (count: number) => (count === 1 ? "Campus Radar user at TUHH" : "Campus Radar users at TUHH"),
+    campusRightNowLabel: (text: string) => `Campus right now: ${text}`,
+    map: "Map",
+    openMap: "Open the campus map",
+    infoTitle: "Campus number",
+    info1: "How many people using Campus Radar are at TUHH right now, not just your friends.",
+    info2: "Nobody is named, and ghost mode is never counted.",
+    info3: "To leave yourself out, turn off “Show me in Everyone” in Settings → Privacy.",
   },
   de: {
     showMeInEveryone: "Mich bei „Alle“ zeigen",
@@ -19,5 +32,17 @@ export const campusStrings = defineStrings({
     loadCountError: "Die Campus-Zahl konnte nicht geladen werden. Zum Aktualisieren nach unten ziehen.",
     loadSettingError: "Diese Einstellung konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch mal.",
     saveError: "Speichern hat nicht geklappt. Prüf deine Verbindung und versuch es noch mal.",
+    couldNotLoadCount: "Die Campus-Zahl konnte nicht geladen werden.",
+
+    campusRightNow: "Gerade auf dem Campus",
+    nobodyOnCampusYet: "Noch niemand auf dem Campus",
+    usersAtTuhh: (count) => (count === 1 ? "Person mit Campus Radar an der TUHH" : "Leute mit Campus Radar an der TUHH"),
+    campusRightNowLabel: (text) => `Gerade auf dem Campus: ${text}`,
+    map: "Karte",
+    openMap: "Campuskarte öffnen",
+    infoTitle: "Campus-Zahl",
+    info1: "Wie viele Leute mit Campus Radar gerade an der TUHH sind, nicht nur deine Freunde.",
+    info2: "Niemand wird genannt, und der Geistmodus wird nie mitgezählt.",
+    info3: "Wenn du nicht mitgezählt werden willst, schalte „Mich bei ‚Alle‘ zeigen“ unter Einstellungen → Privatsphäre aus.",
   },
 });
