@@ -7,11 +7,13 @@ import { AppText } from "@/components/ui/AppText";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import type { Group } from "@/features/groups/types";
 import type { RadarFilter } from "@/features/presence/radar";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { NewPlanSheet } from "./NewPlanSheet";
 import { isPlanCurrent, sortPlans } from "./plan-display";
 import { PlanCard } from "./PlanCard";
+import { planStrings } from "./strings";
 import type { Plan } from "./types";
 
 type PlansSectionProps = {
@@ -32,6 +34,7 @@ type PlansSectionProps = {
 // the button sits with the plans instead of above everyone. It's the only plan button (#83):
 // a second one in the empty card was one too many.
 export function PlansSection({ plans, groups, filter, now, myId, names, error, onChanged, tip }: PlansSectionProps) {
+  const s = useStrings(planStrings);
   const [isComposing, setIsComposing] = useState(false);
   // Plans belong to groups: only a group's chip narrows them down. Everyone, Friends and My groups
   // (#126) show every current plan.
@@ -45,7 +48,7 @@ export function PlansSection({ plans, groups, filter, now, myId, names, error, o
 
   return (
     <View>
-      <SectionTitle title="Plans" action={canPlan ? <NewPlanAction onPress={startPlan} /> : undefined} />
+      <SectionTitle title={s.plans} action={canPlan ? <NewPlanAction onPress={startPlan} /> : undefined} />
       <View style={styles.list}>
         {tip}
         {/* New plans fade in, plans that end or are called off fade out (#66). */}
@@ -54,7 +57,7 @@ export function PlansSection({ plans, groups, filter, now, myId, names, error, o
             <AnimatedListItem key="none">
               <Card>
                 <AppText variant="body" tone="muted">
-                  No plans right now.
+                  {s.noPlans}
                 </AppText>
               </Card>
             </AnimatedListItem>
@@ -96,17 +99,18 @@ export function PlansSection({ plans, groups, filter, now, myId, names, error, o
 // "+ New plan": a small pill, but a full 44 pt touch target around it.
 function NewPlanAction({ onPress }: { onPress: () => void }) {
   const { colors } = useTheme();
+  const s = useStrings(planStrings);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel="New plan"
+      accessibilityLabel={s.newPlan}
       style={({ pressed }) => [styles.action, pressed && styles.pressed]}
     >
       <View style={[styles.pill, { backgroundColor: colors.accentSoft }]}>
         <Icon name={{ ios: "plus", android: "add" }} size={18} color={colors.primary} />
         <AppText variant="caption" tone="primary" style={styles.pillText}>
-          New plan
+          {s.newPlan}
         </AppText>
       </View>
     </Pressable>

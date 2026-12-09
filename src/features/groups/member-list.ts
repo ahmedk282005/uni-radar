@@ -1,5 +1,7 @@
 import { getDisplayStatus, getStatusLabel } from "@/features/presence/status-display";
+import { presenceStrings } from "@/features/presence/strings";
 import type { Member } from "@/features/presence/types";
+import { strings } from "@/lib/i18n/strings";
 
 // The group page's member list: you first, so you can find yourself at once, then everyone else
 // alphabetically. Unlike the radar, status doesn't change the order: this list answers "who is
@@ -20,7 +22,7 @@ export function orderGroupMembers(members: Member[], myId: string | null): Membe
 // "Hidden" (ghost mode) or "No signal" (the 12 h rule in docs/SPEC.md, same word as on the radar).
 export function memberStatusText(member: Member, now: Date): string {
   if (getDisplayStatus(member, now) === "unknown") {
-    return "No signal";
+    return strings(presenceStrings).noSignal;
   }
   return getStatusLabel(member, now);
 }

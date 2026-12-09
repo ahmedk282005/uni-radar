@@ -10,19 +10,20 @@ import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { useSession } from "@/features/auth/SessionProvider";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { useCampusCount } from "@/features/campus/use-campus-count";
+import { StrangersRow } from "@/features/everyone/StrangersRow";
+import { useStrangersAtUni } from "@/features/everyone/use-strangers-at-uni";
 import { FeedbackCard } from "@/features/feedback/FeedbackCard";
 import { namesList } from "@/features/friends/friend-list";
 import { FriendRequestCards } from "@/features/friends/FriendRequestCards";
 import { useMyFriends } from "@/features/friends/MyFriendsProvider";
-import { StrangersRow } from "@/features/everyone/StrangersRow";
-import { useStrangersAtUni } from "@/features/everyone/use-strangers-at-uni";
+import { friendStrings } from "@/features/friends/strings";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
-import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
-import { CoachTip } from "@/features/onboarding/CoachTip";
-import { currentTip, type TipId } from "@/features/onboarding/coach-tips";
-import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { shareInvite } from "@/features/groups/share-invite";
+import { NotificationsCard } from "@/features/notifications/NotificationsCard";
+import { currentTip, type TipId } from "@/features/onboarding/coach-tips";
+import { CoachTip } from "@/features/onboarding/CoachTip";
+import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { PingSheet } from "@/features/pings/PingSheet";
 import { fetchPlans } from "@/features/plans/plans-api";
 import { PlansSection } from "@/features/plans/PlansSection";
@@ -41,13 +42,13 @@ import {
 import { RadarCircle } from "@/features/presence/RadarCircle";
 import { RadarFilters } from "@/features/presence/RadarFilters";
 import { StatusSheet } from "@/features/presence/StatusSheet";
+import { presenceStrings } from "@/features/presence/strings";
 import { useLivePresence } from "@/features/presence/use-live-presence";
 import { IphoneSetupCard } from "@/features/status-link/IphoneSetupCard";
+import { commonStrings } from "@/lib/i18n/common-strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
 import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
-
-const LOAD_ERROR = "Couldn't load your friends. Check your connection and try again.";
-const PLANS_ERROR = "Couldn't load plans. Pull down to try again.";
 
 // The radar: who is at uni, the answer first, and nobody else (#72: who is in a group is on the
 // Groups tab). It opens on Everyone (#122): your groups and friends by name, everyone else at TUHH
@@ -57,6 +58,9 @@ export default function Radar() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const s = useStrings(presenceStrings);
+  const common = useStrings(commonStrings);
+  const friendText = useStrings(friendStrings);
   const { groups } = useMyGroups();
   const { session } = useSession();
   const { tipsSeen } = useOnboarding();
@@ -122,13 +126,13 @@ export default function Radar() {
       }
     } else {
       // The list we have stays, so a failed refresh doesn't wipe it.
-      setError(LOAD_ERROR);
+      setError(strings(presenceStrings).loadFriendsError);
     }
     if (plansResult.status === "fulfilled") {
       setPlans(plansResult.value);
       setPlansError(null);
     } else {
-      setPlansError(PLANS_ERROR);
+      setPlansError(strings(presenceStrings).loadPlansError);
     }
   }
 
@@ -189,7 +193,7 @@ export default function Radar() {
         <AppText variant="body" tone="muted" style={styles.centerText}>
           {error}
         </AppText>
-        <Button title="Try again" onPress={handleRefresh} loading={isRefreshing} />
+        <Button title={common.retry} onPress={handleRefresh} loading={isRefreshing} />
       </View>
     );
   }
@@ -206,9 +210,9 @@ export default function Radar() {
   // Friends or My groups with nobody in them yet says how to change that (#126) instead of a list.
   const emptyFilter =
     mainFilter(shownFilter) === "friends" && !hasFriends
-      ? { title: "No friends yet", text: "Add someone with their friend code to see them here.", button: "Add a friend" }
+      ? { title: s.noFriendsYet, text: s.noFriendsYetText, button: friendText.addAFriend }
       : mainFilter(shownFilter) === "groups" && groups.length === 0
-        ? { title: "No groups yet", text: "Join a group with its invite code, or start one.", button: "Join or start a group" }
+        ? { title: s.noGroupsYet, text: s.noGroupsYetText, button: s.joinOrStartGroup }
         : null;
 
   return (
@@ -278,14 +282,14 @@ export default function Radar() {
 
         {emptyFilter === null && (!hasNoFriends || strangersShown.length > 0) && (
           <View>
-            <SectionTitle title="At uni now" />
+            <SectionTitle title={s.atUniNow} />
             {/* One card for all, so the first friend fades in where "Nobody here yet" was (#66). */}
             <Card padded={false}>
               <AnimatedList>
                 {view.here.length === 0 && strangersShown.length === 0 && (
                   <AnimatedListItem key="nobody" style={styles.nobody}>
                     <AppText variant="body" tone="muted">
-                      Nobody here yet.
+                      {s.nobodyHereYet}
                     </AppText>
                   </AnimatedListItem>
                 )}
@@ -316,18 +320,18 @@ export default function Radar() {
             {/* Someone who only sent friend requests sees who they're waiting for (#97). */}
             <AppText variant="heading">
               {outgoing.length > 0
-                ? `Waiting for ${namesList(outgoing.map((request) => request.displayName))}`
+                ? s.waitingFor(namesList(outgoing.map((request) => request.displayName)))
                 : strangersShown.length > 0
-                  ? "See your friends by name"
-                  : "It's quiet in here"}
+                  ? s.seeFriendsByName
+                  : s.quietInHere}
             </AppText>
             <AppText variant="caption" style={styles.cardText}>
               {outgoing.length > 0
-                ? "Once they accept, you see each other here."
-                : "Invite friends to see them here."}
+                ? s.onceTheyAccept
+                : s.inviteToSee}
             </AppText>
             <Button
-              title="Invite friends"
+              title={s.inviteFriends}
               style={styles.cardButton}
               onPress={() => (groups.length === 1 ? shareInvite(groups[0]) : router.navigate("/groups"))}
             />

@@ -1,10 +1,11 @@
 import "@/lib/install-local-storage";
 
-import { supabase } from "@/lib/supabase";
-
-import type { SharedStatus } from "./types";
 import { settingsStrings } from "@/features/settings/strings";
 import { strings } from "@/lib/i18n/strings";
+import { supabase } from "@/lib/supabase";
+
+import { presenceStrings } from "./strings";
+import type { SharedStatus } from "./types";
 
 // Ghost mode lives in two places:
 //   - on the server, presence.status = 'hidden': friends see "Hidden", and every status write
@@ -64,7 +65,7 @@ export async function fetchMyStatus(userId: string): Promise<"hidden" | SharedSt
     .eq("user_id", userId)
     .single<{ status: "hidden" | SharedStatus }>();
   if (error || data === null) {
-    throw new Error("Couldn't load your status. Check your connection and try again.");
+    throw new Error(strings(presenceStrings).loadStatusError);
   }
   return data.status;
 }

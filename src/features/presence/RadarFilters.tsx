@@ -3,8 +3,10 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { Chip } from "@/components/ui/Chip";
 import type { Group } from "@/features/groups/types";
+import { useStrings } from "@/lib/i18n/strings";
 
 import { groupFilters, mainFilter, RADAR_FILTERS, type RadarFilter } from "./radar";
+import { presenceStrings } from "./strings";
 
 type RadarFiltersProps = {
   groups: Group[];
@@ -15,12 +17,12 @@ type RadarFiltersProps = {
   counts: { everyone: number; friends: number; groups: number; byGroup: Map<number, number> };
 };
 
-const LABELS = { everyone: "Everyone", friends: "Friends", groups: "My groups" } as const;
-
 // The chips under the radar (#126): Everyone · Friends · My groups, from wide to close (the
 // owner's pick), always all three so they mean the same for everyone. Under "My groups", with two
 // or more groups, a second row narrows it to one: All groups · Lerngruppe 2 · Mathe II 1.
 export function RadarFilters({ groups, filter, onChange, counts }: RadarFiltersProps) {
+  const s = useStrings(presenceStrings);
+  const labels = { everyone: s.everyone, friends: s.friends, groups: s.myGroups };
   const selected = mainFilter(filter);
   const subFilters = groupFilters(filter, groups);
 
@@ -30,7 +32,7 @@ export function RadarFilters({ groups, filter, onChange, counts }: RadarFiltersP
         {RADAR_FILTERS.map((option) => (
           <Chip
             key={option}
-            label={LABELS[option]}
+            label={labels[option]}
             count={counts[option]}
             isSelected={selected === option}
             // Tapping "My groups" again while one group is picked goes back to all of them.
@@ -52,7 +54,7 @@ export function RadarFilters({ groups, filter, onChange, counts }: RadarFiltersP
             ) : (
               <Chip
                 key="all-groups"
-                label="All groups"
+                label={s.allGroups}
                 count={counts.groups}
                 isSelected={filter === "groups"}
                 onPress={() => onChange("groups")}

@@ -1,11 +1,9 @@
 import { notifyArrival } from "@/features/notifications/arrival-alerts-api";
+import { strings } from "@/lib/i18n/strings";
 import { supabase } from "@/lib/supabase";
 
+import { presenceStrings } from "./strings";
 import type { SharedStatus } from "./types";
-
-const SAVE_ERROR = "Couldn't save your status. Check your connection and try again.";
-const NOT_SAVED =
-  "Your status wasn't changed: ghost mode is on, or you're no longer signed in.";
 
 // "unchanged": the request reached the server but no row matched (ghost mode is on, or for a
 // refresh the status isn't "at uni" any more). Network and server errors throw.
@@ -29,7 +27,7 @@ async function updateOwnPresence(
     .overrideTypes<{ user_id: string }[], { merge: false }>();
 
   if (error || data === null) {
-    throw new Error(SAVE_ERROR);
+    throw new Error(strings(presenceStrings).saveStatusError);
   }
   return data.length === 1 ? "ok" : "unchanged";
 }
@@ -38,7 +36,7 @@ async function updateOwnPresence(
 export async function setMyStatus(userId: string, status: SharedStatus): Promise<void> {
   // No building: the manual switch has no location.
   if ((await updateOwnPresence(userId, { status, building: null }, null)) !== "ok") {
-    throw new Error(NOT_SAVED);
+    throw new Error(strings(presenceStrings).statusNotChanged);
   }
   if (status === "at_uni") {
     // Friends who asked hear about it (#25), if this was an arrival. Not awaited: the switch
@@ -64,10 +62,10 @@ export async function setMyNote(userId: string, note: string | null): Promise<vo
     .select("user_id")
     .overrideTypes<{ user_id: string }[], { merge: false }>();
   if (error || data === null) {
-    throw new Error("Couldn't save your note. Check your connection and try again.");
+    throw new Error(strings(presenceStrings).saveNoteError);
   }
   if (data.length !== 1) {
-    throw new Error("Notes are only for when you're at uni.");
+    throw new Error(strings(presenceStrings).notesOnlyAtUni);
   }
 }
 

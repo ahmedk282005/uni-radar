@@ -19,6 +19,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { EmojiAvatar } from "@/features/everyone/EmojiAvatar";
 import { haptic } from "@/lib/haptics";
 import { useReduceMotion } from "@/lib/reduce-motion";
+import { useStrings } from "@/lib/i18n/strings";
+import { presenceStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { myRadarHint, myRadarLine, type RadarMember } from "./radar";
@@ -85,6 +87,7 @@ export function RadarCircle({ me, friends, avatars = [], headline, now, onPressM
   const avatarKeys = keysForAvatars(avatars);
   const reduceMotion = useReduceMotion();
 
+  const s = useStrings(presenceStrings);
   const status = me === undefined ? null : getDisplayStatus(me, now);
   const statusColor =
     status === null
@@ -94,7 +97,7 @@ export function RadarCircle({ me, friends, avatars = [], headline, now, onPressM
   const meLabel =
     me === undefined
       ? ""
-      : `Your status: ${status === "hidden" ? "ghost mode" : getStatusLabel(me, now)}${note !== null ? `, note “${note}”` : ""}. Change`;
+      : s.yourStatusLabel(status === "hidden" ? s.ghostMode : getStatusLabel(me, now), note);
 
   return (
     <View style={styles.wrap}>
