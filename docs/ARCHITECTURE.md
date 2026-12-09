@@ -97,7 +97,9 @@ asks before sending. Anyone with a group, a friend or an open request gets past 
 3. It notes the event on the phone, decides "at uni", and sends just that to the `presence`
    row. If the phone is offline, it keeps the status and retries later.
 4. The database stamps the time; Realtime pushes the change to every friend whose app is
-   open, and their list updates.
+   open, and their list updates. Your own open screens don't wait for Realtime: a save made on
+   this phone tells them directly (`own-presence-events.ts`), because right after the app comes
+   back to the foreground the live connection is often still reconnecting.
 5. Leaving the outer circle does the same with "not at uni". Two circles instead of one stop
    the status flickering at the edge.
 6. "Not at uni" → "at uni" is an arrival: a trigger notes it in `private.arrivals` (one row per
