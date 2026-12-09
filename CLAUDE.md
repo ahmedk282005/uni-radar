@@ -42,7 +42,9 @@ coordinator with its task. A thread starts work as soon as its instructions say 
 - Add a line to `docs/DECISIONS.md` whenever something important is decided.
 - **Keep `README.md` current without being asked**: features, roadmap, setup commands,
   structure or download link change → update it in the same PR. The repo is public
-  (CV showcase): check every push for keys, the Supabase project ref, real invite codes, emails.
+  (CV showcase): check every push for keys, the Supabase project ref, real invite codes, emails
+  (CI's `node scripts/check-public-repo.js` catches keys, the ref and personal emails; invite
+  codes only a reader can spot).
 
 ## Privacy rules — never break these
 
