@@ -1,4 +1,4 @@
-import { planButtonPress } from "./notification-actions";
+import { notificationTap, planButtonPress } from "./notification-actions";
 
 // What expo-notifications hands the app when a button is pressed (only the fields we read).
 function response(actionIdentifier: string, content: Record<string, unknown>) {
@@ -34,5 +34,30 @@ describe("planButtonPress", () => {
     expect(planButtonPress(response("plan-in", { data: { kind: "plan", planId: "abc" } }))).toBeNull();
     expect(planButtonPress(response("plan-in", { dataString: "not json" }))).toBeNull();
     expect(planButtonPress(null)).toBeNull();
+  });
+});
+
+describe("notificationTap", () => {
+  const TAP = "expo.modules.notifications.actions.DEFAULT";
+  const REQUEST_DATA = { kind: "friend-request", from: "00000000-0000-0000-0000-00000000000a" };
+
+  it("opens the Groups tab for a friend request", () => {
+    expect(notificationTap(response(TAP, { data: REQUEST_DATA }))).toEqual({ notificationId: "n-1", href: "/groups" });
+  });
+
+  it("also reads the data as JSON text", () => {
+    expect(notificationTap(response(TAP, { dataString: JSON.stringify(REQUEST_DATA) }))?.href).toBe("/groups");
+  });
+
+  it("leaves other notifications alone: the app just opens", () => {
+    expect(notificationTap(response(TAP, { data: PLAN_DATA }))).toBeNull();
+    expect(notificationTap(response(TAP, { data: { kind: "ping", from: "x" } }))).toBeNull();
+    expect(notificationTap(response(TAP, { dataString: "not json" }))).toBeNull();
+    expect(notificationTap(null)).toBeNull();
+  });
+
+  it("needs the notification's id, to handle each tap once", () => {
+    const withoutId = { actionIdentifier: TAP, notification: { request: { content: { data: REQUEST_DATA } } } };
+    expect(notificationTap(withoutId)).toBeNull();
   });
 });

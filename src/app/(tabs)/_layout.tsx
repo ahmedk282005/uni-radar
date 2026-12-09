@@ -4,6 +4,7 @@ import type { ColorValue } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { RaisedTabIcon, raisedTabIconSlotStyle } from "@/components/ui/RaisedTabIcon";
+import { useNotificationTaps } from "@/features/notifications/use-notification-taps";
 import { useWhatsNewOnStart } from "@/features/whats-new/use-whats-new-on-start";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -22,6 +23,8 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   // Once after an update: the newest features as a few cards, over the radar (#87).
   useWhatsNewOnStart();
+  // A tap on a friend request notification opens Groups (#99), once the tabs are here.
+  useNotificationTaps();
   return (
     <Tabs
       // Android's back button goes from any other tab to the radar, and from the radar
