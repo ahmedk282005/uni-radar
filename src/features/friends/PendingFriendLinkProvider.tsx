@@ -33,6 +33,11 @@ export function PendingFriendLinkProvider({ children }: { children: ReactNode })
   function remember(code: string | null) {
     if (code === null) {
       localStorage.removeItem(PENDING_FRIEND_KEY);
+      // Again once it's dealt with: the router may have put the address back as it opened, and
+      // a reload of the page shouldn't ask again after "Not now".
+      if (IS_WEB) {
+        window.history.replaceState(window.history.state, "", withoutFriendParam(window.location.href));
+      }
     } else {
       localStorage.setItem(PENDING_FRIEND_KEY, code);
     }

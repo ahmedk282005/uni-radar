@@ -11,6 +11,9 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { useCampusCount } from "@/features/campus/use-campus-count";
 import { FeedbackCard } from "@/features/feedback/FeedbackCard";
+import { namesList } from "@/features/friends/friend-list";
+import { FriendRequestCards } from "@/features/friends/FriendRequestCards";
+import { useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { GroupFilter } from "@/features/groups/GroupFilter";
@@ -53,6 +56,7 @@ export default function Radar() {
   const { groups } = useMyGroups();
   const { session } = useSession();
   const { tipsSeen } = useOnboarding();
+  const { outgoing, reload: reloadFriends } = useMyFriends();
   const userId = session?.user.id ?? null;
   // The campus number (#100): everyone at TUHH, not just friends. Loads with the radar below.
   const campus = useCampusCount();
@@ -87,7 +91,8 @@ export default function Radar() {
   async function load() {
     const request = ++latestRequest.current;
     const [membersResult, plansResult] = await Promise.allSettled([
-      fetchRadarMembers(groupIds),
+      // Without a group (only friends or requests, #97) this is just you.
+      fetchRadarMembers(groupIds, userId),
       fetchPlans(groupIds),
       campus.refresh(),
     ]);
@@ -153,6 +158,7 @@ export default function Radar() {
 
   async function handleRefresh() {
     setIsRefreshing(true);
+    reloadFriends();
     await load();
     setIsRefreshing(false);
   }
@@ -220,6 +226,9 @@ export default function Radar() {
 
         <CampusCountCard count={campus.count} error={campus.error} />
 
+        {/* "Jonas wants to be friends", answered right here (#97). */}
+        <FriendRequestCards />
+
         {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
         {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
         {!IS_WEB && !hasNoFriends && userId !== null && <NotificationsCard userId={userId} />}
@@ -232,9 +241,16 @@ export default function Radar() {
 
         {hasNoFriends ? (
           <Card>
-            <AppText variant="heading">It's quiet in here</AppText>
+            {/* Someone who only sent friend requests sees who they're waiting for (#97). */}
+            <AppText variant="heading">
+              {outgoing.length > 0
+                ? `Waiting for ${namesList(outgoing.map((request) => request.displayName))}`
+                : "It's quiet in here"}
+            </AppText>
             <AppText variant="caption" style={styles.cardText}>
-              Invite friends to see them here.
+              {outgoing.length > 0
+                ? "Once they accept, you see each other here."
+                : "Invite friends to see them here."}
             </AppText>
             <Button
               title="Invite friends"

@@ -32,8 +32,8 @@ export const HOW_IT_WORKS: HowItWorksSection[] = [
     text: "The Mensa tab shows today's menu at the Mensa Harburg with student prices, and the rest of the week one tap away. After 15:00 it opens on tomorrow. Tap “Allergens and labels” under a dish for the details, and check at the counter if you have an allergy.",
   },
   {
-    title: "Groups",
-    text: "You only see people who share a group with you. Share a group's invite code from the Groups tab; anyone in a group can rename it or make a new code.",
+    title: "Groups and friends",
+    text: "You only see people who share a group with you, or who are your friends. Share a group's invite code from the Groups tab; anyone in a group can rename it or make a new code. For someone outside your groups, tap “Add a friend” there and share your friend code: they get a request, and once they accept, you both see each other. Either of you can remove the other at any time.",
   },
   {
     title: "Privacy",

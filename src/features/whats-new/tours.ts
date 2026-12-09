@@ -8,7 +8,16 @@ import type { SymbolViewProps } from "expo-symbols";
 export type TourPlatform = "android" | "ios" | "web";
 
 // Which picture sits at the top of a card (drawn in TourArt.tsx in the app's own style).
-export type TourArtKind = "radar" | "plans" | "notification" | "qr" | "extras" | "mensa" | "wallet" | "campus";
+export type TourArtKind =
+  | "radar"
+  | "plans"
+  | "notification"
+  | "qr"
+  | "extras"
+  | "mensa"
+  | "wallet"
+  | "campus"
+  | "friends";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -41,6 +50,14 @@ export type Tour = {
   // "what's new" would be nothing new to them.
   since: string;
   cards: TourCard[];
+};
+
+// The campus number's card (#100), in two tours: its own and the friends tour after it.
+const CAMPUS_CARD: TourCard = {
+  id: "campus",
+  art: "campus",
+  title: "Who's on campus",
+  text: "Under the radar you now see how many Uni Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
 };
 
 // Oldest first; only the last one is ever shown by itself.
@@ -150,12 +167,22 @@ export const TOURS: Tour[] = [
     // Just after this update ships (night of Dec 8–9): an account made in between would see the
     // card once more, which beats missing it.
     since: "2026-12-09T06:00:00Z",
+    cards: [CAMPUS_CARD],
+  },
+  {
+    // One-to-one friends (#97), the update after the campus number. The campus card comes again:
+    // only the newest tour is ever shown, and friends get both updates in one promotion, so
+    // without it they'd never see the campus card. (The owner's phone sees it twice.)
+    id: "2026-12-09b",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T06:00:00Z",
     cards: [
+      CAMPUS_CARD,
       {
-        id: "campus",
-        art: "campus",
-        title: "Who's on campus",
-        text: "Under the radar you now see how many Uni Radar users are at TUHH right now, not just friends. Nobody is named, and ghost mode is never counted. Rather not be counted? Settings → Privacy.",
+        id: "friends",
+        art: "friends",
+        title: "Friends, no group needed",
+        text: "Someone outside your groups? Open Groups, tap “+\u00A0Add a friend” and share your friend code, link or QR code. They get a request and decide. Once they accept, you both see when the other is at uni.",
       },
     ],
   },

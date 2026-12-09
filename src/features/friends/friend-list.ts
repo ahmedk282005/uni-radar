@@ -1,3 +1,5 @@
+import { isSameDay } from "@/lib/time";
+
 import type { Friend, FriendRequest } from "./types";
 
 // Who gets past the start screen (#97): anyone with a group, a friend, or an open request either
@@ -36,4 +38,9 @@ export function withFriend(friends: Friend[], friend: Friend): Friend[] {
   return [...friends.filter((f) => f.id !== friend.id), friend].sort((a, b) =>
     a.displayName.toLowerCase().localeCompare(b.displayName.toLowerCase()),
   );
+}
+
+// "today" or "8.12." (day.month., the German way, like the rest of the app's dates).
+export function dayText(at: Date, now: Date): string {
+  return isSameDay(at, now) ? "today" : `${at.getDate()}.${at.getMonth() + 1}.`;
 }
