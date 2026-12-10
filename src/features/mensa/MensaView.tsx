@@ -13,6 +13,8 @@ import { MensaDayExtras } from "@/features/reminders/MensaDayExtras";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { MealCard } from "./MealCard";
+import { MensaCallCard } from "./MensaCallCard";
+import { useMensaCall } from "./use-mensa-call";
 import { dayChipLabel, dayTitle, defaultDayKey, mealTitle, splitMeals, upcomingDays } from "./menu";
 import { canRate, NO_RATING } from "./ratings";
 import { SidesCard } from "./SidesCard";
@@ -43,10 +45,12 @@ export function MensaView() {
   // Everyone's stars for the dishes on screen (#245), by the name the app shows.
   const ratings = useDishRatings(shownDay?.meals.map(mealTitle) ?? []);
   const isToday = shownDay !== undefined && canRate(shownDay.date, now);
+  // "Who's going to the Mensa?" (#285): today only.
+  const mensaCall = useMensaCall();
 
   async function handleRefresh() {
     setIsRefreshing(true);
-    await Promise.all([refresh(), ratings.refresh()]);
+    await Promise.all([refresh(), ratings.refresh(), mensaCall.refresh()]);
     setIsRefreshing(false);
   }
 
@@ -114,6 +118,8 @@ export function MensaView() {
       </View>
 
       <MensaDayExtras day={shownDay.date} now={now} />
+
+      {isToday && <MensaCallCard counts={mensaCall.counts} error={mensaCall.error} onPick={mensaCall.pick} />}
 
       {error !== null && fetchedAt !== null && (
         <AppText variant="caption" tone="danger">

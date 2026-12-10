@@ -91,6 +91,18 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   (not ghost, "Show me in Everyone" on) can send, checked by the database. Realtime Broadcast:
   nothing stored. A float is just an avatar and a tap count; phones bundle taps (≤ 5 per 400 ms)
   and draw ≤ 24 at once. "Less motion" shows them without rising
+- **Campus mood** (#283): "TODAY'S MOOD" on the campus card, six emojis (☕ 📚 😵 😴 🎉 😎) with
+  today's counts; tap one to pick it, tap again to take it back. One row per person, today only,
+  numbers only; only people in Everyone are counted
+- **Early bird** (#284): until noon, whoever has been at uni the longest today (not ghost, in
+  Everyone) gets a 🌅 on their radar face and "🌅 Early bird: Lena" on the campus card, but only
+  for themselves and their groups and friends (strangers never learn arrival order). Worked out
+  from `status_since`, nothing stored; if they leave, the next-longest takes over
+- **Mensa call** (#285): "Who's going to the Mensa?" on today's Mensa page, five times
+  (11:30–13:30) with counts; the campus card shows the busiest time ("🍽️ 4 want Mensa at
+  12:00", opens the Mensa). One row per person, today only, numbers only
+- **Glowing buildings** (#286): busy buildings on the campus map glow, the busiest strongest,
+  following the map's own numbers (floats carry no building)
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
 

@@ -1,16 +1,26 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Image, Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
-import Reanimated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import Reanimated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+  type SharedValue,
+} from "react-native-reanimated";
 
 import { AppText } from "@/components/ui/AppText";
 import { CAMPUS_BUILDINGS, UNNAMED_ANNEX } from "@/constants/campus-buildings";
 import { shortBuildingName } from "@/features/presence/status-display";
 import { haptic } from "@/lib/haptics";
+import { useReduceMotion } from "@/lib/reduce-motion";
 import { strings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
-import { peopleText } from "./campus-counts";
+import { glowStrength, peopleText } from "./campus-counts";
 import { campusBounds, labelPoint, pictureBox, type MapBox, type MapPoint } from "./map-geometry";
 import { ANNEX_PICTURE, BUILDING_PICTURES } from "./map-pictures";
 import { doubleTapView, fitView, moveBy, zoomAt, type MapView, type Size } from "./map-view";
@@ -86,6 +96,8 @@ export function CampusMap({ byBuilding, selected, onSelect }: CampusMapProps) {
     return { transform: [{ translateX: x }, { translateY: y }, { scale }] };
   });
 
+  const busiest = Math.max(0, ...byBuilding.values());
+
   const toPoints = (box: MapBox) => ({
     left: (box.x - BOUNDS.x) * fit,
     top: (box.y - BOUNDS.y) * fit,
@@ -102,6 +114,13 @@ export function CampusMap({ byBuilding, selected, onSelect }: CampusMapProps) {
               {/* Tapping the ground (not a building) closes a building's card. */}
               <Pressable style={StyleSheet.absoluteFill} onPress={() => onSelect(null)} accessible={false} />
               <Image source={ANNEX_PICTURE} style={[styles.abs, toPoints(ANNEX_BOX)]} tintColor={colors.radarRing} />
+              {/* Busy buildings glow (#286), the busiest strongest, under the buildings themselves. */}
+              {SHAPES.map((shape, index) => {
+                const strength = glowStrength(byBuilding.get(shape.id) ?? 0, busiest);
+                return strength === 0 ? null : (
+                  <BuildingGlow key={`glow-${shape.id}`} shape={shape.id} box={toPoints(shape.box)} strength={strength} phase={index} />
+                );
+              })}
               {SHAPES.map((shape) => {
                 const count = byBuilding.get(shape.id) ?? 0;
                 const isSelected = selected === shape.id;
@@ -134,6 +153,57 @@ export function CampusMap({ byBuilding, selected, onSelect }: CampusMapProps) {
         )}
       </View>
     </GestureDetector>
+  );
+}
+
+// A soft, slowly breathing halo in the "here" colour behind a busy building (#286): the building's
+// own shape, a little larger and see-through. With "less motion" it stays still.
+function BuildingGlow({
+  shape,
+  box,
+  strength,
+  phase,
+}: {
+  shape: string;
+  box: { left: number; top: number; width: number; height: number };
+  strength: number;
+  phase: number;
+}) {
+  const { colors } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const breath = useSharedValue(0.5);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      breath.set(0.5);
+      return;
+    }
+    // Buildings start at different moments, so the campus shimmers instead of blinking together.
+    breath.set(
+      withDelay(
+        (phase * 170) % 1400,
+        withRepeat(
+          withSequence(
+            withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }),
+            withTiming(0, { duration: 1400, easing: Easing.inOut(Easing.sin) }),
+          ),
+          -1,
+        ),
+      ),
+    );
+  }, [breath, phase, reduceMotion]);
+
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: strength * (0.25 + 0.3 * breath.get()),
+    transform: [{ scale: 1.12 + 0.1 * strength * breath.get() }],
+  }));
+
+  return (
+    <Reanimated.Image
+      source={BUILDING_PICTURES[shape]}
+      style={[styles.abs, box, glowStyle]}
+      tintColor={colors.here}
+    />
   );
 }
 
