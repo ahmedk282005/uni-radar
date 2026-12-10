@@ -35,5 +35,5 @@ export function campusCountLabel(count: CampusCount): string {
 // not under the card).
 export function campusNumberInfo(): InfoText {
   const s = strings(campusStrings);
-  return { title: s.infoTitle, text: [s.info1, s.info2, s.info3] };
+  return { title: s.infoTitle, text: [s.info1, s.info2, s.info3, s.info4] };
 }
