@@ -134,22 +134,6 @@ watch for the warning email in long breaks.
 6. **Afterwards:** a short issue saying what happened, why, and what stops it from happening
    again (no names of testers: issues are public).
 
-## Reports
-
-People can report a person or a plan and block a person (#173). Each report is stored in
-`private.reports` (deleted after 90 days) and emailed to the app mailbox by the `report-email`
-Edge Function ("Campus Radar report #12: Harassment", with the account and plan ids).
-Look at every report **within a day** (app stores ask for timely responses):
-
-1. Read it in the email; the full row is in Supabase → Table editor → `private.reports`.
-2. Decide: nothing to do, ask the person to change their name/note (their email is in
-   Authentication → Users), delete a plan (`delete from public.plans where id = …`), or delete an
-   account that breaks the rules (Authentication → Users → Delete user).
-3. Answer the reporter if they wrote something that needs an answer.
-
-If no email arrives, check the function's logs (Edge Functions → report-email → Logs) and its
-secrets; the reports are in the table either way.
-
 ## Keys and accounts (where they live, never in Git)
 
 | Secret | Lives in | Used by |
@@ -160,7 +144,6 @@ secrets; the reports are in the table either way.
 | FCM service account, APNs key | EAS credentials | push delivery |
 | `EXPO_ACCESS_TOKEN` (optional) | Supabase function secrets | Edge Functions → Expo push |
 | Gmail app password | Supabase → Authentication → Emails → SMTP settings | sign-in emails |
-| `REPORT_SMTP_USER`, `REPORT_SMTP_PASSWORD` (Gmail address + an app password), optional `REPORT_EMAIL_TO` | Supabase function secrets | `report-email` (reports to the app mailbox) |
 | Apple, Google, Expo, GitHub, Supabase logins | maintainer | everything above |
 
 The repo itself is checked for leaks on every push (`scripts/check-public-repo.js`) and by
