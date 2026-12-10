@@ -84,6 +84,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
+| 🚩 | **Report and block**: report a person or a plan (emailed to the team, deleted after 90 days); blocking ends a friendship and stops requests, pings and arrival alerts, without telling the other person | 🧪 being tested |
 | 🧑‍🤝‍🧑 | Several groups, each with a page listing everyone in it and their status; rename, new invite code, leave; delete account | ✅ |
 | 🍎 | iPhone app on TestFlight with the same automatic detection; it replaced the web version + Shortcuts automations (retired Dec 9, 2026; old web links now forward to the app) | ✅ |
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app is open; a **New version available · Update** banner when a new APK / TestFlight build is out | ✅ |

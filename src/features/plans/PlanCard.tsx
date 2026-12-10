@@ -11,6 +11,9 @@ import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { myAnswer, planSummary, planTimeLabel } from "./plan-display";
+import { ReportSheet } from "@/features/safety/ReportSheet";
+import { safetyStrings } from "@/features/safety/strings";
+
 import { answerPlan, deletePlan } from "./plans-api";
 import { sharePlan } from "./share-plan";
 import { planStrings } from "./strings";
@@ -36,6 +39,8 @@ export function PlanCard({ plan, now, myId, names, groupName, group, onChanged }
   const [error, setError] = useState<string | null>(null);
   const answer = myAnswer(plan, myId);
   const isMine = plan.createdBy === myId;
+  const safety = useStrings(safetyStrings);
+  const [isReporting, setIsReporting] = useState(false);
   const time = planTimeLabel(plan.startsAt, now);
 
   async function run(what: PlanAnswer | "delete", action: () => Promise<void>) {
@@ -120,12 +125,18 @@ export function PlanCard({ plan, now, myId, names, groupName, group, onChanged }
           {error}
         </AppText>
       )}
+      {/* #173: plans of other people can be reported. */}
+      {!isMine && (
+        <Button title={safety.report} variant="plain" onPress={() => setIsReporting(true)} accessibilityLabel={safety.reportPlan} style={styles.report} />
+      )}
+      {isReporting && <ReportSheet target={{ kind: "plan", id: plan.id, title: plan.title }} onClose={() => setIsReporting(false)} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: { padding: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
+  report: { alignSelf: "flex-end", marginBottom: -8 },
   header: { flexDirection: "row", alignItems: "center", gap: 8 },
   // The pill's 44 pt touch area overlaps the card's padding instead of making the card taller.
   share: { marginVertical: -12, marginRight: -6 },
