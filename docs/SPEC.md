@@ -322,7 +322,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 1. **Welcome / sign in**
 2. **Location permission explainer** → system permission dialogs
-3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97)
+3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97), or tap "Look around first" to use Everyone, the map, the Mensa and events alone (#268)
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
 6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
