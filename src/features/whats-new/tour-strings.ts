@@ -73,6 +73,10 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
     title: "Mehr Events",
     text: "Unter Campus → Events gibt es jetzt auch den Kalender der TUHH (Vorträge, Workshops, Ausstellungen) und die Events der Fachschaftsräte und der Kino-AG. Tipp über der Liste auf AStA oder TUHH für nur diese, oder auf Alle.",
   },
+  "campus-live": {
+    title: "Gerade auf dem Campus, live",
+    text: "An der Uni? Tipp auf der Campus-Karte so oft du willst auf „Bin da“: Dein Avatar schwebt auf dem Radar aller hoch. Wähl deine Stimmung, sieh, wer wann in die Mensa will, und wer zuerst da war 🌅. Volle Gebäude leuchten auf der Karte.",
+  },
   "mensa-ratings": {
     title: "Bewerte die Mensa",
     text: "In der Mensa gegessen? Gib dem Gericht von heute 1 bis 5 Sterne unter Campus → Mensa. Alle sehen den Durchschnitt, niemand sieht, wer wie bewertet hat. Kommt ein Gericht wieder, steht dabei, wie es beim letzten Mal ankam.",

@@ -9,9 +9,12 @@ import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { campusCountLabel, campusNumberInfo, campusCountText, type CampusCount } from "./campus-count";
+import { CountPills } from "./CountPills";
 import type { FloatItem } from "./floats";
 import { FloatingAvatars } from "./FloatingAvatars";
+import { CAMPUS_MOODS, moodName, type CampusMood } from "./moods";
 import { campusStrings } from "./strings";
+import type { TodayCount } from "./today-counts";
 
 // "I'm here" floats on the card (see floats.ts). Without them, no button and no floats.
 export type CampusFloatsProps = {
@@ -30,6 +33,12 @@ type CampusCountCardProps = {
   // Opens the campus map (#125); without it, no map button.
   onOpenMap?: () => void;
   floats?: CampusFloatsProps;
+  // Campus mood (#283): today's counts (null until loaded) and what a tap on a mood does.
+  mood?: { counts: TodayCount<CampusMood>[] | null; error: string | null; onPick: (mood: CampusMood) => void };
+  // "🌅 Early bird: Lena …" (#284), only when you may know who it is.
+  earlyBirdLine?: string | null;
+  // "🍽️ 4 want Mensa at 12:00" (#285), opens the Mensa.
+  mensaCall?: { line: string; onPress: () => void } | null;
 };
 
 // "CAMPUS RIGHT NOW · 37 Campus Radar users at TUHH" on the radar (#100): everyone at TUHH using the
@@ -37,7 +46,16 @@ type CampusCountCardProps = {
 // the same people as numbers per building (#125).
 // At uni, an "I'm here" button sends your avatar floating up on everyone's radar; everybody's
 // floats rise from the card's bottom edge.
-export function CampusCountCard({ count, error, decorative = false, onOpenMap, floats }: CampusCountCardProps) {
+export function CampusCountCard({
+  count,
+  error,
+  decorative = false,
+  onOpenMap,
+  floats,
+  mood,
+  earlyBirdLine,
+  mensaCall,
+}: CampusCountCardProps) {
   const s = useStrings(campusStrings);
   if (count === null && error === null) {
     // Before the first answer the radar shows its own spinner.
@@ -99,8 +117,45 @@ export function CampusCountCard({ count, error, decorative = false, onOpenMap, f
           <ImHereButton avatar={floats.myAvatar} onPress={floats.onTap} />
         )}
       </View>
+      {(earlyBirdLine ?? null) !== null && (
+        <AppText variant="caption" tone="default" style={styles.extraLine}>
+          {earlyBirdLine}
+        </AppText>
+      )}
+      {mensaCall !== undefined && mensaCall !== null && (
+        <Pressable onPress={mensaCall.onPress} accessibilityRole="button" accessibilityHint={s.openMensa} hitSlop={8}>
+          <AppText variant="caption" tone="primary" style={styles.extraLine}>
+            {mensaCall.line}
+          </AppText>
+        </Pressable>
+      )}
+      {mood !== undefined && mood.counts !== null && <MoodRow counts={mood.counts} onPick={mood.onPick} />}
+      {mood !== undefined && mood.error !== null && (
+        <AppText variant="caption" tone="danger" style={styles.extraLine}>
+          {mood.error}
+        </AppText>
+      )}
       {floats !== undefined && <FloatingAvatars floats={floats.items} />}
     </Card>
+  );
+}
+
+// "TODAY'S MOOD ☕ 3 📚 1 😵 …": everyone's counts, yours highlighted (#283).
+function MoodRow({ counts, onPick }: { counts: TodayCount<CampusMood>[]; onPick: (mood: CampusMood) => void }) {
+  const s = useStrings(campusStrings);
+  const pills = CAMPUS_MOODS.map((mood) => {
+    const count = counts.find((c) => c.choice === mood);
+    const people = count?.people ?? 0;
+    const mine = count?.mine ?? false;
+    return { key: mood, text: mood, isEmoji: true, people, mine, accessibilityLabel: s.moodLabel(moodName(mood), people, mine) };
+  });
+  return (
+    <View style={styles.mood}>
+      <AppText variant="label" style={styles.moodTitle}>
+        {s.todaysMood}
+      </AppText>
+      <CountPills pills={pills} onPress={(key) => onPick(key as CampusMood)} />
+    </View>
   );
 }
 
@@ -145,6 +200,9 @@ const styles = StyleSheet.create({
   imHereText: { fontWeight: "700" },
   pressed: { opacity: 0.7, transform: [{ scale: 0.96 }] },
   floatsOut: { overflow: "visible" },
+  extraLine: { marginTop: 8 },
+  mood: { marginTop: 12 },
+  moodTitle: { marginBottom: 6 },
   line: { flexShrink: 1 },
   error: { marginTop: 6 },
 });

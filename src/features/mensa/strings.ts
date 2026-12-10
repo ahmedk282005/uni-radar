@@ -47,6 +47,15 @@ export const mensaStrings = defineStrings({
     ratingsLoadError: "Couldn't load the ratings. Pull down to try again.",
     ratingSaveError: "Couldn't save your rating. Check your connection and try again.",
     tooManyRatings: "You've rated a lot of dishes today. Try again tomorrow.",
+    // Mensa call (#285): "I want Mensa at 12:00", counts only.
+    callTitle: "Who's going to the Mensa?",
+    callInfoTitle: "Mensa call",
+    callInfo1: "Tap a time to say when you'd like to eat today. Tap it again to take it back.",
+    callInfo2: "Everyone sees only how many picked each time, never who. It's gone tomorrow.",
+    callSlotLabel: (time: string, people: number, mine: boolean) =>
+      `${time}: ${people === 1 ? "1 person" : `${people} people`}${mine ? ", you too. Tap to take it back" : ""}`,
+    callLoadError: "Couldn't load who's going.",
+    callSaveError: "Couldn't save your time. Check your connection and try again.",
   },
   de: {
     weekday: (day) => ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"][day],
@@ -89,5 +98,13 @@ export const mensaStrings = defineStrings({
     ratingsLoadError: "Die Bewertungen konnten nicht geladen werden. Zieh zum Neuladen nach unten.",
     ratingSaveError: "Deine Bewertung konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es noch mal.",
     tooManyRatings: "Du hast heute schon sehr viele Gerichte bewertet. Versuch es morgen wieder.",
+    callTitle: "Wer geht in die Mensa?",
+    callInfoTitle: "Mensa-Aufruf",
+    callInfo1: "Tipp auf eine Uhrzeit, um zu sagen, wann du heute essen willst. Noch mal tippen nimmt es zurück.",
+    callInfo2: "Alle sehen nur, wie viele welche Uhrzeit gewählt haben, nie wer. Morgen ist es weg.",
+    callSlotLabel: (time, people, mine) =>
+      `${time}: ${people === 1 ? "1 Person" : `${people} Leute`}${mine ? ", du auch. Tippen zum Zurücknehmen" : ""}`,
+    callLoadError: "Konnte nicht laden, wer geht.",
+    callSaveError: "Deine Uhrzeit konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es noch mal.",
   },
 });
