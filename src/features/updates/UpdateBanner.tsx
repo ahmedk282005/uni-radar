@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Linking, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInUp, FadeOutUp, ReduceMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -7,10 +7,12 @@ import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { strings, useStrings } from "@/lib/i18n/strings";
+import { PHONE_OS } from "@/lib/platform";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { updateStrings } from "./strings";
+import { useNewInstall } from "./use-new-install";
 import { useNewVersion } from "./use-new-version";
 
 // `ReduceMotion.Never` because the app decides itself (useReduceMotion), as in AnimatedList.
@@ -24,9 +26,16 @@ const EXITING = FadeOutUp.duration(250).reduceMotion(ReduceMotion.Never);
 // `isBusy`: a password-reset or email-confirmation link is being used, never offer it then.
 // `isSettled`: from useAppUpdates; while it's false the app may still switch by itself, and the
 // banner would only flash before that (#143).
+//
+// The same spot also says "New version available · Update" when a newer *install* is out (#264:
+// a new APK or iPhone build, which no update over the air can bring). Update opens the download
+// page or TestFlight; "×" hides it until the app is started again, since staying on the old
+// install means missing every later update. A waiting restart goes first.
 export function UpdateBanner({ isBusy, isSettled }: { isBusy: boolean; isSettled: boolean }) {
   const newVersion = useNewVersion(isBusy, isSettled);
+  const newInstall = useNewInstall();
   const [hiddenId, setHiddenId] = useState<string | null>(null);
+  const [hiddenInstall, setHiddenInstall] = useState<string | null>(null);
   const [isRestarting, setIsRestarting] = useState(false);
   const { colors } = useTheme();
   const s = useStrings(updateStrings);
@@ -34,6 +43,10 @@ export function UpdateBanner({ isBusy, isSettled }: { isBusy: boolean; isSettled
   const reduceMotion = useReduceMotion();
 
   const shownId = newVersion !== null && newVersion.id !== hiddenId ? newVersion.id : null;
+  const shownInstall =
+    shownId === null && newInstall !== null && !isBusy && isSettled && newInstall.version !== hiddenInstall
+      ? newInstall
+      : null;
 
   // Screen readers hear about it once per version, wherever focus is.
   useEffect(() => {
@@ -42,6 +55,14 @@ export function UpdateBanner({ isBusy, isSettled }: { isBusy: boolean; isSettled
       AccessibilityInfo.announceForAccessibility(`${text.newVersionReady} ${text.restartToUse}`);
     }
   }, [shownId]);
+  const shownInstallVersion = shownInstall?.version ?? null;
+  useEffect(() => {
+    if (shownInstallVersion !== null) {
+      const text = strings(updateStrings);
+      const how = PHONE_OS === "ios" ? text.installIos : text.installAndroid;
+      AccessibilityInfo.announceForAccessibility(`${text.newInstallAvailable} ${how}`);
+    }
+  }, [shownInstallVersion]);
 
   const restart = async () => {
     if (newVersion === null) {
@@ -53,11 +74,23 @@ export function UpdateBanner({ isBusy, isSettled }: { isBusy: boolean; isSettled
     }
   };
 
+  const openInstall = async () => {
+    if (shownInstall === null) {
+      return;
+    }
+    try {
+      await Linking.openURL(shownInstall.url);
+    } catch {
+      // Nothing could open the link: the banner stays, and the invite message has the page too.
+    }
+  };
+
   return (
     // Always there (and lets taps through), so the banner can slide away when it goes.
     <View pointerEvents="box-none" style={[styles.layer, { top: insets.top + 8 }]}>
-      {shownId !== null && (
+      {(shownId !== null || shownInstall !== null) && (
         <Animated.View
+          key={shownId ?? `install-${shownInstall?.version}`}
           entering={reduceMotion ? undefined : ENTERING}
           exiting={reduceMotion ? undefined : EXITING}
           accessibilityLiveRegion="polite"
@@ -71,13 +104,25 @@ export function UpdateBanner({ isBusy, isSettled }: { isBusy: boolean; isSettled
           ]}
         >
           <View style={[styles.stripe, { backgroundColor: colors.accent }]} />
-          <View style={styles.text}>
-            <AppText variant="bodyStrong">{s.newVersionReady}</AppText>
-            <AppText variant="caption">{s.restartToUse}</AppText>
-          </View>
-          <Button title={s.restart} onPress={restart} loading={isRestarting} style={styles.restart} />
+          {shownId !== null ? (
+            <>
+              <View style={styles.text}>
+                <AppText variant="bodyStrong">{s.newVersionReady}</AppText>
+                <AppText variant="caption">{s.restartToUse}</AppText>
+              </View>
+              <Button title={s.restart} onPress={restart} loading={isRestarting} style={styles.restart} />
+            </>
+          ) : (
+            <>
+              <View style={styles.text}>
+                <AppText variant="bodyStrong">{s.newInstallAvailable}</AppText>
+                <AppText variant="caption">{PHONE_OS === "ios" ? s.installIos : s.installAndroid}</AppText>
+              </View>
+              <Button title={s.update} onPress={openInstall} style={styles.restart} />
+            </>
+          )}
           <Pressable
-            onPress={() => setHiddenId(shownId)}
+            onPress={() => (shownId !== null ? setHiddenId(shownId) : setHiddenInstall(shownInstall?.version ?? null))}
             accessibilityRole="button"
             accessibilityLabel={s.later}
             style={({ pressed }) => [styles.close, pressed && styles.pressed]}
