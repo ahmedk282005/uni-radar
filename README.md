@@ -328,7 +328,7 @@ Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 | 6 | One-to-one friends | Friends outside your groups, and couples without a group of two |
 | 7 | Everyone on campus | Everyone at uni as anonymous avatars, and a TUHH map showing how many people are in each building |
 | 8 | Official university app | What TUHH, and later other universities, check before adopting it: German and English, privacy policy and impact assessment, accessibility statement, TUHH sign-in, staging and monitoring |
-| 9 | Daily campus life | Reasons to open the app every day: campus events from the AStA with "I'm going", a Mensa moment at lunch, happy hour, who's free, study spaces, a planner |
+| 9 | Daily campus life | Reasons to open the app every day: campus events from the AStA with "I'm going", a Mensa moment at lunch, happy hour, who's free, study spaces, a planner, achievements for your own activity (#275) |
 
 How it all fits together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). How it's run
 (monitoring, backups, incidents): [`docs/OPERATIONS.md`](docs/OPERATIONS.md). Emulator test
