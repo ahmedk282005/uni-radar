@@ -313,7 +313,7 @@ node scripts/version.js tag <commit>  # tag a master commit by hand (the workflo
 | ✅ | Notifications (milestone 4): plans, "tell me when she arrives", quick pings |
 | ✅ | Mensa menu and Wallet tabs, campus number, QR invites, "What's new" cards |
 | ✅ | Everyone, the campus map, campus events, Mensa ratings, study spaces, "I'm free", plan invite links |
-| 🧪 | In testing: friends without a group, which building, reminders (Mensa 11:00, happy hour), download my data |
+| 🧪 | In testing: using the app before you have friends on it, friends without a group, which building, reminders (Mensa 11:00, happy hour), download my data |
 
 Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 [issues](https://github.com/ahmedk282005/uni-radar/issues):

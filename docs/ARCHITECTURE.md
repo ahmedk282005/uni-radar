@@ -89,7 +89,9 @@ The app keeps the lists in `MyFriendsProvider` and loads them again every minute
 when it comes back to the foreground and on pull-to-refresh: the friendship tables are private,
 so Realtime can't announce a new request. A friend link is the invite page (`/uni-radar/app/`) with
 `?friend=CODE`, kept on the phone through sign-up like a group invite (`?join=`), then a sheet
-asks before sending. Anyone with a group, a friend or an open request gets past the start screen.
+asks before sending. Anyone with a group, a friend or an open request gets past the start screen,
+and so does anyone who tapped "Look around first" there (#268, remembered per account on the phone
+in `uni-radar.looked-around`).
 
 **An Android user arrives at campus (app closed).**
 1. Android itself (Google Play services) watches two circles around the campus: 300 m and 450 m.

@@ -17,6 +17,8 @@ export const groupStrings = defineStrings({
     findYourPeopleText: "Join your friends' group with their code, create a new one, or add a single friend.",
     justOneFriend: "Just one friend?",
     noGroupNeeded: "No group needed: add them with their friend code.",
+    lookAroundFirst: "Look around first",
+    lookAroundFirstText: "See who's on campus, the map, the Mensa and events. You can add friends or groups any time on the Groups tab.",
 
     createNewGroup: "Create a new group",
     groupNamePlaceholder: "Group name, e.g. TUHH Lerngruppe",
@@ -119,6 +121,9 @@ export const groupStrings = defineStrings({
       "Tritt mit einem Code der Gruppe deiner Freunde bei, erstell eine neue oder füg einzelne Leute hinzu.",
     justOneFriend: "Nur eine Person?",
     noGroupNeeded: "Dafür brauchst du keine Gruppe: Füg sie mit ihrem Freundescode hinzu.",
+    lookAroundFirst: "Erst mal umschauen",
+    lookAroundFirstText:
+      "Sieh, wer auf dem Campus ist, die Karte, die Mensa und Events. Freunde und Gruppen kannst du jederzeit im Tab „Gruppen“ hinzufügen.",
 
     createNewGroup: "Neue Gruppe erstellen",
     groupNamePlaceholder: "Gruppenname, z. B. TUHH Lerngruppe",
