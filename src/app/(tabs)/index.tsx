@@ -11,6 +11,7 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { BuildingPromptCard } from "@/features/building/BuildingPromptCard";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { useCampusCount } from "@/features/campus/use-campus-count";
+import { useCampusFloats } from "@/features/campus/use-campus-floats";
 import { StrangersRow } from "@/features/everyone/StrangersRow";
 import { useStrangersAtUni } from "@/features/everyone/use-strangers-at-uni";
 import { FeedbackCard } from "@/features/feedback/FeedbackCard";
@@ -46,6 +47,7 @@ import {
 } from "@/features/presence/radar";
 import { RadarCircle } from "@/features/presence/RadarCircle";
 import { RadarFilters } from "@/features/presence/RadarFilters";
+import { getDisplayStatus } from "@/features/presence/status-display";
 import { StatusSheet } from "@/features/presence/StatusSheet";
 import { presenceStrings } from "@/features/presence/strings";
 import { useLivePresence } from "@/features/presence/use-live-presence";
@@ -98,6 +100,11 @@ export default function Radar() {
   // Where the Plans section starts in the scroll content, for the "New plan" tip.
   const plansY = useRef(0);
 
+  // "I'm here" floats on the campus card: you can send while your own row says at uni.
+  // (Fresh within 12 hours and not hidden, like the database checks.)
+  const meOnRadar = members.find((member) => member.id === userId);
+  const floats = useCampusFloats(userId, meOnRadar !== undefined && getDisplayStatus(meOnRadar, now) === "at_uni");
+
   const hasNoFriends = members.length <= 1;
   // Plans belong to groups, so someone with only friends (#98) has no Plans section.
   const showsPlans = !hasNoFriends && groups.length > 0;
@@ -119,6 +126,7 @@ export default function Radar() {
       fetchRadarMembers(groupIds, userId),
       fetchPlans(groupIds),
       campus.refresh(),
+      floats.refresh(),
       strangers.refresh(),
       eventsToday.refresh(),
     ]);
@@ -265,7 +273,12 @@ export default function Radar() {
 
         <CoachTip id="here" visible={tipTargets} />
 
-        <CampusCountCard count={campus.count} error={campus.error} onOpenMap={() => router.push("/campus-map")} />
+        <CampusCountCard
+          count={campus.count}
+          error={campus.error}
+          onOpenMap={() => router.push("/campus-map")}
+          floats={{ items: floats.floats, myAvatar: floats.canSend ? floats.myAvatar : null, onTap: floats.tap }}
+        />
 
         <FriendsGoingCard
           today={eventsToday.today}

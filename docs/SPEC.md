@@ -85,6 +85,12 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   (Settings → Privacy, on by default; "Count me on campus" before #122). The app asks once, over the
   radar: "Show you in Everyone?", recommending yes (#159). Refreshed with the radar and every 2 minutes while it's
   open; no history. What it counts is explained behind the ⓘ next to "Campus right now"
+- **"I'm here" floats** (#282, owner's idea): at uni and in Everyone, an "🦊 I'm here" button on
+  the campus card; every tap floats your avatar up on every phone watching the radar, live, like
+  live-stream reactions. Tap as often as you like. Anyone signed in sees floats; only people at uni
+  (not ghost, "Show me in Everyone" on) can send, checked by the database. Realtime Broadcast:
+  nothing stored. A float is just an avatar and a tap count; phones bundle taps (≤ 5 per 400 ms)
+  and draw ≤ 24 at once. "Less motion" shows them without rising
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
 

@@ -23,6 +23,11 @@ export const campusStrings = defineStrings({
     info1: "How many people using Campus Radar are at TUHH right now, not just your friends.",
     info2: "Nobody is named, and ghost mode is never counted.",
     info3: "To leave yourself out, turn off “Show me in Everyone” in Settings → Privacy.",
+    info4: "At uni? Tap “I'm here” as often as you like: your avatar floats up on everyone's radar. Only the avatar, never your name, and nothing is saved.",
+
+    // "I'm here" floats: your avatar rises on everyone's radar.
+    imHere: "I'm here",
+    imHereLabel: "I'm here: your avatar floats up on everyone's radar",
   },
   de: {
     showMeInEveryone: "Mich bei „Alle“ zeigen",
@@ -44,5 +49,9 @@ export const campusStrings = defineStrings({
     info1: "Wie viele Leute mit Campus Radar gerade an der TUHH sind, nicht nur deine Freunde.",
     info2: "Niemand wird genannt, und der Geistmodus wird nie mitgezählt.",
     info3: "Wenn du nicht mitgezählt werden willst, schalte „Mich bei ‚Alle‘ zeigen“ unter Einstellungen → Privatsphäre aus.",
+    info4: "An der Uni? Tipp so oft du willst auf „Bin da“: Dein Avatar schwebt auf dem Radar aller nach oben. Nur der Avatar, nie dein Name, und nichts wird gespeichert.",
+
+    imHere: "Bin da",
+    imHereLabel: "Bin da: Dein Avatar schwebt auf dem Radar aller nach oben",
   },
 });
