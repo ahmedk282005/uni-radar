@@ -84,7 +84,6 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
-| 🚩 | **Report and block**: report a person or a plan (emailed to the team, deleted after 90 days); blocking ends a friendship and stops requests, pings and arrival alerts, without telling the other person | 🧪 being tested |
 | 🔐 | **App lock** (optional): Face ID or fingerprint when the app opens and after a minute away; the phone checks, nothing is sent, and detection keeps running while locked | 🚧 next app version |
 | 🧑‍🤝‍🧑 | Several groups, each with a page listing everyone in it and their status; rename, new invite code, leave; delete account | ✅ |
 | 🍎 | iPhone app on TestFlight with the same automatic detection; it replaced the web version + Shortcuts automations (retired Dec 9, 2026; old web links now forward to the app) | ✅ |
@@ -331,7 +330,7 @@ Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 | 6 | One-to-one friends | Friends outside your groups, and couples without a group of two |
 | 7 | Everyone on campus | Everyone at uni as anonymous avatars, and a TUHH map showing how many people are in each building |
 | 8 | Official university app | What TUHH, and later other universities, check before adopting it: German and English, privacy policy and impact assessment, accessibility statement, TUHH sign-in, staging and monitoring |
-| 9 | Daily campus life | Reasons to open the app every day: campus events from the AStA with "I'm going", a Mensa moment at lunch, happy hour, who's free, study spaces, a planner, achievements for your own activity (#275) |
+| 9 | Daily campus life | Reasons to open the app every day: campus events from the AStA with "I'm going", a Mensa moment at lunch, happy hour, who's free, study spaces, a planner |
 
 How it all fits together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). How it's run
 (monitoring, backups, incidents): [`docs/OPERATIONS.md`](docs/OPERATIONS.md). Emulator test

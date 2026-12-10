@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { AnimatedList, AnimatedListItem } from "@/components/ui/AnimatedList";
 import { AppText } from "@/components/ui/AppText";
@@ -8,7 +7,6 @@ import { Button } from "@/components/ui/Button";
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { useSession } from "@/features/auth/SessionProvider";
 import { ArrivalBell } from "@/features/notifications/ArrivalBell";
-import { PersonSheet } from "@/features/safety/PersonSheet";
 import { useArrivalBells, type ArrivalBells } from "@/features/notifications/use-arrival-bells";
 import { getDisplayStatus, type DisplayStatus } from "@/features/presence/status-display";
 import type { Member } from "@/features/presence/types";
@@ -46,8 +44,6 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
   const bells = useArrivalBells(myId);
 
   const ordered = members === null ? null : orderGroupMembers(members, myId);
-  // The member whose Report / Block sheet is open (#173).
-  const [picked, setPicked] = useState<{ id: string; name: string } | null>(null);
 
   return (
     <>
@@ -72,13 +68,7 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
             {ordered.map((member, index) => (
               <AnimatedListItem key={member.id}>
                 {index > 0 && <Divider inset={ROW_PADDING + AVATAR_SIZE + ROW_GAP} />}
-                <MemberRow
-                  member={member}
-                  isMe={member.id === myId}
-                  now={loadedAt}
-                  bells={bells}
-                  onPress={() => setPicked({ id: member.id, name: member.displayName })}
-                />
+                <MemberRow member={member} isMe={member.id === myId} now={loadedAt} bells={bells} />
               </AnimatedListItem>
             ))}
             {ordered.length === 1 && (
@@ -99,14 +89,13 @@ export function GroupMembers({ members, error, loadedAt, retry }: GroupMembersSt
           <Button title={common.retry} variant="plain" onPress={retry} />
         </View>
       )}
-      <PersonSheet person={picked} onClose={() => setPicked(null)} onBlocked={retry} />
     </>
   );
 }
 
-type MemberRowProps = { member: Member; isMe: boolean; now: Date; bells: ArrivalBells; onPress: () => void };
+type MemberRowProps = { member: Member; isMe: boolean; now: Date; bells: ArrivalBells };
 
-function MemberRow({ member, isMe, now, bells, onPress }: MemberRowProps) {
+function MemberRow({ member, isMe, now, bells }: MemberRowProps) {
   const s = useStrings(groupStrings);
   const { colors } = useTheme();
   const status = getDisplayStatus(member, now);
@@ -115,15 +104,11 @@ function MemberRow({ member, isMe, now, bells, onPress }: MemberRowProps) {
 
   return (
     <View style={styles.row}>
-      {/* Read out as one item; the bell next to it stays a button of its own. A tap on someone
-          else opens Report / Block (#173). */}
-      <Pressable
+      {/* Read out as one item; the bell next to it stays a button of its own. */}
+      <View
         style={styles.who}
         accessible
         accessibilityLabel={s.memberLabel(member.displayName, isMe, statusText)}
-        accessibilityRole={isMe ? undefined : "button"}
-        disabled={isMe}
-        onPress={onPress}
       >
         <Avatar userId={member.id} name={member.displayName} size={AVATAR_SIZE} />
         <View style={styles.text}>
@@ -146,7 +131,7 @@ function MemberRow({ member, isMe, now, bells, onPress }: MemberRowProps) {
             </AppText>
           </View>
         </View>
-      </Pressable>
+      </View>
       {bell !== null && (
         <ArrivalBell
           name={member.displayName}
