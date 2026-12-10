@@ -261,7 +261,8 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
   ready · Restart" banner (#114, #143).
 - **Native change** (new library, permission): new EAS builds (`preview` for the maintainer,
   `production` for friends) → `release-android.sh` with the `production` APK → friends download
-  again from the page. The iPhone app gets a new build the same way (`eas build --platform ios
+  again from the page (the app tells them: `site/latest-version.json` lists the newest install per
+  platform, and an older install shows "New version available · Update", #264). The iPhone app gets a new build the same way (`eas build --platform ios
   --profile production --auto-submit`), which lands in TestFlight; the exact steps are in the
   `release` skill (`.claude/skills/release/SKILL.md`).
 - **Fresh APK when updates pile up**: a new install starts with the JS inside its APK. APKs with

@@ -80,6 +80,12 @@ owner's OK in the conversation, as before.
      --platform ios --target-profile ipad-testing --source-profile ipad-testing`, tick every
      device, and share the NEW build's install link. A re-sign only adds devices; it can't fix
      a crash.
+   - **Tell people to install it (#264):** once a new build is actually downloadable for friends
+     (Android: the GitHub release is out; iPhone: the build is in the external "Friends" group,
+     after Beta App Review), set that platform's `version` in `site/latest-version.json` to the
+     new X.Y.0 and push to `master`. Apps on an older install then show "New version available ·
+     Update" (download page / TestFlight). Never before it's downloadable: the banner would send
+     people to the old build. Only installs that still get updates over the air see it.
    - Refresh the friends' APK whenever the JS inside it lags far behind the latest update: new
      installs start on the APK's own screens until the update arrives (APKs built before #81:
      until their second start). Same runtime, so build it from the newest update's tag (same
