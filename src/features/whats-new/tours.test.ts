@@ -1,3 +1,4 @@
+import { TIMETABLE_ENABLED } from "@/features/timetable/timetable-enabled";
 import { setLanguageForTests } from "@/lib/i18n/strings";
 
 import { GERMAN_TOUR_CARDS } from "./tour-strings";
@@ -135,8 +136,7 @@ describe("the Everyone tour", () => {
 describe("the events tour", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-09d");
 
-  it("is the newest tour, with the earlier Dec 9 cards again for phones that missed them", () => {
-    expect(TOURS[TOURS.length - 1]).toBe(tour);
+  it("has the earlier Dec 9 cards again for phones that missed them", () => {
     for (const platform of PLATFORMS) {
       expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual(["friends", "everyone", "map", "events"]);
       // Never opened 1.1.13 (Everyone): its cards come now.
@@ -148,9 +148,83 @@ describe("the events tour", () => {
       // Already showed the Everyone tour: only the events.
       expect(tour && cardsFor(tour, platform, "2026-12-09c").map((card) => card.id)).toEqual(["events"]);
     }
-    expect(tourToShow(TOURS, "2026-12-09b", OLD_ACCOUNT, "android")?.id).toBe("2026-12-09d");
-    expect(tourToShow(TOURS, "2026-12-09c", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-09d");
-    expect(tourToShow(TOURS, "2026-12-09d", OLD_ACCOUNT, "android")).toBeNull();
+  });
+});
+
+// The timetable card shows only while the planner is on (#227, parked by the owner on Dec 9).
+const TIMETABLE = TIMETABLE_ENABLED ? ["timetable"] : [];
+
+describe("the timetable tour", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-09e");
+
+  it("has the earlier Dec 9 cards again for phones that missed them", () => {
+    for (const platform of PLATFORMS) {
+      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual([
+        "friends",
+        "everyone",
+        "map",
+        "events",
+        ...TIMETABLE,
+      ]);
+      // Friends' phones on 1.1.19 showed the Everyone tour: events (and the timetable).
+      expect(tour && cardsFor(tour, platform, "2026-12-09c").map((card) => card.id)).toEqual(["events", ...TIMETABLE]);
+      // Already showed the events tour: only the timetable.
+      expect(tour && cardsFor(tour, platform, "2026-12-09d").map((card) => card.id)).toEqual(TIMETABLE);
+    }
+  });
+});
+
+describe("the Mensa ratings tour", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-09f");
+
+  it("has the earlier Dec 9 cards again for phones that missed them", () => {
+    for (const platform of PLATFORMS) {
+      expect(tour && cardsFor(tour, platform).map((card) => card.id)).toEqual([
+        "friends",
+        "everyone",
+        "map",
+        "events",
+        ...TIMETABLE,
+        "mensa-ratings",
+      ]);
+      // Friends' phones on 1.1.19 showed the Everyone tour: events, (timetable,) ratings.
+      expect(tour && cardsFor(tour, platform, "2026-12-09c").map((card) => card.id)).toEqual([
+        "events",
+        ...TIMETABLE,
+        "mensa-ratings",
+      ]);
+      // Already showed the timetable tour: only the ratings.
+      expect(tour && cardsFor(tour, platform, "2026-12-09e").map((card) => card.id)).toEqual(["mensa-ratings"]);
+    }
+  });
+
+  it("never shows the timetable card while the planner is parked", () => {
+    if (TIMETABLE_ENABLED) {
+      return;
+    }
+    for (const t of TOURS) {
+      expect(t.cards.map((card) => card.id)).not.toContain("timetable");
+    }
+  });
+});
+
+describe("the more-events tour (#249)", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-09g");
+
+  it("is the newest tour and brings the Mensa ratings card to phones that missed it", () => {
+    expect(TOURS[TOURS.length - 1]).toBe(tour);
+    for (const platform of PLATFORMS) {
+      // Friends' phones on 1.1.27 showed the timetable tour (2026-12-09e).
+      expect(tour && cardsFor(tour, platform, "2026-12-09e").map((card) => card.id)).toEqual([
+        "mensa-ratings",
+        "event-sources",
+      ]);
+      // Already showed the ratings tour: only the new card.
+      expect(tour && cardsFor(tour, platform, "2026-12-09f").map((card) => card.id)).toEqual(["event-sources"]);
+    }
+    expect(tourToShow(TOURS, "2026-12-09c", OLD_ACCOUNT, "android")?.id).toBe("2026-12-09g");
+    expect(tourToShow(TOURS, "2026-12-09f", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-09g");
+    expect(tourToShow(TOURS, "2026-12-09g", OLD_ACCOUNT, "android")).toBeNull();
   });
 });
 

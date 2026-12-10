@@ -9,12 +9,15 @@ import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
 import { formatDayTime } from "@/lib/time";
+import { MensaDayExtras } from "@/features/reminders/MensaDayExtras";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { MealCard } from "./MealCard";
-import { dayChipLabel, dayTitle, defaultDayKey, splitMeals, upcomingDays } from "./menu";
+import { dayChipLabel, dayTitle, defaultDayKey, mealTitle, splitMeals, upcomingDays } from "./menu";
+import { canRate, NO_RATING } from "./ratings";
 import { SidesCard } from "./SidesCard";
 import { mensaStrings } from "./strings";
+import { useDishRatings } from "./use-dish-ratings";
 import { useMensaMenu } from "./use-mensa-menu";
 
 // Where the menu comes from and what the codes mean: once a paragraph under the menu, now behind
@@ -27,7 +30,7 @@ export function MensaView() {
   const { colors } = useTheme();
   const s = useStrings(mensaStrings);
   const common = useStrings(commonStrings);
-  const menuInfo = { title: s.aboutTheMenu, text: [s.about1, s.about2, s.about3] };
+  const menuInfo = { title: s.aboutTheMenu, text: [s.about1, s.about2, s.about3, s.about4] };
   const { days, fetchedAt, isLoading, error, now, refresh } = useMensaMenu();
   const [isRefreshing, setIsRefreshing] = useState(false);
   // The day picked with a chip; until then (or once it's in the past) the default day.
@@ -37,10 +40,13 @@ export function MensaView() {
   const dayKey =
     pickedDay !== null && shownDays.some((day) => day.date === pickedDay) ? pickedDay : defaultDayKey(shownDays, now);
   const shownDay = shownDays.find((day) => day.date === dayKey);
+  // Everyone's stars for the dishes on screen (#245), by the name the app shows.
+  const ratings = useDishRatings(shownDay?.meals.map(mealTitle) ?? []);
+  const isToday = shownDay !== undefined && canRate(shownDay.date, now);
 
   async function handleRefresh() {
     setIsRefreshing(true);
-    await refresh();
+    await Promise.all([refresh(), ratings.refresh()]);
     setIsRefreshing(false);
   }
 
@@ -107,22 +113,36 @@ export function MensaView() {
         <TitleWithInfo title={s.mensaHarburg} variant="caption" tuck info={menuInfo} />
       </View>
 
+      <MensaDayExtras day={shownDay.date} now={now} />
+
       {error !== null && fetchedAt !== null && (
         <AppText variant="caption" tone="danger">
           {s.oldMenu(formatDayTime(fetchedAt, now))}
         </AppText>
       )}
 
+      {(ratings.saveError ?? ratings.error) !== null && (
+        <AppText variant="caption" tone="danger">
+          {ratings.saveError ?? ratings.error}
+        </AppText>
+      )}
+
       <View style={styles.list}>
         {mains.map((meal) => (
-          <MealCard key={meal.id} meal={meal} />
+          <MealCard
+            key={meal.id}
+            meal={meal}
+            rating={ratings.ratings.get(mealTitle(meal)) ?? NO_RATING}
+            canRate={isToday}
+            onRate={ratings.rate}
+          />
         ))}
       </View>
 
       {sides.length > 0 && (
         <View>
           <SectionTitle title={s.sides} />
-          <SidesCard meals={sides} />
+          <SidesCard meals={sides} ratings={ratings.ratings} canRate={isToday} onRate={ratings.rate} />
         </View>
       )}
     </ScrollView>

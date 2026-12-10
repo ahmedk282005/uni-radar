@@ -2,6 +2,7 @@ import { notifyArrival } from "@/features/notifications/arrival-alerts-api";
 import { strings } from "@/lib/i18n/strings";
 import { supabase } from "@/lib/supabase";
 
+import { notifyOwnPresenceSaved } from "./own-presence-events";
 import { presenceStrings } from "./strings";
 import type { SharedStatus } from "./types";
 
@@ -29,7 +30,11 @@ async function updateOwnPresence(
   if (error || data === null) {
     throw new Error(strings(presenceStrings).saveStatusError);
   }
-  return data.length === 1 ? "ok" : "unchanged";
+  if (data.length !== 1) {
+    return "unchanged";
+  }
+  notifyOwnPresenceSaved();
+  return "ok";
 }
 
 // The manual "I'm at uni" switch. Throws when nothing changed, so the switch can say why.

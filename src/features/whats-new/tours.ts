@@ -1,5 +1,6 @@
 import type { SymbolViewProps } from "expo-symbols";
 
+import { TIMETABLE_ENABLED } from "@/features/timetable/timetable-enabled";
 import { currentLanguage } from "@/lib/i18n/strings";
 
 import { germanCard } from "./tour-strings";
@@ -24,7 +25,8 @@ export type TourArtKind =
   | "friends"
   | "everyone"
   | "map"
-  | "events";
+  | "events"
+  | "timetable";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -85,6 +87,36 @@ const MAP_CARD: TourCard = {
   art: "map",
   title: "The campus map",
   text: "Tap “Map” on the campus card under the radar to see how many people are in each TUHH building right now. Numbers only, nobody named. You count in a building when “Show my building” is on (Settings → Location).",
+};
+
+// Campus events (#217), in the events tour and again in the timetable tour after it.
+const EVENTS_CARD: TourCard = {
+  id: "events",
+  art: "events",
+  title: "What's on at TUHH",
+  text: "The Mensa tab is now Campus: Events shows what's on at TUHH from the AStA's and TUHH's calendars, and the Mensa menu is one tap away. Tap “I'm going” so your friends see it. When friends are going to something today, the radar tells you.",
+};
+
+// The course planner (#227), in the timetable tour and again in the Mensa ratings tour after it.
+const TIMETABLE_CARD: TourCard = {
+  id: "timetable",
+  art: "timetable",
+  title: "Your timetable in Wallet",
+  text: "Add your TUNE timetable once, and Wallet shows your lectures and Gruppenübungen day by day, only on your phone. Tap a course to open your Stud.IP courses and their files. Stud.IP and TUNE now have buttons there too.",
+};
+
+// The timetable card only while the planner is on: it's parked (owner, Dec 9), so friends never
+// get a card for something they can't find.
+function timetableCards(card: TourCard): TourCard[] {
+  return TIMETABLE_ENABLED ? [card] : [];
+}
+
+// Mensa dish ratings (#245), in the ratings tour and again in the events tour after it.
+const MENSA_RATINGS_CARD: TourCard = {
+  id: "mensa-ratings",
+  art: "mensa",
+  title: "Rate the Mensa",
+  text: "Ate at the Mensa? Give today's dish 1 to 5 stars under Campus → Mensa. Everyone sees the average, nobody sees who rated what. Dishes that come back show what people thought last time.",
 };
 
 // One-to-one friends (#97), in the friends tour and again in the Everyone tour after it.
@@ -240,11 +272,57 @@ export const TOURS: Tour[] = [
       { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
       { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
       { ...MAP_CARD, firstIn: "2026-12-09c" },
+      EVENTS_CARD,
+    ],
+  },
+  {
+    // The course planner (#227): your TUNE timetable at the top of the Wallet tab, plus the
+    // Stud.IP and TUNE buttons (#228) that came with 1.1.21 without a card. Brings the cards of
+    // the tours before it again for phones that missed them (friends are still on 1.1.19).
+    id: "2026-12-09e",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T16:00:00Z",
+    cards: [
+      { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
+      { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
+      { ...MAP_CARD, firstIn: "2026-12-09c" },
+      { ...EVENTS_CARD, firstIn: "2026-12-09d" },
+      ...timetableCards(TIMETABLE_CARD),
+    ],
+  },
+  {
+    // Mensa dish ratings (#245): stars on today's dishes, everyone's averages, "Last time" for
+    // dishes that come back. Brings the Dec 9 cards again for phones that missed them.
+    id: "2026-12-09f",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T16:30:00Z",
+    cards: [
+      { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
+      { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
+      { ...MAP_CARD, firstIn: "2026-12-09c" },
+      { ...EVENTS_CARD, firstIn: "2026-12-09d" },
+      ...timetableCards({ ...TIMETABLE_CARD, firstIn: "2026-12-09e" }),
+      MENSA_RATINGS_CARD,
+    ],
+  },
+  {
+    // More events (#249): TUHH's own calendar and all of the AStA's (councils, Kino-AG), with
+    // All · AStA · TUHH chips. Brings the Dec 9 cards again for phones that missed them.
+    id: "2026-12-09g",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-09T17:30:00Z",
+    cards: [
+      { ...FRIENDS_CARD, firstIn: "2026-12-09b" },
+      { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
+      { ...MAP_CARD, firstIn: "2026-12-09c" },
+      { ...EVENTS_CARD, firstIn: "2026-12-09d" },
+      ...timetableCards({ ...TIMETABLE_CARD, firstIn: "2026-12-09e" }),
+      { ...MENSA_RATINGS_CARD, firstIn: "2026-12-09f" },
       {
-        id: "events",
+        id: "event-sources",
         art: "events",
-        title: "What's on at TUHH",
-        text: "The Mensa tab is now Campus: Events shows what's on at TUHH from the AStA's calendar, and the Mensa menu is one tap away. Tap “I'm going” so your friends see it. When friends are going to something today, the radar tells you.",
+        title: "More events",
+        text: "Campus → Events now also has TUHH's own calendar (talks, workshops, exhibitions) and the student councils' and Kino-AG's events. Tap AStA or TUHH above the list to see only those, or All.",
       },
     ],
   },

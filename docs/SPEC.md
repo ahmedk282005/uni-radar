@@ -103,6 +103,13 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "☕ Jonas: Coffee?" / "Jonas saw you're at uni." No free text (not a chat). Only to friends
   who are at uni right now (so never to someone in ghost mode), at most one per friend every
   10 minutes and 10 an hour.
+- **Missed pings and plans** (#254): when notifications are off on a phone, the radar's "Turn on
+  notifications" card says what was missed instead: "You missed 3 pings", "2 plans made without
+  you" or "Missed: 3 pings, 2 plans". Pings are counted by the server when nobody could be notified
+  (a number only: no sender, no kind); plans are those of friends that you haven't answered, which
+  the radar already has. "Not now" keeps it away for two weeks, it comes back only with something
+  new, and the third "Not now" ends it. Not counted: phones that block notifications in the phone's
+  settings (the server can't tell), arrivals.
 - **Friend requests** (#99): "Jonas wants to be friends on Campus Radar" / "Nothing is shared until
   you say yes." Tapping it opens the Groups tab with the request on top; no Accept button in the
   notification (sharing your status shouldn't be one accidental tap on the lock screen). Once per
@@ -115,15 +122,17 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "Mensa" in an hour (nothing is posted without a tap). A local notification: the phone sets it
   from the menu it already loads (OpenMensa), on every app open for the days the menu covers, so
   no server is involved; no menu (weekend, holiday, closed) = no reminder. Not "3 friends at uni"
-  yet: that isn't known in advance (would need a server push at 11:00)
+  yet: that isn't known in advance (would need a server push at 11:00). Tapping the reminder
+  itself opens the Campus tab on the Mensa; today's menu also has the "Who's coming to lunch?"
+  button until 15:00 (with a group), and every day shows "🥗 Happy hour at the Cafeteria from 15:15"
 
 - **Happy hour** (#220): opt-in in Settings → Notifications, with chips for the places (both
   when turned on). "🥗 Happy hour at the Cafeteria in 15 min" / "From 15:15: salad, pasta and
   vegetable bars, desserts and soups for half the price", and Café insgrüne's snacks with
   toppings. Times per weekday and closures are data in the app (`reminders/happy-hour.ts`, from
   stwhh.de), Hamburg's public holidays are worked out; set 14 days ahead, also a local
-  notification. Cafeteria: 15:15 (Fri 14:45), 15 minutes before food ends, until the owner has
-  checked on site whether it's before 16:00 instead
+  notification. Cafeteria: 15:15 (Fri 14:45), 15 minutes before food ends (Mon–Thu confirmed by
+  the owner on Dec 9)
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
@@ -151,6 +160,12 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Fetched by the phone (or browser) itself, no server of ours involved; kept on the phone, reloaded
   when an hour old; "No menu right now" / "No menu for the next days" when there's nothing to show
 - **Done when:** the tab shows the same dishes as the Mensa's own menu on a normal weekday
+- **Dish ratings** (#245): on today's menu every dish has "How was it?" with 1–5 stars; tapping
+  your stars again takes the rating back. Under each dish "★ 4.3 · 7 ratings", plus "Last time 3.8
+  (12)" when a dish of the same name was rated on earlier days; later days' dishes show only "Last
+  time". One rating per person per dish per day, today only (Hamburg time, checked by the server).
+  Anonymous: nobody sees who rated what. Who rated is kept only for the day; after it, ratings
+  become anonymous totals per dish name (sum and count) within an hour
 
 ### F7 — Wallet: library card and enrollment certificate (#104, #106)
 - Its own tab, Groups · Campus · Radar · **Wallet** · Settings (owner's pick over a row in Settings),
@@ -169,6 +184,15 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Stud.IP and TUNE** (#228) at the top of the tab (owner's pick, the tab keeps its name): two
   buttons that open Stud.IP's "My courses" and TUNE's start page in the phone's browser, where
   students are already signed in; Campus Radar never asks for or sees a TUHH password
+- **Timetable** (#227), above them, **parked** (owner, Dec 9: hidden in the app, code kept, see
+  `timetable-enabled.ts`): your courses and Gruppenübungen from TUNE, added once with
+  TUNE's calendar link (read again when the Wallet opens and it's over 6 hours old) or a
+  downloaded `.ics` file (a new file replaces the days it covers). One day at a time with chips like
+  the Mensa menu ("Today · Tomorrow · Fri"), opening on the next day once today's courses are over;
+  "Now" on the running course, a tag for lecture / exercise / Gruppenübung when the title doesn't
+  say it, finished ones greyed. A tap opens "My courses" in Stud.IP (or the course's own Stud.IP
+  page if the calendar names one). Phone only like the rest of the Wallet: the link has a personal
+  key in it, so only the phone reads it, straight from TUNE, never through our server
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ### F8 — Everyone on campus (milestone 7, being built)
@@ -203,9 +227,14 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   buildings, and no stranger's name, id or arrival time ever reaches their app
 
 ### F9 — Campus events (milestone 9, being built)
-- "Coming up at TUHH": events for and by students (AStA, Fachschaften) from the AStA's public
-  calendar, which the server reads at most once an hour (the `import-events` Edge Function, started
-  when someone opens the events); the weekly AStA newsletter's items follow (#218)
+- "Coming up at TUHH": events from the AStA's public calendars (the AStA's own, its "all events"
+  collection, the student councils' and the Kino-AG's, all listed on asta.tuhh.de/events) and
+  TUHH's own event calendar (#249), which the server reads at most once an hour per source (the
+  `import-events` Edge Function, started when someone opens the events); the weekly AStA
+  newsletter's items follow (#218). The AStA's and councils' weekly meetings ("Sitzung") are left
+  out (owner, Dec 9), and an event two calendars both list shows once
+- **All · AStA · TUHH** chips above the list pick the calendars (remembered on the phone); the
+  details say which calendar an event is from
 - **"I'm going"** on each event: your groups and friends see your name, everyone else only a number
   ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers. Nothing to
   do with detection or location
@@ -273,7 +302,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `feedback` | `id`, `user_id` (nullable = anonymous), `message` (1–2000), `created_at` | Written only through `send_feedback()`; nobody can read it from the app. Named feedback is deleted with the account |
 | `private.last_active` | `user_id` (PK), `opened_on`, `at_uni_on` | Usage numbers (#175): the last German day the app was opened (`note_app_open()`) and the last day at uni (trigger on `presence`), overwritten, deleted with the account. Not readable from the app |
 | `private.usage_daily` | `day` (PK) and numbers only: `sign_ups`, `accounts_deleted`, `opened`, `at_uni`, `plans`, `plans_with_two_in` (counted as it happens), `accounts`, `opened_7d`, `opened_28d`, `at_uni_7d`, `peak_at_uni`, `week4_cohort`, `week4_opened` (hourly `pg_cron` check) | No user ids. Read in the dashboard, also by week (`private.usage_weekly`); see docs/OPERATIONS.md |
-| `events` | `id`, `source` (`asta` \| `newsletter` \| `editor`), `source_uid`, `title` (≤ 200), `description` (≤ 2000), `location`, `url` (web links only), `starts_at`, `ends_at`, `all_day`, `updated_at` | Campus events (F9, #217), public information: every signed-in person reads them, only the `import-events` Edge Function writes them (`save_events()`). Deleted a day after they end (`pg_cron`, nightly) |
+| `events` | `id`, `source` (`asta` \| `tuhh` \| `newsletter` \| `editor`), `source_uid`, `title` (≤ 200), `description` (≤ 2000), `location`, `url` (web links only), `starts_at`, `ends_at`, `all_day`, `updated_at` | Campus events (F9, #217), public information: every signed-in person reads them, only the `import-events` Edge Function writes them (`save_events()`). Deleted a day after they end (`pg_cron`, nightly) |
 | `event_going` | `event_id`, `user_id`, `created_at` | "I'm going", written only through `set_event_going()`. Readable for yourself, your groups and your friends; everyone else only gets numbers (`event_going_counts()`, without people who left Everyone). Goes with the event or the account |
 | `private.event_imports` | `source` (PK), `started_at`, `finished_at`, `event_count`, `error` | When each calendar was last read, so it's read at most once an hour (`claim_event_import()`); one row per source, overwritten |
 
@@ -297,12 +326,12 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 1. **Welcome / sign in**
 2. **Location permission explainer** → system permission dialogs
-3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97)
+3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97), or tap "Look around first" to use Everyone, the map, the Mensa and events alone (#268)
 4. **Who's at uni** — main list (default screen)
 5. **Settings** — ghost mode, app lock, detection, appearance, display name, sign out, delete account
 6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
    of the week (#28)
-7. **Wallet** — Stud.IP and TUNE buttons (#228), library card barcode to show at the desk (#104), enrollment certificate (#106)
+7. **Wallet** — Stud.IP and TUNE buttons (#228) (the timetable from TUNE, #227, is parked), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → About (#87)

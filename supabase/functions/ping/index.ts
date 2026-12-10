@@ -48,7 +48,15 @@ Deno.serve(async (request) => {
       data: { kind: "ping", from: userId },
       expiresAt: pingExpiry(new Date()),
     }));
-    // sent 0: their phone has notifications off (or the app isn't installed any more).
+    // sent 0: their phone has notifications off (or the app isn't installed any more). Count it,
+    // so the radar can tell them what they missed (#254): a number only, never who or what.
+    if (sent === 0) {
+      const { error: missedError } = await admin.rpc("note_missed_ping", { recipient: to });
+      if (missedError) {
+        // The ping itself was handled; a lost count isn't worth failing the request.
+        console.error("ping: couldn't count a missed ping:", missedError.message);
+      }
+    }
     return reply(200, { result: "ok", sent });
   } catch (e) {
     console.error("ping failed:", e instanceof Error ? e.message : e);

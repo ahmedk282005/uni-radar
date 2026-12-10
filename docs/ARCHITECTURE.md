@@ -32,10 +32,13 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
 
  The Mensa tab reads the menu straight from OpenMensa (openmensa.org, a free public menu API
  fed from the Studierendenwerk Hamburg's website): phone → OpenMensa, no Supabase involved.
- The Wallet tab (library card, enrollment certificate PDF) never talks to any server: it lives in
- the phone's storage.
- Campus events come from the AStA's public calendar (an .ics file on its website): Supabase's
- `import-events` function → AStA, at most once an hour; phones only ever talk to Supabase.
+ The Wallet tab (library card, enrollment certificate PDF) lives in the phone's storage and
+ never talks to our server. The timetable (#227, parked: hidden for now) would read TUNE's own server, through
+ the student's personal calendar link (phone → TUNE), with the same calendar reader as the
+ events import (`supabase/functions/_shared/ics.ts`).
+ Campus events come from public calendars (.ics files): the AStA's and the student councils'
+ (Google Calendar, the AStA's Nextcloud) and TUHH's. Supabase's `import-events` function reads
+ them at most once an hour per source; phones only ever talk to Supabase.
 
  Behind the scenes (not involved while people use the app):
  - GitHub: the code, automatic tests (CI), the download page (Pages), APK files (Releases)
@@ -86,7 +89,9 @@ The app keeps the lists in `MyFriendsProvider` and loads them again every minute
 when it comes back to the foreground and on pull-to-refresh: the friendship tables are private,
 so Realtime can't announce a new request. A friend link is the invite page (`/uni-radar/app/`) with
 `?friend=CODE`, kept on the phone through sign-up like a group invite (`?join=`), then a sheet
-asks before sending. Anyone with a group, a friend or an open request gets past the start screen.
+asks before sending. Anyone with a group, a friend or an open request gets past the start screen,
+and so does anyone who tapped "Look around first" there (#268, remembered per account on the phone
+in `uni-radar.looked-around`).
 
 **An Android user arrives at campus (app closed).**
 1. Android itself (Google Play services) watches two circles around the campus: 300 m and 450 m.
@@ -95,7 +100,9 @@ asks before sending. Anyone with a group, a friend or an open request gets past 
 3. It notes the event on the phone, decides "at uni", and sends just that to the `presence`
    row. If the phone is offline, it keeps the status and retries later.
 4. The database stamps the time; Realtime pushes the change to every friend whose app is
-   open, and their list updates.
+   open, and their list updates. Your own open screens don't wait for Realtime: a save made on
+   this phone tells them directly (`own-presence-events.ts`), because right after the app comes
+   back to the foreground the live connection is often still reconnecting.
 5. Leaving the outer circle does the same with "not at uni". Two circles instead of one stop
    the status flickering at the edge.
 6. "Not at uni" → "at uni" is an arrival: a trigger notes it in `private.arrivals` (one row per
@@ -191,17 +198,29 @@ request waits with Accept / Not now. The function answers the sender the same wh
 sent, so they learn nothing about the other phone.
 
 **Someone opens the campus events.** The app calls the `import-events` Edge Function, then
-loads the events. For each calendar in `_shared/event-sources.ts`, `claim_event_import()` lets the
-function through only if that calendar wasn't read in the last hour (so the AStA's server hears
-from us hourly at most, however many phones ask); it downloads the `.ics` file, reads it with
-`_shared/ics.ts` (plain TypeScript, unit-tested: repeating events, time zones, all-day events) and
-`save_events()` stores the next four weeks: new events added, known ones updated, cancelled ones
-deleted. "I'm going" goes through `set_event_going()`. The app reads `event_going` for the names
+loads the events. For each source in `_shared/event-sources.ts` (`asta`: the AStA's 11 calendars;
+`tuhh`: TUHH's), `claim_event_import()` lets the function through only if that source wasn't read
+in the last hour (so the calendars hear from us hourly at most, however many phones ask); it
+downloads the source's `.ics` files at once, reads them with `_shared/ics.ts` (plain TypeScript,
+unit-tested: repeating events, time zones, all-day events, TUHH's multi-day events), merges them
+with `mergeCalendars()` (meetings left out, an event the "all events" collection shares with a
+council's calendar kept once) and `save_events()` stores the next four weeks: new events added,
+known ones updated, cancelled ones deleted (not when one of the calendars didn't answer, so its
+events and who's going to them survive a hiccup). "I'm going" goes through `set_event_going()`. The app reads `event_going` for the names
 of your groups and friends (row-level security hides everyone else) and `event_going_counts()` for
 the number. A nightly `pg_cron` job deletes events a day after they end, with who was going.
 
-**Someone reports a study space (#222).** "Study spaces" on the campus map lists the learning
-rooms (`src/features/study-spaces/rooms.ts`, from the AStA's list). Tapping one and picking "Lots
+**Someone rates a Mensa dish (#245).** On today's menu the app calls `rate_mensa_dish(dish,
+stars)` with the name it shows (OpenMensa's name without the allergen codes); the server sets the
+day itself (Europe/Berlin), so only today's dishes can be rated, and keeps one row per person,
+day and dish in `private.mensa_ratings` (0 stars deletes it, at most 30 dishes a day).
+`mensa_dish_ratings(dishes)` returns, for the dishes on screen, today's average and count, your
+own stars and the earlier days' average and count, never who. An hourly pg_cron job
+(`fold-mensa-ratings`) moves every earlier day's ratings into `private.mensa_dish_totals` (dish
+name, star sum, count; no people, no dates) and deletes them, so no one's eating history is kept.
+
+**Someone reports a study space (#222).** "Study spaces" on the Campus tab (or the pill on the
+campus map, which opens it) lists the learning rooms (`src/features/study-spaces/rooms.ts`, from the AStA's list). Tapping one and picking "Lots
 of space / A few seats / Full" calls `report_study_space()`, which only accepts people at uni
 (not ghost mode), one report per room every 10 minutes and 6 an hour, kept apart in
 `private.space_report_log` (deleted after an hour). The report itself goes to
@@ -251,7 +270,8 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
   ready · Restart" banner (#114, #143).
 - **Native change** (new library, permission): new EAS builds (`preview` for the maintainer,
   `production` for friends) → `release-android.sh` with the `production` APK → friends download
-  again from the page. The iPhone app gets a new build the same way (`eas build --platform ios
+  again from the page (the app tells them: `site/latest-version.json` lists the newest install per
+  platform, and an older install shows "New version available · Update", #264). The iPhone app gets a new build the same way (`eas build --platform ios
   --profile production --auto-submit`), which lands in TestFlight; the exact steps are in the
   `release` skill (`.claude/skills/release/SKILL.md`).
 - **Fresh APK when updates pile up**: a new install starts with the JS inside its APK. APKs with

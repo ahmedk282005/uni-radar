@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
+import { PersonSafetyButtons } from "@/features/safety/PersonSafetyButtons";
 import { haptic } from "@/lib/haptics";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
@@ -19,7 +20,7 @@ export function FriendRequestCard({ request }: { request: FriendRequest }) {
   const s = useStrings(friendStrings);
   const common = useStrings(commonStrings);
   const { colors } = useTheme();
-  const { answerRequest } = useMyFriends();
+  const { answerRequest, reload } = useMyFriends();
   const [busy, setBusy] = useState<"accept" | "decline" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,6 +75,8 @@ export function FriendRequestCard({ request }: { request: FriendRequest }) {
           accessibilityLabel={s.notNowLabel(request.displayName)}
         />
       </View>
+      {/* A request from someone unwanted can be harassment too (#173). */}
+      <PersonSafetyButtons id={request.personId} name={request.displayName} onBlocked={reload} />
     </View>
   );
 }

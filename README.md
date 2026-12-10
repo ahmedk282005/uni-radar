@@ -17,9 +17,11 @@ Android APK, or the iPhone app on TestFlight.
 You need an invite code from a group to see anyone.
 
 > 🚧 **In beta with friends** since December 2026. Automatic detection, ghost mode, several
-> groups, a radar with notes and plans, dark mode and over-the-air updates, a feedback box, password reset and the iPhone app are done. Next:
-> making the beta smooth and checking Everyone on campus on real phones. See the
-> [roadmap](#roadmap).
+> groups, friends, a radar with notes and plans, Everyone and the campus map, the Campus tab
+> (events, Mensa with ratings, study spaces), "I'm free", German and English, dark mode and
+> over-the-air updates, a feedback box, password reset and the iPhone app are done. Next:
+> trying the newest features with more friends, then the native batch (home-screen widget,
+> app lock) and the official-university-app groundwork. See the [roadmap](#roadmap).
 
 <p align="center">
   <img src="docs/screenshots/radar-light.png" width="190" alt="The radar with the Everyone filter: you in the middle of a round radar, friends at uni and an anonymous animal avatar on its rings, '34 people at uni', and the campus number '35 Campus Radar users at TUHH' with a Map button">
@@ -61,8 +63,9 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🔳 | **QR invites**: show a group's QR code; friends scan it with *Scan QR code* in the app, or with the phone's Camera app (opens a page with the code and an *Open in Campus Radar* button); an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
 | 🤝 | **Friends without a group**: send a request with someone's friend code, link or QR (no search by name); once they accept, you see each other like in a group of two. Requests show on the Groups tab and the radar, "Not now" stays silent, either side can remove the other. A couple needs no group at all | 🧪 being tested |
 | 📡 | **Radar**: you in the middle of a round radar with people at uni on its rings, the answer first ("10 people at uni"), everyone counted once; chips **Everyone · Friends · My groups** (narrowed to one group in a second row), each with its count | ✅ |
-| 🍽️ | **Mensa** (Campus tab): today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline | 🧪 being tested |
+| 🍽️ | **Mensa** (Campus tab): today's menu at the Mensa Harburg with student prices, vegan/vegetarian tags and allergens (folded away), the rest of the week one tap away, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline. **Rate today's dishes** with 1–5 stars and see everyone's average (anonymous; who rated is forgotten after the day) | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
+| 🗓️ | **Timetable** at the top of the Wallet tab: your courses and Gruppenübungen from TUNE (calendar link or `.ics` file), one day at a time, "Now" on the running course, a tap opens your courses in Stud.IP. On the phone only | ⏸️ parked (hidden in the app) |
 | 🔗 | **Stud.IP and TUNE** one tap away at the top of the Wallet tab: Stud.IP opens on your courses, TUNE on its start page, both in the phone's browser where you're already signed in (Campus Radar never sees a TUHH password) | 🧪 being tested |
 | ☕ | **"I'm free"**: one tap tells friends you have time for 30 min, 1 or 2 hours ("Lena · free till 13:30"), ends by itself | 🧪 being tested |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
@@ -74,17 +77,18 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🇩🇪 | **German and English**: follows the phone's language, or pick one in Settings. Every text sits in a `strings.ts` per feature with both languages side by side, and TypeScript refuses a missing German text. No translation library | 🧪 being tested |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you, or friends you accepted | ✅ |
 | 🏫 | **Campus number**: "37 Campus Radar users at TUHH" under the radar, nobody named, never counting ghost mode; leave yourself out in Settings | 🧪 being tested |
-| 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); pick your avatar or leave Everyone in Settings | 🚧 in progress |
-| 🗺️ | **Campus map**: "Map" on the campus card opens TUHH drawn in the app's colours from the OpenStreetMap outlines, with how many people are in each building right now (numbers only, no dots); pinch, drag, double tap, tap a building for its name | 🚧 in progress |
-| 📚 | **Study spaces**: "Study spaces" on the campus map lists TUHH's learning rooms; one tap says "Lots of space · A few seats · Full", shown anonymously for 45 minutes with how old it is, next to how many people are in that building. Only people at uni can report, with limits against flooding | 🚧 in progress |
-| 🎉 | **Campus events** (Campus tab, next to the Mensa): what's coming up at TUHH from the AStA's public calendar, imported by the server at most once an hour, by day with "I'm going" (your groups and friends see your name, everyone else only a number). One line on the radar when friends are going to something today | 🚧 in progress |
+| 🦊 | **Everyone**: the radar opens on everyone at uni at TUHH, people you know by name, everyone else as an animal avatar (never a name); asked once on first open, pick your avatar or leave Everyone in Settings | ✅ |
+| 🗺️ | **Campus map**: "Map" on the campus card opens TUHH drawn in the app's colours from the OpenStreetMap outlines, with how many people are in each building right now (numbers only, no dots); pinch, drag, double tap, tap a building for its name | ✅ |
+| 📚 | **Study spaces** (Campus tab, next to Events and Mensa; also from the campus map): TUHH's learning rooms, one tap says "Lots of space · A few seats · Full", shown anonymously for 45 minutes with how old it is, next to how many people are in that building. Only people at uni can report, with limits against flooding | 🧪 being tested |
+| 🎉 | **Campus events** (Campus tab, next to the Mensa): what's coming up at TUHH from the AStA's, the student councils' and TUHH's public calendars (chips: All · AStA · TUHH), imported by the server at most once an hour, by day with "I'm going" (your groups and friends see your name, everyone else only a number). One line on the radar when friends are going to something today | ✅ |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
+| 🚩 | **Report and block**: report a person or a plan (emailed to the team, deleted after 90 days); blocking ends a friendship and stops requests, pings and arrival alerts, without telling the other person | 🧪 being tested |
 | 🔐 | **App lock** (optional): Face ID or fingerprint when the app opens and after a minute away; the phone checks, nothing is sent, and detection keeps running while locked | 🚧 next app version |
 | 🧑‍🤝‍🧑 | Several groups, each with a page listing everyone in it and their status; rename, new invite code, leave; delete account | ✅ |
 | 🍎 | iPhone app on TestFlight with the same automatic detection; it replaced the web version + Shortcuts automations (retired Dec 9, 2026; old web links now forward to the app) | ✅ |
-| 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app is open | ✅ |
+| 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app is open; a **New version available · Update** banner when a new APK / TestFlight build is out | ✅ |
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Campus Radar works" page in Settings | ✅ |
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
@@ -98,6 +102,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🍽️ | **Mensa at 11:00** (opt-in): on weekdays a notification with today's dishes and a "Who's coming to lunch?" button that opens "+ New plan" with Mensa filled in. Set by the phone itself from the menu it already has, no server | 🧪 being tested |
 | 🥗 | **Happy hour reminder** (opt-in): 15 minutes before half-price time at the Cafeteria Harburg (salad, pasta and vegetable bars, soups) and Café insgrüne (snacks), weekdays only, skipping holidays and closures; pick the places in Settings | 🧪 being tested |
 | 🔔 | **Quick pings**: a wave button next to each friend at uni sends one notification, 👋 Wave, ☕ Coffee?, 🍽️ Mensa? or 📚 Study together? (no free text; at most one per friend every 10 minutes) | ✅ |
+| 🔔 | **Missed pings and plans**: with notifications off, the radar says "You missed 3 pings" / "2 plans made without you" and offers to turn them on (rare: "Not now" = two weeks, third = never) | 🧪 being tested |
 | 🔔 | **Friend requests**: "Jonas wants to be friends on Campus Radar"; tapping it opens Groups with the request on top (no Accept button on the lock screen; once per person in 14 days) | 🧪 being tested |
 
 ## Privacy by design
@@ -210,6 +215,7 @@ src/
     events/            # campus events: the list by day, "I'm going", the radar's line about friends going
     wallet/            # library card (typed in, full-screen barcode) and enrollment certificate PDF, phone only
     uni-links/         # Stud.IP and TUNE buttons (TUHH's addresses in one file)
+    timetable/         # course planner (parked, hidden): TUNE calendar link or .ics file, read and stored on the phone
     status-link/       # iPhone Shortcuts links (retired web version)
     notifications/     # push opt-in, token registration, buttons under notifications
     reminders/         # reminders the phone sets for itself (Mensa at 11:00, happy hour), no server
@@ -309,7 +315,8 @@ node scripts/version.js tag <commit>  # tag a master commit by hand (the workflo
 | ✅ | Redesign: all-groups radar, notes, plans, light/dark mode |
 | ✅ | Notifications (milestone 4): plans, "tell me when she arrives", quick pings |
 | ✅ | Mensa menu and Wallet tabs, campus number, QR invites, "What's new" cards |
-| 🧪 | In testing: friends without a group, Everyone and the campus map, which building |
+| ✅ | Everyone, the campus map, campus events, Mensa ratings, study spaces, "I'm free", plan invite links |
+| 🧪 | In testing: using the app before you have friends on it, friends without a group, which building, reminders (Mensa 11:00, happy hour), download my data |
 
 Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 [issues](https://github.com/ahmedk282005/uni-radar/issues):
@@ -324,7 +331,7 @@ Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 | 6 | One-to-one friends | Friends outside your groups, and couples without a group of two |
 | 7 | Everyone on campus | Everyone at uni as anonymous avatars, and a TUHH map showing how many people are in each building |
 | 8 | Official university app | What TUHH, and later other universities, check before adopting it: German and English, privacy policy and impact assessment, accessibility statement, TUHH sign-in, staging and monitoring |
-| 9 | Daily campus life | Reasons to open the app every day: campus events from the AStA with "I'm going", a Mensa moment at lunch, happy hour, who's free, study spaces, a planner |
+| 9 | Daily campus life | Reasons to open the app every day: campus events from the AStA with "I'm going", a Mensa moment at lunch, happy hour, who's free, study spaces, a planner, achievements for your own activity (#275) |
 
 How it all fits together: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). How it's run
 (monitoring, backups, incidents): [`docs/OPERATIONS.md`](docs/OPERATIONS.md). Emulator test

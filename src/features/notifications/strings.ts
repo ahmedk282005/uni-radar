@@ -33,6 +33,22 @@ export const notificationStrings = defineStrings({
     notNow: "Not now",
     phoneBlocks: "Your phone blocks notifications from Campus Radar. Settings → Notifications shows how to allow them.",
     couldNotTurnOn: "Couldn't turn on notifications.",
+    // What the card says when something was missed (#254). The title stays on one line.
+    missedTitle: (pings: number, plans: number) => {
+      const ping = pings === 1 ? "1 ping" : `${pings} pings`;
+      const plan = plans === 1 ? "1 plan" : `${plans} plans`;
+      if (pings > 0 && plans > 0) {
+        return `Missed: ${ping}, ${plan}`;
+      }
+      return pings > 0 ? `You missed ${ping}` : `${plan} made without you`;
+    },
+    missedText: "Notifications are off, so pings and plans from your friends don't reach you. Turn them on to hear right away.",
+    missedInfoTitle: "What was missed",
+    missedInfo1:
+      "Pings are the wave, coffee, Mensa and study buttons. The app counts the ones friends sent while none of your phones had notifications on. It's only a number: nobody sees that you got it, and it goes after 30 days or when you turn notifications on.",
+    missedInfo2:
+      "Plans are those your friends made in your groups that you haven't answered yet. You can see them on the radar.",
+    missedInfo3: "If you tap \"Not now\", this stays away for two weeks and only comes back with something new.",
 
     // Arrivals
     tellFriends: "Tell friends when I arrive",
@@ -99,6 +115,22 @@ export const notificationStrings = defineStrings({
     phoneBlocks:
       "Dein Handy blockiert Mitteilungen von Campus Radar. Unter Einstellungen → Mitteilungen steht, wie du sie erlaubst.",
     couldNotTurnOn: "Mitteilungen konnten nicht eingeschaltet werden.",
+    missedTitle: (pings, plans) => {
+      const ping = pings === 1 ? "1 Ping" : `${pings} Pings`;
+      const plan = plans === 1 ? "1 Plan" : `${plans} Pläne`;
+      if (pings > 0 && plans > 0) {
+        return `Verpasst: ${ping}, ${plan}`;
+      }
+      return pings > 0 ? `${ping} verpasst` : `${plan} ohne dich`;
+    },
+    missedText:
+      "Mitteilungen sind aus, deshalb erreichen dich Pings und Pläne deiner Freunde nicht. Schalte sie ein, dann erfährst du es sofort.",
+    missedInfoTitle: "Was du verpasst hast",
+    missedInfo1:
+      "Pings sind die Knöpfe Winken, Kaffee, Mensa und Lernen. Die App zählt die, die Freunde geschickt haben, während auf keinem deiner Handys Mitteilungen an waren. Es ist nur eine Zahl: Niemand sieht, dass du sie bekommen hast, und sie verschwindet nach 30 Tagen oder wenn du Mitteilungen einschaltest.",
+    missedInfo2:
+      "Pläne sind die, die deine Freunde in deinen Gruppen gemacht haben und auf die du noch nicht geantwortet hast. Du siehst sie auf dem Radar.",
+    missedInfo3: "Wenn du „Nicht jetzt“ tippst, kommt das zwei Wochen lang nicht wieder und nur mit etwas Neuem.",
 
     tellFriends: "Freunden sagen, wenn ich ankomme",
     tellFriendsInfo1:

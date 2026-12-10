@@ -1,4 +1,4 @@
-import { parseCalendar } from "./ics";
+import { germanOffsetMs, parseCalendar } from "./ics";
 
 // A calendar around some VEVENT lines, with Windows line breaks like most servers send.
 function calendar(...events: string[][]): string {
@@ -284,5 +284,165 @@ describe("parseCalendar: repeating events", () => {
       ALL,
     );
     expect(events.map((e) => e.uid)).toEqual(["odd"]);
+  });
+});
+
+// Shaped like TUHH's public calendar (intranet.tuhh.de/events/tuhh.ics) in December 2026, with
+// its quirks: fractional COUNTs, entities in plain text, "STATUS:CONF IRMED". Texts made up.
+const TUHH = [
+  "BEGIN:VCALENDAR",
+  "VERSION:2.0",
+  "PRODID:-//TUHH//TUHH Event Calendar//EN",
+  "BEGIN:VTIMEZONE",
+  "TZID:Europe/Berlin",
+  "BEGIN:DAYLIGHT",
+  "TZOFFSETFROM:+0100",
+  "TZOFFSETTO:+0200",
+  "DTSTART:19700329T020000",
+  "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU",
+  "END:DAYLIGHT",
+  "BEGIN:STANDARD",
+  "TZOFFSETFROM:+0200",
+  "TZOFFSETTO:+0100",
+  "DTSTART:19701025T030000",
+  "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU",
+  "END:STANDARD",
+  "END:VTIMEZONE",
+  "BEGIN:VEVENT",
+  "DTSTAMP:20261209T124011Z",
+  "DTSTART:20261011",
+  "RRULE:FREQ=DAILY;COUNT=82.041666666667",
+  "SUMMARY:Ausstellung im Foyer",
+  "CLASS:PUBLIC",
+  "DESCRIPTION:Bilder &amp; Geschichten aus Harburg &ndash; jeden Tag &hellip;",
+  "LOCATION:TUHH, Gebäude H",
+  "URL;VALUE=URI:https://intranet.tuhh.de/events/einzeln.php?id=1",
+  "UID:20261011T0000001@intranet.tuhh.de",
+  "STATUS:CONF IRMED",
+  "END:VEVENT",
+  "BEGIN:VEVENT",
+  "DTSTAMP:20261209T124011Z",
+  "DTSTART;TZID=Europe/Berlin:20261210T100000",
+  "DTEND;TZID=Europe/Berlin:20261210T140000",
+  "SUMMARY:Workshop: Bewerbung",
+  "CLASS:PUBLIC",
+  "DESCRIPTION:Was sind deine Stärken? &hellip;",
+  "LOCATION:TUHH, Gebäude A, Raum A0.09",
+  "URL;VALUE=URI:https://intranet.tuhh.de/events/einzeln.php?id=2",
+  "UID:20261210T1000002@intranet.tuhh.de",
+  "STATUS:CONF IRMED",
+  "END:VEVENT",
+  "BEGIN:VEVENT",
+  "DTSTAMP:20261209T124011Z",
+  "DTSTART:20261211",
+  "RRULE:FREQ=DAILY;COUNT=2",
+  "SUMMARY:Kick-off Mentoring",
+  "CLASS:PUBLIC",
+  "UID:20261211T0000003@intranet.tuhh.de",
+  "STATUS:CONF IRMED",
+  "END:VEVENT",
+  "END:VCALENDAR",
+].join("\r\n");
+
+describe("parseCalendar: TUHH's calendar", () => {
+  const window = { from: new Date("2026-12-08T23:00:00Z"), to: new Date("2027-01-06T23:00:00Z") };
+
+  it("reads an all-day event repeated every day as one event over all its days", () => {
+    const [exhibition] = parseCalendar(TUHH, window);
+    expect(exhibition.uid).toBe("20261011T0000001@intranet.tuhh.de");
+    expect(exhibition.allDay).toBe(true);
+    // 82 days from 11 Oct: the last one is 31 Dec, so it ends at midnight into 1 Jan (German time).
+    expect(iso(exhibition.startsAt)).toBe("2026-10-10T22:00:00.000Z");
+    expect(iso(exhibition.endsAt)).toBe("2026-12-31T23:00:00.000Z");
+    expect(exhibition.url).toBe("https://intranet.tuhh.de/events/einzeln.php?id=1");
+  });
+
+  it("decodes entities in plain-text descriptions and keeps 'CONF IRMED' events", () => {
+    const events = parseCalendar(TUHH, window);
+    expect(events.map((e) => e.title)).toEqual(["Ausstellung im Foyer", "Workshop: Bewerbung", "Kick-off Mentoring"]);
+    expect(events[0].description).toBe("Bilder & Geschichten aus Harburg \u2013 jeden Tag \u2026");
+    expect(events[1].description).toBe("Was sind deine St\u00e4rken? \u2026");
+    expect(iso(events[1].startsAt)).toBe("2026-12-10T09:00:00.000Z");
+    expect(iso(events[2].endsAt)).toBe("2026-12-12T23:00:00.000Z");
+  });
+
+  it("rounds a fractional COUNT on other repeats too", () => {
+    const events = parseCalendar(
+      calendar(["UID:r", "SUMMARY:Talk", "DTSTART:20261208T170000Z", "RRULE:FREQ=WEEKLY;COUNT=2.958"]),
+      ALL,
+    );
+    expect(events).toHaveLength(3);
+  });
+
+  it("still repeats an all-day event day by day when days are left out", () => {
+    const events = parseCalendar(
+      calendar(["UID:d", "SUMMARY:Fair", "DTSTART:20261208", "RRULE:FREQ=DAILY;COUNT=3", "EXDATE;VALUE=DATE:20261209"]),
+      ALL,
+    );
+    expect(events.map((e) => e.uid)).toEqual(["d@20261207T230000Z", "d@20261209T230000Z"]);
+  });
+
+  it("decodes numeric entities but leaves unknown and control ones alone", () => {
+    const [event] = parseCalendar(
+      calendar(["UID:n", "SUMMARY:Caf&#233; &#x2013; &foo; &#7;", "DTSTART:20261208T170000Z"]),
+      ALL,
+    );
+    expect(event.title).toBe("Caf\u00e9 \u2013 &foo; &#7;");
+  });
+});
+
+describe("germanOffsetMs", () => {
+  // What Node's full Intl says German time is at that instant, as an offset from UTC.
+  function intlOffsetMs(utcMs: number): number {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Berlin",
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).formatToParts(new Date(utcMs));
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+    return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute")) - utcMs;
+  }
+
+  it("matches the time zone database every hour around each switch, 2024 to 2035", () => {
+    for (let year = 2024; year <= 2035; year++) {
+      for (const month of [3, 10]) {
+        const start = Date.UTC(year, month - 1, 24);
+        for (let ms = start; ms < start + 9 * 24 * 3600 * 1000; ms += 3600 * 1000) {
+          expect([new Date(ms).toISOString(), germanOffsetMs(ms)]).toEqual([new Date(ms).toISOString(), intlOffsetMs(ms)]);
+        }
+      }
+    }
+  });
+
+  it("is UTC+1 in winter and UTC+2 in summer", () => {
+    expect(germanOffsetMs(Date.UTC(2026, 11, 10, 12))).toBe(3600 * 1000);
+    expect(germanOffsetMs(Date.UTC(2027, 6, 1, 12))).toBe(2 * 3600 * 1000);
+    // 2027's switches: 28 March and 31 October, at 01:00 UTC.
+    expect(germanOffsetMs(Date.UTC(2027, 2, 28, 0, 59))).toBe(3600 * 1000);
+    expect(germanOffsetMs(Date.UTC(2027, 2, 28, 1, 0))).toBe(2 * 3600 * 1000);
+    expect(germanOffsetMs(Date.UTC(2027, 9, 31, 0, 59))).toBe(2 * 3600 * 1000);
+    expect(germanOffsetMs(Date.UTC(2027, 9, 31, 1, 0))).toBe(3600 * 1000);
+  });
+
+  it("reads German times without Intl (the phone's engine has only basic support)", () => {
+    const real = Intl.DateTimeFormat;
+    // Any use of Intl would now throw.
+    (Intl as { DateTimeFormat: unknown }).DateTimeFormat = function broken() {
+      throw new Error("no Intl here");
+    };
+    try {
+      const [summer] = parseCalendar(
+        calendar(["UID:s", "SUMMARY:Summer", "DTSTART;TZID=Europe/Berlin:20270701T180000", "DTEND:20270701T200000"]),
+        ALL,
+      );
+      expect(iso(summer.startsAt)).toBe("2027-07-01T16:00:00.000Z");
+      expect(iso(summer.endsAt)).toBe("2027-07-01T18:00:00.000Z");
+    } finally {
+      (Intl as { DateTimeFormat: unknown }).DateTimeFormat = real;
+    }
   });
 });

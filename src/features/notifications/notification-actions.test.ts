@@ -56,10 +56,11 @@ describe("notificationTap", () => {
     expect(notificationTap(null)).toBeNull();
   });
 
-  it("opens a new Mensa plan from the lunch reminder's button, not from a tap on the reminder", () => {
+  it("opens a new Mensa plan from the lunch reminder's button, the menu from a tap on it", () => {
     const mensa = { data: { kind: "mensa" } };
     expect(notificationTap(response("lunch-plan", mensa))).toEqual({ notificationId: "n-1", href: LUNCH_PLAN_HREF });
-    expect(notificationTap(response(TAP, mensa))).toBeNull();
+    expect(notificationTap(response(TAP, mensa))).toEqual({ notificationId: "n-1", href: "/campus", campusPart: "mensa" });
+    expect(notificationTap(response(TAP, { data: { kind: "happy-hour" } }))).toBeNull();
     expect(notificationTap(response("lunch-plan", { data: PLAN_DATA }))).toBeNull();
   });
 

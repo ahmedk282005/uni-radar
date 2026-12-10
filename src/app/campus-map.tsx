@@ -11,6 +11,7 @@ import { campusMapInfo, mapTotalText, peopleText, somewhereText } from "@/featur
 import { CampusMap } from "@/features/campus-map/CampusMap";
 import { campusMapStrings } from "@/features/campus-map/strings";
 import { useCampusCounts } from "@/features/campus-map/use-campus-counts";
+import { rememberCampusPart } from "@/features/events/campus-part";
 import { shortBuildingName } from "@/features/presence/status-display";
 import { studySpacesStrings } from "@/features/study-spaces/strings";
 import { commonStrings } from "@/lib/i18n/common-strings";
@@ -47,7 +48,11 @@ export default function CampusMapScreen() {
             <PillButton
               title={study.title}
               icon={{ ios: "books.vertical", android: "menu_book" }}
-              onPress={() => router.push("/study-spaces")}
+              onPress={() => {
+                // Study spaces live in the Campus tab (#222): open it on that part.
+                rememberCampusPart("study");
+                router.navigate("/campus");
+              }}
               accessibilityLabel={study.openStudySpaces}
             />
           </View>

@@ -21,6 +21,7 @@ import { HappyHourRow, MensaReminderRow } from "@/features/reminders/ReminderRow
 import { AppearanceRow } from "@/features/settings/AppearanceRow";
 import { LanguageRow } from "@/features/settings/LanguageRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
+import { BlockedPeopleRow } from "@/features/safety/BlockedPeopleRow";
 import { PrivacyPolicyRow } from "@/features/settings/PrivacyPolicyRow";
 import { StatusLinkRow } from "@/features/status-link/StatusLinkRow";
 import { VersionRow } from "@/features/updates/VersionRow";
@@ -53,6 +54,8 @@ export default function Settings() {
         <CampusCountRow userId={userId} />
         <Divider />
         <AvatarRow />
+        <Divider />
+        <BlockedPeopleRow />
         {/* Renders nothing on phones without Face ID / fingerprint, so its divider lives inside. */}
         <AppLockRow />
       </Section>
@@ -81,13 +84,16 @@ export default function Settings() {
           </>
         )}
       </Section>
+      <Section title={s.sectionProfile}>
+        <DisplayNameRow userId={userId} />
+      </Section>
       <Section title={s.sectionLook}>
         <AppearanceRow />
         <Divider />
         <LanguageRow />
       </Section>
-      <Section title={s.sectionProfile}>
-        <DisplayNameRow userId={userId} />
+      <Section title={s.sectionFeedback}>
+        <FeedbackRow />
       </Section>
       <Section title={s.sectionAccount}>
         <SignOutButton />
@@ -95,9 +101,6 @@ export default function Settings() {
         <DownloadDataRow />
         <Divider />
         <DeleteAccountButton />
-      </Section>
-      <Section title={s.sectionFeedback}>
-        <FeedbackRow />
       </Section>
       <Section title={s.sectionAbout}>
         <WhatsNewRow />
