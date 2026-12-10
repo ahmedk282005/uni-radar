@@ -8,7 +8,8 @@ const REFRESH_EVERY_MS = 2 * 60 * 1000;
 
 // Today's counts for campus mood (#283) or Mensa call (#285), and your own pick. `pick` shows the
 // tap at once and saves it; tapping your own pick again takes it back. A failed save puts the
-// counts back and shows `error` until the next success.
+// counts back and shows `error` until the next success. A failed load just keeps what's there
+// (or nothing): it's a small extra, not worth a red line on the radar.
 export function useTodayCounts<T extends string>(
   fetchCounts: () => Promise<TodayCount<T>[]>,
   saveChoice: (choice: T | null) => Promise<void>,
@@ -32,10 +33,8 @@ export function useTodayCounts<T extends string>(
         setCounts(next);
         setError(null);
       }
-    } catch (e) {
-      if (request === latest.current && e instanceof Error) {
-        setError(e.message);
-      }
+    } catch {
+      // Keep the last counts.
     }
   }, [fetchCounts]);
 
