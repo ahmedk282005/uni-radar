@@ -145,13 +145,13 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   switch and its notification. On the Mensa view, today's menu has a "Who's coming to lunch?"
   button until 15:00 (with a group), and every day shows "🥗 Happy hour at the Cafeteria from 15:15"
 
-- **Happy hour** (#220): opt-in in Settings → Notifications, with chips for the places (both
-  when turned on). "🥗 Happy hour at the Cafeteria in 15 min" / "From 15:15: salad, pasta and
+- **Happy hour** (#220): opt-in in Settings → Notifications, one switch for both places (owner,
+  Dec 11: no choice of places). "🥗 Happy hour at the Cafeteria in 15 min" / "From 15:15: salad, pasta and
   vegetable bars, desserts and soups for half the price", and Café insgrüne's snacks with
   toppings. Times per weekday and closures are data in the app (`reminders/happy-hour.ts`, from
   stwhh.de), Hamburg's public holidays are worked out; set 14 days ahead, also a local
-  notification. Cafeteria: 15:15 (Fri 14:45), 15 minutes before food ends (Mon–Thu confirmed by
-  the owner on Dec 9)
+  notification. Cafeteria: 15:15 every weekday (owner: Mon–Thu on Dec 9, Friday too on
+  Dec 11; 14:45 is the Mensa's time)
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app

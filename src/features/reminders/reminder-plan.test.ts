@@ -20,9 +20,9 @@ describe("happyHourReminders", () => {
     expect(first[0].kind).toBe("happy-hour");
   });
 
-  it("uses Friday's earlier times, skips the weekend and the Christmas closures", () => {
+  it("uses 15:15 on Fridays at the Cafeteria, Café insgrüne's earlier Friday time, skips the weekend and the Christmas closures", () => {
     const at = (id: string) => happyHourReminders(["cafeteria", "insgruene"], WEDNESDAY_MORNING).find((r) => r.id === id)?.at;
-    expect(at("reminder-happy-cafeteria-2026-12-11")).toEqual(new Date(2026, 11, 11, 14, 30));
+    expect(at("reminder-happy-cafeteria-2026-12-11")).toEqual(new Date(2026, 11, 11, 15, 0));
     expect(at("reminder-happy-insgruene-2026-12-11")).toEqual(new Date(2026, 11, 11, 16, 30));
     expect(at("reminder-happy-cafeteria-2026-12-12")).toBeUndefined();
     expect(at("reminder-happy-cafeteria-2026-12-13")).toBeUndefined();
@@ -49,12 +49,12 @@ describe("happyHourReminders", () => {
 
 describe("planReminders", () => {
   it("sets nothing while the reminder is off", () => {
-    expect(planReminders({ happyHour: [] }, new Date(2026, 11, 9, 8, 0))).toEqual([]);
+    expect(planReminders({ happyHour: false }, new Date(2026, 11, 9, 8, 0))).toEqual([]);
   });
 
   it("sets the coming ones, soonest first, and drops the ones already past", () => {
     const now = new Date(2026, 11, 9, 15, 30);
-    const ids = planReminders({ happyHour: ["cafeteria", "insgruene"] }, now).map((r) => r.id);
+    const ids = planReminders({ happyHour: true }, now).map((r) => r.id);
     expect(ids.slice(0, 3)).toEqual([
       "reminder-happy-insgruene-2026-12-09",
       "reminder-happy-cafeteria-2026-12-10",
@@ -65,16 +65,22 @@ describe("planReminders", () => {
 
 describe("parseReminderSettings", () => {
   it("reads what was saved", () => {
-    expect(parseReminderSettings(JSON.stringify({ happyHour: ["insgruene"] }))).toEqual({ happyHour: ["insgruene"] });
+    expect(parseReminderSettings(JSON.stringify({ happyHour: true }))).toEqual({ happyHour: true });
+    expect(parseReminderSettings(JSON.stringify({ happyHour: false }))).toEqual({ happyHour: false });
+  });
+
+  it("turns an old list of places into on for both (Dec 11)", () => {
+    expect(parseReminderSettings(JSON.stringify({ happyHour: ["insgruene"] }))).toEqual({ happyHour: true });
+    expect(parseReminderSettings(JSON.stringify({ happyHour: [] }))).toEqual({ happyHour: false });
   });
 
   it("ignores the Mensa switch saved before it was removed (#297)", () => {
-    expect(parseReminderSettings(JSON.stringify({ mensa: true, happyHour: ["cafeteria"] }))).toEqual({ happyHour: ["cafeteria"] });
-    expect(parseReminderSettings(JSON.stringify({ mensa: true }))).toEqual({ happyHour: [] });
+    expect(parseReminderSettings(JSON.stringify({ mensa: true, happyHour: ["cafeteria"] }))).toEqual({ happyHour: true });
+    expect(parseReminderSettings(JSON.stringify({ mensa: true }))).toEqual({ happyHour: false });
   });
 
   it("counts anything unreadable as off", () => {
-    const off = { happyHour: [] };
+    const off = { happyHour: false };
     expect(parseReminderSettings(null)).toEqual(off);
     expect(parseReminderSettings("not json")).toEqual(off);
     expect(parseReminderSettings(JSON.stringify({ happyHour: "cafeteria" }))).toEqual(off);
