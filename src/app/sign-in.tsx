@@ -16,6 +16,7 @@ import {
   MIN_PASSWORD_LENGTH,
   validateDisplayName,
   validateEmail,
+  validateCurrentPassword,
   validatePassword,
 } from "@/features/auth/validation";
 import { useOnboarding, type AuthMode } from "@/features/onboarding/OnboardingProvider";
@@ -53,10 +54,10 @@ export default function SignIn() {
 
   async function handleSubmit() {
     // `??` picks the first message that isn't null, i.e. the first problem found.
-    const inputError =
-      validateEmail(email) ??
-      validatePassword(password) ??
-      (isSignUp ? validateDisplayName(displayName) : null);
+    // Only a new password needs the minimum length: older accounts may have shorter ones.
+    const inputError = isSignUp
+      ? (validateEmail(email) ?? validatePassword(password) ?? validateDisplayName(displayName))
+      : (validateEmail(email) ?? validateCurrentPassword(password));
     if (inputError !== null) {
       setError(inputError);
       return;
