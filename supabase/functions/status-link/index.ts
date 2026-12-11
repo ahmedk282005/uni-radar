@@ -2,7 +2,7 @@
 //   GET /functions/v1/status-link?token=<64 hex>&status=at_uni|not_at_uni
 // No login (a shortcut can't sign in; verify_jwt is off in config.jsonc): the token is the
 // credential, checked by set_status_with_token. Nothing about the request is stored or logged.
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
 import { sendArrivalNotifications } from "../_shared/arrivals.ts";
 

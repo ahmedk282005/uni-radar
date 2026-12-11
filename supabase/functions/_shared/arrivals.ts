@@ -2,7 +2,7 @@
 // (after the app saved "at uni") and by status-link (after an iPhone automation).
 // claim_arrival_notifications (supabase/migrations/…_arrival_alerts.sql) holds every rule: both
 // opt-ins, once per arrival, a 2-hour pause, never while hidden. This only words and sends.
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.118.0";
 
 import { sendPush } from "./expo-push.ts";
 import { arrivalExpiry, arrivalMessage } from "./messages.ts";
