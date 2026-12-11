@@ -37,6 +37,7 @@ import { NotificationsCard } from "@/features/notifications/NotificationsCard";
 import { currentTip, type TipId } from "@/features/onboarding/coach-tips";
 import { CoachTip } from "@/features/onboarding/CoachTip";
 import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
+import { PhotoPromptCard } from "@/features/photos/PhotoPromptCard";
 import { PingSheet } from "@/features/pings/PingSheet";
 import { fetchPlans } from "@/features/plans/plans-api";
 import { PlansSection } from "@/features/plans/PlansSection";
@@ -434,6 +435,8 @@ export default function Radar() {
           {!IS_WEB && !hasNoFriends && userId !== null && (
             <NotificationsCard userId={userId} plansWithoutYou={openPlansWithoutYou(plans, userId, now)} />
           )}
+          {/* Once, when someone would see it (#321). */}
+          {userId !== null && <PhotoPromptCard userId={userId} name={meOnRadar?.displayName ?? ""} hasPeople={!hasNoFriends} />}
           <FeedbackCard />
         </OneAtATime>
       </ScrollView>
@@ -456,7 +459,7 @@ export default function Radar() {
 
 // The radar's prompts, most important first: only the first that wants to show does (#300).
 // Notifications before the building: missing pings matters more than a building name.
-const PROMPTS = ["detection", "notifications", "building", "feedback"] as const;
+const PROMPTS = ["detection", "notifications", "photo", "building", "feedback"] as const;
 
 const styles = StyleSheet.create({
   // No top padding: the radar's panel runs under the status bar and pads itself.

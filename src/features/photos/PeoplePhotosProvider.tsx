@@ -19,6 +19,9 @@ import { fetchPeoplePhotos } from "./photos-api";
 type PeoplePhotosState = {
   // Whether the signed-in person has a photo, and since when (for Settings).
   myPhotoVersion: string | null;
+  // Whether the server has answered for the signed-in person, so "no photo" is known, not a guess
+  // (the photo suggestion waits for this).
+  isLoaded: boolean;
   // Ask the server again (after you changed your own photo).
   refresh: () => void;
 };
@@ -95,9 +98,10 @@ export function PeoplePhotosProvider({ children }: { children: ReactNode }) {
     [shown, accessToken],
   );
 
+  const isLoaded = loaded !== null && loaded.forUserId === userId;
   const state = useMemo(
-    () => ({ myPhotoVersion: userId === null ? null : (shown.get(userId) ?? null), refresh }),
-    [shown, userId, refresh],
+    () => ({ myPhotoVersion: userId === null ? null : (shown.get(userId) ?? null), isLoaded, refresh }),
+    [shown, userId, isLoaded, refresh],
   );
 
   return (
