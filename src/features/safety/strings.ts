@@ -10,6 +10,7 @@ export const safetyStrings = defineStrings({
     reportSubtitle: "Only the Campus Radar team sees reports. The person isn't told who reported them.",
     whatsWrong: "What's wrong?",
     reasonOffensive: "Offensive name or note",
+    reasonOffensivePerson: "Offensive name, note or photo",
     reasonHarassment: "Harassment",
     reasonSpam: "Spam",
     reasonOther: "Something else",
@@ -20,7 +21,7 @@ export const safetyStrings = defineStrings({
     alsoBlock: (name: string) => `Also block ${name}`,
     blockTitle: (name: string) => `Block ${name}?`,
     blockMessage: (name: string) =>
-      `${name} won't be your friend any more, can't send you friend requests or pings and can't follow your arrivals. ${name} isn't told. If you share a group, you still see each other there: leave the group to stop that.`,
+      `${name} won't be your friend any more, can't send you friend requests or pings and can't follow your arrivals. ${name} isn't told. If you share a group, you still see each other's names there, but not your photos: leave the group to stop that.`,
     blocked: (name: string) => `${name} is blocked`,
     blockedPeople: "Blocked people",
     noBlockedPeople: "You haven't blocked anyone.",
@@ -39,6 +40,7 @@ export const safetyStrings = defineStrings({
     reportSubtitle: "Meldungen sieht nur das Campus-Radar-Team. Die Person erfährt nicht, wer sie gemeldet hat.",
     whatsWrong: "Was ist los?",
     reasonOffensive: "Beleidigender Name oder Notiz",
+    reasonOffensivePerson: "Beleidigender Name, Notiz oder Foto",
     reasonHarassment: "Belästigung",
     reasonSpam: "Spam",
     reasonOther: "Etwas anderes",
@@ -50,7 +52,7 @@ export const safetyStrings = defineStrings({
     alsoBlock: (name) => `${name} auch blockieren`,
     blockTitle: (name) => `${name} blockieren?`,
     blockMessage: (name) =>
-      `${name} ist dann nicht mehr mit dir befreundet, kann dir keine Anfragen oder Pings schicken und nicht mehr erfahren, wann du ankommst. ${name} erfährt davon nichts. In gemeinsamen Gruppen seht ihr euch weiter: Verlass die Gruppe, um das zu beenden.`,
+      `${name} ist dann nicht mehr mit dir befreundet, kann dir keine Anfragen oder Pings schicken und nicht mehr erfahren, wann du ankommst. ${name} erfährt davon nichts. In gemeinsamen Gruppen seht ihr eure Namen weiter, eure Fotos nicht: Verlass die Gruppe, um das zu beenden.`,
     blocked: (name) => `${name} ist blockiert`,
     blockedPeople: "Blockierte Personen",
     noBlockedPeople: "Du hast niemanden blockiert.",

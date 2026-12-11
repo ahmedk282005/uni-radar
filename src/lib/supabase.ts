@@ -16,6 +16,11 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
+// For the few requests that don't go through the client: profile photos are loaded by the image
+// view itself (expo-image), with the same address and key plus the signed-in person's token.
+export const SUPABASE_URL: string = supabaseUrl;
+export const SUPABASE_PUBLISHABLE_KEY: string = supabasePublishableKey;
+
 // supabase-js's own default name for the stored login (sb-<project ref>-auth-token), spelled
 // out so readStoredSession below reads the same entry. Changing it would sign everyone out.
 const AUTH_STORAGE_KEY = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
