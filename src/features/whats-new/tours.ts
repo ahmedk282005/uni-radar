@@ -360,8 +360,8 @@ export const TOURS: Tour[] = [
       {
         id: "calmer-radar",
         art: "radar",
-        title: "A calmer radar",
-        text: "One switch at the top: Everyone, Friends or Groups. Your plans sit right under the number, with Share and Report behind “⋯”. “I'm here” is the round button by the radar. Tips come one at a time.",
+        title: "A new radar",
+        text: "One switch at the top: Everyone, Friends or Groups. The big number says how many are here. Plans slide sideways under the radar, with Share and Report behind “⋯”. “I'm here” is the white button by the radar. Tips come one at a time.",
       },
       {
         id: "things-moved",

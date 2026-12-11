@@ -54,8 +54,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   A person in two groups, or a friend who is also in one of your groups, is counted once. Friends
   without any friends, or Groups without a group, show a card with a button to the Groups tab
   instead of a list
-- **Order on the radar** (#300, calm and in this order): the switch, the round radar with the
-  headline and your line, a warning if automatic detection is paused, friend requests, plans, an
+- **Order on the radar** (#300, calm and in this order): the switch, the big number and the round
+  radar with your line under it, all on one teal panel ("Sonar", owner's pick Dec 11), a warning if automatic detection is paused, friend requests, plans, an
   event your people are going to today, "At uni now", the campus card, and at the end **at most
   one prompt** (turn on detection, then notifications, then "Show my building", then feedback);
   the next appears once that one is answered
@@ -64,10 +64,16 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   their note. No "At uni" line (the heading says it, #202). No arrival time, date or group names (#127):
   since when someone is here is on the group page. Only people at uni are on the radar (on every
   chip); who is in a group is on the Groups tab
+- **The teal panel** ("Sonar", Dec 11): the switch, the number and the radar sit on deep teal that
+  glows turquoise behind the radar, edge to edge and under the status bar (white clock while it's
+  there), with rounded bottom corners; white rings, white-rimmed faces. The number comes first in
+  big ("34" over "people at uni right now"); with nobody there it says "Nobody at uni yet" instead
+  of a 0. "I'm here" is a white round button in the panel's bottom-right corner, the tap counter
+  in its top-right
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
   opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
   current chip) sit on the rings, evenly spaced by order of arrival, never by where they are; more
-  than six → "+3". Under it the headline and one line about you ("You: at uni · Mensa (I) · tap
+  than six → "+3". Under it one line about you ("You: at uni · Mensa (I) · tap
   your circle to change", or "· tap to add a note" while at uni without a note). A slow sweep while someone is here. Friends who arrive pop up, those who leave shrink away and
   the others move along the rings to their new places; rows in "At uni now", plans and a group's
   member list fade in and out while the rest slides (#66). No motion at all with Reduce Motion /
@@ -78,8 +84,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   anymore", or on leaving campus / going ghost. People in Everyone never see it
 - **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and
   hidden after midnight
-- **Plans** ("Mensa in 20 min"): right under the radar's headline, before "At uni now", so they're
-  seen without scrolling (#300), started from "+ New plan" in the Plans heading (the only plan
+- **Plans** ("Mensa in 20 min"): right under the radar's panel, before "At uni now", so they're
+  seen without scrolling (#300); two or more slide sideways, the next one peeking in (Dec 11), started from "+ New plan" in the Plans heading (the only plan
   button), posted to one group (picked when posting), one short card each: time, title, who
   asked and who's in (and the group, with two or more), "I'm in" / "Not today"; Share, Report and
   (your own plan) Call off are behind "⋯". With no plans, one quiet line instead of a card.

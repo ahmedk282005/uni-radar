@@ -82,8 +82,8 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
     text: "In der Mensa gegessen? Gib dem Gericht von heute 1 bis 5 Sterne unter Campus → Mensa. Alle sehen den Durchschnitt, niemand sieht, wer wie bewertet hat. Kommt ein Gericht wieder, steht dabei, wie es beim letzten Mal ankam.",
   },
   "calmer-radar": {
-    title: "Ein ruhigeres Radar",
-    text: "Ein Schalter oben: Alle, Freunde oder Gruppen. Deine Pläne stehen direkt unter der Zahl, Teilen und Melden hinter „⋯“. „Bin da“ ist der runde Knopf am Radar. Tipps kommen einzeln.",
+    title: "Ein neues Radar",
+    text: "Ein Schalter oben: Alle, Freunde oder Gruppen. Die große Zahl sagt, wie viele da sind. Pläne wischst du unter dem Radar zur Seite, Teilen und Melden stehen hinter „⋯“. „Bin da“ ist der weiße Knopf am Radar. Tipps kommen einzeln.",
   },
   "things-moved": {
     title: "Was jetzt wo ist",

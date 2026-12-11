@@ -112,6 +112,23 @@ export function filterHeadline(filter: RadarFilter, known: number, strangers: nu
   return filter === "everyone" ? everyoneHeadline(known, strangers) : radarHeadline(known);
 }
 
+// The big number over the radar (design "Sonar", Dec 11) and the words under it: the headline
+// split in two, "34" over "people at uni right now". Null with nobody there: then the headline
+// says it in words ("Nobody at uni yet") instead of a 0.
+export function radarCount(
+  filter: RadarFilter,
+  known: number,
+  strangers: number,
+): { count: number; label: string } | null {
+  const s = strings(presenceStrings);
+  const withStrangers = filter === "everyone" && strangers > 0;
+  const count = withStrangers ? known + strangers : known;
+  if (count === 0) {
+    return null;
+  }
+  return { count, label: withStrangers ? s.peopleAtUniNow(count) : s.friendsAtUniNow(count) };
+}
+
 // The one small line about you under the radar's headline (#74): that you're free (#221), else
 // your note if you set one, otherwise your status, as briefly as your friends' rows (#127). The hint after it comes from
 // myRadarHint.

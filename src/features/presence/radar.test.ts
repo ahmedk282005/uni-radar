@@ -7,6 +7,7 @@ import {
   mergeMemberships,
   myRadarHint,
   myRadarLine,
+  radarCount,
   radarHeadline,
   type MembershipRow,
   type RadarMember,
@@ -166,6 +167,20 @@ describe("filterHeadline", () => {
     expect(filterHeadline("everyone", 3, 28)).toBe("31 people at uni");
     expect(filterHeadline("friends", 2, 28)).toBe("2 friends at uni");
     expect(filterHeadline("groups", 0, 28)).toBe("Nobody at uni yet");
+  });
+});
+
+describe("radarCount", () => {
+  it("splits the headline into a number and the words under it", () => {
+    expect(radarCount("everyone", 3, 28)).toEqual({ count: 31, label: "people at uni right now" });
+    expect(radarCount("everyone", 0, 1)).toEqual({ count: 1, label: "person at uni right now" });
+    expect(radarCount("everyone", 2, 0)).toEqual({ count: 2, label: "friends at uni right now" });
+    expect(radarCount("friends", 1, 28)).toEqual({ count: 1, label: "friend at uni right now" });
+  });
+
+  it("has no number with nobody there, so the headline says it in words", () => {
+    expect(radarCount("groups", 0, 28)).toBeNull();
+    expect(radarCount("everyone", 0, 0)).toBeNull();
   });
 });
 
