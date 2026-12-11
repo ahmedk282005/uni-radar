@@ -43,3 +43,41 @@ export function formatCount(count: number, language: "en" | "de"): string {
   const separator = language === "de" ? "." : ",";
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
 }
+
+// Goals that get bigger as everyone taps more (owner, Dec 11): 100, 250, 500, 1,000, 2,500,
+// 5,000, 10,000, … The bar under the counter fills towards the next one.
+const GOAL_STEPS = [1, 2.5, 5];
+const FIRST_GOAL = 100;
+
+export function goalAt(index: number): number {
+  const step = GOAL_STEPS[index % GOAL_STEPS.length];
+  return FIRST_GOAL * step * 10 ** Math.floor(index / GOAL_STEPS.length);
+}
+
+export type TapGoal = {
+  // The goal already reached (0 before the first one).
+  previous: number;
+  next: number;
+  // How far from `previous` to `next`, 0 to 1.
+  progress: number;
+};
+
+export function tapGoal(total: number): TapGoal {
+  let index = 0;
+  while (goalAt(index) <= total) {
+    index += 1;
+  }
+  const previous = index === 0 ? 0 : goalAt(index - 1);
+  const next = goalAt(index);
+  return { previous, next, progress: (total - previous) / (next - previous) };
+}
+
+// The goal passed between two totals, e.g. 9,998 → 10,003 passes 10,000 (null: none). Several at
+// once (a long time away) only celebrates the biggest.
+export function goalPassed(before: number, after: number): number | null {
+  if (after <= before) {
+    return null;
+  }
+  const reached = tapGoal(after).previous;
+  return reached > before ? reached : null;
+}

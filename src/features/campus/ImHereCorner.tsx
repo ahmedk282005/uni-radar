@@ -3,13 +3,12 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { haptic } from "@/lib/haptics";
-import { currentLanguage, useStrings } from "@/lib/i18n/strings";
+import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import type { FloatItem } from "./floats";
 import { FloatingAvatars } from "./FloatingAvatars";
 import { campusStrings } from "./strings";
-import { formatCount } from "./tap-counter";
 import type { FloatsBlocked } from "./use-campus-floats";
 
 // Shown in the button before your own avatar is known (e.g. away from uni).
@@ -22,8 +21,6 @@ type ImHereCornerProps = {
   avatar: string | null;
   canSend: boolean;
   blocked: FloatsBlocked | null;
-  // Everyone's taps so far (null: not known, nothing shown).
-  total: number | null;
   onTap: () => void;
 };
 
@@ -31,7 +28,7 @@ type ImHereCornerProps = {
 // like the reaction button of a live stream: a round button in the radar's bottom-right corner,
 // avatars rising from it over the radar. Always there, so people find it; dimmed away from uni,
 // and a tap then says why instead of doing nothing.
-export function ImHereCorner({ floats, avatar, canSend, blocked, total, onTap }: ImHereCornerProps) {
+export function ImHereCorner({ floats, avatar, canSend, blocked, onTap }: ImHereCornerProps) {
   const s = useStrings(campusStrings);
   const { colors } = useTheme();
   const [hint, setHint] = useState<string | null>(null);
@@ -88,7 +85,6 @@ export function ImHereCorner({ floats, avatar, canSend, blocked, total, onTap }:
       <AppText variant="caption" tone={canSend ? "primary" : "muted"} style={styles.label} numberOfLines={1}>
         {s.imHere}
       </AppText>
-      {total !== null && total > 0 && <TapCount total={total} />}
       {hint !== null && (
         <View
           style={[styles.hint, { backgroundColor: colors.surface, borderColor: colors.border }]}
@@ -103,27 +99,10 @@ export function ImHereCorner({ floats, avatar, canSend, blocked, total, onTap }:
   );
 }
 
-// "12,345 taps": everyone's taps together, climbing as floats go by (owner, Dec 11).
-function TapCount({ total }: { total: number }) {
-  const s = useStrings(campusStrings);
-  const shown = formatCount(total, currentLanguage());
-  return (
-    <AppText
-      variant="caption"
-      tone="muted"
-      style={styles.count}
-      numberOfLines={1}
-      accessibilityLabel={s.tapCountLabel(shown)}
-    >
-      {s.tapCount(total, shown)}
-    </AppText>
-  );
-}
-
 const SIZE = 54;
 
 const styles = StyleSheet.create({
-  corner: { alignItems: "center", width: 84 },
+  corner: { alignItems: "center", width: 72 },
   button: {
     width: SIZE,
     height: SIZE,
@@ -134,7 +113,6 @@ const styles = StyleSheet.create({
   },
   avatar: { fontSize: 26, lineHeight: 32 },
   label: { marginTop: 4, fontWeight: "700" },
-  count: { fontVariant: ["tabular-nums"] },
   dimmed: { opacity: 0.45 },
   pressed: { transform: [{ scale: 0.92 }] },
   // Opens to the left, over the radar's empty corner, so it never runs off the screen.
