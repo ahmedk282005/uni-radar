@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { AnimatedList, AnimatedListItem } from "@/components/ui/AnimatedList";
@@ -29,7 +29,8 @@ type PlansSectionProps = {
 
 // Current plans of your groups: the step from "who's here" to actually meeting up. Right under the
 // radar's headline (#300), so they're seen without scrolling. New plans start from "+ New plan"
-// next to the heading (#73), the only plan button (#83).
+// next to the heading (#73), the only plan button (#83). Two or more plans slide sideways, the
+// next one peeking in (design "Sonar", Dec 11): five plans no longer push everything down.
 export function PlansSection({
   plans,
   groups,
@@ -41,12 +42,27 @@ export function PlansSection({
   tip,
 }: PlansSectionProps) {
   const s = useStrings(planStrings);
+  const { width } = useWindowDimensions();
   const [isComposing, setIsComposing] = useState(false);
   // Every current plan, whichever filter the radar is on: plans belong to groups, not to filters.
   const shown = sortPlans(plans.filter((plan) => isPlanCurrent(plan, now)));
   const groupName = (id: number) => groups.find((group) => group.id === id)?.name ?? null;
   const canPlan = groups.length > 0;
   const startPlan = () => setIsComposing(true);
+  const isRow = shown.length >= 2;
+  // Most of the page's width (a 520 pt column on the web), so a bit of the next plan shows.
+  const cardWidth = Math.round((Math.min(width, 520) - 40) * 0.88);
+  const card = (plan: Plan) => (
+    <PlanCard
+      plan={plan}
+      now={now}
+      myId={myId}
+      names={names}
+      groupName={groups.length > 1 ? groupName(plan.groupId) : null}
+      group={groups.find((group) => group.id === plan.groupId) ?? null}
+      onChanged={onChanged}
+    />
+  );
 
   return (
     <View>
@@ -54,29 +70,38 @@ export function PlansSection({
       <View style={styles.list}>
         {tip}
         {/* New plans fade in, plans that end or are called off fade out (#66). */}
-        <AnimatedList>
-          {shown.length === 0 && error === null && (
-            // One quiet line, no card: an empty box this high on the radar would only take room.
-            <AnimatedListItem key="none">
-              <AppText variant="caption" style={styles.none}>
-                {s.noPlans}
-              </AppText>
-            </AnimatedListItem>
-          )}
-          {shown.map((plan) => (
-            <AnimatedListItem key={plan.id}>
-              <PlanCard
-                plan={plan}
-                now={now}
-                myId={myId}
-                names={names}
-                groupName={groups.length > 1 ? groupName(plan.groupId) : null}
-                group={groups.find((group) => group.id === plan.groupId) ?? null}
-                onChanged={onChanged}
-              />
-            </AnimatedListItem>
-          ))}
-        </AnimatedList>
+        {isRow ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={cardWidth + ROW_GAP}
+            decelerationRate="fast"
+            style={styles.row}
+            contentContainerStyle={styles.rowContent}
+          >
+            <AnimatedList>
+              {shown.map((plan) => (
+                <AnimatedListItem key={plan.id} style={{ width: cardWidth }}>
+                  {card(plan)}
+                </AnimatedListItem>
+              ))}
+            </AnimatedList>
+          </ScrollView>
+        ) : (
+          <AnimatedList>
+            {shown.length === 0 && error === null && (
+              // One quiet line, no card: an empty box this high on the radar would only take room.
+              <AnimatedListItem key="none">
+                <AppText variant="caption" style={styles.none}>
+                  {s.noPlans}
+                </AppText>
+              </AnimatedListItem>
+            )}
+            {shown.map((plan) => (
+              <AnimatedListItem key={plan.id}>{card(plan)}</AnimatedListItem>
+            ))}
+          </AnimatedList>
+        )}
         {error !== null && (
           <AppText variant="caption" tone="danger">
             {error}
@@ -119,8 +144,13 @@ function NewPlanAction({ onPress }: { onPress: () => void }) {
   );
 }
 
+const ROW_GAP = 12;
+
 const styles = StyleSheet.create({
   list: { gap: 12 },
+  // Edge to edge, so cards slide in from the screen's edge, not from the page margin.
+  row: { marginHorizontal: -20 },
+  rowContent: { paddingHorizontal: 20, gap: ROW_GAP },
   none: { marginHorizontal: 4 },
   action: { minHeight: 44, justifyContent: "center" },
   pressed: { opacity: 0.7 },

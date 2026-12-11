@@ -25,9 +25,9 @@ type ImHereCornerProps = {
 };
 
 // "I'm here" next to the radar (#300, owner Dec 11: at the bottom of the page nobody found it),
-// like the reaction button of a live stream: a round button in the radar's bottom-right corner,
-// avatars rising from it over the radar. Always there, so people find it; dimmed away from uni,
-// and a tap then says why instead of doing nothing.
+// like the reaction button of a live stream: a round white button in the bottom-right corner of the
+// radar's teal panel, avatars rising from it over the radar. Always there, so people find it;
+// dimmed away from uni, and a tap then says why instead of doing nothing.
 export function ImHereCorner({ floats, avatar, canSend, blocked, onTap }: ImHereCornerProps) {
   const s = useStrings(campusStrings);
   const { colors } = useTheme();
@@ -74,7 +74,7 @@ export function ImHereCorner({ floats, avatar, canSend, blocked, onTap }: ImHere
           }
           style={({ pressed }) => [
             styles.button,
-            { backgroundColor: colors.accentSoft, borderColor: colors.primary },
+            { backgroundColor: colors.onHero, boxShadow: `0 6px 16px ${colors.heroShadow}` },
             !canSend && styles.dimmed,
             pressed && styles.pressed,
           ]}
@@ -82,7 +82,7 @@ export function ImHereCorner({ floats, avatar, canSend, blocked, onTap }: ImHere
           <Text style={styles.avatar}>{avatar ?? WAVING}</Text>
         </Pressable>
       </View>
-      <AppText variant="caption" tone={canSend ? "primary" : "muted"} style={styles.label} numberOfLines={1}>
+      <AppText variant="caption" tone={canSend ? "onHero" : "onHeroMuted"} style={styles.label} numberOfLines={1}>
         {s.imHere}
       </AppText>
       {hint !== null && (
@@ -102,12 +102,11 @@ export function ImHereCorner({ floats, avatar, canSend, blocked, onTap }: ImHere
 const SIZE = 54;
 
 const styles = StyleSheet.create({
-  corner: { alignItems: "center", width: 72 },
+  corner: { alignItems: "center", width: 64 },
   button: {
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",
   },

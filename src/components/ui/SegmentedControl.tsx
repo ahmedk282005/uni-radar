@@ -11,18 +11,29 @@ type SegmentedControlProps<T extends string> = {
   onChange: (value: T) => void;
   // Read out before the options, e.g. "Show".
   accessibilityLabel: string;
+  // On the radar's teal hero: a see-through track, white text, the selected part white.
+  onHero?: boolean;
 };
 
 // One row of two to four equal choices, the selected one raised (like iOS's segmented control and
 // the switch at the top of Find My or Instagram's feed). For switching what one screen shows; a
 // row of chips with counts and a second row under it was too much to take in (#300).
-export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  accessibilityLabel,
+  onHero = false,
+}: SegmentedControlProps<T>) {
   const { colors } = useTheme();
+  const look = onHero
+    ? { track: colors.heroTrack, raised: colors.onHero, shadow: colors.heroShadow, selected: colors.hero, other: colors.onHero }
+    : { track: colors.surfaceMuted, raised: colors.raised, shadow: colors.text, selected: colors.text, other: colors.textMuted };
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
-      style={[styles.track, { backgroundColor: colors.surfaceMuted }]}
+      style={[styles.track, { backgroundColor: look.track }]}
     >
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -39,14 +50,14 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
             accessibilityLabel={option.label}
             style={({ pressed }) => [
               styles.segment,
-              isSelected && [styles.selected, { backgroundColor: colors.raised, shadowColor: colors.text }],
+              isSelected && [styles.selected, { backgroundColor: look.raised, shadowColor: look.shadow }],
               pressed && !isSelected && styles.pressed,
             ]}
           >
             <AppText
               variant="bodyStrong"
               numberOfLines={1}
-              style={[styles.label, { color: isSelected ? colors.text : colors.textMuted }]}
+              style={[styles.label, { color: isSelected ? look.selected : look.other }]}
             >
               {option.label}
             </AppText>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 // Reanimated for friends coming and going (#66); the sweep below still uses React Native's own
 // Animated, which is enough for one endless turn.
 import Reanimated, {
@@ -23,6 +23,7 @@ import { useReduceMotion } from "@/lib/reduce-motion";
 import { formatTime } from "@/lib/time";
 import { useStrings } from "@/lib/i18n/strings";
 import { presenceStrings } from "./strings";
+import { darkColors } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { myRadarHint, myRadarLine, type RadarMember } from "./radar";
@@ -39,8 +40,10 @@ type RadarCircleProps = {
   avatars?: string[];
   // Today's early bird (#284) gets a 🌅 on their face, if it's you or one of your people.
   earlyBirdId?: string | null;
-  // "3 friends at uni", under the circle.
+  // "34 people at uni": read out as the screen's heading, shown in words when nobody's there.
   headline: string;
+  // The same split for the big number over the circle: "34" over "people at uni right now".
+  count: { count: number; label: string } | null;
   now: Date;
   onPressMe: () => void;
   // Something at the circle's bottom-right, outside the outer ring ("I'm here", #300).
@@ -49,12 +52,13 @@ type RadarCircleProps = {
   topCorner?: ReactNode;
 };
 
-// Sizes for a 280 pt circle; smaller screens scale everything down together.
-const FULL = 280;
-const OUTER = 114;
-const MIDDLE = 77;
-const FACE = 40;
-const ME = 72;
+// Sizes for a 316 pt circle; smaller screens scale everything down together. Bigger faces since
+// the "Sonar" look (Dec 11): the radar is the one bold thing on the screen.
+const FULL = 316;
+const OUTER = 128;
+const MIDDLE = 86;
+const FACE = 48;
+const ME = 80;
 const FACE_BORDER = 3;
 const STATUS_RING = 4;
 const STATUS_GAP = 3;
@@ -73,10 +77,11 @@ const FACE_MOVE = { duration: 700, reduceMotion: ReduceMotion.Never };
 const SWEEP_IN = FadeIn.duration(400).reduceMotion(ReduceMotion.Never);
 const SWEEP_OUT = FadeOut.duration(400).reduceMotion(ReduceMotion.Never);
 
-// The top of the radar (#74): you in the middle, ringed in your status colour, friends at uni
-// on the rings around you. Tap your circle to change your status. Friends' places only follow
-// the order of arrival (radar-layout.ts): it must never look like a map.
-export function RadarCircle({ me, friends, avatars = [], earlyBirdId = null, headline, now, onPressMe, corner, topCorner }: RadarCircleProps) {
+// The top of the radar (#74): how many are here in big, then you in the middle, ringed in your
+// status colour, friends at uni on the rings around you. Tap your circle to change your status.
+// Friends' places only follow the order of arrival (radar-layout.ts): it must never look like a
+// map. Drawn on the teal RadarHero ("Sonar", Dec 11): white rings, white-rimmed faces.
+export function RadarCircle({ me, friends, avatars = [], earlyBirdId = null, headline, count, now, onPressMe, corner, topCorner }: RadarCircleProps) {
   function pressMe() {
     haptic("tap");
     onPressMe();
@@ -99,10 +104,14 @@ export function RadarCircle({ me, friends, avatars = [], earlyBirdId = null, hea
 
   const s = useStrings(presenceStrings);
   const status = me === undefined ? null : getDisplayStatus(me, now);
+  // The hero is dark in both modes, so your ring takes the dark theme's status colours (mint for
+  // at uni), which stand out on teal.
   const statusColor =
     status === null
-      ? colors.border
-      : { at_uni: colors.here, not_at_uni: colors.controlOff, hidden: colors.hidden, unknown: colors.unknown }[status];
+      ? colors.heroRing
+      : { at_uni: darkColors.here, not_at_uni: colors.heroRing, hidden: darkColors.hidden, unknown: darkColors.unknown }[status];
+  // Faces get a white rim and a soft shadow, so they lift off the teal.
+  const faceLook = { borderColor: colors.onHero, boxShadow: `0 4px 12px ${colors.heroShadow}` };
   const note = me === undefined ? null : visibleNote(me, now);
   const myFreeUntil = me === undefined ? null : visibleFreeUntil(me, now);
   const meLabel =
@@ -116,112 +125,131 @@ export function RadarCircle({ me, friends, avatars = [], earlyBirdId = null, hea
 
   return (
     <View style={styles.wrap}>
-      <View style={{ width: size, height: size }}>
-        {/* Rings, sweep and friends are decoration: the list below has the friends. */}
-        <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {/* Who is already here when the radar opens is simply there; only changes animate. */}
-          <LayoutAnimationConfig skipEntering>
-            {isLive && (
-              <Reanimated.View
-                style={StyleSheet.absoluteFill}
-                entering={reduceMotion ? undefined : SWEEP_IN}
-                exiting={reduceMotion ? undefined : SWEEP_OUT}
-              >
-                <Sweep center={center} radius={radius.outer} isMoving={!reduceMotion} />
-              </Reanimated.View>
-            )}
-          </LayoutAnimationConfig>
-          {(["outer", "middle"] as const).map((ring) => (
-            <View
-              key={ring}
-              style={[
-                styles.ring,
-                {
-                  left: center - radius[ring],
-                  top: center - radius[ring],
-                  width: radius[ring] * 2,
-                  height: radius[ring] * 2,
-                  borderRadius: radius[ring],
-                  borderColor: colors.radarRing,
-                },
-              ]}
-            />
-          ))}
-          <LayoutAnimationConfig skipEntering>
-            {radarSlots(friends.length + avatars.length).map((slot) => {
-              const place = { angle: slot.angle, radius: radius[slot.ring], center, size: face + FACE_BORDER * 2 };
-              if (slot.kind === "more") {
-                return (
-                  <RadarFace key="more" {...place} style={{ borderColor: colors.background, backgroundColor: colors.surfaceMuted }}>
-                    <AppText variant="caption" tone="default" style={styles.more}>
-                      +{slot.count}
-                    </AppText>
-                  </RadarFace>
-                );
-              }
-              if (slot.index >= friends.length) {
-                const index = slot.index - friends.length;
-                return (
-                  <RadarFace key={avatarKeys[index]} {...place} style={{ borderColor: colors.background }}>
-                    <EmojiAvatar avatar={avatars[index]} size={face} />
-                  </RadarFace>
-                );
-              }
-              const friend = friends[slot.index];
-              return (
-                <RadarFace key={friend.id} {...place} style={{ borderColor: colors.background }}>
-                  <Avatar userId={friend.id} name={friend.displayName} size={face} />
-                  {visibleFreeUntil(friend, now) !== null && <FreeBadge size={Math.round(FREE_BADGE * scale)} />}
-                  {friend.id === earlyBirdId && <EarlyBirdBadge size={Math.round(FREE_BADGE * scale)} />}
-                </RadarFace>
-              );
-            })}
-          </LayoutAnimationConfig>
-        </View>
-
-        {me !== undefined && (
-          <Pressable
-            onPress={pressMe}
-            accessibilityRole="button"
-            accessibilityLabel={meLabel}
-            style={({ pressed }) => [
-              styles.me,
-              {
-                left: center - meSize / 2 - STATUS_RING - STATUS_GAP,
-                top: center - meSize / 2 - STATUS_RING - STATUS_GAP,
-                borderRadius: meSize,
-                borderColor: statusColor,
-                backgroundColor: colors.background,
-              },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Avatar userId={me.id} name={me.displayName} size={meSize} />
-            {myFreeUntil !== null && <FreeBadge size={Math.round(FREE_BADGE * 1.25 * scale)} />}
-            {me.id === earlyBirdId && <EarlyBirdBadge size={Math.round(FREE_BADGE * 1.25 * scale)} />}
-          </Pressable>
+      {/* The answer first, big: "34" over "people at uni right now" (design "Sonar"). */}
+      <View accessible accessibilityRole="header" accessibilityLabel={headline} style={styles.count}>
+        {count === null ? (
+          <AppText variant="hero" tone="onHero" style={styles.countWords}>
+            {headline}
+          </AppText>
+        ) : (
+          <>
+            <AppText tone="onHero" style={styles.number}>
+              {count.count}
+            </AppText>
+            <AppText variant="bodyStrong" tone="onHeroMuted" style={styles.countWords}>
+              {count.label}
+            </AppText>
+          </>
         )}
       </View>
-      {corner !== undefined && (
-        <View style={[styles.corner, { height: size }]} pointerEvents="box-none">
-          {corner}
-        </View>
-      )}
-      {topCorner !== undefined && (
-        <View style={styles.topCorner} pointerEvents="box-none">
-          {topCorner}
-        </View>
-      )}
 
-      <AppText variant="hero" accessibilityRole="header" style={styles.headline}>
-        {headline}
-      </AppText>
+      {/* The whole width, so the corners sit at the panel's edges, not the circle's. */}
+      <View style={styles.stage}>
+        <View style={{ width: size, height: size }}>
+          {/* Rings, sweep and friends are decoration: the list below has the friends. */}
+          <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {/* Who is already here when the radar opens is simply there; only changes animate. */}
+            <LayoutAnimationConfig skipEntering>
+              {isLive && (
+                <Reanimated.View
+                  style={StyleSheet.absoluteFill}
+                  entering={reduceMotion ? undefined : SWEEP_IN}
+                  exiting={reduceMotion ? undefined : SWEEP_OUT}
+                >
+                  <Sweep center={center} radius={radius.outer} isMoving={!reduceMotion} color={colors.onHero} />
+                </Reanimated.View>
+              )}
+            </LayoutAnimationConfig>
+            {(["outer", "middle"] as const).map((ring) => (
+              <View
+                key={ring}
+                style={[
+                  styles.ring,
+                  {
+                    left: center - radius[ring],
+                    top: center - radius[ring],
+                    width: radius[ring] * 2,
+                    height: radius[ring] * 2,
+                    borderRadius: radius[ring],
+                    borderColor: colors.heroRing,
+                  },
+                ]}
+              />
+            ))}
+            <LayoutAnimationConfig skipEntering>
+              {radarSlots(friends.length + avatars.length).map((slot) => {
+                const place = { angle: slot.angle, radius: radius[slot.ring], center, size: face + FACE_BORDER * 2 };
+                if (slot.kind === "more") {
+                  return (
+                    <RadarFace key="more" {...place} style={[faceLook, { backgroundColor: colors.onHero }]}>
+                      <AppText variant="caption" style={[styles.more, { color: colors.hero }]}>
+                        +{slot.count}
+                      </AppText>
+                    </RadarFace>
+                  );
+                }
+                if (slot.index >= friends.length) {
+                  const index = slot.index - friends.length;
+                  return (
+                    <RadarFace key={avatarKeys[index]} {...place} style={faceLook}>
+                      <EmojiAvatar avatar={avatars[index]} size={face} />
+                    </RadarFace>
+                  );
+                }
+                const friend = friends[slot.index];
+                return (
+                  <RadarFace key={friend.id} {...place} style={faceLook}>
+                    <Avatar userId={friend.id} name={friend.displayName} size={face} />
+                    {visibleFreeUntil(friend, now) !== null && <FreeBadge size={Math.round(FREE_BADGE * scale)} />}
+                    {friend.id === earlyBirdId && <EarlyBirdBadge size={Math.round(FREE_BADGE * scale)} />}
+                  </RadarFace>
+                );
+              })}
+            </LayoutAnimationConfig>
+          </View>
+
+          {me !== undefined && (
+            <Pressable
+              onPress={pressMe}
+              accessibilityRole="button"
+              accessibilityLabel={meLabel}
+              style={({ pressed }) => [
+                styles.me,
+                {
+                  left: center - meSize / 2 - STATUS_RING - STATUS_GAP,
+                  top: center - meSize / 2 - STATUS_RING - STATUS_GAP,
+                  borderRadius: meSize,
+                  borderColor: statusColor,
+                  backgroundColor: colors.onHero,
+                  boxShadow: `0 6px 18px ${colors.heroShadow}`,
+                },
+                pressed && styles.pressed,
+              ]}
+            >
+              <Avatar userId={me.id} name={me.displayName} size={meSize} />
+              {myFreeUntil !== null && <FreeBadge size={Math.round(FREE_BADGE * 1.25 * scale)} />}
+              {me.id === earlyBirdId && <EarlyBirdBadge size={Math.round(FREE_BADGE * 1.25 * scale)} />}
+            </Pressable>
+          )}
+        </View>
+        {corner !== undefined && (
+          <View style={[styles.corner, { height: size + CORNER_DROP }]} pointerEvents="box-none">
+            {corner}
+          </View>
+        )}
+        {topCorner !== undefined && (
+          <View style={styles.topCorner} pointerEvents="box-none">
+            {topCorner}
+          </View>
+        )}
+      </View>
+
       {me !== undefined && (
         <Pressable onPress={pressMe} accessibilityRole="button" accessibilityLabel={meLabel} hitSlop={8}>
-          <AppText variant="caption" style={styles.line}>
+          <AppText variant="caption" tone="onHeroMuted" style={styles.line}>
             {/* No-break spaces: on a narrow screen the hint moves to the next line as a whole. */}
             {`${myRadarLine(me, now)}\u00A0· `}
-            <AppText variant="caption" tone="primary" style={styles.hint}>
+            <AppText variant="caption" tone="onHero" style={styles.hint}>
               {myRadarHint(me, now).replace(/ /g, "\u00A0")}
             </AppText>
           </AppText>
@@ -239,10 +267,10 @@ function FreeBadge({ size }: { size: number }) {
     <View
       style={[
         styles.freeBadge,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primary, borderColor: colors.background },
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.hero, borderColor: colors.onHero },
       ]}
     >
-      <Icon name={{ ios: "cup.and.saucer.fill", android: "coffee" }} size={Math.round(size * 0.6)} color={colors.onPrimary} />
+      <Icon name={{ ios: "cup.and.saucer.fill", android: "coffee" }} size={Math.round(size * 0.6)} color={colors.onHero} />
     </View>
   );
 }
@@ -255,7 +283,7 @@ function EarlyBirdBadge({ size }: { size: number }) {
     <View
       style={[
         styles.earlyBirdBadge,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surface, borderColor: colors.background },
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.onHero, borderColor: colors.onHero },
       ]}
     >
       <Text style={{ fontSize: Math.round(size * 0.62), lineHeight: Math.round(size * 0.8) }}>🌅</Text>
@@ -280,7 +308,7 @@ type RadarFaceProps = {
   center: number;
   // Outer size, border included.
   size: number;
-  style: ViewStyle;
+  style: StyleProp<ViewStyle>;
   children: ReactNode;
 };
 
@@ -322,8 +350,8 @@ function RadarFace({ angle, radius, center, size, style, children }: RadarFacePr
 }
 
 // The radar's sweep: turns slowly while someone is here; stands still with Reduce Motion on.
-// Also on the radar picture in "What's new" (#87).
-export function Sweep({ center, radius, isMoving }: { center: number; radius: number; isMoving: boolean }) {
+// Also on the radar picture in "What's new" (#87), in turquoise; white on the radar's hero.
+export function Sweep({ center, radius, isMoving, color }: { center: number; radius: number; isMoving: boolean; color?: string }) {
   const { colors } = useTheme();
   // State, not a ref: the value is created once and read while rendering.
   const [turn] = useState(() => new Animated.Value(0));
@@ -351,7 +379,7 @@ export function Sweep({ center, radius, isMoving }: { center: number; radius: nu
       ]}
     >
       {SWEEP_SLICES.map((sweep) => (
-        <Slice key={sweep} radius={radius} sweep={sweep} color={colors.accent} />
+        <Slice key={sweep} radius={radius} sweep={sweep} color={color ?? colors.accent} />
       ))}
     </Animated.View>
   );
@@ -379,8 +407,15 @@ function Slice({ radius, sweep, color }: { radius: number; sweep: number; color:
   );
 }
 
+// How far "I'm here" reaches below the circle's box: down in the corner, clear of the faces.
+const CORNER_DROP = 10;
+
 const styles = StyleSheet.create({
   wrap: { alignItems: "center" },
+  count: { alignItems: "center", marginBottom: 6 },
+  number: { fontSize: 52, lineHeight: 56, fontWeight: "800", letterSpacing: -1, fontVariant: ["tabular-nums"] },
+  countWords: { textAlign: "center" },
+  stage: { alignSelf: "stretch", alignItems: "center" },
   corner: { position: "absolute", top: 0, right: 0, justifyContent: "flex-end" },
   topCorner: { position: "absolute", top: 0, right: 0 },
   abs: { position: "absolute", left: 0, top: 0 },
@@ -408,7 +443,6 @@ const styles = StyleSheet.create({
   },
   me: { position: "absolute", borderWidth: STATUS_RING, padding: STATUS_GAP },
   pressed: { opacity: 0.8 },
-  headline: { marginTop: 12, textAlign: "center" },
-  line: { marginTop: 4, textAlign: "center" },
-  hint: { fontWeight: "600" },
+  line: { marginTop: 14, textAlign: "center" },
+  hint: { fontWeight: "700" },
 });
