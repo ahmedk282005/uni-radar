@@ -1,7 +1,7 @@
 import * as Linking from "expo-linking";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-import { startConfirmedSession } from "./auth-api";
+import { LinkFromOtherPhoneError, startConfirmedSession } from "./auth-api";
 import { forgetLinkInAddressBar } from "./PasswordRecoveryProvider";
 import { parseConfirmationLink } from "./recovery-link";
 import { strings } from "@/lib/i18n/strings";
@@ -16,6 +16,9 @@ type ConfirmationState = {
   isStarting: boolean;
   // The link worked and the person is signed in; the screen says so until they tap on.
   isConfirmed: boolean;
+  // The link confirmed the email, but it was opened on a phone that didn't ask for it (or the
+  // app was reinstalled since), so it can't sign in here (#291): the screen asks to sign in.
+  isConfirmedElsewhere: boolean;
   // Why the link can't be used (expired, already used, offline).
   problem: string | null;
   finish: () => void;
@@ -29,6 +32,7 @@ export function EmailConfirmationProvider({ children }: { children: ReactNode })
   const [isConfirming, setIsConfirming] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
+  const [isConfirmedElsewhere, setIsConfirmedElsewhere] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [handledUrl, setHandledUrl] = useState<string | null>(null);
 
@@ -53,19 +57,27 @@ export function EmailConfirmationProvider({ children }: { children: ReactNode })
     }
     setProblem(null);
     setIsConfirmed(false);
+    setIsConfirmedElsewhere(false);
     setIsStarting(true);
-    startConfirmedSession(link.accessToken, link.refreshToken)
+    startConfirmedSession(link)
       // Signed in now. The confirm-email screen shows "Email confirmed" in the app's own style
       // (a system pop-up didn't match it); its button calls finish(), which hands over to the
       // normal screens (group setup or the radar).
       .then(() => setIsConfirmed(true))
-      .catch((e: unknown) => setProblem(e instanceof Error ? e.message : strings(authStrings).linkDidNotWork))
+      .catch((e: unknown) => {
+        if (e instanceof LinkFromOtherPhoneError) {
+          setIsConfirmedElsewhere(true);
+          return;
+        }
+        setProblem(e instanceof Error ? e.message : strings(authStrings).linkDidNotWork);
+      })
       .finally(() => setIsStarting(false));
   }, [url, handledUrl]);
 
   function finish() {
     setIsConfirming(false);
     setIsConfirmed(false);
+    setIsConfirmedElsewhere(false);
     setProblem(null);
   }
 
@@ -73,8 +85,9 @@ export function EmailConfirmationProvider({ children }: { children: ReactNode })
     <ConfirmationContext.Provider
       value={{
         isConfirming: isConfirming || pendingLink !== null,
-        isStarting: isStarting || pendingLink?.kind === "tokens",
+        isStarting: isStarting || (pendingLink !== null && pendingLink.kind !== "problem"),
         isConfirmed: isConfirmed && pendingLink === null,
+        isConfirmedElsewhere: isConfirmedElsewhere && pendingLink === null,
         problem: pendingLink?.kind === "problem" ? pendingLink.message : problem,
         finish,
       }}
