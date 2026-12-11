@@ -1,6 +1,7 @@
 import {
   dateKey,
-  dayChipLabel,
+  dayDateLine,
+  dayHeadline,
   dayTitle,
   defaultDayKey,
   dietOf,
@@ -128,26 +129,26 @@ describe("defaultDayKey", () => {
   });
 });
 
-describe("dayChipLabel", () => {
-  it("says today, tomorrow, then the weekday", () => {
-    expect(dayChipLabel("2026-12-08", TUESDAY_NOON)).toBe("Today");
-    expect(dayChipLabel("2026-12-09", TUESDAY_NOON)).toBe("Tomorrow");
-    expect(dayChipLabel("2026-12-11", TUESDAY_NOON)).toBe("Fri");
+describe("dayHeadline and dayDateLine", () => {
+  it("names today and tomorrow, then the weekday", () => {
+    expect(dayHeadline("2026-12-08", TUESDAY_NOON)).toBe("Today");
+    expect(dayHeadline("2026-12-09", TUESDAY_NOON)).toBe("Tomorrow");
+    expect(dayHeadline("2026-12-11", TUESDAY_NOON)).toBe("Friday");
   });
 
-  it("adds the date a week or more ahead", () => {
-    expect(dayChipLabel("2027-01-04", TUESDAY_NOON)).toBe("Mon 4.1.");
+  it("adds the weekday to the date only where the headline doesn't name it", () => {
+    expect(dayDateLine("2026-12-08", TUESDAY_NOON)).toBe("Tuesday 8.12.");
+    expect(dayDateLine("2026-12-09", TUESDAY_NOON)).toBe("Wednesday 9.12.");
+    expect(dayDateLine("2027-01-04", TUESDAY_NOON)).toBe("4.1.");
   });
 
-  it("counts days across a clock change", () => {
+  it("counts days right across a clock change", () => {
     const saturdayBeforeSwitch = new Date(2027, 2, 27, 12, 0);
-    expect(dayChipLabel("2027-03-29", saturdayBeforeSwitch)).toBe("Mon");
-    expect(dayChipLabel("2027-03-28", saturdayBeforeSwitch)).toBe("Tomorrow");
+    expect(dayHeadline("2027-03-29", saturdayBeforeSwitch)).toBe("Monday");
+    expect(dayHeadline("2027-03-28", saturdayBeforeSwitch)).toBe("Tomorrow");
   });
-});
 
-describe("dayTitle", () => {
-  it("writes the weekday and the German short date", () => {
+  it("writes the day's title", () => {
     expect(dayTitle("2026-12-08")).toBe("Tuesday 8.12.");
   });
 });

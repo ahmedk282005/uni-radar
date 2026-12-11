@@ -98,19 +98,26 @@ export function defaultDayKey(days: MenuDay[], now: Date): string | null {
   return days[0].date;
 }
 
-// The chip for a day: "Today", "Tomorrow", "Thu", and with the date once the weekday alone
-// could mean this week or next ("Mon 5.1.").
-export function dayChipLabel(key: string, now: Date): string {
+// The big line above the dishes (#294): "Today", "Tomorrow", or the weekday ("Friday"). The
+// arrows next to it step through the days, so the tab needs no second row of chips under
+// Events / Mensa / Study spaces.
+export function dayHeadline(key: string, now: Date): string {
   const s = strings(mensaStrings);
   const ahead = daysAhead(key, now);
   if (ahead === 0) return s.today;
   if (ahead === 1) return s.tomorrow;
-  const date = dateFromKey(key);
-  const weekday = s.weekdayShort(date.getDay());
-  return ahead < 7 ? weekday : `${weekday} ${date.getDate()}.${date.getMonth() + 1}.`;
+  return s.weekday(dateFromKey(key).getDay());
 }
 
-// The line above the dishes: "Tuesday 8.12.".
+// The small date under it: "Tuesday 8.12." under "Today" or "Tomorrow", just "11.12." under a
+// weekday that's already named.
+export function dayDateLine(key: string, now: Date): string {
+  const ahead = daysAhead(key, now);
+  const date = dateFromKey(key);
+  return ahead <= 1 ? dayTitle(key) : `${date.getDate()}.${date.getMonth() + 1}.`;
+}
+
+// "Tuesday 8.12.".
 export function dayTitle(key: string): string {
   const date = dateFromKey(key);
   return `${strings(mensaStrings).weekday(date.getDay())} ${date.getDate()}.${date.getMonth() + 1}.`;
