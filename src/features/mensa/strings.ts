@@ -47,10 +47,6 @@ export const mensaStrings = defineStrings({
     previousDay: "Previous day",
     nextDay: "Next day",
     dishHint: "Shows allergens and ratings",
-    // Mensa call (#285): its card is gone (#294), but the radar still reads the counts until the
-    // radar cleanup removes its line; then these go with mensa-call-api.ts.
-    callLoadError: "Couldn't load who's going.",
-    callSaveError: "Couldn't save your time. Check your connection and try again.",
   },
   de: {
     weekday: (day) => ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"][day],
@@ -93,7 +89,5 @@ export const mensaStrings = defineStrings({
     previousDay: "Vorheriger Tag",
     nextDay: "Nächster Tag",
     dishHint: "Zeigt Allergene und Bewertungen",
-    callLoadError: "Konnte nicht laden, wer geht.",
-    callSaveError: "Deine Uhrzeit konnte nicht gespeichert werden. Prüf deine Verbindung und versuch es noch mal.",
   },
 });

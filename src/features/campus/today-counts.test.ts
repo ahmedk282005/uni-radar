@@ -4,7 +4,6 @@
 import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
 
-import { busiestSlot, MENSA_CALL_SLOTS } from "@/features/mensa/mensa-call";
 import { setLanguageForTests } from "@/lib/i18n/strings";
 
 import { CAMPUS_MOODS, moodName } from "./moods";
@@ -31,9 +30,6 @@ describe("the lists match the database", () => {
   it("moods", () => {
     expect(sqlArrayAfter(migration(), "create function private.campus_mood_choices()")).toEqual([...CAMPUS_MOODS]);
   });
-  it("Mensa call times", () => {
-    expect(sqlArrayAfter(migration(), "create function private.mensa_call_slots()")).toEqual([...MENSA_CALL_SLOTS]);
-  });
   it("every mood has a name in both languages", () => {
     for (const language of ["en", "de"] as const) {
       setLanguageForTests(language);
@@ -49,9 +45,6 @@ describe("parseTodayCounts", () => {
   it("reads the rows", () => {
     expect(parseTodayCounts([{ mood: "☕", people: 3, mine: true }], "mood", CAMPUS_MOODS)).toEqual([
       { choice: "☕", people: 3, mine: true },
-    ]);
-    expect(parseTodayCounts([{ slot: "12:00", people: 2, mine: false }], "slot", MENSA_CALL_SLOTS)).toEqual([
-      { choice: "12:00", people: 2, mine: false },
     ]);
   });
   it("leaves out choices this version doesn't know", () => {
@@ -87,15 +80,3 @@ describe("withMyChoice", () => {
   });
 });
 
-describe("busiestSlot", () => {
-  it("is the time most people want, the earlier one on a tie", () => {
-    expect(
-      busiestSlot([
-        { choice: "12:00", people: 3, mine: false },
-        { choice: "12:30", people: 3, mine: false },
-        { choice: "13:00", people: 1, mine: true },
-      ])?.choice,
-    ).toBe("12:00");
-    expect(busiestSlot([])).toBeNull();
-  });
-});
