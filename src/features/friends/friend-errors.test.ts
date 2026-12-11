@@ -22,6 +22,7 @@ describe("friendErrorMessage", () => {
     expect(friendErrorMessage("UR420")).toMatch(/20 friend requests/);
     expect(friendErrorMessage("UR422")).toMatch(/your own friend code/);
     expect(friendErrorMessage("P0002")).toMatch(/isn't open any more/);
+    expect(friendErrorMessage("UR423")).toMatch(/people from your groups/);
     expect(friendErrorMessage("42501")).toMatch(/sign in again/);
   });
 
