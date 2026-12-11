@@ -11,6 +11,7 @@
 --    shared limit instead: 30 an hour from everyone together.
 -- 3. Groups and plans: at most 10 new groups a day and 20 open plans per person. Nobody needs
 --    more; without a limit, a script could fill the free database (500 MB) with empty groups.
+-- 4. Blocking (#304): only people you know, so a block can't be used to look up a stranger's name.
 -- Limits answer with errcode UR429, like the wrong-invite-code limit.
 
 
@@ -153,3 +154,53 @@ $$;
 
 revoke execute on function public.create_plan(bigint, text, timestamptz) from public, anon;
 grant execute on function public.create_plan(bigint, text, timestamptz) to authenticated;
+
+
+-- 4. Blocking only people you know (#304) ----------------------------------------------------
+-- block_person accepted any account id, and the "Blocked people" list (and Download my data)
+-- then showed that person's name: anyone with an account id could look up the name behind it.
+-- Now the same rule as report_person: someone you see (shared group or friend), anyone you have a
+-- friend request with, or someone you already blocked. Everything else gets the same answer as
+-- an id that doesn't exist, so it doesn't tell whether the account exists either.
+
+create or replace function public.block_person(person uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  caller uuid := (select auth.uid());
+begin
+  if caller is null then
+    raise exception 'You must be signed in.' using errcode = '42501';
+  end if;
+  if person is null or person = caller or not exists (select 1 from public.profiles pr where pr.id = person) or not (
+    private.can_see_each_other(caller, person)
+    or exists (
+      select 1 from private.friendships f
+      where f.user_a = least(caller, person) and f.user_b = greatest(caller, person)
+    )
+    or exists (select 1 from private.blocks k where k.blocker_id = caller and k.blocked_id = person)
+  ) then
+    raise exception 'Unknown person.' using errcode = 'P0002';
+  end if;
+
+  insert into private.blocks (blocker_id, blocked_id) values (caller, person)
+  on conflict do nothing;
+
+  -- Friendship or request, either way, ends now. New requests are stopped in send_friend_request.
+  delete from private.friendships f
+  where f.user_a = least(caller, person) and f.user_b = greatest(caller, person);
+
+  -- They can't follow your arrivals any more (and you stop following theirs).
+  insert into public.arrival_alert_blocks (owner_id, blocked_id) values (caller, person)
+  on conflict do nothing;
+  delete from public.arrival_alerts a
+  where (a.follower_id = caller and a.friend_id = person)
+     or (a.follower_id = person and a.friend_id = caller);
+end;
+$$;
+
+revoke execute on function public.block_person(uuid) from public, anon;
+grant execute on function public.block_person(uuid) to authenticated;

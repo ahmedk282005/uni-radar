@@ -2,11 +2,12 @@
 -- open plans, and the unused profiles.avatar_url column.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(23);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'alice@test.local', '{"display_name":"Alice"}'),
-  ('00000000-0000-0000-0000-00000000000b', 'bob@test.local',   '{"display_name":"Bob"}');
+  ('00000000-0000-0000-0000-00000000000b', 'bob@test.local',   '{"display_name":"Bob"}'),
+  ('00000000-0000-0000-0000-00000000000c', 'carol@test.local', '{"display_name":"Carol"}');
 
 create function pg_temp.act_as(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
@@ -86,6 +87,22 @@ select throws_ok(
 -- The limits stay out of other people's way.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 select lives_ok($$select public.create_group('Bob''s group')$$, 'another person can still create a group');
+
+-- Blocking (#304): only people you know, so nobody can look up a stranger's name by their id.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select throws_ok($$select public.block_person('00000000-0000-0000-0000-00000000000a')$$, 'P0002', 'Unknown person.',
+  'carol, a stranger, cannot block alice by her id');
+select is((select count(*)::int from public.my_blocked_people()), 0, 'so her blocked list shows no name');
+select throws_ok($$select public.block_person('00000000-0000-0000-0000-0000000000ff')$$, 'P0002', 'Unknown person.',
+  'the same answer as for an id that does not exist');
+reset role;
+insert into public.group_members (group_id, user_id)
+  select id, '00000000-0000-0000-0000-00000000000c' from public.groups where name = 'Bob''s group';
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select lives_ok($$select public.block_person('00000000-0000-0000-0000-00000000000b')$$,
+  'someone in a shared group can still be blocked');
+select lives_ok($$select public.block_person('00000000-0000-0000-0000-00000000000b')$$,
+  'and blocking twice is harmless');
 
 select * from finish();
 rollback;
