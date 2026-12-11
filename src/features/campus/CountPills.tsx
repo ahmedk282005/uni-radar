@@ -14,7 +14,7 @@ export type CountPill = {
   accessibilityLabel: string;
 };
 
-// One row of equal pills that each show a choice with how many picked it today underneath, yours
+// One row of equal pills that each show a choice with how many picked it today next to it, yours
 // highlighted: campus mood (#283) and Mensa call (#285). Tapping picks; tapping yours again takes
 // it back.
 export function CountPills({ pills, onPress }: { pills: CountPill[]; onPress: (key: string) => void }) {
@@ -48,10 +48,12 @@ export function CountPills({ pills, onPress }: { pills: CountPill[]; onPress: (k
               {pill.text}
             </AppText>
           )}
-          {/* Always a line, so the pills stay the same height; empty when nobody picked it. */}
-          <AppText variant="caption" tone={pill.mine ? "primary" : "muted"} style={styles.count}>
-            {pill.people > 0 ? pill.people : " "}
-          </AppText>
+          {/* Next to the emoji, not under it (#300): one slim row. Nothing when nobody picked it. */}
+          {pill.people > 0 && (
+            <AppText variant="caption" tone={pill.mine ? "primary" : "muted"} style={styles.count}>
+              {pill.people}
+            </AppText>
+          )}
         </Pressable>
       ))}
     </View>
@@ -60,16 +62,18 @@ export function CountPills({ pills, onPress }: { pills: CountPill[]; onPress: (k
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 6 },
+  // 40 pt tall, 48 pt to touch with the hitSlop.
   pill: {
     flex: 1,
+    flexDirection: "row",
+    gap: 3,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 52,
-    paddingVertical: 4,
-    borderRadius: 14,
+    minHeight: 40,
+    borderRadius: 999,
     borderWidth: 1.5,
   },
-  emoji: { fontSize: 20, lineHeight: 26 },
+  emoji: { fontSize: 18, lineHeight: 24 },
   count: { fontWeight: "700", lineHeight: 16 },
   pressed: { opacity: 0.7 },
 });
