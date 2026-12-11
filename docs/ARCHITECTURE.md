@@ -191,6 +191,15 @@ campus) and finds where each number goes (the point deepest inside the outline);
 holds the pinch, drag and double-tap maths as plain functions with tests, run on the UI thread by
 Reanimated. A unit test checks that the pictures still match the outlines.
 
+**The home-screen widget shows a number (Android).** The widget can't run code or load data by
+itself: Android draws it from the last content the app gave it (`expo-widgets`, which keeps it in
+the app's own phone storage, and draws it in a small separate JavaScript engine). The app hands it
+"3 friends at uni" plus the time whenever the radar loads, and the background re-check (only with
+automatic detection on) loads the same members to refresh it. Only the number and the time are
+stored, never a name; signing out replaces it with "Open Campus Radar". Its words are in the app's
+language (English or German) as of the last refresh. A tap on it opens the app (a small provider
+class from `plugins/with-home-screen-widget.js`).
+
 **Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
 today, stores the plan and marks them as "in". The app then asks the `plan-notify` Edge
 Function to tell the group; `claim_plan_notification()` lets each plan notify once, only when
@@ -263,7 +272,7 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 | Where | What | Not stored |
 |---|---|---|
 | Supabase | email, hashed password, name, your profile photo if you added one (Storage, ≤ 200 KB, no metadata), groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, until when you're free ("I'm free", while at uni), current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
-| Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent | |
+| Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent, the widget's number and "Updated" time (Android) | names on the widget |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |
 

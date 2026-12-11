@@ -69,6 +69,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🗓️ | **Timetable** at the top of the Wallet tab: your courses and Gruppenübungen from TUNE (calendar link or `.ics` file), one day at a time, "Now" on the running course, a tap opens your courses in Stud.IP. On the phone only | ⏸️ parked (hidden in the app) |
 | 🔗 | **Stud.IP, TUNE and SOGo** one tap away at the top of the Wallet tab: Stud.IP opens on your courses, TUNE on its start page, SOGo on your TUHH email, all in the phone's browser where you're already signed in (Campus Radar never sees a TUHH password) | 🧪 being tested |
 | ☕ | **"I'm free"**: one tap tells friends you have time for 30 min, 1 or 2 hours ("Lena · free till 13:30"), ends by itself | 🧪 being tested |
+| 🏠 | **Home-screen widget** (Android): "3 friends at uni" with when it was last checked, counted like the radar, no names; refreshed whenever the app runs (also every 15 minutes in the background with automatic detection on), a tap opens the app | 🚧 needs new APK |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
 | 🍽️ | **Plans** for one group ("Mensa in 20 min · I'm in / Not today"), gone an hour after their time | ✅ |
 | 📨 | **Share a plan** with people who aren't on the app yet: "Mensa at 12:30, come along!" plus a link to a small page with the plan and the group's invite code (in English or German), which opens the app's "Join this group?" with the plan | 🧪 being tested |
@@ -222,6 +223,7 @@ src/
     uni-links/         # Stud.IP, TUNE and SOGo buttons (TUHH's addresses in one file)
     timetable/         # course planner (parked, hidden): TUNE calendar link or .ics file, read and stored on the phone
     status-link/       # iPhone Shortcuts links (retired web version)
+    widget/            # Android home-screen widget: what it shows, drawn by expo-widgets (FriendsWidget.tsx)
     notifications/     # push opt-in, token registration, buttons under notifications
     reminders/         # reminders the phone sets for itself (happy hour), no server
     onboarding/ updates/
