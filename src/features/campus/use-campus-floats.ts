@@ -7,18 +7,23 @@ import { fetchCountedOnCampus } from "./campus-api";
 import { joinCampusFloats, type FloatsConnection } from "./floats-api";
 import { FLOAT_MS, makeFloats, TapBatcher, type FloatItem, type FloatMessage } from "./floats";
 
-// "I'm here" floats for the "Campus right now" card. Everyone signed in sees other people's floats
-// live; you can send your own only while you're at uni and in Everyone (the database checks the
-// same thing, this only decides whether the button shows).
+// "I'm here" floats, rising next to the radar (#300: on the campus card at the bottom it was too
+// hard to find). Everyone signed in sees other people's floats live; you can send your own only
+// while you're at uni and in Everyone (the database checks the same thing; this decides whether
+// the button is lit, and `blocked` says why not, so a tap can explain it).
 //
 // `atUni` comes from the radar (your own row). `refresh` is called with the radar's own loading,
 // so turning "Show me in Everyone" off in Settings hides the button at the next reload.
+export type FloatsBlocked = "not-at-uni" | "not-in-everyone";
+
 export function useCampusFloats(
   userId: string | null,
   atUni: boolean,
 ): {
   floats: FloatItem[];
   canSend: boolean;
+  // Why you can't send right now (null: you can, or it isn't known yet).
+  blocked: FloatsBlocked | null;
   myAvatar: EveryoneAvatar | null;
   tap: () => void;
   refresh: () => Promise<void>;
@@ -26,7 +31,10 @@ export function useCampusFloats(
   const [floats, setFloats] = useState<FloatItem[]>([]);
   const [myAvatar, setMyAvatar] = useState<EveryoneAvatar | null>(null);
   const [isInEveryone, setIsInEveryone] = useState(false);
+  // Whether "Show me in Everyone" was read since you arrived; until then, no reason to give.
+  const [isChecked, setIsChecked] = useState(false);
   const canSend = userId !== null && atUni && isInEveryone && myAvatar !== null;
+  const blocked: FloatsBlocked | null = !atUni ? "not-at-uni" : isChecked && !isInEveryone ? "not-in-everyone" : null;
 
   const nextKey = useRef(0);
   const onScreen = useRef(0);
@@ -69,9 +77,11 @@ export function useCampusFloats(
   const apply = useCallback((sender: { avatar: EveryoneAvatar; counted: boolean } | null) => {
     if (sender === null) {
       setIsInEveryone(false);
+      setIsChecked(false);
     } else {
       setMyAvatar(sender.avatar);
       setIsInEveryone(sender.counted);
+      setIsChecked(true);
     }
   }, []);
 
@@ -142,5 +152,5 @@ export function useCampusFloats(
     }
   }, [canSend, myAvatar, show]);
 
-  return { floats, canSend, myAvatar, tap, refresh };
+  return { floats, canSend, blocked, myAvatar, tap, refresh };
 }

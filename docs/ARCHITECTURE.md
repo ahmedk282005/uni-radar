@@ -222,14 +222,9 @@ own stars and the earlier days' average and count, never who. An hourly pg_cron 
 (`fold-mensa-ratings`) moves every earlier day's ratings into `private.mensa_dish_totals` (dish
 name, star sum, count; no people, no dates) and deletes them, so no one's eating history is kept.
 
-**Someone reports a study space (#222).** "Study spaces" on the Campus tab (or the pill on the
-campus map, which opens it) lists the learning rooms (`src/features/study-spaces/rooms.ts`, from the AStA's list). Tapping one and picking "Lots
-of space / A few seats / Full" calls `report_study_space()`, which only accepts people at uni
-(not ghost mode), one report per room every 10 minutes and 6 an hour, kept apart in
-`private.space_report_log` (deleted after an hour). The report itself goes to
-`private.space_reports` with no user id; `study_space_reports()` hands everyone signed in the last
-45 minutes with the time rounded to the minute, and the phone shows each room's newest answer next
-to the campus map's number of people in that building. `pg_cron` deletes reports after 45 minutes.
+**Study spaces (#222) are gone from the app** (owner, Dec 11). Their database part
+(`report_study_space()`, `study_space_reports()`, `private.space_reports`, `private.space_report_log`)
+is still live until a cleanup migration with the owner's yes; nothing in the app calls it.
 
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.

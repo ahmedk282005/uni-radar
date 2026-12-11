@@ -11,6 +11,7 @@ import { OneAtATime } from "@/components/ui/OneAtATime";
 import { useSession } from "@/features/auth/SessionProvider";
 import { BuildingPromptCard } from "@/features/building/BuildingPromptCard";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
+import { ImHereCorner } from "@/features/campus/ImHereCorner";
 import { useCampusCount } from "@/features/campus/use-campus-count";
 import { campusStrings } from "@/features/campus/strings";
 import { useCampusFloats } from "@/features/campus/use-campus-floats";
@@ -103,7 +104,7 @@ export default function Radar() {
   // Where the Plans section starts in the scroll content, for the "New plan" tip.
   const plansY = useRef(0);
 
-  // "I'm here" floats on the campus card: you can send while your own row says at uni.
+  // "I'm here" floats next to the radar: you can send while your own row says at uni.
   // (Fresh within 12 hours and not hidden, like the database checks.)
   const meOnRadar = members.find((member) => member.id === userId);
   const floats = useCampusFloats(userId, meOnRadar !== undefined && getDisplayStatus(meOnRadar, now) === "at_uni");
@@ -274,6 +275,15 @@ export default function Radar() {
           headline={headline}
           now={now}
           onPressMe={() => setIsStatusOpen(true)}
+          corner={
+            <ImHereCorner
+              floats={floats.floats}
+              avatar={floats.myAvatar}
+              canSend={floats.canSend}
+              blocked={floats.blocked}
+              onTap={floats.tap}
+            />
+          }
         />
         <CoachTip id="you" visible={tipTargets} pointTo="center" />
         <CoachTip id="here" visible={tipTargets} />
@@ -382,13 +392,12 @@ export default function Radar() {
           </Card>
         )}
 
-        {/* Everyone at TUHH, the map, "I'm here" and today's mood: after your own people. */}
+        {/* Everyone at TUHH, the map and today's mood: after your own people. */}
         <View style={styles.campus}>
           <CampusCountCard
             count={campus.count}
             error={campus.error}
             onOpenMap={() => router.push("/campus-map")}
-            floats={{ items: floats.floats, myAvatar: floats.canSend ? floats.myAvatar : null, onTap: floats.tap }}
             mood={{ counts: mood.counts, error: mood.error, onPick: mood.pick }}
             earlyBirdLine={earlyBirdLine}
           />

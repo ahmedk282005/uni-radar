@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,14 +5,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { TitleWithInfo } from "@/components/ui/InfoButton";
-import { PillButton } from "@/components/ui/PillButton";
 import { campusMapInfo, mapTotalText, peopleText, somewhereText } from "@/features/campus-map/campus-counts";
 import { CampusMap } from "@/features/campus-map/CampusMap";
 import { campusMapStrings } from "@/features/campus-map/strings";
 import { useCampusCounts } from "@/features/campus-map/use-campus-counts";
-import { rememberCampusPart } from "@/features/events/campus-part";
 import { shortBuildingName } from "@/features/presence/status-display";
-import { studySpacesStrings } from "@/features/study-spaces/strings";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -27,7 +23,6 @@ export default function CampusMapScreen() {
   const { colors } = useTheme();
   const s = useStrings(campusMapStrings);
   const common = useStrings(commonStrings);
-  const study = useStrings(studySpacesStrings);
   const insets = useSafeAreaInsets();
   const { counts, error, isRefreshing, refresh } = useCampusCounts();
   const [selected, setSelected] = useState<string | null>(null);
@@ -44,17 +39,6 @@ export default function CampusMapScreen() {
               <TitleWithInfo title={mapTotalText(counts.total)} variant="heading" info={campusMapInfo()} />
               {somewhere !== null && <AppText variant="caption">{somewhere}</AppText>}
             </View>
-            {/* How full the learning rooms are (#222), next to the numbers they go with. */}
-            <PillButton
-              title={study.title}
-              icon={{ ios: "books.vertical", android: "menu_book" }}
-              onPress={() => {
-                // Study spaces live in the Campus tab (#222): open it on that part.
-                rememberCampusPart("study");
-                router.navigate("/campus");
-              }}
-              accessibilityLabel={study.openStudySpaces}
-            />
           </View>
         ) : error !== null ? (
           <View style={styles.errorRow}>

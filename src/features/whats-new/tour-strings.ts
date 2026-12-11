@@ -83,12 +83,12 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
   },
   "calmer-radar": {
     title: "Ein ruhigeres Radar",
-    text: "Ein Schalter oben: Alle, Freunde oder Gruppen. Deine Pläne stehen direkt unter der Zahl, Teilen und Melden hinter „⋯“. Tipps kommen einzeln, ganz unten.",
+    text: "Ein Schalter oben: Alle, Freunde oder Gruppen. Deine Pläne stehen direkt unter der Zahl, Teilen und Melden hinter „⋯“. „Bin da“ ist der runde Knopf am Radar. Tipps kommen einzeln.",
   },
   "things-moved": {
     title: "Was jetzt wo ist",
     points: [
-      "Campus: ein Schalter für Events, Mensa und Lernplätze. Die Kalender stecken hinter „Alle ▾“.",
+      "Campus: Events und Mensa in einem Schalter. Die Kalender stecken hinter „Alle ▾“.",
       "Mensa: eine Liste. Tipp auf ein Gericht für Preis, Allergene und Sterne.",
       "Einstellungen: eine aufgeräumte Liste mit klaren Abschnitten.",
     ],
