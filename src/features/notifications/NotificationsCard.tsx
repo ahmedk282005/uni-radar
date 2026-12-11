@@ -4,6 +4,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
 import { InfoCard } from "@/components/ui/InfoCard";
+import { useOneAtATime } from "@/components/ui/OneAtATime";
 
 import { fetchMissedPings } from "./notifications-api";
 import { afterNudgeDismissal, shouldShowMissed } from "./missed-nudge";
@@ -47,13 +48,12 @@ export function NotificationsCard({ userId, plansWithoutYou }: NotificationsCard
     }, [userId]),
   );
 
-  if (!PUSH_SUPPORTED || state !== "off" || missedPings === null) {
-    return null;
-  }
-  const missed = { pings: missedPings, plans: plansWithoutYou };
-  const showsMissed = shouldShowMissed(missed, nudgeRecord, new Date());
+  const isOff = PUSH_SUPPORTED && state === "off" && missedPings !== null;
+  const missed = { pings: missedPings ?? 0, plans: plansWithoutYou };
+  const showsMissed = isOff && shouldShowMissed(missed, nudgeRecord, new Date());
   // "Not now" on the ordinary card is for good; the "missed" card has its own, gentler rules.
-  if (!showsMissed && isDismissed) {
+  const mayShow = useOneAtATime("notifications", isOff && (showsMissed || !isDismissed));
+  if (!mayShow) {
     return null;
   }
 
@@ -89,13 +89,8 @@ export function NotificationsCard({ userId, plansWithoutYou }: NotificationsCard
   return (
     <InfoCard
       title={showsMissed ? s.missedTitle(missed.pings, missed.plans) : s.turnOnNotifications}
-      // Only an error (or what was missed) shows on the card itself; what notifications are is behind the ⓘ (#117).
+      // Only an error (or what was missed) shows on the card itself. No ⓘ (#300): the title says it.
       text={error ?? (showsMissed ? s.missedText : undefined)}
-      info={
-        showsMissed
-          ? { title: s.missedInfoTitle, text: [s.missedInfo1, s.missedInfo2, s.missedInfo3] }
-          : { title: s.notifications, text: s.cardInfo }
-      }
       primary={{ label: isBusy ? s.turningOn : s.turnOn, onPress: isBusy ? () => {} : turnOn }}
       secondary={{ label: s.notNow, onPress: notNow }}
     />

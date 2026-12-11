@@ -5,6 +5,7 @@ import { checkDetection } from "@/features/geofence/campus-detection";
 import type { DetectionState } from "@/features/geofence/detection-state";
 import { isGhostModeOnHere } from "@/features/presence/ghost-mode";
 import { InfoCard } from "@/components/ui/InfoCard";
+import { useOneAtATime } from "@/components/ui/OneAtATime";
 import { useStrings } from "@/lib/i18n/strings";
 
 import { afterDismissal, shouldShowBuildingPrompt } from "./building-prompt";
@@ -37,7 +38,10 @@ export function BuildingPromptCard({ userId }: BuildingPromptCardProps) {
     }, []),
   );
 
-  if (!shouldShowBuildingPrompt({ isSharingOn, isGhostModeOn: isGhostModeOnHere(), detection, record, now: new Date() })) {
+  const wantsToShow = shouldShowBuildingPrompt({ isSharingOn, isGhostModeOn: isGhostModeOnHere(), detection, record, now: new Date() });
+  // One prompt at a time on the radar (#300).
+  const mayShow = useOneAtATime("building", wantsToShow);
+  if (!mayShow) {
     return null;
   }
 
@@ -58,7 +62,6 @@ export function BuildingPromptCard({ userId }: BuildingPromptCardProps) {
     <InfoCard
       title={s.promptTitle}
       text={s.promptText}
-      info={{ title: s.promptInfoTitle, text: [s.promptInfo1, s.promptInfo2, s.promptInfo3] }}
       primary={{ label: s.turnOn, onPress: turnOn }}
       secondary={{ label: s.notNow, onPress: notNow }}
     />

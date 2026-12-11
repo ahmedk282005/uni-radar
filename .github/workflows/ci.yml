@@ -27,9 +27,11 @@ jobs:
     # GitHub's default of 6 hours.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           # Same major version as development.
           node-version: 24
@@ -37,6 +39,12 @@ jobs:
 
       # `npm ci` installs exactly what package-lock.json says (no surprise upgrades).
       - run: npm ci
+
+      # Each installed package is byte-for-byte what its author published: npm checks the
+      # registry's signature on every package (and the build attestation where one exists), so
+      # a tampered copy from a mirror or cache fails here (#311).
+      - name: Package signatures
+        run: npm audit signatures
 
       # The repo is public: no keys, Supabase project address or personal emails (#168).
       - name: Nothing private in the repo
@@ -77,9 +85,11 @@ jobs:
     # Pulling the Supabase images takes most of the time (about 3–5 minutes).
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
@@ -105,3 +115,50 @@ jobs:
 
       - name: Row-level security tests
         run: npx supabase test db
+
+  # Attacks the backend the way a stranger would (#306): the same public API, key and Realtime
+  # connection the app uses, against a fresh local copy with sign-in, Data API, Realtime and
+  # Mailpit. Every attack in scripts/attack-tests must fail; the run's summary lists them.
+  attacks:
+    runs-on: ubuntu-latest
+    # Pulling the images for sign-in, the Data API and Realtime adds a few minutes to `database`.
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Same reason as in the database job (#49).
+      - name: Keep outgoing connections off the Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="60000 65000"
+
+      # Everything the app talks to, nothing it doesn't (no dashboard, storage or logs).
+      - name: Start the backend with all migrations
+        run: |
+          for attempt in 1 2 3; do
+            npx supabase start -x logflare,vector,imgproxy,studio,edge-runtime,supavisor,storage-api,postgres-meta && exit 0
+            echo "Start failed (attempt $attempt), cleaning up and retrying…"
+            npx supabase stop --no-backup || true
+            sleep 5
+          done
+          exit 1
+
+      - name: Attack tests
+        run: |
+          eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|MAILPIT_URL)=')"
+          export API_URL PUBLISHABLE_KEY MAILPIT_URL
+          set -o pipefail
+          node --test --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=tap --test-reporter-destination=attacks.tap scripts/attack-tests/attacks.mjs
+
+      # One line per attack in the run's summary, so anyone can see what was tried.
+      - name: List the attacks in the summary
+        if: always()
+        run: node scripts/attack-tests/summary.mjs attacks.tap >> "$GITHUB_STEP_SUMMARY"

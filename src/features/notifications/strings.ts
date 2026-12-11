@@ -4,11 +4,11 @@ import { defineStrings } from "@/lib/i18n/strings";
 export const notificationStrings = defineStrings({
   en: {
     notifications: "Notifications",
-    notificationsInfo1: "Hear about plans, pings, and friends you follow arriving at uni. Nothing about where you are is sent.",
-    notificationsInfo2: "The switch is for this phone only. Once it's on, you can send yourself a test.",
+    // The switch in Settings → Notifications (#297: no ⓘ, the name says it).
+    pushNotifications: "Push notifications",
     comingWithIphoneApp: "Coming with the iPhone app.",
     blockedInSettings: "Blocked in your phone's settings.",
-    sendTest: "Send a test",
+    sendTest: "Send test notification",
     openPhoneSettings: "Open phone settings",
     somethingWentWrong: "Something went wrong. Please try again.",
     serverDoesNotKnowPhone: "The server doesn't know this phone yet. Turn notifications off and on again.",
@@ -27,7 +27,6 @@ export const notificationStrings = defineStrings({
 
     // The card on the radar
     turnOnNotifications: "Turn on notifications",
-    cardInfo: "Find out when friends make a plan or want to meet up. Only about Campus Radar, and never where you are.",
     turningOn: "Turning on…",
     turnOn: "Turn on",
     notNow: "Not now",
@@ -43,12 +42,6 @@ export const notificationStrings = defineStrings({
       return pings > 0 ? `You missed ${ping}` : `${plan} made without you`;
     },
     missedText: "Notifications are off, so pings and plans from your friends don't reach you. Turn them on to hear right away.",
-    missedInfoTitle: "What was missed",
-    missedInfo1:
-      "Pings are the wave, coffee, Mensa and study buttons. The app counts the ones friends sent while none of your phones had notifications on. It's only a number: nobody sees that you got it, and it goes after 30 days or when you turn notifications on.",
-    missedInfo2:
-      "Plans are those your friends made in your groups that you haven't answered yet. You can see them on the radar.",
-    missedInfo3: "If you tap \"Not now\", this stays away for two weeks and only comes back with something new.",
 
     // Arrivals
     tellFriends: "Tell friends when I arrive",
@@ -86,12 +79,10 @@ export const notificationStrings = defineStrings({
   },
   de: {
     notifications: "Mitteilungen",
-    notificationsInfo1:
-      "Erfahre von Plänen, Pings und davon, wenn Leute, denen du folgst, an der Uni ankommen. Über deinen Standort wird nichts gesendet.",
-    notificationsInfo2: "Der Schalter gilt nur für dieses Handy. Wenn er an ist, kannst du dir eine Test-Mitteilung schicken.",
+    pushNotifications: "Push-Mitteilungen",
     comingWithIphoneApp: "Kommt mit der iPhone-App.",
     blockedInSettings: "In den Handy-Einstellungen blockiert.",
-    sendTest: "Test senden",
+    sendTest: "Test-Mitteilung senden",
     openPhoneSettings: "Handy-Einstellungen öffnen",
     somethingWentWrong: "Etwas ist schiefgelaufen. Bitte versuch es noch mal.",
     serverDoesNotKnowPhone: "Der Server kennt dieses Handy noch nicht. Schalte Mitteilungen aus und wieder an.",
@@ -108,7 +99,6 @@ export const notificationStrings = defineStrings({
     buttonNotToday: "Heute nicht",
 
     turnOnNotifications: "Mitteilungen einschalten",
-    cardInfo: "Erfahre, wenn jemand einen Plan macht oder sich treffen will. Nur über Campus Radar und nie, wo du bist.",
     turningOn: "Wird eingeschaltet …",
     turnOn: "Einschalten",
     notNow: "Nicht jetzt",
@@ -125,12 +115,6 @@ export const notificationStrings = defineStrings({
     },
     missedText:
       "Mitteilungen sind aus, deshalb erreichen dich Pings und Pläne deiner Freunde nicht. Schalte sie ein, dann erfährst du es sofort.",
-    missedInfoTitle: "Was du verpasst hast",
-    missedInfo1:
-      "Pings sind die Knöpfe Winken, Kaffee, Mensa und Lernen. Die App zählt die, die Freunde geschickt haben, während auf keinem deiner Handys Mitteilungen an waren. Es ist nur eine Zahl: Niemand sieht, dass du sie bekommen hast, und sie verschwindet nach 30 Tagen oder wenn du Mitteilungen einschaltest.",
-    missedInfo2:
-      "Pläne sind die, die deine Freunde in deinen Gruppen gemacht haben und auf die du noch nicht geantwortet hast. Du siehst sie auf dem Radar.",
-    missedInfo3: "Wenn du „Nicht jetzt“ tippst, kommt das zwei Wochen lang nicht wieder und nur mit etwas Neuem.",
 
     tellFriends: "Freunden sagen, wenn ich ankomme",
     tellFriendsInfo1:

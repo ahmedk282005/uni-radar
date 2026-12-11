@@ -10,7 +10,7 @@ import { useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
-// Settings → About → How Campus Radar works: the tips and the intro to read again (#16).
+// Settings → Help & info → How Campus Radar works: the tips and the intro to read again (#16).
 export default function HowItWorks() {
   const router = useRouter();
   const { colors } = useTheme();

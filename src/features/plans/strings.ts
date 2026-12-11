@@ -31,6 +31,7 @@ export const planStrings = defineStrings({
     imIn: "I'm in",
     notTodayChosen: "Not today ✓",
     notToday: "Not today",
+    moreFor: (title: string) => `More for "${title}"`,
 
     // Sharing a plan with people who aren't on the app yet (#225)
     share: "Share",
@@ -95,6 +96,7 @@ export const planStrings = defineStrings({
     imIn: "Bin dabei",
     notTodayChosen: "Heute nicht ✓",
     notToday: "Heute nicht",
+    moreFor: (title) => `Mehr zu „${title}“`,
 
     share: "Teilen",
     sharePlan: (title) => `„${title}“ teilen`,

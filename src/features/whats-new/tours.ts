@@ -349,6 +349,35 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  {
+    // The Dec 11 tidy-up (#300 radar + Campus, #294 Mensa, #297 Settings): things moved, so say
+    // where. Only the two new cards: older ones mention things that are gone now (Mensa call,
+    // calendar chips), so phones that missed them don't get them again.
+    id: "2026-12-11",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-11T06:00:00Z",
+    cards: [
+      {
+        id: "calmer-radar",
+        art: "radar",
+        title: "A calmer radar",
+        text: "One switch at the top: Everyone, Friends or Groups. Your plans sit right under the number, with Share and Report behind “⋯”. Tips come one at a time, at the bottom.",
+      },
+      {
+        id: "things-moved",
+        art: "extras",
+        title: "Where things moved",
+        points: [
+          {
+            icon: { ios: "building.columns", android: "account_balance" },
+            text: "Campus: one switch for Events, Mensa and Study spaces. Calendars sit behind “All ▾”.",
+          },
+          { icon: { ios: "fork.knife", android: "restaurant" }, text: "Mensa: one list. Tap a dish for price, allergens and stars." },
+          { icon: { ios: "gearshape", android: "settings" }, text: "Settings: one tidy list with clear sections." },
+        ],
+      },
+    ],
+  },
 ];
 
 // A card as this platform shows it: the right text, only the points that apply.

@@ -95,3 +95,11 @@ export function asLastTime(rating: DishRating): DishRating {
     earlierCount: count,
   };
 }
+
+// The one number a dish shows in the list: everyone's stars for it so far, today's and earlier
+// days' together (owner, Dec 11: one rating per dish, not today's and last time's side by side).
+// null when nobody has rated it yet.
+export function overallRating(rating: DishRating): { average: number; count: number } | null {
+  const all = asLastTime(rating);
+  return all.earlierAverage !== null && all.earlierCount > 0 ? { average: all.earlierAverage, count: all.earlierCount } : null;
+}

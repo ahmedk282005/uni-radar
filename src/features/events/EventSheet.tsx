@@ -53,6 +53,10 @@ export function EventSheet({ isOpen, event, going, now, onClose, onToggleGoing }
           onPress={onToggleGoing}
           accessibilityLabel={going.me ? s.goingSelectedLabel(event.title) : s.goingLabel(event.title)}
         />
+        {/* Who learns it, said where you decide (#300; it used to be behind an ⓘ on the list). */}
+        <AppText variant="caption" style={styles.whoSees}>
+          {s.whoSeesGoing}
+        </AppText>
         {url !== null && (
           <Button title={s.openLink} variant="plain" onPress={() => Linking.openURL(url).catch(() => {})} />
         )}
@@ -74,4 +78,5 @@ const styles = StyleSheet.create({
   facts: { gap: 12 },
   description: { marginTop: 16 },
   buttons: { gap: 8, marginTop: 20 },
+  whoSees: { textAlign: "center" },
 });

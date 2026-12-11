@@ -4,7 +4,7 @@
 -- When one of these fails, the message names the table or function that broke the rule.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 -- Our schemas. Objects that belong to an extension (pgTAP, pg_cron, …) are left out: they are
 -- Supabase's, not ours.
@@ -65,9 +65,27 @@ select set_eq($$
     and privilege_type <> 'SELECT'
 $$, array[
   'presence.status: UPDATE', 'presence.building: UPDATE', 'presence.note: UPDATE',
-  'profiles.display_name: UPDATE', 'profiles.avatar_url: UPDATE',
+  'profiles.display_name: UPDATE',
   'profiles.arrival_alerts_allowed: UPDATE', 'profiles.counted_on_campus: UPDATE'
 ], 'signed-in people write directly only to the allowed columns of their own row');
+
+-- A text column the app may write directly needs a CHECK constraint that bounds it (a length or
+-- a list of values), or one account could store megabytes in it that every friend's phone then
+-- downloads (#296: profiles.avatar_url accepted 1 MB). Booleans and other fixed-size types are fine.
+select is_empty($$
+  select cp.table_name || '.' || cp.column_name
+  from information_schema.column_privileges cp
+  join pg_attribute a
+    on a.attrelid = (quote_ident(cp.table_schema) || '.' || quote_ident(cp.table_name))::regclass
+   and a.attname = cp.column_name
+  where cp.grantee = 'authenticated' and cp.table_schema in ('public', 'private')
+    and cp.privilege_type in ('INSERT', 'UPDATE')
+    and a.atttypid in ('text'::regtype, 'varchar'::regtype, 'jsonb'::regtype, 'json'::regtype, 'bytea'::regtype)
+    and not exists (
+      select 1 from pg_constraint c
+      where c.conrelid = a.attrelid and c.contype = 'c' and a.attnum = any (c.conkey)
+    )
+$$, 'every text column the app may write directly has a CHECK constraint');
 
 -- Tables in `private` are only reached through functions: no direct access at all.
 select is_empty($$

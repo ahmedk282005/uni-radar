@@ -81,6 +81,18 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
     title: "Bewerte die Mensa",
     text: "In der Mensa gegessen? Gib dem Gericht von heute 1 bis 5 Sterne unter Campus → Mensa. Alle sehen den Durchschnitt, niemand sieht, wer wie bewertet hat. Kommt ein Gericht wieder, steht dabei, wie es beim letzten Mal ankam.",
   },
+  "calmer-radar": {
+    title: "Ein ruhigeres Radar",
+    text: "Ein Schalter oben: Alle, Freunde oder Gruppen. Deine Pläne stehen direkt unter der Zahl, Teilen und Melden hinter „⋯“. Tipps kommen einzeln, ganz unten.",
+  },
+  "things-moved": {
+    title: "Was jetzt wo ist",
+    points: [
+      "Campus: ein Schalter für Events, Mensa und Lernplätze. Die Kalender stecken hinter „Alle ▾“.",
+      "Mensa: eine Liste. Tipp auf ein Gericht für Preis, Allergene und Sterne.",
+      "Einstellungen: eine aufgeräumte Liste mit klaren Abschnitten.",
+    ],
+  },
 };
 
 // The card in German, or as it is when a translation is missing (tours.test.ts catches that).
