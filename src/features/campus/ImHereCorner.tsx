@@ -102,7 +102,7 @@ export function ImHereCorner({ floats, avatar, canSend, blocked, onTap }: ImHere
 const SIZE = 54;
 
 const styles = StyleSheet.create({
-  corner: { alignItems: "center", width: 64 },
+  corner: { alignItems: "center", width: 72 },
   button: {
     width: SIZE,
     height: SIZE,
