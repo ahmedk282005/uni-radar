@@ -16,7 +16,7 @@ const VARIANTS = StyleSheet.create({
 });
 
 export type TextVariant = keyof typeof VARIANTS;
-type TextTone = "default" | "muted" | "primary" | "here" | "danger" | "onPrimary";
+type TextTone = "default" | "muted" | "primary" | "here" | "danger" | "onPrimary" | "onHero" | "onHeroMuted";
 
 const TONE_COLOR: Record<TextTone, keyof ThemeColors> = {
   default: "text",
@@ -25,6 +25,9 @@ const TONE_COLOR: Record<TextTone, keyof ThemeColors> = {
   here: "here",
   danger: "danger",
   onPrimary: "onPrimary",
+  // On the radar's teal hero (RadarHero).
+  onHero: "onHero",
+  onHeroMuted: "onHeroMuted",
 };
 
 type AppTextProps = TextProps & {

@@ -12,9 +12,9 @@ import { formatCount, goalPassed, tapGoal } from "./tap-counter";
 // How long a passed goal is celebrated.
 const CELEBRATE_MS = 4000;
 
-// The tap counter at the radar's top-right, where the floats rise to (owner, Dec 11): "12,345 taps",
-// a bar filling towards the next goal and the goal itself ("goals that get bigger"). Passing a
-// goal while you watch gets a 🎉 and a buzz for a few seconds.
+// The tap counter at the radar's top-right, where the floats rise to (owner, Dec 11), white on the
+// radar's teal panel: "12,345 taps", a bar filling towards the next goal and the goal itself
+// ("goals that get bigger"). Passing a goal while you watch gets a 🎉 and a buzz for a few seconds.
 export function TapMeter({ total }: { total: number }) {
   const s = useStrings(campusStrings);
   const { colors } = useTheme();
@@ -51,17 +51,17 @@ export function TapMeter({ total }: { total: number }) {
   const next = formatCount(goal.next, language);
   return (
     <View accessible accessibilityLabel={s.tapCountLabel(shown, next)} style={styles.meter}>
-      <AppText variant="caption" tone="muted" style={styles.count} numberOfLines={1}>
+      <AppText variant="caption" tone="onHero" style={styles.count} numberOfLines={1}>
         {s.tapCount(total, shown)}
       </AppText>
-      <View style={[styles.track, { backgroundColor: colors.surfaceMuted }]}>
+      <View style={[styles.track, { backgroundColor: colors.heroTrack }]}>
         <View
-          style={[styles.fill, { backgroundColor: colors.primary, width: `${Math.round(goal.progress * 100)}%` }]}
+          style={[styles.fill, { backgroundColor: colors.onHero, width: `${Math.round(goal.progress * 100)}%` }]}
         />
       </View>
       <AppText
         variant="caption"
-        tone={celebrating === null ? "muted" : "primary"}
+        tone={celebrating === null ? "onHeroMuted" : "onHero"}
         style={[styles.goal, celebrating !== null && styles.goalReached]}
         numberOfLines={1}
         accessibilityLiveRegion="polite"

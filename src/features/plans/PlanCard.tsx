@@ -89,7 +89,7 @@ export function PlanCard({ plan, now, myId, names, groupName, group, onChanged }
           <Button
             title={answer === "in" ? s.youreIn : s.imIn}
             variant={answer === "in" ? "primary" : "secondary"}
-            style={styles.flex}
+            style={styles.answer}
             loading={busy === "in"}
             disabled={busy !== null || answer === "in"}
             onPress={() => run("in", () => answerPlan(plan.id, "in"))}
@@ -97,7 +97,7 @@ export function PlanCard({ plan, now, myId, names, groupName, group, onChanged }
           <Button
             title={answer === "out" ? s.notTodayChosen : s.notToday}
             variant="secondary"
-            style={styles.flex}
+            style={styles.answer}
             loading={busy === "out"}
             disabled={busy !== null || answer === "out"}
             onPress={() => run("out", () => answerPlan(plan.id, "out"))}
@@ -195,6 +195,8 @@ const styles = StyleSheet.create({
   summary: { marginTop: 4 },
   actions: { flexDirection: "row", gap: 10, marginTop: 12 },
   flex: { flex: 1 },
+  // Less side padding than a usual button: "Heute nicht" stays on one line in a sliding card.
+  answer: { flex: 1, paddingHorizontal: 10 },
   error: { marginTop: 8 },
   sheetActions: { gap: 10 },
 });

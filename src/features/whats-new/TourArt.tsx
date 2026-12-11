@@ -19,6 +19,7 @@ import { LessonRow } from "@/features/timetable/LessonRow";
 import type { Lesson } from "@/features/timetable/timetable";
 import { useStrings } from "@/lib/i18n/strings";
 import { useReduceMotion } from "@/lib/reduce-motion";
+import { darkColors } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { whatsNewStrings } from "./strings";
@@ -114,9 +115,10 @@ const FACE = 38;
 const FACE_BORDER = 3;
 const ME = 62;
 
-// You in the middle, ringed in "at uni" green, four friends on the rings, placed exactly like
-// the real radar places them (radar-layout.ts), and the same turning sweep. With `strangers`:
-// two of the friends, then those avatars, like the radar on Everyone.
+// You in the middle, ringed in "at uni" mint, four friends on the rings, placed exactly like
+// the real radar places them (radar-layout.ts), and the same turning sweep, on the same teal as
+// the radar's panel ("Sonar", Dec 11). With `strangers`: two of the friends, then those avatars,
+// like the radar on Everyone.
 function RadarArt({ strangers = [] }: { strangers?: string[] }) {
   const s = useStrings(whatsNewStrings);
   const { colors } = useTheme();
@@ -127,8 +129,16 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
   const friends = strangers.length === 0 ? SAMPLE_FRIENDS : SAMPLE_FRIENDS.slice(0, 2);
 
   return (
-    <View style={{ width: RADAR, height: RADAR }}>
-      <Sweep center={center} radius={OUTER} isMoving={!reduceMotion} />
+    <View
+      style={[
+        styles.radarPanel,
+        {
+          backgroundColor: colors.hero,
+          backgroundImage: `radial-gradient(circle ${OUTER + 20}px at 50% 50%, ${colors.heroGlow} 0%, ${colors.hero} 100%)`,
+        },
+      ]}
+    >
+      <Sweep center={center} radius={OUTER} isMoving={!reduceMotion} color={colors.onHero} />
       {(["outer", "middle"] as const).map((ring) => (
         <View
           key={ring}
@@ -140,7 +150,7 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
               width: radius[ring] * 2,
               height: radius[ring] * 2,
               borderRadius: radius[ring],
-              borderColor: colors.radarRing,
+              borderColor: colors.heroRing,
             },
           ]}
         />
@@ -162,7 +172,7 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
                 width: outerFace,
                 height: outerFace,
                 borderRadius: outerFace / 2,
-                borderColor: colors.background,
+                borderColor: colors.onHero,
               },
             ]}
           >
@@ -183,12 +193,12 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
             width: ME,
             height: ME,
             borderRadius: ME / 2,
-            borderColor: colors.here,
-            backgroundColor: colors.accentSoft,
+            borderColor: darkColors.here,
+            backgroundColor: colors.onHero,
           },
         ]}
       >
-        <AppText variant="caption" tone="primary" style={styles.bold}>
+        <AppText variant="caption" style={[styles.bold, { color: colors.hero }]}>
           {s.you}
         </AppText>
       </View>
@@ -390,6 +400,7 @@ function Badge({ icon, size = 112 }: { icon: Parameters<typeof Icon>[0]["name"];
 const styles = StyleSheet.create({
   wrap: { alignItems: "center", justifyContent: "center", alignSelf: "stretch", marginBottom: 8 },
   ring: { position: "absolute", borderWidth: 1.5 },
+  radarPanel: { width: RADAR, height: RADAR, borderRadius: 32 },
   face: { position: "absolute", borderWidth: FACE_BORDER, alignItems: "center", justifyContent: "center" },
   me: { position: "absolute", borderWidth: 4, alignItems: "center", justifyContent: "center" },
   bold: { fontWeight: "700" },

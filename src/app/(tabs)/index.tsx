@@ -1,4 +1,5 @@
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -43,9 +44,10 @@ import type { Plan } from "@/features/plans/types";
 import { fetchRadarMembers } from "@/features/presence/fetch-members";
 import { FriendRow } from "@/features/presence/FriendRow";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
-import { buildRadarView, filterHeadline, type RadarFilter, type RadarMember } from "@/features/presence/radar";
+import { buildRadarView, filterHeadline, radarCount, type RadarFilter, type RadarMember } from "@/features/presence/radar";
 import { RadarCircle } from "@/features/presence/RadarCircle";
 import { RadarFilters } from "@/features/presence/RadarFilters";
+import { RadarHero } from "@/features/presence/RadarHero";
 import { getDisplayStatus } from "@/features/presence/status-display";
 import { StatusSheet } from "@/features/presence/StatusSheet";
 import { presenceStrings } from "@/features/presence/strings";
@@ -61,13 +63,15 @@ import { useTheme } from "@/theme/ThemeProvider";
 // as an avatar. The switch on top narrows it to your friends or your groups (#126); the app always
 // opens on Everyone, so a filter can never hide friends unnoticed.
 //
-// Top to bottom (#300, the owner found it crowded): the switch, the radar and its answer, a
-// warning if detection is paused, friend requests, plans (seen without scrolling), who's at uni,
-// the campus card, and at most one prompt ("Turn on notifications", …) at the very end.
+// Top to bottom (#300, the owner found it crowded): the switch, the answer and the radar on one
+// teal panel (design "Sonar", the owner's pick on Dec 11), a warning if detection is paused, friend
+// requests, plans (seen without scrolling), who's at uni, the campus card, and at most one prompt
+// ("Turn on notifications", …) at the very end.
 export default function Radar() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const isFocused = useIsFocused();
   const s = useStrings(presenceStrings);
   const common = useStrings(commonStrings);
   const friendText = useStrings(friendStrings);
@@ -104,6 +108,9 @@ export default function Radar() {
   const scrollRef = useRef<ScrollViewInstance>(null);
   // Where the Plans section starts in the scroll content, for the "New plan" tip.
   const plansY = useRef(0);
+  // The status bar's clock sits on the teal panel: white, until the panel has scrolled away.
+  const heroHeight = useRef(0);
+  const [isPastHero, setIsPastHero] = useState(false);
 
   // "I'm here" floats next to the radar: you can send while your own row says at uni.
   // (Fresh within 12 hours and not hidden, like the database checks.)
@@ -240,6 +247,7 @@ export default function Radar() {
   // People you don't know only ever show on Everyone (#122), as avatars after your friends.
   const strangersShown = filter === "everyone" ? strangers.avatars : [];
   const headline = filterHeadline(filter, view.here.length, strangersShown.length);
+  const count = radarCount(filter, view.here.length, strangersShown.length);
 
   // Friends or Groups with nobody in them yet says how to change that (#126) instead of a list.
   const emptyFilter =
@@ -251,42 +259,54 @@ export default function Radar() {
 
   return (
     <>
+      {/* Only while this tab shows and the panel is under the clock; dark mode is white anyway. */}
+      {isFocused && scheme === "light" && !isPastHero && <StatusBar style="light" />}
       <ScrollView
         ref={scrollRef}
         style={{ backgroundColor: colors.background }}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
+        contentContainerStyle={styles.content}
+        onScroll={(event) => {
+          const isPast = event.nativeEvent.contentOffset.y > heroHeight.current - insets.top;
+          if (isPast !== isPastHero) {
+            setIsPastHero(isPast);
+          }
+        }}
+        scrollEventThrottle={32}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            tintColor={colors.primary}
+            tintColor={colors.onHero}
             colors={[colors.primary]}
           />
         }
       >
-        {/* What the radar shows: one row, at the top like most apps' switches (#300). */}
-        <RadarFilters filter={filter} onChange={setFilter} />
+        <RadarHero onLayout={(event) => (heroHeight.current = event.nativeEvent.layout.height)}>
+          {/* What the radar shows: one row, at the top like most apps' switches (#300). */}
+          <RadarFilters filter={filter} onChange={setFilter} />
 
-        {/* You in the middle, friends at uni on the rings, the answer underneath (#74). */}
-        <RadarCircle
-          me={view.me}
-          friends={view.here}
-          avatars={strangersShown}
-          earlyBirdId={earlyBird.earlyBirdId}
-          headline={headline}
-          now={now}
-          onPressMe={() => setIsStatusOpen(true)}
-          corner={
-            <ImHereCorner
-              floats={floats.floats}
-              avatar={floats.myAvatar}
-              canSend={floats.canSend}
-              blocked={floats.blocked}
-              onTap={floats.tap}
-            />
-          }
-          topCorner={floats.tapTotal !== null && floats.tapTotal > 0 ? <TapMeter total={floats.tapTotal} /> : undefined}
-        />
+          {/* The answer in big, then you in the middle and friends at uni on the rings (#74). */}
+          <RadarCircle
+            me={view.me}
+            friends={view.here}
+            avatars={strangersShown}
+            earlyBirdId={earlyBird.earlyBirdId}
+            headline={headline}
+            count={count}
+            now={now}
+            onPressMe={() => setIsStatusOpen(true)}
+            corner={
+              <ImHereCorner
+                floats={floats.floats}
+                avatar={floats.myAvatar}
+                canSend={floats.canSend}
+                blocked={floats.blocked}
+                onTap={floats.tap}
+              />
+            }
+            topCorner={floats.tapTotal !== null && floats.tapTotal > 0 ? <TapMeter total={floats.tapTotal} /> : undefined}
+          />
+        </RadarHero>
         <CoachTip id="you" visible={tipTargets} pointTo="center" />
         <CoachTip id="here" visible={tipTargets} />
 
@@ -439,6 +459,7 @@ export default function Radar() {
 const PROMPTS = ["detection", "notifications", "building", "feedback"] as const;
 
 const styles = StyleSheet.create({
+  // No top padding: the radar's panel runs under the status bar and pads itself.
   content: { paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
   // A little more room above the campus card: it's a new topic after your own people.
   campus: { marginTop: 8 },
