@@ -184,8 +184,8 @@ See [Group invites: how safe are they?](#group-invites-how-safe-are-they).
 - **Code scanning:** CodeQL on every change; GitHub secret scanning with push protection; a
   custom check (`scripts/check-public-repo.js`) fails the build if a key, the project's address
   or a personal email appears anywhere in this public repository.
-- **Master is protected:** no force-push, no deletion, and the `check` and `database` jobs
-  must pass.
+- **Master is protected:** no force-push, no deletion, and the `check`, `database` and
+  `attacks` jobs must pass before anything reaches it.
 
 ### 10. Operations
 
@@ -235,7 +235,8 @@ friend codes); the invite tests in [`supabase/tests/`](../supabase/tests).
 
 ## Evidence: how anyone can check
 
-Every pull request runs, and must pass, before it can be merged into `master`:
+Every pull request runs these jobs. The first three are required: `master` accepts nothing
+until they pass. CodeQL reports its findings on the pull request and in the Security tab.
 
 | CI job | What it proves |
 |---|---|
