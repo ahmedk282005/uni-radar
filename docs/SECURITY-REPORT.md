@@ -184,8 +184,8 @@ See [Group invites: how safe are they?](#group-invites-how-safe-are-they).
 - **Code scanning:** CodeQL on every change; GitHub secret scanning with push protection; a
   custom check (`scripts/check-public-repo.js`) fails the build if a key, the project's address
   or a personal email appears anywhere in this public repository.
-- **Master is protected:** no force-push, no deletion, and the `check` and `database` jobs
-  must pass.
+- **Master is protected:** no force-push, no deletion, and the `check`, `database` and
+  `attacks` jobs must pass before anything reaches it.
 
 ### 10. Operations
 
@@ -235,7 +235,8 @@ friend codes); the invite tests in [`supabase/tests/`](../supabase/tests).
 
 ## Evidence: how anyone can check
 
-Every pull request runs, and must pass, before it can be merged into `master`:
+Every pull request runs these jobs. The first three are required: `master` accepts nothing
+until they pass. CodeQL reports its findings on the pull request and in the Security tab.
 
 | CI job | What it proves |
 |---|---|
@@ -286,11 +287,11 @@ To run everything locally: see the README's Testing section.
 
 | # | Finding | Fix | Status |
 |---|---|---|---|
-| #291 | Email links carried a ready-to-use login | PKCE: link works only on the asking phone, once | In the app since 1.1.37 |
-| #296 | No limits on feedback, groups, plans; unused `avatar_url` took 1 MB | Limits + CHECK constraints + new guard | Merged; live after the next database update |
-| #304 | Blocking any account id revealed its name (found by the attack tests) | Block only people you know | Merged; live after the next database update |
+| #291 | Email links carried a ready-to-use login | PKCE: link works only on the asking phone, once | In the app since 1.1.37, tested on a phone |
+| #296 | No limits on feedback, groups, plans; unused `avatar_url` took 1 MB | Limits + CHECK constraints + new guard | Live since 11 Dec |
+| #304 | Blocking any account id revealed its name (found by the attack tests) | Block only people you know | Live since 11 Dec |
 | #306 | No tests from the outside | 20 attack tests in CI | Running on every change |
-| #310 | Minimum password length 6 | 12 for new passwords | In the app from 1.1.40; server setting by the maintainer |
+| #310 | Minimum password length 6 | 12 for new passwords | Live: app (1.1.40) and server setting |
 | #311 | Actions by tag, server library "newest 2.x", no package signature check | Pinned by SHA / exact version, `npm audit signatures` | In CI; server version with the next function deploy |
 | #313 | Android backups include the login | `allowBackup: false` | Next app install |
 
