@@ -3,7 +3,7 @@
 // whether that site may send the app's headers here. corsHeaders, kept in step with the headers
 // supabase-js sends, says yes. Safe to allow every site: the login travels in a header, never in
 // a cookie, so another site can't use someone's login without having it.
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { corsHeaders } from "npm:@supabase/supabase-js@2.118.0/cors";
 
 export function preflight(): Response {
   return new Response("ok", { headers: corsHeaders });
