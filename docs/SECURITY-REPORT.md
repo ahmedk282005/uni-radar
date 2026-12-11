@@ -18,7 +18,7 @@ gets **nothing beyond what a normal user may see**.
 - **Every request is checked by the database itself.** All 33 tables have row-level security;
   signed-out visitors get nothing at all; every change is checked by the database against who
   is calling.
-- **Proven by attacks, on every change.** 644 database tests and 20 real attacks from the outside
+- **Proven by attacks, on every change.** 701 database tests and 28 real attacks from the outside
   run automatically before any change can reach the app. One of those attacks found a real
   (small) leak during this review; it was fixed the same day.
 - **Honest limits.** The [remaining risks](#remaining-risks) section lists what is not solved yet
@@ -26,10 +26,10 @@ gets **nothing beyond what a normal user may see**.
 
 | Evidence | Number | Where |
 |---|---|---|
-| Database tests (pgTAP), run on every change | 644 tests in 26 files | [`supabase/tests/`](../supabase/tests) |
-| Attacks from the outside, run on every change | 20, all blocked | [`scripts/attack-tests/`](../scripts/attack-tests) |
+| Database tests (pgTAP), run on every change | 701 tests in 28 files | [`supabase/tests/`](../supabase/tests) |
+| Attacks from the outside, run on every change | 28, all blocked | [`scripts/attack-tests/`](../scripts/attack-tests) |
 | Tables with row-level security | 33 of 33 | guard in [`15_schema_guards.test.sql`](../supabase/tests/15_schema_guards.test.sql) |
-| Database functions a signed-out visitor can call | 0 of 62 | same guard + attack tests |
+| Database functions a signed-out visitor can call | 0 of 64 | same guard + attack tests |
 | Automatic code scanning | CodeQL (security-extended), secret scanning, leak check | [`.github/workflows/`](../.github/workflows) |
 
 ## What we protect
@@ -41,6 +41,7 @@ gets **nothing beyond what a normal user may see**.
 | Notes, plans ("Mensa at 12?"), answers | Private conversations |
 | Email addresses and passwords | Account takeover, also on other sites if a password is reused |
 | Invite codes, friend codes, status links | Keys that let someone join a group or set a status |
+| Profile photos (optional, #321) | A face identifies a person anywhere; a photo file can also carry where it was taken |
 | Wallet items (library card number, enrollment certificate) | Stay on the phone only, never uploaded |
 | The app itself and its updates | Whoever controls an update controls every phone running it |
 
@@ -91,10 +92,16 @@ person and the database's rules.
 - No history: one `presence` row per person, overwritten on every change.
 - Ghost mode stops every status update from every code path.
 - People outside your groups and friends ("Everyone") only ever see numbers and anonymous animal
-  avatars, never a name, id or arrival time.
+  avatars, never a name, id, photo or arrival time.
+- **Profile photos carry no location** (#321): phones hide the place, time and phone model inside
+  photo files (EXIF, XMP). Before upload the app makes a fresh 512 px JPEG and then removes every
+  metadata segment byte by byte, keeping only what's needed to draw the picture; anything after
+  the picture's end (an iPhone's extra images) is dropped too.
 
 Evidence: the privacy rules in [CLAUDE.md](../CLAUDE.md), the attack test "sees Alice in Everyone
-only as an animal, never with a name or id".
+only as an animal, never with a name or id", and
+[`jpeg-metadata.test.ts`](../src/features/photos/jpeg-metadata.test.ts), which strips a real JPEG
+carrying a GPS position, XMP and a comment and checks that the picture data is unchanged.
 
 ### 2. Sign-in and accounts
 
@@ -119,7 +126,7 @@ Evidence: attack test "a stolen password-reset link can't sign anyone in";
   status, building and note; your name and two switches), enforced by column grants plus RLS.
   Everything else (joining a group, making a plan, blocking someone) goes through database
   functions that first check `auth.uid()`, the signed-in person, and only act for them.
-- **Hardened functions:** all 62 functions run with an empty `search_path` (a known Postgres
+- **Hardened functions:** all 64 functions run with an empty `search_path` (a known Postgres
   hijacking trick doesn't work), and the server-only ones can't be called by app users at all.
 - **Private schema:** internal tables (pings, blocks, invite-code failures, Everyone avatars) live
   in a schema the API doesn't expose.
@@ -131,9 +138,16 @@ Evidence: attack test "a stolen password-reset link can't sign anyone in";
   codes an hour.
 - **No name lookups by id** (#304): blocking only works for people you know, so an account id
   can't be turned into a name.
+- **Profile photos** (#321) are files in a private Storage bucket, guarded by row-level security
+  on Storage's own table: one file per person at a fixed name (an account can't fill the bucket),
+  JPEG only, at most 200 KB. Your groups and friends may only *download* your photo: no signed
+  links (which would keep working for anyone after a friendship ends) and no listing. Blocking
+  hides the photo both ways, even inside a shared group. Strangers, friend requests and signed-out
+  visitors get nothing. An account can't be deleted while its photo is stored, because a file
+  deleted by the database would stay behind.
 
-Evidence: [`supabase/tests/`](../supabase/tests) (644 tests), especially
-`15_schema_guards`, `24_abuse_limits`; attack tests "reads every table and finds nothing of Alice",
+Evidence: [`supabase/tests/`](../supabase/tests) (701 tests), especially
+`15_schema_guards`, `24_abuse_limits`, `26_profile_photos`; attack tests "reads every table and finds nothing of Alice",
 "calls every database function with Alice's ids and learns nothing", "can't write columns the app
 never writes".
 
@@ -240,8 +254,8 @@ Every pull request runs, and must pass, before it can be merged into `master`:
 | CI job | What it proves |
 |---|---|
 | `check` | Type-check, lint, 790+ unit tests, Edge Function type-check, leak check, package signatures |
-| `database` | A fresh database with every migration; 644 pgTAP tests of the access rules and schema guards |
-| `attacks` | A fresh backend attacked from the outside (20 attacks); the run's summary lists each one |
+| `database` | A fresh database with every migration; 701 pgTAP tests of the access rules and schema guards |
+| `attacks` | A fresh backend (with Storage) attacked from the outside (28 attacks); the run's summary lists each one |
 | `CodeQL` | Static analysis for security bugs in the app, scripts, functions and workflows |
 
 The attack tests use "canaries" (the victim's id, email, name, note, codes, group name and plan
@@ -271,10 +285,10 @@ To run everything locally: see the README's Testing section.
 
 | Risk | Campus Radar |
 |---|---|
-| API1 Broken Object Level Authorization | RLS on every row; attack test calls every function with another person's ids |
+| API1 Broken Object Level Authorization | RLS on every row, also on photo files; attack tests call every function with another person's ids and try to download, list, link, replace and delete someone else's photo |
 | API2 Broken Authentication | Supabase Auth, bcrypt, PKCE, forged-token attack tests |
-| API3 Broken Object Property Level Authorization | Column allowlist for writes; Everyone rows carry only `avatar`; no function returns others' emails |
-| API4 Unrestricted Resource Consumption | Limits on feedback, groups, plans, invite guesses (#296) |
+| API3 Broken Object Property Level Authorization | Column allowlist for writes; Everyone rows carry only `avatar`; no function returns others' emails; friends may only download a photo, not link or list it |
+| API4 Unrestricted Resource Consumption | Limits on feedback, groups, plans, invite guesses (#296); one photo per person, at most 200 KB |
 | API5 Broken Function Level Authorization | Server-only functions not callable by users; nothing for `anon` |
 | API6 Unrestricted Access to Sensitive Business Flows | Invite guessing limit; blocking only people you know (#304) |
 | API7 Server Side Request Forgery | Calendar import only uses a fixed list of addresses |
@@ -313,6 +327,8 @@ Nothing is perfectly secure. These are known and tracked, in rough order of impo
 | **No "remove member"**, and blocking doesn't hide you inside a shared group | Small trusted groups so far | Group admins, longer (8-character) codes |
 | **Build-tool alerts**: moderate warnings in `minimatch`/`glob` used only while building | Fix needs an Expo downgrade | Accepted (never in the app); next Expo upgrade |
 | **Email account compromise** lets someone reset the password | Email is the recovery method | User two-factor; university sign-in |
+| **Photo files are trusted to be JPEGs**: Storage checks the declared type and size, not the content; a modified app could upload other bytes or a photo with its metadata | The server can't decode images on the free plan; the app itself always strips | Accepted: only the uploader's friends and groups can load it, and phones only draw it as an image; reports + removal by the maintainer |
+| **Photos stay in friends' phone caches** after a friendship ends or a photo is removed, until the cache is cleared | Images are cached so the radar doesn't download them on every start | Accepted: they could have saved it while they were friends anyway |
 
 ## Glossary
 

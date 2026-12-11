@@ -25,6 +25,7 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
  │  - Row-level security: who may read/write   │
  │  - Data API: the app's requests become SQL  │
  │  - Realtime: pushes status changes live     │
+ │  - Storage: profile photos (private bucket) │
  │  - Edge Functions: push notifications       │
  │    (via Expo push), old Shortcuts links,    │
  │    campus events import                     │
@@ -164,6 +165,23 @@ list (`src/features/everyone/avatars.ts`) is checked against the migration by a 
 `campus_counts()` gives the campus map (#125) the same people counted per building id the app
 knows, with everyone else as "somewhere on campus".
 
+Profile photos (#321) are the one thing that isn't a database row: files in Supabase Storage, a
+private bucket `avatars`, one file per person at `<user id>/photo.jpg`. Storage keeps a row per file
+in `storage.objects` and asks that table's row-level security for every upload, download and
+delete, so the same "who sees whom" rules apply: you may write only your own file; your groups and
+friends (`private.can_see_photo_of()`: `my_people_ids()` minus blocks either way) may only
+download it (`storage.allow_only_operation('object.get_authenticated')` refuses signed links and
+listing). At sign-in, when groups or friends change and when the app comes back to the front,
+`PeoplePhotosProvider` asks `people_photos()` who among your people has a photo and since when, and
+puts a lookup into `AvatarPhotoContext`; every `<Avatar>` in the app asks it by user id and draws
+the photo with `expo-image` over the initials (the request carries the person's login token; the
+"since when" is in the address and the cache key, so a new photo is downloaded once, an old one
+comes from the phone's cache). Everyone's anonymous animals never go through `<Avatar>`, so no
+stranger ever gets a photo. Before upload the phone makes a 512 px JPEG and strips its metadata
+(`src/features/photos/jpeg-metadata.ts`). Deleting a file only works through Storage (its own
+trigger refuses SQL deletes, which would leave the file behind), so the app removes the photo
+before `delete_my_account()`, which refuses while it's still there.
+
 The campus map (#125) draws without a map library or SVG (both would need a new app install):
 `scripts/render-campus-map.mjs` turns each outline in `src/constants/campus-buildings.ts` into a
 white-on-transparent PNG (4 pixels per metre, north up) in `assets/campus-map/`, and the app tints
@@ -244,7 +262,7 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, until when you're free ("I'm free", while at uni), current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
+| Supabase | email, hashed password, name, your profile photo if you added one (Storage, ≤ 200 KB, no metadata), groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, until when you're free ("I'm free", while at uni), current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
 | Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent | |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |

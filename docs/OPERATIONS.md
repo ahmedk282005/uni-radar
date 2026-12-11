@@ -144,7 +144,12 @@ Look at every report **within a day** (app stores ask for timely responses):
 1. Read it in the email; the full row is in Supabase → Table editor → `private.reports`.
 2. Decide: nothing to do, ask the person to change their name/note (their email is in
    Authentication → Users), delete a plan (`delete from public.plans where id = …`), or delete an
-   account that breaks the rules (Authentication → Users → Delete user).
+   account that breaks the rules (Authentication → Users → Delete user). A **photo** (#321):
+   Storage → `avatars` → the folder named after the reported account id → `photo.jpg` shows it;
+   delete it there if it breaks the rules (the person's friends see their initials again). The
+   email has no copy of the photo, so look before the person changes it. Before deleting an
+   account in Authentication → Users, delete its photo in Storage first, or the file stays behind
+   (Storage doesn't delete a person's files with their account).
 3. Answer the reporter if they wrote something that needs an answer.
 
 If no email arrives, check the function's logs (Edge Functions → report-email → Logs) and its

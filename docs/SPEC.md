@@ -30,7 +30,11 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 ### F1 — Sign up and join a group
 - Sign up with email (magic link or email + password via Supabase Auth)
-- Set display name (and optional avatar later)
+- Set display name and, optionally, a profile photo (#321): friends recognise you on the radar at
+  a glance. Seen by exactly the people who see your name (your groups and friends), never by
+  strangers (Everyone keeps your animal) or across a block; no photo = your initials. Added,
+  changed or removed in Settings → Profile; the app suggests it once. The phone makes a 512 px
+  square JPEG and strips everything but the picture (EXIF with GPS, XMP, …) before upload
 - Create a group → get a short invite code; or join with a code
 - One-to-one friends (milestone 6): send a request with someone's personal friend code (link or QR, never a search by name), or by tapping them on a group page ("Add friend", only people you share a group with); once they accept, you see each other like in a group of two. "Not now" looks unanswered to the sender until the request expires after 14 days; either side can remove the other at any time
 - **Done when:** two test accounts are in the same group and see each other
@@ -312,6 +316,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | Table | Columns | Notes |
 |---|---|---|
 | `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at`, `arrival_alerts_allowed`, `counted_on_campus` | One per user. `counted_on_campus` (default true) = "Show me in Everyone" ("Count me on campus" before #122); the number itself comes from `campus_count()`, which reads `presence` and returns only the total |
+| Storage bucket `avatars` | one file per person, `<user id>/photo.jpg` (JPEG ≤ 200 KB) | Profile photos (#321). Private: you write only your own file; your groups and friends may only download it (no links, no listing), not across a block; `people_photos()` says who among them has one and since when. Removed through Storage before `delete_my_account()`, which refuses otherwise |
 | `private.everyone_avatars` | `user_id` (PK), `avatar` (one of 36 animals), `updated_at` | Everyone's avatar (#122), random at sign-up. Not readable from the app: only `my_everyone_avatar()` / `set_my_everyone_avatar()` for your own, and `everyone_at_uni()`, which returns only the avatars of people at uni you don't know (no id, name or time). `campus_counts()` gives the campus map's number per building (#125) |
 | `groups` | `id`, `name`, `invite_code` (unique), `created_by`, `created_at` | |
 | `group_members` | `group_id`, `user_id`, `joined_at` | Primary key (group_id, user_id) |
