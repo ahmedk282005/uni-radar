@@ -12,6 +12,23 @@ export async function fetchPeoplePhotos(): Promise<PhotoRow[]> {
   return (data ?? []) as PhotoRow[];
 }
 
+// Saves your photo (already shrunk and cleaned by preparePhoto), replacing the old one. The
+// server only takes this one file name, JPEG and at most 200 KB; nobody else can write there.
+export async function uploadMyPhoto(userId: string, jpeg: Uint8Array): Promise<void> {
+  // An ArrayBuffer of exactly these bytes: React Native's upload sends a buffer as it is, while a
+  // Blob made from bytes isn't supported there.
+  const body = jpeg.buffer.slice(jpeg.byteOffset, jpeg.byteOffset + jpeg.byteLength) as ArrayBuffer;
+  const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(photoPath(userId), body, {
+    contentType: "image/jpeg",
+    upsert: true,
+    // Friends' phones ask again at most hourly; a new photo gets a new address anyway (?v=).
+    cacheControl: "3600",
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
 // Removes your photo from the server. Deleting a file has to go through Storage (a database
 // delete would leave the file itself behind). Asking to remove a photo that isn't there is fine.
 export async function removeMyPhoto(userId: string): Promise<void> {
