@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 // Reanimated for friends coming and going (#66); the sweep below still uses React Native's own
 // Animated, which is enough for one endless turn.
 import Reanimated, {
@@ -37,6 +37,8 @@ type RadarCircleProps = {
   // On Everyone (#122): the people at uni you don't know, as avatars, after the friends. Sorted by
   // avatar by the database, never by arrival.
   avatars?: string[];
+  // Today's early bird (#284) gets a 🌅 on their face, if it's you or one of your people.
+  earlyBirdId?: string | null;
   // "3 friends at uni", under the circle.
   headline: string;
   now: Date;
@@ -70,7 +72,7 @@ const SWEEP_OUT = FadeOut.duration(400).reduceMotion(ReduceMotion.Never);
 // The top of the radar (#74): you in the middle, ringed in your status colour, friends at uni
 // on the rings around you. Tap your circle to change your status. Friends' places only follow
 // the order of arrival (radar-layout.ts): it must never look like a map.
-export function RadarCircle({ me, friends, avatars = [], headline, now, onPressMe }: RadarCircleProps) {
+export function RadarCircle({ me, friends, avatars = [], earlyBirdId = null, headline, now, onPressMe }: RadarCircleProps) {
   function pressMe() {
     haptic("tap");
     onPressMe();
@@ -166,6 +168,7 @@ export function RadarCircle({ me, friends, avatars = [], headline, now, onPressM
                 <RadarFace key={friend.id} {...place} style={{ borderColor: colors.background }}>
                   <Avatar userId={friend.id} name={friend.displayName} size={face} />
                   {visibleFreeUntil(friend, now) !== null && <FreeBadge size={Math.round(FREE_BADGE * scale)} />}
+                  {friend.id === earlyBirdId && <EarlyBirdBadge size={Math.round(FREE_BADGE * scale)} />}
                 </RadarFace>
               );
             })}
@@ -191,6 +194,7 @@ export function RadarCircle({ me, friends, avatars = [], headline, now, onPressM
           >
             <Avatar userId={me.id} name={me.displayName} size={meSize} />
             {myFreeUntil !== null && <FreeBadge size={Math.round(FREE_BADGE * 1.25 * scale)} />}
+            {me.id === earlyBirdId && <EarlyBirdBadge size={Math.round(FREE_BADGE * 1.25 * scale)} />}
           </Pressable>
         )}
       </View>
@@ -225,6 +229,22 @@ function FreeBadge({ size }: { size: number }) {
       ]}
     >
       <Icon name={{ ios: "cup.and.saucer.fill", android: "coffee" }} size={Math.round(size * 0.6)} color={colors.onPrimary} />
+    </View>
+  );
+}
+
+// A small 🌅 at the top right of a face: today's early bird (#284). Decoration: the campus card
+// says it in words.
+function EarlyBirdBadge({ size }: { size: number }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[
+        styles.earlyBirdBadge,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surface, borderColor: colors.background },
+      ]}
+    >
+      <Text style={{ fontSize: Math.round(size * 0.62), lineHeight: Math.round(size * 0.8) }}>🌅</Text>
     </View>
   );
 }
@@ -354,6 +374,14 @@ const styles = StyleSheet.create({
   quarter: { position: "absolute", top: 0, opacity: 0.035 },
   face: { position: "absolute", borderWidth: FACE_BORDER, alignItems: "center", justifyContent: "center" },
   more: { fontWeight: "700" },
+  earlyBirdBadge: {
+    position: "absolute",
+    right: -FACE_BORDER - 2,
+    top: -FACE_BORDER - 2,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   freeBadge: {
     position: "absolute",
     right: -FACE_BORDER - 2,

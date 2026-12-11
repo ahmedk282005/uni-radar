@@ -11,6 +11,10 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { BuildingPromptCard } from "@/features/building/BuildingPromptCard";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { useCampusCount } from "@/features/campus/use-campus-count";
+import { campusStrings } from "@/features/campus/strings";
+import { useCampusFloats } from "@/features/campus/use-campus-floats";
+import { useCampusMood } from "@/features/campus/use-campus-mood";
+import { useEarlyBird } from "@/features/campus/use-early-bird";
 import { StrangersRow } from "@/features/everyone/StrangersRow";
 import { useStrangersAtUni } from "@/features/everyone/use-strangers-at-uni";
 import { FeedbackCard } from "@/features/feedback/FeedbackCard";
@@ -23,6 +27,8 @@ import { FriendsGoingCard } from "@/features/events/FriendsGoingCard";
 import { useFriendsGoingToday } from "@/features/events/use-friends-going-today";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
+import { busiestSlot } from "@/features/mensa/mensa-call";
+import { useMensaCall } from "@/features/mensa/use-mensa-call";
 import { shareInvite } from "@/features/groups/share-invite";
 import { openPlansWithoutYou } from "@/features/notifications/missed-nudge";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
@@ -46,6 +52,7 @@ import {
 } from "@/features/presence/radar";
 import { RadarCircle } from "@/features/presence/RadarCircle";
 import { RadarFilters } from "@/features/presence/RadarFilters";
+import { getDisplayStatus } from "@/features/presence/status-display";
 import { StatusSheet } from "@/features/presence/StatusSheet";
 import { presenceStrings } from "@/features/presence/strings";
 import { useLivePresence } from "@/features/presence/use-live-presence";
@@ -68,6 +75,7 @@ export default function Radar() {
   const s = useStrings(presenceStrings);
   const common = useStrings(commonStrings);
   const friendText = useStrings(friendStrings);
+  const campusText = useStrings(campusStrings);
   const { groups } = useMyGroups();
   const { session } = useSession();
   const { tipsSeen } = useOnboarding();
@@ -79,6 +87,10 @@ export default function Radar() {
   const strangers = useStrangersAtUni();
   // One line when some of your people are going to an event today (#217). Loads with the radar.
   const eventsToday = useFriendsGoingToday();
+  // On the campus card too: today's moods (#283), the early bird (#284), Mensa calls (#285).
+  const mood = useCampusMood();
+  const earlyBird = useEarlyBird();
+  const mensaCall = useMensaCall();
 
   const [members, setMembers] = useState<RadarMember[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -97,6 +109,11 @@ export default function Radar() {
   const scrollRef = useRef<ScrollViewInstance>(null);
   // Where the Plans section starts in the scroll content, for the "New plan" tip.
   const plansY = useRef(0);
+
+  // "I'm here" floats on the campus card: you can send while your own row says at uni.
+  // (Fresh within 12 hours and not hidden, like the database checks.)
+  const meOnRadar = members.find((member) => member.id === userId);
+  const floats = useCampusFloats(userId, meOnRadar !== undefined && getDisplayStatus(meOnRadar, now) === "at_uni");
 
   const hasNoFriends = members.length <= 1;
   // Plans belong to groups, so someone with only friends (#98) has no Plans section.
@@ -119,6 +136,10 @@ export default function Radar() {
       fetchRadarMembers(groupIds, userId),
       fetchPlans(groupIds),
       campus.refresh(),
+      floats.refresh(),
+      mood.refresh(),
+      earlyBird.refresh(),
+      mensaCall.refresh(),
       strangers.refresh(),
       eventsToday.refresh(),
     ]);
@@ -213,6 +234,17 @@ export default function Radar() {
   const view = buildRadarView(members, groups, shownFilter, userId, now);
   const names = new Map(members.map((member) => [member.id, member.displayName]));
 
+  // "🌅 Early bird: you!" or the name of one of your people; nothing for a stranger (the database
+  // doesn't say who that is).
+  const birdName = earlyBird.earlyBirdId === null ? undefined : names.get(earlyBird.earlyBirdId);
+  const earlyBirdLine =
+    earlyBird.earlyBirdId !== null && earlyBird.earlyBirdId === userId
+      ? campusText.earlyBirdYou
+      : birdName !== undefined
+        ? campusText.earlyBird(birdName)
+        : null;
+  const topMensaCall = mensaCall.counts === null ? null : busiestSlot(mensaCall.counts);
+
   // People you don't know only ever show on Everyone (#122), as avatars after your friends.
   const strangersShown = shownFilter === "everyone" ? strangers.avatars : [];
   const headline = filterHeadline(shownFilter, view.here.length, strangersShown.length);
@@ -245,6 +277,7 @@ export default function Radar() {
           me={view.me}
           friends={view.here}
           avatars={strangersShown}
+          earlyBirdId={earlyBird.earlyBirdId}
           headline={headline}
           now={now}
           onPressMe={() => setIsStatusOpen(true)}
@@ -265,7 +298,25 @@ export default function Radar() {
 
         <CoachTip id="here" visible={tipTargets} />
 
-        <CampusCountCard count={campus.count} error={campus.error} onOpenMap={() => router.push("/campus-map")} />
+        <CampusCountCard
+          count={campus.count}
+          error={campus.error}
+          onOpenMap={() => router.push("/campus-map")}
+          floats={{ items: floats.floats, myAvatar: floats.canSend ? floats.myAvatar : null, onTap: floats.tap }}
+          mood={{ counts: mood.counts, error: mood.error, onPick: mood.pick }}
+          earlyBirdLine={earlyBirdLine}
+          mensaCall={
+            topMensaCall === null
+              ? null
+              : {
+                  line: campusText.mensaCallLine(topMensaCall.people, topMensaCall.choice),
+                  onPress: () => {
+                    rememberCampusPart("mensa");
+                    router.navigate("/campus");
+                  },
+                }
+          }
+        />
 
         <FriendsGoingCard
           today={eventsToday.today}

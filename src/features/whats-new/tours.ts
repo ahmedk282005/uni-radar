@@ -112,6 +112,13 @@ function timetableCards(card: TourCard): TourCard[] {
 }
 
 // Mensa dish ratings (#245), in the ratings tour and again in the events tour after it.
+const EVENT_SOURCES_CARD: TourCard = {
+  id: "event-sources",
+  art: "events",
+  title: "More events",
+  text: "Campus → Events now also has TUHH's own calendar (talks, workshops, exhibitions) and the student councils' and Kino-AG's events. Tap AStA or TUHH above the list to see only those, or All.",
+};
+
 const MENSA_RATINGS_CARD: TourCard = {
   id: "mensa-ratings",
   art: "mensa",
@@ -318,11 +325,27 @@ export const TOURS: Tour[] = [
       { ...EVENTS_CARD, firstIn: "2026-12-09d" },
       ...timetableCards({ ...TIMETABLE_CARD, firstIn: "2026-12-09e" }),
       { ...MENSA_RATINGS_CARD, firstIn: "2026-12-09f" },
+      EVENT_SOURCES_CARD,
+    ],
+  },
+  {
+    // More events (#249): TUHH's own calendar and all of the AStA's (councils, Kino-AG), with
+    // All · AStA · TUHH chips. Brings the Dec 9 cards again for phones that missed them.
+    id: "2026-12-10",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-10T12:00:00Z",
+    cards: [
+      { ...EVERYONE_CARD, firstIn: "2026-12-09c" },
+      { ...MAP_CARD, firstIn: "2026-12-09c" },
+      { ...EVENTS_CARD, firstIn: "2026-12-09d" },
+      ...timetableCards({ ...TIMETABLE_CARD, firstIn: "2026-12-09e" }),
+      { ...MENSA_RATINGS_CARD, firstIn: "2026-12-09f" },
+      { ...EVENT_SOURCES_CARD, firstIn: "2026-12-09g" },
       {
-        id: "event-sources",
-        art: "events",
-        title: "More events",
-        text: "Campus → Events now also has TUHH's own calendar (talks, workshops, exhibitions) and the student councils' and Kino-AG's events. Tap AStA or TUHH above the list to see only those, or All.",
+        id: "campus-live",
+        art: "campus",
+        title: "Campus right now, live",
+        text: "At uni? Tap “I'm here” on the campus card as often as you like: your avatar floats up on everyone's radar. Pick today's mood, see who wants Mensa when, spot the early bird 🌅. Busy buildings glow on the map.",
       },
     ],
   },

@@ -1,4 +1,13 @@
-import { asLastTime, canRate, NO_RATING, parseRatings, starsAfterTap, withMyStars, type DishRating } from "./ratings";
+import {
+  asLastTime,
+  canRate,
+  NO_RATING,
+  overallRating,
+  parseRatings,
+  starsAfterTap,
+  withMyStars,
+  type DishRating,
+} from "./ratings";
 import { mensaStrings } from "./strings";
 
 const en = mensaStrings.en;
@@ -88,6 +97,7 @@ describe("rating texts", () => {
     expect(de.ratings(1)).toBe("1 Bewertung");
     expect(de.ratings(7)).toBe("7 Bewertungen");
     expect(de.ratingLabel("4,3", 1)).toContain("einer Person");
+    expect(en.ratingLabel("4.3", 7)).toBe("Rated 4.3 out of 5 by 7 people.");
   });
 });
 
@@ -98,5 +108,19 @@ describe("asLastTime", () => {
     );
     expect(asLastTime(rated({ todayAverage: 5, todayCount: 1 }))).toEqual(rated({ earlierAverage: 5, earlierCount: 1 }));
     expect(asLastTime(NO_RATING)).toEqual(NO_RATING);
+  });
+});
+
+describe("overallRating", () => {
+  it("is one number for today's and earlier days' stars together", () => {
+    expect(overallRating(rated({ todayAverage: 4, todayCount: 2, earlierAverage: 3, earlierCount: 2 }))).toEqual({
+      average: 3.5,
+      count: 4,
+    });
+    expect(overallRating(rated({ earlierAverage: 4.2, earlierCount: 12 }))).toEqual({ average: 4.2, count: 12 });
+  });
+
+  it("is null before anyone rated the dish", () => {
+    expect(overallRating(NO_RATING)).toBeNull();
   });
 });

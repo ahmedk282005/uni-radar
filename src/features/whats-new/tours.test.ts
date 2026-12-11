@@ -211,8 +211,7 @@ describe("the Mensa ratings tour", () => {
 describe("the more-events tour (#249)", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-09g");
 
-  it("is the newest tour and brings the Mensa ratings card to phones that missed it", () => {
-    expect(TOURS[TOURS.length - 1]).toBe(tour);
+  it("brings the Mensa ratings card to phones that missed it", () => {
     for (const platform of PLATFORMS) {
       // Friends' phones on 1.1.27 showed the timetable tour (2026-12-09e).
       expect(tour && cardsFor(tour, platform, "2026-12-09e").map((card) => card.id)).toEqual([
@@ -222,9 +221,24 @@ describe("the more-events tour (#249)", () => {
       // Already showed the ratings tour: only the new card.
       expect(tour && cardsFor(tour, platform, "2026-12-09f").map((card) => card.id)).toEqual(["event-sources"]);
     }
-    expect(tourToShow(TOURS, "2026-12-09c", OLD_ACCOUNT, "android")?.id).toBe("2026-12-09g");
-    expect(tourToShow(TOURS, "2026-12-09f", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-09g");
-    expect(tourToShow(TOURS, "2026-12-09g", OLD_ACCOUNT, "android")).toBeNull();
+  });
+});
+
+describe("the live campus tour (#282-#286)", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-10");
+
+  it("is the newest tour and brings the more-events card to phones that missed it", () => {
+    expect(TOURS[TOURS.length - 1]).toBe(tour);
+    for (const platform of PLATFORMS) {
+      expect(tour && cardsFor(tour, platform, "2026-12-09f").map((card) => card.id)).toEqual([
+        "event-sources",
+        "campus-live",
+      ]);
+      expect(tour && cardsFor(tour, platform, "2026-12-09g").map((card) => card.id)).toEqual(["campus-live"]);
+    }
+    expect(tourToShow(TOURS, "2026-12-09c", OLD_ACCOUNT, "android")?.id).toBe("2026-12-10");
+    expect(tourToShow(TOURS, "2026-12-09g", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-10");
+    expect(tourToShow(TOURS, "2026-12-10", OLD_ACCOUNT, "android")).toBeNull();
   });
 });
 

@@ -66,3 +66,13 @@ export function campusMapInfo(): InfoText {
   const s = strings(campusMapStrings);
   return { title: s.infoTitle, text: [s.info1, s.info2, s.info3] };
 }
+
+// How strongly a building glows on the map (#286): 0 for nobody, otherwise from 0.35 (one person)
+// up to 1 for the busiest building right now, so the busiest stand out without the quiet ones
+// disappearing. Follows the map's own numbers: floats ("I'm here") carry no building.
+export function glowStrength(count: number, busiest: number): number {
+  if (count <= 0 || busiest <= 0) {
+    return 0;
+  }
+  return 0.35 + 0.65 * (Math.min(count, busiest) / busiest);
+}

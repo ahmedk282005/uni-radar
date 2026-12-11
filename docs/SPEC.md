@@ -85,6 +85,23 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   (Settings → Privacy, on by default; "Count me on campus" before #122). The app asks once, over the
   radar: "Show you in Everyone?", recommending yes (#159). Refreshed with the radar and every 2 minutes while it's
   open; no history. What it counts is explained behind the ⓘ next to "Campus right now"
+- **"I'm here" floats** (#282, owner's idea): at uni and in Everyone, an "🦊 I'm here" button on
+  the campus card; every tap floats your avatar up on every phone watching the radar, live, like
+  live-stream reactions. Tap as often as you like. Anyone signed in sees floats; only people at uni
+  (not ghost, "Show me in Everyone" on) can send, checked by the database. Realtime Broadcast:
+  nothing stored. A float is just an avatar and a tap count; phones bundle taps (≤ 5 per 400 ms)
+  and draw ≤ 24 at once. "Less motion" shows them without rising
+- **Campus mood** (#283): "TODAY'S MOOD" on the campus card, six emojis (☕ 📚 😵 😴 🎉 😎) with
+  today's counts; tap one to pick it, tap again to take it back. One row per person, today only,
+  numbers only; only people in Everyone are counted
+- **Early bird** (#284): until noon, whoever has been at uni the longest today (not ghost, in
+  Everyone) gets a 🌅 on their radar face and "🌅 Early bird: Lena" on the campus card, but only
+  for themselves and their groups and friends (strangers never learn arrival order). Worked out
+  from `status_since`, nothing stored; if they leave, the next-longest takes over
+- ~~**Mensa call** (#285)~~: removed from the app on Dec 11 (#294, owner: the Mensa page was too
+  crowded). The database part (`private.mensa_calls`) is still live until a cleanup migration
+- **Glowing buildings** (#286): busy buildings on the campus map glow, the busiest strongest,
+  following the map's own numbers (floats carry no building)
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
 
@@ -116,14 +133,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   request, and not again for a new request from the same person within 14 days (taking a request
   back and sending it again doesn't ring their phone twice); at most 10 an hour per sender
 
-- **Mensa at 11:00** (#219): opt-in in Settings → Notifications, per phone. On days the menu has
-  dishes, "🍽 Today at the Mensa: Schnitzel mit Pommes" / "Also: Linsencurry · Kürbissuppe" at
-  11:00, with a **"Who's coming to lunch?"** button that opens the app on "+ New plan" filled with
-  "Mensa" in an hour (nothing is posted without a tap). A local notification: the phone sets it
-  from the menu it already loads (OpenMensa), on every app open for the days the menu covers, so
-  no server is involved; no menu (weekend, holiday, closed) = no reminder. Not "3 friends at uni"
-  yet: that isn't known in advance (would need a server push at 11:00). Tapping the reminder
-  itself opens the Campus tab on the Mensa; today's menu also has the "Who's coming to lunch?"
+- **Mensa at 11:00** (#219): removed on the owner's wish (Dec 11, #297), with its Settings
+  switch and its notification. On the Mensa view, today's menu has a "Who's coming to lunch?"
   button until 15:00 (with a group), and every day shows "🥗 Happy hour at the Cafeteria from 15:15"
 
 - **Happy hour** (#220): opt-in in Settings → Notifications, with chips for the places (both
@@ -152,18 +163,21 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 ### F6 — Mensa menu (#28)
 - Its own tab at first (owner's pick over a card on the radar); since #217 the **Mensa** part of the
   Campus tab, Groups · **Campus** · Radar · Wallet · Settings
-- Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745), the other
-  days of the week as chips ("Today · Tomorrow · Thu · Fri"); after 15:00 it opens on the next day
-- Main dishes as cards (counter, name, student price, Vegan/Vegetarian), the pasta and vegetable
-  bars as "Sides"; allergens, additives and the codes from the dish's name (e.g. "Mi, GlW")
-  folded away under "Allergens and labels"
+- Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745); "‹ ›" next
+  to the day ("Today", "Tomorrow", "Monday") step through the week; after 15:00 it opens on the
+  next day. Calm on purpose (#294): no second row of chips, nothing but the menu on the page
+- The dishes as one list (counter, name, student price on the right, a Vegan/Vegetarian tag and
+  one rating "★ 4,2"), the pasta and vegetable bars as "Sides" below; the Cafeteria's happy hour
+  as a quiet line at the bottom. **Tap a dish** for its sheet: price, diet, the rating with its
+  count, on the day "How was it?" with your stars, then allergens, additives and the codes from
+  the dish's name (e.g. "Mi, GlW")
 - Fetched by the phone (or browser) itself, no server of ours involved; kept on the phone, reloaded
   when an hour old; "No menu right now" / "No menu for the next days" when there's nothing to show
 - **Done when:** the tab shows the same dishes as the Mensa's own menu on a normal weekday
-- **Dish ratings** (#245): on today's menu every dish has "How was it?" with 1–5 stars; tapping
-  your stars again takes the rating back. Under each dish "★ 4.3 · 7 ratings", plus "Last time 3.8
-  (12)" when a dish of the same name was rated on earlier days; later days' dishes show only "Last
-  time". One rating per person per dish per day, today only (Hamburg time, checked by the server).
+- **Dish ratings** (#245): in a dish's sheet on today's menu, "How was it?" with 1–5 stars; tapping
+  your stars again takes the rating back. The list shows one number per dish (#294): everyone's
+  stars for a dish of that name so far, today's and earlier days' together; nothing before anyone
+  rated it. One rating per person per dish per day, today only (Hamburg time, checked by the server).
   Anonymous: nobody sees who rated what. Who rated is kept only for the day; after it, ratings
   become anonymous totals per dish name (sum and count) within an hour
 
@@ -181,9 +195,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   account"; a new phone means adding them again
 - Limits: older laser scanners can't read phone screens; the Open Library door may need the chip
   on the plastic card
-- **Stud.IP and TUNE** (#228) at the top of the tab (owner's pick, the tab keeps its name): two
-  buttons that open Stud.IP's "My courses" and TUNE's start page in the phone's browser, where
-  students are already signed in; Campus Radar never asks for or sees a TUHH password
+- **Stud.IP, TUNE and SOGo** (#228, #292) at the top of the tab (owner's pick, the tab keeps its
+  name): three tiles that open Stud.IP's "My courses", TUNE's start page and SOGo (TUHH webmail,
+  `sogo.tuhh.de`) in the phone's browser, where students are already signed in; Campus Radar never
+  asks for or sees a TUHH password
 - **Timetable** (#227), above them, **parked** (owner, Dec 9: hidden in the app, code kept, see
   `timetable-enabled.ts`): your courses and Gruppenübungen from TUNE, added once with
   TUNE's calendar link (read again when the Wallet opens and it's over 6 hours old) or a
@@ -202,7 +217,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   Everyone (details in F3)
 - In Everyone nobody is named: people you don't know appear as an **avatar**, an emoji (#122), people you
   already see (friends, your groups) as themselves. Everyone gets a random avatar and can change it in
-  Settings → Privacy → "Your avatar" (36 animals, no free text). On the radar the avatars sit on the
+  Settings → Privacy → "Anonymous avatar" (36 animals, no free text). On the radar the avatars sit on the
   rings after the people you know ("+n" over six); in "At uni now" they're one line ("🐢 🐧 🐱 +4 ·
   7 people you don't know"). Sorted by avatar, never by arrival. The headline counts both ("10 people
   at uni"). Refreshed like the campus number (not live: Realtime only sees people you know)
@@ -328,13 +343,18 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 2. **Location permission explainer** → system permission dialogs
 3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97), or tap "Look around first" to use Everyone, the map, the Mensa and events alone (#268)
 4. **Who's at uni** — main list (default screen)
-5. **Settings** — ghost mode, app lock, detection, appearance, display name, sign out, delete account
+5. **Settings** — one list like the phone's own settings (#297): Profile (name), Location
+   (detection, building), Privacy (ghost mode, Everyone, anonymous avatar, blocked people, app lock),
+   Notifications (push, arrivals, happy hour), Appearance (theme, language), Help & info (how it
+   works, what's new, feedback, privacy policy), Account (download your data, sign out, delete
+   account), and the version small at the bottom (long press: detection log). Tappable rows all
+   look the same; ⓘ only on switches that decide who learns something about you
 6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
    of the week (#28)
-7. **Wallet** — Stud.IP and TUNE buttons (#228) (the timetable from TUNE, #227, is parked), library card barcode to show at the desk (#104), enrollment certificate (#106)
+7. **Wallet** — Stud.IP, TUNE and SOGo buttons (#228, #292) (the timetable from TUNE, #227, is parked), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
-   over the radar (not to accounts made after the update), again from Settings → About (#87)
+   over the radar (not to accounts made after the update), again from Settings → Help & info (#87)
 10. **New version ready** — a banner at the top of any screen with "Restart" when a new version
     is waiting (#114)
 

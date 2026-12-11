@@ -40,6 +40,25 @@ describe("initials", () => {
   it("never returns an empty string", () => {
     expect(initials("   ")).toBe("?");
   });
+
+  it("never cuts an emoji in half", () => {
+    // Before the fix, an emoji-only name showed "�" (half an emoji).
+    expect(initials("🧜‍♀️")).toBe("🧜‍♀️");
+    expect(initials("🐻")).toBe("🐻");
+    expect(initials("👍🏽")).toBe("👍🏽");
+    expect(initials("🇩🇪")).toBe("🇩🇪");
+    expect(initials("❤️")).toBe("❤️");
+  });
+
+  it("shows only the emoji when a name starts with one, and skips an emoji at the end", () => {
+    expect(initials("🐻 Tom")).toBe("🐻");
+    expect(initials("Tom 🐻")).toBe("T");
+    expect(initials("Lena 🐻 Krüger")).toBe("LK");
+  });
+
+  it("keeps letters with separately typed accents whole", () => {
+    expect(initials("e\u0301mile")).toBe("E\u0301");
+  });
 });
 
 describe("avatarColor", () => {

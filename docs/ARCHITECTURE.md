@@ -68,9 +68,12 @@ uses it) and never in the app or in Git.
 
 **Someone signs up.** The app first checks the password against known data leaks (only 5
 characters of its hash leave the phone), then sends email + password to Supabase Auth. Supabase
-stores the password hashed and emails a confirmation link; opening it brings the person back into
-the app (`uniradar://confirm-email`) with a login token (valid 1 hour, renewed automatically). A database
-trigger creates their `profiles` row (name) and their one `presence` row (status).
+stores the password hashed (bcrypt) and emails a confirmation link; opening it confirms the email and
+brings the person back into the app (`uniradar://confirm-email?code=…`) with a one-time code. The
+app turns the code into a login (valid 1 hour, renewed automatically) together with a secret it kept
+when it asked for the email (PKCE, #291), so the link is useless to anyone else, including another
+app that catches it. The "Forgot password?" link works the same way and only on the phone that asked
+for it. A database trigger creates their `profiles` row (name) and their one `presence` row (status).
 
 **Someone joins a group.** The app calls `join_group(code)`, a SQL function that checks the
 code (and the 10-wrong-codes-per-hour limit) and adds a `group_members` row.

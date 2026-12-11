@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
-import { Button } from "@/components/ui/Button";
+import { SettingsRow } from "@/components/ui/SettingsRow";
 import { removeTimetable } from "@/features/timetable/timetable-storage";
 import { removeCertificate } from "@/features/wallet/certificate-file";
 import { removeLibraryCard } from "@/features/wallet/library-card-storage";
@@ -51,8 +51,8 @@ export function DeleteAccountButton() {
   }
 
   return (
-    <View style={styles.row}>
-      <Button title={s.deleteAccount} variant="danger" onPress={confirm} loading={isDeleting} style={styles.button} />
+    <View>
+      <SettingsRow title={s.deleteAccount} tone="danger" accessory="none" isBusy={isDeleting} onPress={confirm} />
       {error !== null && (
         <AppText variant="caption" tone="danger" style={styles.error}>
           {error}
@@ -63,7 +63,5 @@ export function DeleteAccountButton() {
 }
 
 const styles = StyleSheet.create({
-  row: { paddingHorizontal: 4, paddingBottom: 4, alignItems: "flex-start" },
-  button: { paddingHorizontal: 12 },
-  error: { marginHorizontal: 12, marginBottom: 12 },
+  error: { marginHorizontal: 16, marginBottom: 12 },
 });
