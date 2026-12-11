@@ -98,9 +98,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   Everyone) gets a 🌅 on their radar face and "🌅 Early bird: Lena" on the campus card, but only
   for themselves and their groups and friends (strangers never learn arrival order). Worked out
   from `status_since`, nothing stored; if they leave, the next-longest takes over
-- **Mensa call** (#285): "Who's going to the Mensa?" on today's Mensa page, five times
-  (11:30–13:30) with counts; the campus card shows the busiest time ("🍽️ 4 want Mensa at
-  12:00", opens the Mensa). One row per person, today only, numbers only
+- ~~**Mensa call** (#285)~~: removed from the app on Dec 11 (#294, owner: the Mensa page was too
+  crowded). The database part (`private.mensa_calls`) is still live until a cleanup migration
 - **Glowing buildings** (#286): busy buildings on the campus map glow, the busiest strongest,
   following the map's own numbers (floats carry no building)
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
@@ -166,18 +165,21 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 ### F6 — Mensa menu (#28)
 - Its own tab at first (owner's pick over a card on the radar); since #217 the **Mensa** part of the
   Campus tab, Groups · **Campus** · Radar · Wallet · Settings
-- Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745), the other
-  days of the week as chips ("Today · Tomorrow · Thu · Fri"); after 15:00 it opens on the next day
-- Main dishes as cards (counter, name, student price, Vegan/Vegetarian), the pasta and vegetable
-  bars as "Sides"; allergens, additives and the codes from the dish's name (e.g. "Mi, GlW")
-  folded away under "Allergens and labels"
+- Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745); "‹ ›" next
+  to the day ("Today", "Tomorrow", "Monday") step through the week; after 15:00 it opens on the
+  next day. Calm on purpose (#294): no second row of chips, nothing but the menu on the page
+- The dishes as one list (counter, name, student price on the right, a Vegan/Vegetarian tag and
+  one rating "★ 4,2"), the pasta and vegetable bars as "Sides" below; the Cafeteria's happy hour
+  as a quiet line at the bottom. **Tap a dish** for its sheet: price, diet, the rating with its
+  count, on the day "How was it?" with your stars, then allergens, additives and the codes from
+  the dish's name (e.g. "Mi, GlW")
 - Fetched by the phone (or browser) itself, no server of ours involved; kept on the phone, reloaded
   when an hour old; "No menu right now" / "No menu for the next days" when there's nothing to show
 - **Done when:** the tab shows the same dishes as the Mensa's own menu on a normal weekday
-- **Dish ratings** (#245): on today's menu every dish has "How was it?" with 1–5 stars; tapping
-  your stars again takes the rating back. Under each dish "★ 4.3 · 7 ratings", plus "Last time 3.8
-  (12)" when a dish of the same name was rated on earlier days; later days' dishes show only "Last
-  time". One rating per person per dish per day, today only (Hamburg time, checked by the server).
+- **Dish ratings** (#245): in a dish's sheet on today's menu, "How was it?" with 1–5 stars; tapping
+  your stars again takes the rating back. The list shows one number per dish (#294): everyone's
+  stars for a dish of that name so far, today's and earlier days' together; nothing before anyone
+  rated it. One rating per person per dish per day, today only (Hamburg time, checked by the server).
   Anonymous: nobody sees who rated what. Who rated is kept only for the day; after it, ratings
   become anonymous totals per dish name (sum and count) within an hour
 
