@@ -192,7 +192,7 @@ See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented li
 | Backend | [Supabase](https://supabase.com): Auth, Postgres with RLS, Realtime |
 | Location | `expo-location` + `expo-task-manager` (background geofencing) + `expo-background-task` (re-check) |
 | Distribution | EAS Build (APK, iPhone/TestFlight) · EAS Update (`preview` channel for the maintainer, `production` for friends) · GitHub Releases + Pages (download page) · [semantic version numbers](#version-numbers): new install = next minor, over-the-air update = next patch |
-| Testing | Jest (`jest-expo`) · pgTAP row-level security tests · GitHub Actions CI · emulator geofence lab |
+| Testing | Jest (`jest-expo`) · pgTAP row-level security tests · attack tests against the local backend · GitHub Actions CI · emulator geofence lab |
 
 ## Project structure
 
@@ -277,6 +277,10 @@ npm test           # unit tests
 npx deno@2 check supabase/functions/*/index.ts   # type-check the Edge Functions (Deno)
 node scripts/check-public-repo.js                 # no keys, project address or personal emails in the repo
 node scripts/check-uptime.js                      # is the download page / APK / server up? (hourly in CI)
+npm run test:db    # database rules (pgTAP), on the local Supabase (npm run db:start)
+# Attack tests: real attacks on the local backend through its public API, all must fail (CI job "attacks")
+eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|MAILPIT_URL)=')" && \
+  API_URL=$API_URL PUBLISHABLE_KEY=$PUBLISHABLE_KEY MAILPIT_URL=$MAILPIT_URL node --test scripts/attack-tests/attacks.mjs
 ```
 
 Pure logic — status display rules (incl. the 12-hour rule), invite codes, input validation,
