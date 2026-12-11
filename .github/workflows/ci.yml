@@ -27,9 +27,11 @@ jobs:
     # GitHub's default of 6 hours.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           # Same major version as development.
           node-version: 24
@@ -37,6 +39,12 @@ jobs:
 
       # `npm ci` installs exactly what package-lock.json says (no surprise upgrades).
       - run: npm ci
+
+      # Each installed package is byte-for-byte what its author published: npm checks the
+      # registry's signature on every package (and the build attestation where one exists), so
+      # a tampered copy from a mirror or cache fails here (#311).
+      - name: Package signatures
+        run: npm audit signatures
 
       # The repo is public: no keys, Supabase project address or personal emails (#168).
       - name: Nothing private in the repo
@@ -77,9 +85,11 @@ jobs:
     # Pulling the Supabase images takes most of the time (about 3–5 minutes).
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
@@ -114,9 +124,11 @@ jobs:
     # Pulling the images for sign-in, the Data API and Realtime adds a few minutes to `database`.
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
