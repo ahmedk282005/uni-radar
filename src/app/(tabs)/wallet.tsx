@@ -13,9 +13,9 @@ import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // Student documents to show on campus, kept on this phone only (owner's choice): the TUB
-// library card (#104) and the enrollment certificate (#106). Stud.IP and TUNE (#228) sit on top
-// (owner's pick: here rather than in Settings or the Campus tab, and the tab keeps its name), and
-// above them your timetable (#227) once it's back (parked by the owner, see timetable-enabled.ts).
+// library card (#104) and the enrollment certificate (#106). Stud.IP, TUNE (#228) and SOGo (#292)
+// sit on top (owner's pick: here rather than in Settings or the Campus tab, and the tab keeps its
+// name), and above them your timetable (#227) once it's back (parked by the owner, see timetable-enabled.ts).
 export default function Wallet() {
   const { colors } = useTheme();
   const s = useStrings(walletStrings);
