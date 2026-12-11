@@ -14,9 +14,6 @@ export const reminderStrings = defineStrings({
     // Android lists this name under the app's notification categories.
     channelName: "Reminders",
 
-    // On the Mensa view, under the day's title.
-    whosComingToLunch: "Who's coming to lunch?",
-
     // Settings → Notifications → happy hour (#220). No ⓘ (#297): the switch says what it does,
     // and the places appear as chips once it's on.
     happyHour: "Happy hour reminder",
@@ -35,8 +32,6 @@ export const reminderStrings = defineStrings({
     openPhoneSettings: "Handy-Einstellungen öffnen",
     couldNotSave: "Erinnerung konnte nicht gestellt werden. Bitte versuch es noch mal.",
     channelName: "Erinnerungen",
-
-    whosComingToLunch: "Wer kommt mit essen?",
 
     happyHour: "Happy-Hour-Erinnerung",
     placeName: (place) => PLACE_NAMES[place],

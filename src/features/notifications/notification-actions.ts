@@ -75,10 +75,6 @@ export type NotificationTap = {
   href: Href;
 };
 
-// "Who's coming to lunch?" on the Mensa view: the radar reads `plan=lunch` and opens
-// "+ New plan" (index.tsx), so the person sees the plan before it goes to their group.
-export const LUNCH_PLAN_HREF: Href = { pathname: "/", params: { plan: "lunch" } };
-
 // Where tapping a notification leads, or null to just open the app where it was (plans, waves,
 // arrivals, happy hour). Friend requests have no buttons, so any
 // response to one is a tap on the notification itself.
