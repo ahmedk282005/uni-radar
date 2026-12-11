@@ -39,7 +39,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
             accessibilityLabel={option.label}
             style={({ pressed }) => [
               styles.segment,
-              isSelected && [styles.selected, { backgroundColor: colors.surface, shadowColor: colors.text }],
+              isSelected && [styles.selected, { backgroundColor: colors.raised, shadowColor: colors.text }],
               pressed && !isSelected && styles.pressed,
             ]}
           >
