@@ -7,7 +7,7 @@ local database: nothing here touches a real phone or the live project. Results: 
 
 ```bash
 colima start && npm run db:start            # local Supabase in Docker
-bash scripts/geofence-lab/create-users.sh   # Alice + Bob (password labpass123)
+bash scripts/geofence-lab/create-users.sh   # Alice + Bob (password labpassword123)
 ```
 
 Start an emulator with Google Play (e.g. "Medium Phone", API 37). The scripts use
