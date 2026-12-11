@@ -158,7 +158,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   toppings. Times per weekday and closures are data in the app (`reminders/happy-hour.ts`, from
   stwhh.de), Hamburg's public holidays are worked out; set 14 days ahead, also a local
   notification. Cafeteria: 15:15 every weekday (owner: Mon–Thu on Dec 9, Friday too on
-  Dec 11; 14:45 is the Mensa's time)
+  Dec 11; 14:45 is the Mensa's time). Café insgrüne: 17:45, Fri 16:45 (confirmed by the owner
+  on Dec 11)
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app

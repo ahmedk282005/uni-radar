@@ -31,7 +31,8 @@ export const HAPPY_HOUR_TIMES: Record<HappyHourPlace, PlaceTimes> = {
     ],
   },
   // Café insgrüne Harburg (Eißendorfer Straße 38): snacks with toppings half price in the last
-  // 15 minutes. Open Mon–Thu until 18:00, Fri until 17:00.
+  // 15 minutes. Open Mon–Thu until 18:00, Fri until 17:00, so 17:45 / Fri 16:45 (owner
+  // confirmed both on Dec 11).
   insgruene: {
     weekly: { 1: "17:45", 2: "17:45", 3: "17:45", 4: "17:45", 5: "16:45" },
     exceptions: [{ from: "2026-12-18", to: "2027-01-03", start: null }],
