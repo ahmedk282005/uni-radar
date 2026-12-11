@@ -76,6 +76,12 @@
           "recordAudioAndroid": false
         }
       ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Campus Radar uses Face ID only to unlock the app when you've turned on the app lock in Settings. Your iPhone checks your face; it never leaves the phone."
+        }
+      ],
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",

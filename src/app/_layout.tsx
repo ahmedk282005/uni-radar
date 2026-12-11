@@ -4,6 +4,8 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 
+import { AppLockScreen } from "@/features/app-lock/AppLockScreen";
+import { useAppLock } from "@/features/app-lock/use-app-lock";
 import { EmailConfirmationProvider, useEmailConfirmation } from "@/features/auth/EmailConfirmationProvider";
 import { PasswordRecoveryProvider, usePasswordRecovery } from "@/features/auth/PasswordRecoveryProvider";
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
@@ -70,17 +72,34 @@ function ThemedRoot() {
   // Here rather than in RootNavigator because the update banner needs to know too: it waits
   // while the app may still switch to a new version by itself (#143).
   const { isOpening, isSettled } = useAppUpdates(isUsingLink);
+  // Optional Face ID / fingerprint lock (#241): covers everything below without unmounting it,
+  // so detection, notifications and the open screen carry on underneath.
+  const { session, isLoading: isSessionLoading } = useSession();
+  const { isLocked, unlock } = useAppLock(session !== null, isSessionLoading);
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <View style={IS_WEB ? styles.webColumn : styles.fill}>
-        <RootNavigator isLookingForUpdate={isOpening} />
-        {/* "New version ready · Restart" over whichever screen is open (#114), never while an
-            email link is being used. */}
-        <UpdateBanner isBusy={isUsingLink} isSettled={isSettled} />
-        {/* "Join this group?" and "Send a friend request?" over whichever screen is open, once
-            someone is signed in. */}
-        <InviteSheet />
-        <FriendLinkSheet />
+        {/* Screen readers mustn't read out what the lock hides. */}
+        <View
+          style={styles.fill}
+          importantForAccessibility={isLocked ? "no-hide-descendants" : "auto"}
+          accessibilityElementsHidden={isLocked}
+        >
+          <RootNavigator isLookingForUpdate={isOpening} />
+          {/* "New version ready · Restart" over whichever screen is open (#114), never while an
+              email link is being used or the app is locked. */}
+          <UpdateBanner isBusy={isUsingLink || isLocked} isSettled={isSettled} />
+          {/* "Join this group?" and "Send a friend request?" over whichever screen is open, once
+              someone is signed in. They're system windows that would show above the lock, so
+              they wait until it's unlocked. */}
+          {!isLocked && (
+            <>
+              <InviteSheet />
+              <FriendLinkSheet />
+            </>
+          )}
+        </View>
+        {isLocked && <AppLockScreen onUnlocked={unlock} />}
       </View>
     </View>
   );

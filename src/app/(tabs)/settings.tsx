@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
 import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
+import { AppLockRow } from "@/features/app-lock/AppLockRow";
 import { DeleteAccountButton } from "@/features/account/DeleteAccountButton";
 import { DownloadDataRow } from "@/features/account/DownloadDataRow";
 import { DisplayNameRow } from "@/features/account/DisplayNameRow";
@@ -73,6 +74,8 @@ export default function Settings() {
         <AvatarRow />
         <Divider />
         <BlockedPeopleRow />
+        {/* Renders nothing on phones without Face ID / fingerprint, so its divider lives inside. */}
+        <AppLockRow />
       </Section>
       <Section title={s.sectionNotifications}>
         <NotificationsRow userId={userId} />
