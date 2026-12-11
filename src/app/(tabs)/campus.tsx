@@ -2,7 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { Chip } from "@/components/ui/Chip";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { readCampusPart, rememberCampusPart, type CampusPart } from "@/features/events/campus-part";
 import { EventsView } from "@/features/events/EventsView";
 import { eventStrings } from "@/features/events/strings";
@@ -36,10 +36,18 @@ export default function Campus() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      {/* One switch, like the radar's (#300): the parts are places, not filters. */}
       <View style={styles.switcher}>
-        <Chip label={s.events} isSelected={part === "events"} onPress={() => show("events")} />
-        <Chip label={s.mensa} isSelected={part === "mensa"} onPress={() => show("mensa")} />
-        <Chip label={study.title} isSelected={part === "study"} onPress={() => show("study")} />
+        <SegmentedControl
+          options={[
+            { value: "events", label: s.events },
+            { value: "mensa", label: s.mensa },
+            { value: "study", label: study.title },
+          ]}
+          value={part}
+          onChange={show}
+          accessibilityLabel={s.campusParts}
+        />
       </View>
       <View style={styles.part}>
         {part === "events" ? <EventsView /> : part === "mensa" ? <MensaView /> : <StudySpacesView />}
@@ -50,6 +58,6 @@ export default function Campus() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  switcher: { flexDirection: "row", gap: 8, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 },
+  switcher: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 },
   part: { flex: 1 },
 });
