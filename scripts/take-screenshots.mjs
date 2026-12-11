@@ -129,6 +129,9 @@ try {
         localStorage.setItem("uni-radar." + key + "-card-dismissed", "yes");
       }
       localStorage.setItem("uni-radar.tips-seen", JSON.stringify(["you", "here", "plan"]));
+      // The one-time Everyone question and "look around first" screens are answered already.
+      localStorage.setItem("uni-radar.everyone-question-answered", ${JSON.stringify(JSON.stringify([session.user.id]))});
+      localStorage.setItem("uni-radar.looked-around", ${JSON.stringify(JSON.stringify([session.user.id]))});
       localStorage.setItem("uni-radar.whats-new-seen", ${JSON.stringify(newestTour)});
       localStorage.setItem("uni-radar.wallet.library-card", ${JSON.stringify(libraryCard)});
       localStorage.setItem("uni-radar.appearance", "${appearance}");

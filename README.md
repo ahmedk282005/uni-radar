@@ -24,7 +24,7 @@ You need an invite code from a group to see anyone.
 > app lock) and the official-university-app groundwork. See the [roadmap](#roadmap).
 
 <p align="center">
-  <img src="docs/screenshots/radar-light.png" width="190" alt="The radar: the Everyone, Friends and Groups switch on top, you in the middle of a round radar with friends at uni and an anonymous animal avatar on its rings, '34 people at uni', and the plans right under it">
+  <img src="docs/screenshots/radar-light.png" width="190" alt="The radar on a glowing teal panel: the Everyone, Friends and Groups switch on top, '34 people at uni right now' in big, you in the middle of a round radar with friends at uni and an anonymous animal avatar on its rings, the I'm here button and tap counter in its corners, and the plans right under it">
   &nbsp;
   <img src="docs/screenshots/campus-map-light.png" width="190" alt="The TUHH campus map: building outlines with the number of people in each one, 35 people at TUHH right now">
   &nbsp;
@@ -33,9 +33,9 @@ You need an invite code from a group to see anyone.
   <img src="docs/screenshots/mensa-light.png" width="190" alt="The Mensa tab: today's menu with counters, student prices and vegan or vegetarian tags, the other days as chips">
 </p>
 <p align="center">
-  <img src="docs/screenshots/radar-dark.png" width="190" alt="The same radar in dark mode, with the Everyone, Friends and Groups switch on top">
+  <img src="docs/screenshots/radar-dark.png" width="190" alt="The same radar in dark mode, on a deeper teal panel">
   &nbsp;
-  <img src="docs/screenshots/plans-dark.png" width="190" alt="Plans in dark mode: 'Mensa' and 'Coffee at the kiosk', each with I'm in and Not today buttons and a ⋯ button, above the list of friends at uni">
+  <img src="docs/screenshots/plans-dark.png" width="190" alt="Plans in dark mode as cards that slide sideways: 'Mensa' with I'm in and Not today buttons and a ⋯ button, the next plan peeking in, above the list of friends at uni">
   &nbsp;
   <img src="docs/screenshots/status-dark.png" width="190" alt="Your status sheet in dark mode: at uni, not at uni or ghost mode, plus a note for your friends">
   &nbsp;
