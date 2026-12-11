@@ -15,11 +15,6 @@ export const appLockStrings = defineStrings({
 
     // Settings → Privacy
     lockWith: (method: string) => `Lock with ${method}`,
-    lockInfoTitle: "App lock",
-    lockInfo1: (method: string) =>
-      `When this is on, Campus Radar asks for ${method} each time you open it, and again after you've been away for a minute. Your phone's code works too.`,
-    lockInfo2:
-      "Your phone does the check: the app only learns whether it worked, and nothing is sent anywhere. While the app is locked it still notices when you arrive at uni, and notifications still come.",
     notSetUp: "Not set up on this phone, so the app isn't locked.",
     // Shown by the phone in its Face ID / fingerprint prompt.
     turnOnPrompt: "Turn on the app lock",
@@ -42,11 +37,6 @@ export const appLockStrings = defineStrings({
     methodGeneric: "Face ID oder Fingerabdruck",
 
     lockWith: (method) => `Mit ${method} sperren`,
-    lockInfoTitle: "App-Sperre",
-    lockInfo1: (method) =>
-      `Wenn das an ist, fragt Campus Radar bei jedem Öffnen nach ${method}, und wieder, wenn du eine Minute weg warst. Der Code deines Handys geht auch.`,
-    lockInfo2:
-      "Dein Handy prüft selbst: Die App erfährt nur, ob es geklappt hat, und nichts wird verschickt. Auch gesperrt merkt die App, wenn du an der Uni ankommst, und Benachrichtigungen kommen weiter.",
     notSetUp: "Auf diesem Handy nicht eingerichtet, die App ist also nicht gesperrt.",
     turnOnPrompt: "App-Sperre einschalten",
     couldNotTurnOn: "Hat nicht geklappt, die Sperre bleibt aus. Bitte versuch es noch mal.",

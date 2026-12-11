@@ -3,7 +3,6 @@ import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Divider } from "@/components/ui/Card";
-import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
@@ -15,6 +14,8 @@ import { methodName, type BiometricKind } from "./lock-rules";
 import { appLockStrings, methodWords } from "./strings";
 
 // Settings → Privacy → "Lock with Face ID" (#241). Off until turned on, for this phone only.
+// No ⓘ: since #297 only switches that decide who learns something about you get one, and the lock
+// screen itself says what's going on.
 // Brings its own divider, since it renders nothing on phones without Face ID / fingerprint.
 // Only shown when the phone has Face ID / fingerprint set up, or when the lock is already on (so it
 // can be turned off after removing Face ID from the phone).
@@ -67,11 +68,7 @@ export function AppLockRow() {
       <View style={styles.row}>
         <View style={styles.line}>
           <View style={styles.text}>
-            <TitleWithInfo
-              title={title}
-              tuck
-              info={{ title: s.lockInfoTitle, text: [s.lockInfo1(words), s.lockInfo2] }}
-            />
+            <AppText variant="bodyStrong">{title}</AppText>
             {isOn && kind === "none" && <AppText variant="caption">{s.notSetUp}</AppText>}
           </View>
           <Toggle value={isOn} onValueChange={handleChange} disabled={isBusy} accessibilityLabel={title} />
