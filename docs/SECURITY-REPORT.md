@@ -18,7 +18,7 @@ gets **nothing beyond what a normal user may see**.
 - **Every request is checked by the database itself.** All 33 tables have row-level security;
   signed-out visitors get nothing at all; every change is checked by the database against who
   is calling.
-- **Proven by attacks, on every change.** 701 database tests and 28 real attacks from the outside
+- **Proven by attacks, on every change.** 718 database tests and 28 real attacks from the outside
   run automatically before any change can reach the app. One of those attacks found a real
   (small) leak during this review; it was fixed the same day.
 - **Honest limits.** The [remaining risks](#remaining-risks) section lists what is not solved yet
@@ -26,10 +26,10 @@ gets **nothing beyond what a normal user may see**.
 
 | Evidence | Number | Where |
 |---|---|---|
-| Database tests (pgTAP), run on every change | 701 tests in 28 files | [`supabase/tests/`](../supabase/tests) |
+| Database tests (pgTAP), run on every change | 718 tests in 29 files | [`supabase/tests/`](../supabase/tests) |
 | Attacks from the outside, run on every change | 28, all blocked | [`scripts/attack-tests/`](../scripts/attack-tests) |
-| Tables with row-level security | 33 of 33 | guard in [`15_schema_guards.test.sql`](../supabase/tests/15_schema_guards.test.sql) |
-| Database functions a signed-out visitor can call | 0 of 64 | same guard + attack tests |
+| Tables with row-level security | 34 of 34 | guard in [`15_schema_guards.test.sql`](../supabase/tests/15_schema_guards.test.sql) |
+| Database functions a signed-out visitor can call | 0 of 97 (all of ours) | same guard + attack tests |
 | Automatic code scanning | CodeQL (security-extended), secret scanning, leak check | [`.github/workflows/`](../.github/workflows) |
 
 ## What we protect
@@ -126,7 +126,7 @@ Evidence: attack test "a stolen password-reset link can't sign anyone in";
   status, building and note; your name and two switches), enforced by column grants plus RLS.
   Everything else (joining a group, making a plan, blocking someone) goes through database
   functions that first check `auth.uid()`, the signed-in person, and only act for them.
-- **Hardened functions:** all 64 functions run with an empty `search_path` (a known Postgres
+- **Hardened functions:** all 97 of our functions run with an empty `search_path` (a known Postgres
   hijacking trick doesn't work), and the server-only ones can't be called by app users at all.
 - **Private schema:** internal tables (pings, blocks, invite-code failures, Everyone avatars) live
   in a schema the API doesn't expose.
@@ -146,8 +146,8 @@ Evidence: attack test "a stolen password-reset link can't sign anyone in";
   visitors get nothing. An account can't be deleted while its photo is stored, because a file
   deleted by the database would stay behind.
 
-Evidence: [`supabase/tests/`](../supabase/tests) (701 tests), especially
-`15_schema_guards`, `24_abuse_limits`, `26_profile_photos`; attack tests "reads every table and finds nothing of Alice",
+Evidence: [`supabase/tests/`](../supabase/tests) (718 tests), especially
+`15_schema_guards`, `24_abuse_limits`, `27_profile_photos`; attack tests "reads every table and finds nothing of Alice",
 "calls every database function with Alice's ids and learns nothing", "can't write columns the app
 never writes".
 
@@ -254,7 +254,7 @@ Every pull request runs, and must pass, before it can be merged into `master`:
 | CI job | What it proves |
 |---|---|
 | `check` | Type-check, lint, 790+ unit tests, Edge Function type-check, leak check, package signatures |
-| `database` | A fresh database with every migration; 701 pgTAP tests of the access rules and schema guards |
+| `database` | A fresh database with every migration; 718 pgTAP tests of the access rules and schema guards |
 | `attacks` | A fresh backend (with Storage) attacked from the outside (28 attacks); the run's summary lists each one |
 | `CodeQL` | Static analysis for security bugs in the app, scripts, functions and workflows |
 
