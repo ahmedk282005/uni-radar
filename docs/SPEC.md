@@ -32,7 +32,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Sign up with email (magic link or email + password via Supabase Auth)
 - Set display name (and optional avatar later)
 - Create a group → get a short invite code; or join with a code
-- One-to-one friends (milestone 6): send a request with someone's personal friend code (link or QR, never a search by name); once they accept, you see each other like in a group of two. "Not now" looks unanswered to the sender until the request expires after 14 days; either side can remove the other at any time
+- One-to-one friends (milestone 6): send a request with someone's personal friend code (link or QR, never a search by name), or by tapping them on a group page ("Add friend", only people you share a group with); once they accept, you see each other like in a group of two. "Not now" looks unanswered to the sender until the request expires after 14 days; either side can remove the other at any time
 - **Done when:** two test accounts are in the same group and see each other
 
 ### F2 — Automatic campus detection (core feature)
