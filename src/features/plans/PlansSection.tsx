@@ -25,15 +25,7 @@ type PlansSectionProps = {
   onChanged: () => Promise<void>;
   // The coach tip that explains "+ New plan", drawn right under the heading.
   tip?: ReactNode;
-  // "lunch" when the app was opened from "Who's coming to lunch?" under the 11:00 Mensa reminder
-  // (#219): "+ New plan" opens with Mensa in an hour, ready to post.
-  startWith?: "lunch" | null;
-  // Called when that sheet closes, so it doesn't open again.
-  onStartHandled?: () => void;
 };
-
-// A lunch plan made from the 11:00 reminder starts in an hour: 12:00, when most people go.
-const LUNCH_PLAN_MINUTES = 60;
 
 // Current plans of your groups: the step from "who's here" to actually meeting up. Right under the
 // radar's headline (#300), so they're seen without scrolling. New plans start from "+ New plan"
@@ -47,8 +39,6 @@ export function PlansSection({
   error,
   onChanged,
   tip,
-  startWith = null,
-  onStartHandled,
 }: PlansSectionProps) {
   const s = useStrings(planStrings);
   const [isComposing, setIsComposing] = useState(false);
@@ -57,13 +47,6 @@ export function PlansSection({
   const groupName = (id: number) => groups.find((group) => group.id === id)?.name ?? null;
   const canPlan = groups.length > 0;
   const startPlan = () => setIsComposing(true);
-  // Worked out while drawing rather than copied into state, so the sheet opens with the radar.
-  // "Mensa" is the same word in both languages (and one of the plan ideas).
-  const isLunchRequested = startWith === "lunch" && canPlan && !isComposing;
-  const closeComposer = () => {
-    setIsComposing(false);
-    onStartHandled?.();
-  };
 
   return (
     <View>
@@ -101,14 +84,13 @@ export function PlansSection({
         )}
       </View>
       {/* Created when opened, so it starts empty every time. */}
-      {(isComposing || isLunchRequested) && (
+      {isComposing && (
         <NewPlanSheet
           isOpen
-          onClose={closeComposer}
+          onClose={() => setIsComposing(false)}
           groups={groups}
           initialGroupId={groups[0].id}
-          initialTitle={isLunchRequested ? s.idea2 : ""}
-          initialMinutes={isLunchRequested ? LUNCH_PLAN_MINUTES : 0}
+          initialTitle=""
           onPosted={onChanged}
         />
       )}
