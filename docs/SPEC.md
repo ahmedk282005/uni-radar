@@ -42,13 +42,19 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** walking onto campus with the app closed updates my status on a friend's phone within ~2 minutes, on both an iPhone and an Android phone
 
 ### F3 — Who's at uni (main screen: the radar)
-- Who is at uni, the answer first: "10 people at uni". Three chips, from wide to close (#126):
-  **Everyone** (your groups and friends by name plus everyone else at TUHH as avatars, F8),
-  **Friends** (mutual friends only) and **My groups** (everyone from your groups; with two or more
-  groups a second row narrows it: "All groups · Lerngruppe 2 · Mathe II 1"). Each chip keeps its
-  count, all three are always there, and the app always opens on Everyone. A person in two groups,
-  or a friend who is also in one of your groups, is counted once. Friends without any friends, or
-  My groups without a group, show a card with a button to the Groups tab instead of a list
+- Who is at uni, the answer first: "10 people at uni". One switch at the top, from wide to close
+  (#126; one row since #300): **Everyone** (your groups and friends by name plus everyone else at
+  TUHH as avatars, F8), **Friends** (mutual friends only) and **Groups** (everyone from your
+  groups). No numbers in the switch (the headline has the number) and no second row: one group's
+  people are on its group page. All three are always there, and the app always opens on Everyone.
+  A person in two groups, or a friend who is also in one of your groups, is counted once. Friends
+  without any friends, or Groups without a group, show a card with a button to the Groups tab
+  instead of a list
+- **Order on the radar** (#300, calm and in this order): the switch, the round radar with the
+  headline and your line, a warning if automatic detection is paused, friend requests, plans, an
+  event your people are going to today, "At uni now", the campus card, and at the end **at most
+  one prompt** (turn on detection, then notifications, then "Show my building", then feedback);
+  the next appears once that one is answered
 - "At uni now": latest arrival first, the name, a short line with the building ("Mensa (I)") only
   for people who share it, a green "just arrived" tag (first 15 minutes) beside the building, and
   their note. No "At uni" line (the heading says it, #202). No arrival time, date or group names (#127):
@@ -68,34 +74,36 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   anymore", or on leaving campus / going ghost. People in Everyone never see it
 - **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and
   hidden after midnight
-- **Plans** ("Mensa in 20 min"): right below the friends, started from "+ New plan" in the Plans
-  heading (the only plan button),
-  posted to one group (picked when posting from anywhere but one group's chip), answered with "I'm in" / "Not today",
-  gone an hour after their time. The rest of the group gets a notification ("Jonas asked: Mensa
+- **Plans** ("Mensa in 20 min"): right under the radar's headline, before "At uni now", so they're
+  seen without scrolling (#300), started from "+ New plan" in the Plans heading (the only plan
+  button), posted to one group (picked when posting), one short card each: time, title, who
+  asked and who's in (and the group, with two or more), "I'm in" / "Not today"; Share, Report and
+  (your own plan) Call off are behind "⋯". With no plans, one quiet line instead of a card.
+  Plans are gone an hour after their time. The rest of the group gets a notification ("Jonas asked: Mensa
   at 12:30", phones with notifications on) with the same two buttons, which answer without
   opening the app (#24). **Share** on a plan (#225, any member) sends "Mensa at 12:30, come
   along!" with a link and the group's invite code through the phone's share menu, in the
   sender's language. The link opens a small page with the plan's title and time (never who's in)
   and "Open in Campus Radar"; in the app, "Join this group?" then shows the plan, or "You're
   already in …" with "Show plan". A plan that's over makes it a plain invite
-- **Campus number** (#100) right under the headline: "CAMPUS RIGHT NOW · 37 Campus Radar users at
-  TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
+- **Campus number** (#100) on the campus card after "At uni now" (#300): "CAMPUS RIGHT NOW · 37
+  Campus Radar users at TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
   (owner's pick, also when it's small), "Nobody on campus yet" for 0. Never counts ghost
   mode or a stale status; everyone else is counted unless they turn off "Show me in Everyone"
   (Settings → Privacy, on by default; "Count me on campus" before #122). The app asks once, over the
   radar: "Show you in Everyone?", recommending yes (#159). Refreshed with the radar and every 2 minutes while it's
-  open; no history. What it counts is explained behind the ⓘ next to "Campus right now"
-- **"I'm here" floats** (#282, owner's idea): at uni and in Everyone, an "🦊 I'm here" button on
-  the campus card; every tap floats your avatar up on every phone watching the radar, live, like
+  open; no history. No ⓘ since #300: the line says what it counts
+- **"I'm here" floats** (#282, owner's idea): at uni and in Everyone, an "🦊 I'm here" button across
+  the bottom of the campus card; every tap floats your avatar up on every phone watching the radar, live, like
   live-stream reactions. Tap as often as you like. Anyone signed in sees floats; only people at uni
   (not ghost, "Show me in Everyone" on) can send, checked by the database. Realtime Broadcast:
   nothing stored. A float is just an avatar and a tap count; phones bundle taps (≤ 5 per 400 ms)
   and draw ≤ 24 at once. "Less motion" shows them without rising
-- **Campus mood** (#283): "TODAY'S MOOD" on the campus card, six emojis (☕ 📚 😵 😴 🎉 😎) with
-  today's counts; tap one to pick it, tap again to take it back. One row per person, today only,
+- **Campus mood** (#283): "Today's mood" on the campus card, six slim emoji pills (☕ 📚 😵 😴 🎉 😎)
+  with today's count next to each; tap one to pick it, tap again to take it back. One row per person, today only,
   numbers only; only people in Everyone are counted
 - **Early bird** (#284): until noon, whoever has been at uni the longest today (not ghost, in
-  Everyone) gets a 🌅 on their radar face and "🌅 Early bird: Lena" on the campus card, but only
+  Everyone) gets a 🌅 on their radar face and "🌅 Lena was here first today" on the campus card, but only
   for themselves and their groups and friends (strangers never learn arrival order). Worked out
   from `status_since`, nothing stored; if they leave, the next-longest takes over
 - ~~**Mensa call** (#285)~~: removed from the app on Dec 11 (#294, owner: the Mensa page was too
@@ -207,10 +215,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ### F8 — Everyone on campus (milestone 7, being built)
-- The radar's filters, from wide to close: **Everyone · Friends · My groups** (#126, built). Everyone is
-  every Campus Radar user at uni at TUHH, Friends only mutual friends, My groups can be narrowed to one
-  group. Replaces "All" plus one chip per group; the round radar stays for all three, and it opens on
-  Everyone (details in F3)
+- The radar's filters, from wide to close: **Everyone · Friends · Groups** (#126, built; one row since
+  #300). Everyone is every Campus Radar user at uni at TUHH, Friends only mutual friends, Groups everyone
+  from your groups. Replaces "All" plus one chip per group; the round radar stays for all three, and it
+  opens on Everyone (details in F3)
 - In Everyone nobody is named: people you don't know appear as an **avatar**, an emoji (#122), people you
   already see (friends, your groups) as themselves. Everyone gets a random avatar and can change it in
   Settings → Privacy → "Anonymous avatar" (36 animals, no free text). On the radar the avatars sit on the

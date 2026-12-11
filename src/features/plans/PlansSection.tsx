@@ -4,9 +4,8 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { AnimatedList, AnimatedListItem } from "@/components/ui/AnimatedList";
 import { AppText } from "@/components/ui/AppText";
-import { Card, SectionTitle } from "@/components/ui/Card";
+import { SectionTitle } from "@/components/ui/Card";
 import type { Group } from "@/features/groups/types";
-import type { RadarFilter } from "@/features/presence/radar";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -19,7 +18,6 @@ import type { Plan } from "./types";
 type PlansSectionProps = {
   plans: Plan[];
   groups: Group[];
-  filter: RadarFilter;
   now: Date;
   myId: string | null;
   names: Map<string, string>;
@@ -27,51 +25,28 @@ type PlansSectionProps = {
   onChanged: () => Promise<void>;
   // The coach tip that explains "+ New plan", drawn right under the heading.
   tip?: ReactNode;
-  // "lunch" when the app was opened from "Who's coming to lunch?" under the 11:00 Mensa reminder
-  // (#219): "+ New plan" opens with Mensa in an hour, ready to post.
-  startWith?: "lunch" | null;
-  // Called when that sheet closes, so it doesn't open again.
-  onStartHandled?: () => void;
 };
 
-// A lunch plan made from the 11:00 reminder starts in an hour: 12:00, when most people go.
-const LUNCH_PLAN_MINUTES = 60;
-
-// Current plans of the shown groups: the step from "who's here" to actually meeting up. New
-// plans start from "+ New plan" next to the heading (#73): friends come first on the radar, so
-// the button sits with the plans instead of above everyone. It's the only plan button (#83):
-// a second one in the empty card was one too many.
+// Current plans of your groups: the step from "who's here" to actually meeting up. Right under the
+// radar's headline (#300), so they're seen without scrolling. New plans start from "+ New plan"
+// next to the heading (#73), the only plan button (#83).
 export function PlansSection({
   plans,
   groups,
-  filter,
   now,
   myId,
   names,
   error,
   onChanged,
   tip,
-  startWith = null,
-  onStartHandled,
 }: PlansSectionProps) {
   const s = useStrings(planStrings);
   const [isComposing, setIsComposing] = useState(false);
-  // Plans belong to groups: only a group's chip narrows them down. Everyone, Friends and My groups
-  // (#126) show every current plan.
-  const groupId = typeof filter === "number" ? filter : null;
-  const shown = sortPlans(
-    plans.filter((plan) => isPlanCurrent(plan, now) && (groupId === null || plan.groupId === groupId)),
-  );
+  // Every current plan, whichever filter the radar is on: plans belong to groups, not to filters.
+  const shown = sortPlans(plans.filter((plan) => isPlanCurrent(plan, now)));
   const groupName = (id: number) => groups.find((group) => group.id === id)?.name ?? null;
   const canPlan = groups.length > 0;
   const startPlan = () => setIsComposing(true);
-  // Worked out while drawing rather than copied into state, so the sheet opens with the radar.
-  // "Mensa" is the same word in both languages (and one of the plan ideas).
-  const isLunchRequested = startWith === "lunch" && canPlan && !isComposing;
-  const closeComposer = () => {
-    setIsComposing(false);
-    onStartHandled?.();
-  };
 
   return (
     <View>
@@ -81,12 +56,11 @@ export function PlansSection({
         {/* New plans fade in, plans that end or are called off fade out (#66). */}
         <AnimatedList>
           {shown.length === 0 && error === null && (
+            // One quiet line, no card: an empty box this high on the radar would only take room.
             <AnimatedListItem key="none">
-              <Card>
-                <AppText variant="body" tone="muted">
-                  {s.noPlans}
-                </AppText>
-              </Card>
+              <AppText variant="caption" style={styles.none}>
+                {s.noPlans}
+              </AppText>
             </AnimatedListItem>
           )}
           {shown.map((plan) => (
@@ -96,7 +70,7 @@ export function PlansSection({
                 now={now}
                 myId={myId}
                 names={names}
-                groupName={groupId === null && groups.length > 1 ? groupName(plan.groupId) : null}
+                groupName={groups.length > 1 ? groupName(plan.groupId) : null}
                 group={groups.find((group) => group.id === plan.groupId) ?? null}
                 onChanged={onChanged}
               />
@@ -109,15 +83,14 @@ export function PlansSection({
           </AppText>
         )}
       </View>
-      {/* Created when opened, so it starts empty and on the filtered group every time. */}
-      {(isComposing || isLunchRequested) && (
+      {/* Created when opened, so it starts empty every time. */}
+      {isComposing && (
         <NewPlanSheet
           isOpen
-          onClose={closeComposer}
+          onClose={() => setIsComposing(false)}
           groups={groups}
-          initialGroupId={groupId ?? groups[0].id}
-          initialTitle={isLunchRequested ? s.idea2 : ""}
-          initialMinutes={isLunchRequested ? LUNCH_PLAN_MINUTES : 0}
+          initialGroupId={groups[0].id}
+          initialTitle=""
           onPosted={onChanged}
         />
       )}
@@ -148,6 +121,7 @@ function NewPlanAction({ onPress }: { onPress: () => void }) {
 
 const styles = StyleSheet.create({
   list: { gap: 12 },
+  none: { marginHorizontal: 4 },
   action: { minHeight: 44, justifyContent: "center" },
   pressed: { opacity: 0.7 },
   pill: {

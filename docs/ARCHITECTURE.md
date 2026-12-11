@@ -143,7 +143,7 @@ with their statuses and notes, their friends (`my_friends()`), and the current p
 groups; friends who share no group with them get their status from one more request. Row-level
 security only returns people who share a group with them or are their friends, and plans of
 their own groups. The phone merges people who are in several groups or both a friend and a group
-member, counts them per group and for the Friends chip, and hides notes from before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
+member, counts each person once for the headline, and hides notes from before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
 campus).
 
 The same load asks `campus_count()` for the campus number (#100), and the radar asks again
@@ -157,7 +157,7 @@ Everyone (#122) works the same way: the same load asks `everyone_at_uni()`, whic
 per person in that count whom you can't already see (not you, not your groups, not your friends,
 via `private.my_people_ids()`), with nothing but their avatar from `private.everyone_avatars`,
 sorted by avatar rather than arrival. The radar puts those avatars after the people you know, on
-the rings and as one line in "At uni now", only on the Everyone chip. Avatars are handed out at
+the rings and as one line in "At uni now", only on Everyone. Avatars are handed out at
 random when a profile is created (a trigger), changed only through `set_my_everyone_avatar()`,
 which accepts only the 36 animals in `private.everyone_avatar_choices()`; the app's copy of that
 list (`src/features/everyone/avatars.ts`) is checked against the migration by a unit test.

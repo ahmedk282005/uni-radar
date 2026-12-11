@@ -8,8 +8,11 @@ export type ThemeColors = {
   // Screen background, and cards/rows on top of it.
   background: string;
   surface: string;
-  // Inputs, chips, the "not at uni" avatars.
+  // Inputs, chips, the "not at uni" avatars, the track of a segmented switch.
   surfaceMuted: string;
+  // The selected part of a segmented switch, raised above its `surfaceMuted` track: white in
+  // light mode, a lighter grey in dark mode (`surface` would sink below the track there).
+  raised: string;
   border: string;
   // The track of a switch that is off: a control, so at least 3:1 against what it sits on
   // (`border` is too faint for that).
@@ -47,6 +50,7 @@ export const lightColors: ThemeColors = {
   background: "#F3F6F7",
   surface: "#FFFFFF",
   surfaceMuted: "#E6EDEF",
+  raised: "#FFFFFF",
   border: "#D9E2E5",
   controlOff: "#6F848A",
   controlOffThumb: "#FFFFFF",
@@ -73,6 +77,7 @@ export const darkColors: ThemeColors = {
   background: "#0A1417",
   surface: "#122025",
   surfaceMuted: "#1B2D33",
+  raised: "#2E464D",
   border: "#25393F",
   controlOff: "#62787F",
   controlOffThumb: "#E6F0F2",

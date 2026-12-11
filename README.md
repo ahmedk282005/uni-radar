@@ -24,7 +24,7 @@ You need an invite code from a group to see anyone.
 > app lock) and the official-university-app groundwork. See the [roadmap](#roadmap).
 
 <p align="center">
-  <img src="docs/screenshots/radar-light.png" width="190" alt="The radar with the Everyone filter: you in the middle of a round radar, friends at uni and an anonymous animal avatar on its rings, '34 people at uni', and the campus number '35 Campus Radar users at TUHH' with a Map button">
+  <img src="docs/screenshots/radar-light.png" width="190" alt="The radar: the Everyone, Friends and Groups switch on top, you in the middle of a round radar with friends at uni and an anonymous animal avatar on its rings, '34 people at uni', and the plans right under it">
   &nbsp;
   <img src="docs/screenshots/campus-map-light.png" width="190" alt="The TUHH campus map: building outlines with the number of people in each one, 35 people at TUHH right now">
   &nbsp;
@@ -33,9 +33,9 @@ You need an invite code from a group to see anyone.
   <img src="docs/screenshots/mensa-light.png" width="190" alt="The Mensa tab: today's menu with counters, student prices and vegan or vegetarian tags, the other days as chips">
 </p>
 <p align="center">
-  <img src="docs/screenshots/radar-dark.png" width="190" alt="The same radar in dark mode, with the Everyone, Friends and My groups filters">
+  <img src="docs/screenshots/radar-dark.png" width="190" alt="The same radar in dark mode, with the Everyone, Friends and Groups switch on top">
   &nbsp;
-  <img src="docs/screenshots/plans-dark.png" width="190" alt="Plans in dark mode: 'Mensa' and 'Coffee at the kiosk', each with I'm in and Not today buttons, under the list of friends at uni">
+  <img src="docs/screenshots/plans-dark.png" width="190" alt="Plans in dark mode: 'Mensa' and 'Coffee at the kiosk', each with I'm in and Not today buttons and a ⋯ button, above the list of friends at uni">
   &nbsp;
   <img src="docs/screenshots/status-dark.png" width="190" alt="Your status sheet in dark mode: at uni, not at uni or ghost mode, plus a note for your friends">
   &nbsp;
@@ -62,7 +62,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`), shown as cards with faces and "2 at uni now", and a ready-made invite message with the download link | ✅ |
 | 🔳 | **QR invites**: show a group's QR code; friends scan it with *Scan QR code* in the app, or with the phone's Camera app (opens a page with the code and an *Open in Campus Radar* button); an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
 | 🤝 | **Friends without a group**: send a request with someone's friend code, link or QR (no search by name); once they accept, you see each other like in a group of two. Requests show on the Groups tab and the radar, "Not now" stays silent, either side can remove the other. A couple needs no group at all | 🧪 being tested |
-| 📡 | **Radar**: you in the middle of a round radar with people at uni on its rings, the answer first ("10 people at uni"), everyone counted once; chips **Everyone · Friends · My groups** (narrowed to one group in a second row), each with its count | ✅ |
+| 📡 | **Radar**: you in the middle of a round radar with people at uni on its rings, the answer first ("10 people at uni"), everyone counted once; one switch on top: **Everyone · Friends · Groups**; plans right under the answer, then who's at uni, the campus card and at most one prompt | ✅ |
 | 🍽️ | **Mensa** (Campus tab): today's menu at the Mensa Harburg as one calm list (student prices, vegan/vegetarian tags, one rating per dish), a tap on a dish for allergens and your own stars, the rest of the week behind ‹ ›, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline. **Rate today's dishes** with 1–5 stars and see everyone's average (anonymous; who rated is forgotten after the day) | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
 | 🗓️ | **Timetable** at the top of the Wallet tab: your courses and Gruppenübungen from TUNE (calendar link or `.ics` file), one day at a time, "Now" on the running course, a tap opens your courses in Stud.IP. On the phone only | ⏸️ parked (hidden in the app) |

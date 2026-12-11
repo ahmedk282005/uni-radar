@@ -1,4 +1,3 @@
-import type { Group } from "@/features/groups/types";
 import { strings } from "@/lib/i18n/strings";
 import { formatTime } from "@/lib/time";
 
@@ -14,8 +13,9 @@ export type RadarMember = Member & { groupIds: number[]; isFriend: boolean };
 
 // The radar's filters, from wide to close (#126, owner's pick): "everyone" = everyone at uni at
 // TUHH (your groups and friends by name, everyone else as avatars, #122); "friends" = only your
-// mutual friends; "groups" = everyone from your groups; a number = one of your groups.
-export type RadarFilter = "everyone" | "friends" | "groups" | number;
+// mutual friends; "groups" = everyone from your groups. One level only (#300): one group's people
+// are on that group's page, not in a second row of chips.
+export type RadarFilter = "everyone" | "friends" | "groups";
 
 // One row of the radar query: a membership plus the member's profile and presence.
 export type MembershipRow = MemberQueryRow & { group_id: number };
@@ -67,50 +67,23 @@ export type RadarView = {
   // You, if your row was loaded (it always is, unless something went wrong).
   me: RadarMember | undefined;
   // Friends at uni in the filter, the latest arrival first: a new arrival shows up on top.
-  // Nobody else is on the radar (#72): who is in a group at all is on the Groups tab.
+  // Nobody else is on the radar (#72): who is in a group at all is on the Groups tab. You don't
+  // count yourself; people you don't know are added on Everyone (#122).
   here: RadarMember[];
-  // How many people you know are at uni: all of them, your friends, everyone from your groups, and
-  // per group. You don't count yourself; people you don't know are added on Everyone (#122).
-  hereCount: { all: number; friends: number; groups: number; byGroup: Map<number, number> };
 };
 
 // Everything the radar screen shows, worked out in one place so it can be tested without a
 // phone. `now` is a parameter for the 12 h "unknown" rule.
-export function buildRadarView(
-  members: RadarMember[],
-  groups: Group[],
-  filter: RadarFilter,
-  myId: string | null,
-  now: Date,
-): RadarView {
-  const friends = members.filter((member) => member.id !== myId);
+export function buildRadarView(members: RadarMember[], filter: RadarFilter, myId: string | null, now: Date): RadarView {
   const isHere = (member: RadarMember) => getDisplayStatus(member, now) === "at_uni";
-  const inFilter = (member: RadarMember) => {
-    if (filter === "everyone") {
-      return true;
-    }
-    if (filter === "friends") {
-      return member.isFriend;
-    }
-    return filter === "groups" ? member.groupIds.length > 0 : member.groupIds.includes(filter);
-  };
-
-  const byGroup = new Map<number, number>();
-  for (const group of groups) {
-    byGroup.set(group.id, friends.filter((m) => isHere(m) && m.groupIds.includes(group.id)).length);
-  }
+  const inFilter = (member: RadarMember) =>
+    filter === "everyone" ? true : filter === "friends" ? member.isFriend : member.groupIds.length > 0;
 
   return {
     me: members.find((member) => member.id === myId),
-    here: friends
-      .filter((m) => isHere(m) && inFilter(m))
+    here: members
+      .filter((m) => m.id !== myId && isHere(m) && inFilter(m))
       .sort((a, b) => b.since.getTime() - a.since.getTime()),
-    hereCount: {
-      all: friends.filter(isHere).length,
-      friends: friends.filter((m) => isHere(m) && m.isFriend).length,
-      groups: friends.filter((m) => isHere(m) && m.groupIds.length > 0).length,
-      byGroup,
-    },
   };
 }
 
@@ -129,41 +102,14 @@ export function everyoneHeadline(known: number, strangers: number): string {
   return strings(presenceStrings).peopleAtUni(known + strangers);
 }
 
-// A filter that points at a group you've left falls back to all your groups. The three main chips
-// always stay, even when empty: "My groups" without a group and "Friends" without a friend say
-// how to get one (#126).
-export function validFilter(filter: RadarFilter, groups: Group[]): RadarFilter {
-  if (filter === "everyone" || filter === "friends" || filter === "groups") {
-    return filter;
-  }
-  return groups.some((group) => group.id === filter) ? filter : "groups";
-}
-
-// The chips under the radar (#126): always Everyone · Friends · My groups, from wide to close, so
-// they mean the same for everyone and an empty one can say how to fill it.
+// The radar's filter (#126, #300): always Everyone · Friends · Groups, from wide to close, so they
+// mean the same for everyone and an empty one can say how to fill it.
 export const RADAR_FILTERS = ["everyone", "friends", "groups"] as const;
 
-// Which of the three chips is selected: one group's chip counts as "My groups".
-export function mainFilter(filter: RadarFilter): (typeof RADAR_FILTERS)[number] {
-  return typeof filter === "number" ? "groups" : filter;
-}
-
-// The second row under "My groups" (#126): "All groups" and one chip per group, only with two or
-// more groups (with one, "My groups" already is that group).
-export function groupFilters(filter: RadarFilter, groups: Group[]): RadarFilter[] {
-  if (mainFilter(filter) !== "groups" || groups.length < 2) {
-    return [];
-  }
-  return ["groups", ...groups.map((group) => group.id)];
-}
-
 // The headline for each filter: the answer first. Everyone counts the people you don't know too
-// (#122); one group says just "2 at uni", since its name is right there in the chip.
+// (#122).
 export function filterHeadline(filter: RadarFilter, known: number, strangers: number): string {
-  if (filter === "everyone") {
-    return everyoneHeadline(known, strangers);
-  }
-  return typeof filter === "number" ? strings(presenceStrings).countAtUni(known) : radarHeadline(known);
+  return filter === "everyone" ? everyoneHeadline(known, strangers) : radarHeadline(known);
 }
 
 // The one small line about you under the radar's headline (#74): that you're free (#221), else
