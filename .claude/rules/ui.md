@@ -9,12 +9,18 @@ paths:
 # UI
 
 - Build screens from `src/components/ui/` (AppText, Button, Card/SectionTitle/Divider, Chip,
-  Sheet, TextField, Toggle, InfoCard, InfoButton/TitleWithInfo, Avatar, StatusScreen). Outcomes
-  ("done", "link broken") get a StatusScreen, not a system pop-up.
-- Few words on the tabs (#117): what a card or setting *does* goes behind an ⓘ (`TitleWithInfo`,
-  `SectionTitle info`, `InfoCard info`), not in a paragraph under it. Only text about the state
-  right now stays visible (paused, blocked, who follows you, errors). Colours from `useTheme().colors` only; check
-  both light and dark mode. The TUHH turquoise is an accent, never text on white.
+  SegmentedControl, Sheet, TextField, Toggle, InfoCard, OneAtATime, InfoButton/TitleWithInfo,
+  Avatar, StatusScreen). Outcomes ("done", "link broken") get a StatusScreen, not a system pop-up.
+- Calm screens (#300, owner: "professional, not overwhelming"): one level of filters (a
+  `SegmentedControl` switches what a screen shows; no second row of sub-filters, no counts in
+  it), rare actions (share, report, delete) behind a "⋯" button, and prompt cards inside
+  `OneAtATime` so only one shows at a time.
+- Few words on the tabs (#117): no explanation paragraphs; only text about the state right now
+  stays visible (paused, blocked, who follows you, errors). An ⓘ (`TitleWithInfo`, `SectionTitle
+  info`, `InfoCard info`) only where a wrong guess costs something: who sees what (privacy) or a
+  step that can't be undone (#300). Not for what a title or button already says, and not on a
+  prompt whose button opens a screen that explains it. Colours from `useTheme().colors` only;
+  check both light and dark mode. The TUHH turquoise is an accent, never text on white.
 - Touch targets ≥ 44 pt; every Pressable gets an `accessibilityRole` and a label if it has no
   text. Respect reduce-motion for animations.
 - Web build (`IS_WEB`): no longer published (retired Dec 9, 2026), but keep it compiling for
