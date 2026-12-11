@@ -11,8 +11,9 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { uniLinksStrings } from "./strings";
 import { UNI_LINKS, type UniLink } from "./uni-links";
 
-// Stud.IP and TUNE side by side (#228): two small buttons rather than two full rows, so the
-// library card below stays in view when the tab opens at a counter.
+// Stud.IP, TUNE (#228) and SOGo (#292) side by side: three small tiles rather than three full
+// rows, so the library card below stays in view when the tab opens at a counter. A tile is the
+// system's name with one or two words under it; the ⓘ says more.
 export function UniLinks() {
   const s = useStrings(uniLinksStrings);
   return (
@@ -36,7 +37,7 @@ function UniLinkButton({ link }: { link: UniLink }) {
     haptic("tap");
     try {
       // The phone's own browser, not an in-app one: that's where people are signed in to
-      // Stud.IP and TUNE (an in-app browser on iPhones keeps its own, empty sign-in).
+      // Stud.IP, TUNE and SOGo (an in-app browser on iPhones keeps its own, empty sign-in).
       await Linking.openURL(link.url);
     } catch {
       showMessage(s.couldNotOpen, link.url);
@@ -54,29 +55,32 @@ function UniLinkButton({ link }: { link: UniLink }) {
       accessibilityLabel={s.linkLabel(link.name, what)}
       accessibilityHint={s.opensInBrowser}
     >
-      <View style={styles.text}>
-        <AppText variant="heading" numberOfLines={1}>
-          {link.name}
+      {/* One line, shrinking a little if it must: three tiles share a narrow phone's width. */}
+      <AppText variant="heading" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+        {link.name}
+      </AppText>
+      <View style={styles.captionRow}>
+        {/* No line limit: German and large text sizes need a second line. */}
+        <AppText variant="caption" style={styles.caption}>
+          {what}
         </AppText>
-        {/* No line limit: German and large text sizes need a third line. */}
-        <AppText variant="caption">{what}</AppText>
+        <Icon name={{ ios: "arrow.up.right", android: "open_in_new" }} size={16} color={colors.textMuted} />
       </View>
-      <Icon name={{ ios: "arrow.up.right", android: "open_in_new" }} size={18} color={colors.textMuted} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: 12 },
+  row: { flexDirection: "row", gap: 10 },
   button: {
     flex: 1,
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
+    gap: 2,
     minHeight: 44,
-    padding: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  text: { flex: 1, gap: 2 },
+  captionRow: { flexDirection: "row", alignItems: "flex-start", gap: 4 },
+  caption: { flex: 1 },
 });
