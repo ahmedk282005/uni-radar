@@ -53,10 +53,11 @@ export const settingsStrings = defineStrings({
     deleteAccount: "Delete account",
     deleteAccountTitle: "Delete your account?",
     deleteAccountMessage:
-      "Your name, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too, and so is the wallet on this phone. This can't be undone.",
+      "Your name, your photo, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too, and so is the wallet on this phone. This can't be undone.",
     delete: "Delete",
     couldNotDeleteAccount: "Couldn't delete your account.",
     deleteAccountError: "Couldn't delete your account. Check your connection and try again.",
+    deleteAccountPhotoError: "Couldn't delete your photo, so your account is still there. Check your connection and try again.",
 
     whatsNew: "What's new",
     howItWorks: "How Campus Radar works",
@@ -115,10 +116,11 @@ export const settingsStrings = defineStrings({
     deleteAccount: "Konto löschen",
     deleteAccountTitle: "Konto löschen?",
     deleteAccountMessage:
-      "Dein Name, dein Status und deine Gruppenmitgliedschaften werden endgültig gelöscht. Gruppen, in denen nur du bist, ebenfalls, und auch die Wallet auf diesem Handy. Das lässt sich nicht rückgängig machen.",
+      "Dein Name, dein Foto, dein Status und deine Gruppenmitgliedschaften werden endgültig gelöscht. Gruppen, in denen nur du bist, ebenfalls, und auch die Wallet auf diesem Handy. Das lässt sich nicht rückgängig machen.",
     delete: "Löschen",
     couldNotDeleteAccount: "Dein Konto konnte nicht gelöscht werden.",
     deleteAccountError: "Dein Konto konnte nicht gelöscht werden. Prüf deine Verbindung und versuch es noch mal.",
+    deleteAccountPhotoError: "Dein Foto konnte nicht gelöscht werden, darum gibt es dein Konto noch. Prüf deine Verbindung und versuch es noch mal.",
 
     whatsNew: "Neuigkeiten",
     howItWorks: "So funktioniert Campus Radar",

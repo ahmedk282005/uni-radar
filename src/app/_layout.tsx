@@ -22,6 +22,7 @@ import { shouldShowStartScreen } from "@/features/groups/look-around";
 import { useLookedAround } from "@/features/groups/look-around-store";
 import { MyFriendsProvider, useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { PendingFriendLinkProvider } from "@/features/friends/PendingFriendLinkProvider";
+import { PeoplePhotosProvider } from "@/features/photos/PeoplePhotosProvider";
 import { InviteSheet } from "@/features/groups/InviteSheet";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { PendingInviteProvider } from "@/features/groups/PendingInviteProvider";
@@ -42,13 +43,16 @@ export default function RootLayout() {
               {/* Inside SessionProvider because it needs to know who is signed in. */}
               <MyGroupsProvider>
                 <MyFriendsProvider>
-                  {/* Outside the guards: an invite or friend link opened before signing up is
-                      kept until the account exists. */}
-                  <PendingInviteProvider>
-                    <PendingFriendLinkProvider>
-                      <ThemedRoot />
-                    </PendingFriendLinkProvider>
-                  </PendingInviteProvider>
+                  {/* Profile photos for every Avatar (#321); needs groups and friends above. */}
+                  <PeoplePhotosProvider>
+                    {/* Outside the guards: an invite or friend link opened before signing up is
+                        kept until the account exists. */}
+                    <PendingInviteProvider>
+                      <PendingFriendLinkProvider>
+                        <ThemedRoot />
+                      </PendingFriendLinkProvider>
+                    </PendingInviteProvider>
+                  </PeoplePhotosProvider>
                 </MyFriendsProvider>
               </MyGroupsProvider>
             </EmailConfirmationProvider>

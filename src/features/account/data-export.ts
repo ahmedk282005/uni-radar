@@ -30,6 +30,8 @@ const KEY_ORDER = [
   "push_tokens",
   "friend_request_notifications_sent",
   "failed_invite_code_attempts",
+  // Last on purpose: the photo itself is a long line of letters (#321).
+  "profile_photo",
 ] as const;
 
 export type DataExport = Record<string, unknown>;
@@ -47,6 +49,24 @@ export function orderExport(data: DataExport): DataExport {
     }
   }
   return ordered;
+}
+
+// The profile photo (#321) is a file in Storage, not a database row, so the app adds it: the
+// photo itself as a data address (paste the "image" line into a browser's address bar to see
+// it), or null when there is none.
+export function withProfilePhoto(data: DataExport, photo: { updatedAt: string | null; dataUri: string } | null): DataExport {
+  return {
+    ...data,
+    profile_photo:
+      photo === null
+        ? null
+        : {
+            updated_at: photo.updatedAt,
+            seen_by: "Your groups and accepted friends (not people in Everyone, not people you blocked or who blocked you)",
+            how_to_view: "Copy the image line (from data: to the end) into a web browser's address bar.",
+            image: photo.dataUri,
+          },
+  };
 }
 
 // Indented, so it can be read without a JSON tool, and ending in a newline like any text file.

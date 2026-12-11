@@ -62,6 +62,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 👥 | Private groups with short, unambiguous invite codes (e.g. `K7QX3M`), shown as cards with faces and "2 at uni now", and a ready-made invite message with the download link | ✅ |
 | 🔳 | **QR invites**: show a group's QR code; friends scan it with *Scan QR code* in the app, or with the phone's Camera app (opens a page with the code and an *Open in Campus Radar* button); an opened invite link waits through sign-up, then asks "Join this group?" | ✅ |
 | 🤝 | **Friends without a group**: send a request with someone's friend code, link or QR (no search by name); once they accept, you see each other like in a group of two. Requests show on the Groups tab and the radar, "Not now" stays silent, either side can remove the other. A couple needs no group at all | 🧪 being tested |
+| 🖼️ | **Profile photos**: add a photo of yourself so friends spot you at a glance on the radar, in groups and friend lists; optional (no photo = your initials). Only your groups and friends see it (strangers in Everyone keep seeing your animal, blocking hides it both ways); the phone shrinks it and strips hidden data such as where it was taken before upload. Seeing photos comes as an update, adding one with app 1.2.0 | 🛠️ in progress |
 | 📡 | **Radar**: the answer first in big ("34 people at uni right now"), then you in the middle of a round radar with people at uni on its rings, all on a glowing teal panel; everyone counted once; one switch on top: **Everyone · Friends · Groups**; plans slide sideways right under it, then who's at uni, the campus card and at most one prompt | ✅ |
 | 🍽️ | **Mensa** (Campus tab): today's menu at the Mensa Harburg as one calm list (student prices, vegan/vegetarian tags, one rating per dish), a tap on a dish for allergens and your own stars, the rest of the week behind ‹ ›, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline. **Rate today's dishes** with 1–5 stars and see everyone's average (anonymous; who rated is forgotten after the day) | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
@@ -153,7 +154,8 @@ allowed to.
 
 | Table | Read | Write |
 |---|---|---|
-| `profiles` | own row + people who share a group + accepted friends | own `display_name` / `avatar_url` / `arrival_alerts_allowed` only |
+| `profiles` | own row + people who share a group + accepted friends | own `display_name` / `arrival_alerts_allowed` / `counted_on_campus` only (`avatar_url` is unused and locked, #296) |
+| `storage.objects` in bucket `avatars` (profile photos) | your own photo; your groups' and friends' photos **download only** (no signed links, no listing), not across a block; who has one via `people_photos()` | only your own file `<your id>/photo.jpg`, JPEG ≤ 200 KB |
 | `arrival_alerts` / `arrival_alert_blocks` | whom you follow and who follows you / whom you keep out (only you) | only via `set_arrival_alert()` / `set_arrival_block()` |
 | `presence` | own row + people who share a group + accepted friends | own `status` / `building` / `note` only, `free_until` only via `set_free()`; timestamps are stamped by a trigger, which also deletes the note and `free_until` outside "at uni" |
 | `plans` / `plan_answers` | current plans of your groups (hidden an hour after their time, then deleted by `pg_cron`) | only via `create_plan()` / `answer_plan()` / `delete_plan()` |
@@ -180,8 +182,8 @@ allowed to.
   users, no column that could hold a position), a lint rule against logging positions, a scan
   that keeps keys and personal emails out of this public repo, and CodeQL code scanning.
 - **Tested from the outside:** a CI job attacks a fresh copy of the backend the way someone with
-  the APK would (20 attacks, every table and database function, forged logins, stolen reset
-  links, code guessing); all must fail.
+  the APK would (28 attacks, every table and database function, forged logins, stolen reset
+  links, code guessing, other people's photos); all must fail.
   Full write-up with evidence and remaining risks: [docs/SECURITY-REPORT.md](docs/SECURITY-REPORT.md).
   Reporting a vulnerability: [SECURITY.md](SECURITY.md).
 

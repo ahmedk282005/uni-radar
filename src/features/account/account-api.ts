@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { settingsStrings } from "@/features/settings/strings";
 import { strings } from "@/lib/i18n/strings";
+import { removeMyPhoto } from "@/features/photos/photos-api";
 
 import { asDataExport, type DataExport } from "./data-export";
 
@@ -32,10 +33,18 @@ export async function updateDisplayName(userId: string, displayName: string): Pr
 
 // Deletes the login and everything that belongs to it (profile, status, memberships, and
 // groups nobody else is in) in the database function delete_my_account.
-export async function deleteMyAccount(): Promise<void> {
+// The profile photo (#321) goes first: a file can only be deleted through Storage, so the
+// database can't do it, and it refuses to delete an account whose photo is still there (UR409).
+export async function deleteMyAccount(userId: string): Promise<void> {
+  try {
+    await removeMyPhoto(userId);
+  } catch {
+    // Without a photo this can't fail; with one, the database check below says so.
+  }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) {
-    throw new Error(strings(settingsStrings).deleteAccountError);
+    const s = strings(settingsStrings);
+    throw new Error(error.code === "UR409" ? s.deleteAccountPhotoError : s.deleteAccountError);
   }
 }
 
