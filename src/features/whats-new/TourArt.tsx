@@ -4,15 +4,22 @@ import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Barcode } from "@/components/ui/Barcode";
+import { Card, Divider } from "@/components/ui/Card";
 import { QrCode } from "@/components/ui/QrCode";
 import { CampusMapPicture } from "@/features/campus-map/CampusMap";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
+import { EventRow } from "@/features/events/EventRow";
+import type { CampusEvent, Going } from "@/features/events/events";
+import { FriendsGoingCard } from "@/features/events/FriendsGoingCard";
 import { EmojiAvatar } from "@/features/everyone/EmojiAvatar";
 import { DOWNLOAD_PAGE_URL } from "@/features/groups/share-invite";
 import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
 import { Sweep } from "@/features/presence/RadarCircle";
+import { LessonRow } from "@/features/timetable/LessonRow";
+import type { Lesson } from "@/features/timetable/timetable";
 import { useStrings } from "@/lib/i18n/strings";
 import { useReduceMotion } from "@/lib/reduce-motion";
+import { darkColors } from "@/theme/colors";
 import { useTheme } from "@/theme/ThemeProvider";
 
 import { whatsNewStrings } from "./strings";
@@ -36,6 +43,43 @@ const SAMPLE_BUILDINGS: ReadonlyMap<string, number> = new Map([
   ["K", 2],
 ]);
 
+// A made-up event for the events picture (#217): today 18:00–20:00, seen at noon, with two
+// made-up friends and four more people going.
+const SAMPLE_NOW = new Date(2026, 11, 10, 12, 0);
+const SAMPLE_EVENT: CampusEvent = {
+  id: "tour-event",
+  source: "asta",
+  title: "Uni-Quiz",
+  description: null,
+  location: "Audimax 1",
+  url: null,
+  startsAt: new Date(2026, 11, 10, 18, 0),
+  endsAt: new Date(2026, 11, 10, 20, 0),
+  allDay: false,
+};
+const SAMPLE_GOING: Going = { me: false, names: ["Lena", "Jonas"], total: 6 };
+
+// Two made-up courses for the timetable picture (#227), seen at 10:30 while the first one runs.
+const SAMPLE_LESSON_NOW = new Date(2026, 11, 10, 10, 30);
+const SAMPLE_LESSONS: Lesson[] = [
+  {
+    id: "tour-lecture",
+    title: "Mathematik II",
+    location: "Audimax 1",
+    start: new Date(2026, 11, 10, 10, 0).getTime(),
+    end: new Date(2026, 11, 10, 11, 30).getTime(),
+    link: null,
+  },
+  {
+    id: "tour-group",
+    title: "Mathematik II – Gruppenübung",
+    location: "H 0.16",
+    start: new Date(2026, 11, 10, 12, 15).getTime(),
+    end: new Date(2026, 11, 10, 13, 45).getTime(),
+    link: null,
+  },
+];
+
 // The picture at the top of a "What's new" card: a small copy of the real thing in the app's
 // colours (light and dark), so people recognise it on the radar afterwards. Decoration only:
 // the card's text says the same for screen readers.
@@ -52,12 +96,14 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
       {kind === "campus" && (
         // The real card with a made-up number.
         <View style={styles.column}>
-          <CampusCountCard count={37} error={null} decorative />
+          <CampusCountCard count={37} error={null} />
         </View>
       )}
       {kind === "friends" && <FriendsArt />}
       {kind === "everyone" && <RadarArt strangers={SAMPLE_STRANGERS} />}
       {kind === "map" && <CampusMapPicture width={280} height={RADAR} byBuilding={SAMPLE_BUILDINGS} />}
+      {kind === "events" && <EventsArt />}
+      {kind === "timetable" && <TimetableArt />}
     </View>
   );
 }
@@ -69,9 +115,10 @@ const FACE = 38;
 const FACE_BORDER = 3;
 const ME = 62;
 
-// You in the middle, ringed in "at uni" green, four friends on the rings, placed exactly like
-// the real radar places them (radar-layout.ts), and the same turning sweep. With `strangers`:
-// two of the friends, then those avatars, like the radar on Everyone.
+// You in the middle, ringed in "at uni" mint, four friends on the rings, placed exactly like
+// the real radar places them (radar-layout.ts), and the same turning sweep, on the same teal as
+// the radar's panel ("Sonar", Dec 11). With `strangers`: two of the friends, then those avatars,
+// like the radar on Everyone.
 function RadarArt({ strangers = [] }: { strangers?: string[] }) {
   const s = useStrings(whatsNewStrings);
   const { colors } = useTheme();
@@ -82,8 +129,16 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
   const friends = strangers.length === 0 ? SAMPLE_FRIENDS : SAMPLE_FRIENDS.slice(0, 2);
 
   return (
-    <View style={{ width: RADAR, height: RADAR }}>
-      <Sweep center={center} radius={OUTER} isMoving={!reduceMotion} />
+    <View
+      style={[
+        styles.radarPanel,
+        {
+          backgroundColor: colors.hero,
+          backgroundImage: `radial-gradient(circle ${OUTER + 20}px at 50% 50%, ${colors.heroGlow} 0%, ${colors.hero} 100%)`,
+        },
+      ]}
+    >
+      <Sweep center={center} radius={OUTER} isMoving={!reduceMotion} color={colors.onHero} />
       {(["outer", "middle"] as const).map((ring) => (
         <View
           key={ring}
@@ -95,7 +150,7 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
               width: radius[ring] * 2,
               height: radius[ring] * 2,
               borderRadius: radius[ring],
-              borderColor: colors.radarRing,
+              borderColor: colors.heroRing,
             },
           ]}
         />
@@ -117,7 +172,7 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
                 width: outerFace,
                 height: outerFace,
                 borderRadius: outerFace / 2,
-                borderColor: colors.background,
+                borderColor: colors.onHero,
               },
             ]}
           >
@@ -138,12 +193,12 @@ function RadarArt({ strangers = [] }: { strangers?: string[] }) {
             width: ME,
             height: ME,
             borderRadius: ME / 2,
-            borderColor: colors.here,
-            backgroundColor: colors.accentSoft,
+            borderColor: darkColors.here,
+            backgroundColor: colors.onHero,
           },
         ]}
       >
-        <AppText variant="caption" tone="primary" style={styles.bold}>
+        <AppText variant="caption" style={[styles.bold, { color: colors.hero }]}>
           {s.you}
         </AppText>
       </View>
@@ -303,6 +358,34 @@ function FriendsArt() {
   );
 }
 
+// The radar's events line above an event as Campus → Events shows it: the real components with
+// the made-up event. Not tappable here.
+function EventsArt() {
+  const today = { events: [SAMPLE_EVENT], going: new Map([[SAMPLE_EVENT.id, SAMPLE_GOING]]), checkedAt: SAMPLE_NOW };
+  return (
+    <View style={styles.column} pointerEvents="none">
+      <FriendsGoingCard today={today} onOpen={() => {}} />
+      <EventRow event={SAMPLE_EVENT} going={SAMPLE_GOING} now={SAMPLE_NOW} onOpen={() => {}} onToggleGoing={() => {}} />
+    </View>
+  );
+}
+
+// Two courses as the Wallet tab shows them: the real rows with made-up courses. Not tappable here.
+function TimetableArt() {
+  return (
+    <View style={styles.column} pointerEvents="none">
+      <Card padded={false}>
+        {SAMPLE_LESSONS.map((lesson, index) => (
+          <View key={lesson.id}>
+            {index > 0 && <Divider />}
+            <LessonRow lesson={lesson} now={SAMPLE_LESSON_NOW} />
+          </View>
+        ))}
+      </Card>
+    </View>
+  );
+}
+
 function Badge({ icon, size = 112 }: { icon: Parameters<typeof Icon>[0]["name"]; size?: number }) {
   const { colors } = useTheme();
   return (
@@ -317,6 +400,7 @@ function Badge({ icon, size = 112 }: { icon: Parameters<typeof Icon>[0]["name"];
 const styles = StyleSheet.create({
   wrap: { alignItems: "center", justifyContent: "center", alignSelf: "stretch", marginBottom: 8 },
   ring: { position: "absolute", borderWidth: 1.5 },
+  radarPanel: { width: RADAR, height: RADAR, borderRadius: 32 },
   face: { position: "absolute", borderWidth: FACE_BORDER, alignItems: "center", justifyContent: "center" },
   me: { position: "absolute", borderWidth: 4, alignItems: "center", justifyContent: "center" },
   bold: { fontWeight: "700" },

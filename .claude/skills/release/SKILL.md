@@ -10,6 +10,22 @@ no OK: the owner said so on Dec 9, 2026. Every step that reaches friends or chan
 live for everyone (promotion to `production`, friends' APK, TestFlight external group, live
 database changes) needs the user's OK in this conversation.
 
+**Ask for live database pushes and Edge Function deploys in words, not with a card** (owner,
+Dec 9, 2026: he shouldn't have to say yes twice). The Remote Control session on the Mac only
+takes the owner's own typed words as approval for a live change. That is a built-in safety rule
+of Remote Control, not something this repo sets: a card tap reaches it secondhand, through
+the thread, so it can't tell the tap came from him. A standing "card taps count" rule in this
+file was tried on Dec 9 (PR 239) and the session still asked for typed words. So:
+- Don't post a decision card for a live push. Ask once in a message, naming exactly what goes
+  live, and ask him to reply with a short sentence such as "yes, push study spaces live".
+- Start the Remote Control session with `message_id` set to **his reply**, so his own words
+  reach the session directly. In the instructions, name every migration file or function covered.
+- The session backs up first (step 2), pushes or deploys only what was named, and stops without
+  pushing if the dry run lists anything else.
+
+Promotion to `production`, friends' APK and TestFlight's external group still need the
+owner's OK in the conversation, as before.
+
 1. **Checks:** `npx tsc --noEmit`, `npm test`, and for database changes `npm run test:db`.
    The branch is merged into `master` through a pull request with green CI.
 2. **Database first** (only if `supabase/migrations/` changed): the new app may need it.
@@ -64,6 +80,12 @@ database changes) needs the user's OK in this conversation.
      --platform ios --target-profile ipad-testing --source-profile ipad-testing`, tick every
      device, and share the NEW build's install link. A re-sign only adds devices; it can't fix
      a crash.
+   - **Tell people to install it (#264):** once a new build is actually downloadable for friends
+     (Android: the GitHub release is out; iPhone: the build is in the external "Friends" group,
+     after Beta App Review), set that platform's `version` in `site/latest-version.json` to the
+     new X.Y.0 and push to `master`. Apps on an older install then show "New version available ·
+     Update" (download page / TestFlight). Never before it's downloadable: the banner would send
+     people to the old build. Only installs that still get updates over the air see it.
    - Refresh the friends' APK whenever the JS inside it lags far behind the latest update: new
      installs start on the APK's own screens until the update arrives (APKs built before #81:
      until their second start). Same runtime, so build it from the newest update's tag (same

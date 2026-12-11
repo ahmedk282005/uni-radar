@@ -13,7 +13,7 @@ type RecoveryState = {
   // The root layout then allows only the reset screen: the link signs the person in, and
   // without this they'd land on the radar before choosing a new password.
   isRecovering: boolean;
-  // Signing in with the link's tokens is still running.
+  // Signing in with the link's code (or tokens) is still running.
   isStarting: boolean;
   // Why the link can't be used (expired, already used, offline), shown on the reset screen.
   problem: string | null;
@@ -55,7 +55,7 @@ export function PasswordRecoveryProvider({ children }: { children: ReactNode }) 
     }
     setProblem(null);
     setIsStarting(true);
-    startRecoverySession(link.accessToken, link.refreshToken)
+    startRecoverySession(link)
       .catch((e: unknown) => setProblem(e instanceof Error ? e.message : strings(authStrings).linkDidNotWork))
       .finally(() => setIsStarting(false));
   }, [url, handledUrl]);
@@ -78,7 +78,7 @@ export function PasswordRecoveryProvider({ children }: { children: ReactNode }) 
     <RecoveryContext.Provider
       value={{
         isRecovering: isRecovering || pendingLink !== null,
-        isStarting: isStarting || pendingLink?.kind === "tokens",
+        isStarting: isStarting || (pendingLink !== null && pendingLink.kind !== "problem"),
         problem: pendingLink?.kind === "problem" ? pendingLink.message : problem,
         finish,
         cancel,

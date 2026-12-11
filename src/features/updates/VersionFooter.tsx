@@ -8,7 +8,8 @@ import { IS_WEB } from "@/lib/platform";
 import { settingsStrings } from "@/features/settings/strings";
 import { currentLanguage, strings, useStrings } from "@/lib/i18n/strings";
 
-// Which version is running, so a bug report can say exactly what someone had.
+// The footer of Settings: which version is running, so a bug report can say exactly what
+// someone had.
 //
 // The number is the running code's own: `version` in app.json gets a new patch number for every
 // update and a new minor number for every new APK/iPhone build (docs/DECISIONS.md, #112). It's
@@ -18,21 +19,23 @@ import { currentLanguage, strings, useStrings } from "@/lib/i18n/strings";
 //
 // A long press opens the detection log: a diagnostics screen for the maintainer during campus
 // tests, deliberately out of testers' way. The web version has no detection, so no log.
-export function VersionRow() {
+export function VersionFooter() {
   const router = useRouter();
   const appVersion = Constants.expoConfig?.version ?? "?";
   const s = useStrings(settingsStrings);
   return (
     <Pressable
-      style={styles.row}
+      style={styles.footer}
       onLongPress={IS_WEB ? undefined : () => router.push("/detection-log")}
       delayLongPress={800}
       // Read as plain text: the long press is a maintainer shortcut, not a feature.
       accessibilityRole="text"
     >
-      <AppText variant="bodyStrong">{s.version}</AppText>
       <AppText variant="caption" style={styles.value}>
-        {appVersion} · {describeUpdate()}
+        {s.versionLine(appVersion)}
+      </AppText>
+      <AppText variant="caption" style={styles.value}>
+        {describeUpdate()}
       </AppText>
     </Pressable>
   );
@@ -61,6 +64,8 @@ function describeUpdate(): string {
 }
 
 const styles = StyleSheet.create({
-  row: { padding: 16, gap: 2 },
-  value: { fontVariant: ["tabular-nums"] },
+  // Small and centred under the last card, like the version line at the bottom of most apps'
+  // settings (#297): useful for bug reports, out of the way otherwise.
+  footer: { alignItems: "center", paddingTop: 20, paddingBottom: 8, gap: 2 },
+  value: { fontVariant: ["tabular-nums"], textAlign: "center" },
 });

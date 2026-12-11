@@ -34,10 +34,12 @@ export default function CampusMapScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { borderColor: colors.border, backgroundColor: colors.surface }]}>
         {counts !== null ? (
-          <>
-            <TitleWithInfo title={mapTotalText(counts.total)} variant="heading" info={campusMapInfo()} />
-            {somewhere !== null && <AppText variant="caption">{somewhere}</AppText>}
-          </>
+          <View style={styles.headerRow}>
+            <View style={styles.headerText}>
+              <TitleWithInfo title={mapTotalText(counts.total)} variant="heading" info={campusMapInfo()} />
+              {somewhere !== null && <AppText variant="caption">{somewhere}</AppText>}
+            </View>
+          </View>
         ) : error !== null ? (
           <View style={styles.errorRow}>
             <AppText variant="caption" tone="danger" style={styles.errorText}>
@@ -92,6 +94,8 @@ const styles = StyleSheet.create({
     gap: 2,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  headerText: { flex: 1, gap: 2 },
   loadingRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   errorRow: { gap: 10 },
   errorText: { flexShrink: 1 },

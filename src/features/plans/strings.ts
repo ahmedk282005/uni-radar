@@ -31,6 +31,19 @@ export const planStrings = defineStrings({
     imIn: "I'm in",
     notTodayChosen: "Not today ✓",
     notToday: "Not today",
+    moreFor: (title: string) => `More for "${title}"`,
+
+    // Sharing a plan with people who aren't on the app yet (#225)
+    share: "Share",
+    sharePlan: (title: string) => `Share "${title}"`,
+    shareLine1: (title: string, time: string) => `${title} at ${time}, come along!`,
+    shareLine2: (group: string, link: string) => `See the plan and join our group "${group}" on Campus Radar: ${link}`,
+    shareLine3: (code: string) => `Invite code: ${code}`,
+    // The join sheet when an opened invite link carries a plan
+    planAtTime: (title: string, time: string) => `${title} at ${time}`,
+    joinForPlan: "Join the group to see who's in and say if you're coming. Its members will see when you're at uni.",
+    planOnRadar: "The plan is on your Radar.",
+    showPlan: "Show plan",
 
     // New plan
     planSomething: "Plan something",
@@ -83,6 +96,17 @@ export const planStrings = defineStrings({
     imIn: "Bin dabei",
     notTodayChosen: "Heute nicht ✓",
     notToday: "Heute nicht",
+    moreFor: (title) => `Mehr zu „${title}“`,
+
+    share: "Teilen",
+    sharePlan: (title) => `„${title}“ teilen`,
+    shareLine1: (title, time) => `${title} um ${time}, komm mit!`,
+    shareLine2: (group, link) => `Hier ist der Plan, und so kommst du in unsere Gruppe „${group}“ bei Campus Radar: ${link}`,
+    shareLine3: (code) => `Einladungscode: ${code}`,
+    planAtTime: (title, time) => `${title} um ${time}`,
+    joinForPlan: "Tritt der Gruppe bei, um zu sehen, wer dabei ist, und zuzusagen. Ihre Mitglieder sehen, wann du an der Uni bist.",
+    planOnRadar: "Der Plan ist auf deinem Radar.",
+    showPlan: "Plan zeigen",
 
     planSomething: "Etwas planen",
     planSubtitle: "Deine Gruppe sieht es und kann sagen, ob sie dabei ist.",

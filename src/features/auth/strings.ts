@@ -25,6 +25,7 @@ export const authStrings = defineStrings({
     enterEmail: "Please enter your email.",
     notAnEmail: "That doesn't look like an email address.",
     passwordTooShort: (min: number) => `Password must be at least ${min} characters.`,
+    enterPassword: "Please enter your password.",
     enterName: "Please enter a name your friends will recognise.",
     nameTooLong: (max: number) => `Name can be at most ${max} characters.`,
     passwordPwned:
@@ -85,6 +86,9 @@ export const authStrings = defineStrings({
     confirmLinkExpired:
       "This link has expired or was already used. If you already confirmed, just sign in. Otherwise sign in to get a new link.",
     confirmLinkBroken: "This link didn't work. Sign in to get a new confirmation link.",
+    confirmedOnOtherPhone: "Your email is confirmed. Sign in with your email and password.",
+    resetLinkOtherPhone:
+      "For your safety, this link only works on the phone where you asked for it. Ask for a new one there (Forgot password?).",
   },
   de: {
     createYourAccount: "Erstell dein Konto",
@@ -107,6 +111,7 @@ export const authStrings = defineStrings({
     enterEmail: "Bitte gib deine E-Mail-Adresse ein.",
     notAnEmail: "Das sieht nicht nach einer E-Mail-Adresse aus.",
     passwordTooShort: (min) => `Das Passwort braucht mindestens ${min} Zeichen.`,
+    enterPassword: "Bitte gib dein Passwort ein.",
     enterName: "Bitte gib einen Namen ein, den deine Freunde erkennen.",
     nameTooLong: (max) => `Der Name darf höchstens ${max} Zeichen haben.`,
     passwordPwned:
@@ -163,5 +168,8 @@ export const authStrings = defineStrings({
     confirmLinkExpired:
       "Dieser Link ist abgelaufen oder wurde schon benutzt. Wenn du schon bestätigt hast, melde dich einfach an. Sonst melde dich an, um einen neuen Link zu bekommen.",
     confirmLinkBroken: "Dieser Link hat nicht funktioniert. Melde dich an, um einen neuen Bestätigungslink zu bekommen.",
+    confirmedOnOtherPhone: "Deine E-Mail ist bestätigt. Melde dich mit deiner E-Mail und deinem Passwort an.",
+    resetLinkOtherPhone:
+      "Zu deiner Sicherheit funktioniert dieser Link nur auf dem Handy, auf dem du ihn angefordert hast. Fordere dort einen neuen an (Passwort vergessen?).",
   },
 });

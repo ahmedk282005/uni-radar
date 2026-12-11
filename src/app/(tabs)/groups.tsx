@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
-import { SectionTitle } from "@/components/ui/Card";
+import { Card, SectionTitle } from "@/components/ui/Card";
 import { KeyboardScrollView } from "@/components/ui/KeyboardScrollView";
 import { useSession } from "@/features/auth/SessionProvider";
 import { FriendsSection } from "@/features/friends/FriendsSection";
@@ -90,6 +90,17 @@ export default function Groups() {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
+      {/* No group yet (e.g. after "Look around first", #268): the owner wants people nudged to
+          start one with their friends, since a group is what makes the radar worth opening. */}
+      {groups.length === 0 && (
+        <Card style={styles.nudge}>
+          <AppText variant="heading">{s.startGroupNudge}</AppText>
+          <AppText variant="caption" style={styles.nudgeText}>
+            {s.startGroupNudgeText}
+          </AppText>
+        </Card>
+      )}
+
       {/* Friends first (#97): requests waiting for an answer belong at the top. */}
       <FriendsSection />
 
@@ -117,8 +128,10 @@ export default function Groups() {
 
       <SectionTitle title={s.addAGroup} />
       <View style={styles.forms}>
+        {/* Without a group, creating one is the step we suggest, so it comes first. */}
+        {groups.length === 0 && <CreateGroupForm onCreated={handleCreated} />}
         <JoinGroupForm onJoined={handleJoined} />
-        <CreateGroupForm onCreated={handleCreated} />
+        {groups.length > 0 && <CreateGroupForm onCreated={handleCreated} />}
       </View>
     </KeyboardScrollView>
   );
@@ -127,6 +140,8 @@ export default function Groups() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingBottom: 40 },
   cards: { gap: 12 },
+  nudge: { marginTop: 16 },
+  nudgeText: { marginTop: 4 },
   error: { flexDirection: "row", alignItems: "center", marginTop: 8 },
   errorText: { flex: 1 },
   forms: { gap: 12 },

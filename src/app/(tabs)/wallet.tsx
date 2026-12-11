@@ -2,6 +2,9 @@ import { ScrollView, StyleSheet } from "react-native";
 
 import { SectionTitle } from "@/components/ui/Card";
 import { useSession } from "@/features/auth/SessionProvider";
+import { TIMETABLE_ENABLED } from "@/features/timetable/timetable-enabled";
+import { TimetableSection } from "@/features/timetable/TimetableSection";
+import { UniLinks } from "@/features/uni-links/UniLinks";
 import { CertificateSection } from "@/features/wallet/CertificateSection";
 import { LibraryCardSection } from "@/features/wallet/LibraryCardSection";
 import { walletStrings } from "@/features/wallet/strings";
@@ -10,7 +13,9 @@ import { IS_WEB } from "@/lib/platform";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // Student documents to show on campus, kept on this phone only (owner's choice): the TUB
-// library card (#104) and the enrollment certificate (#106).
+// library card (#104) and the enrollment certificate (#106). Stud.IP, TUNE (#228) and SOGo (#292)
+// sit on top (owner's pick: here rather than in Settings or the Campus tab, and the tab keeps its
+// name), and above them your timetable (#227) once it's back (parked by the owner, see timetable-enabled.ts).
 export default function Wallet() {
   const { colors } = useTheme();
   const s = useStrings(walletStrings);
@@ -27,6 +32,9 @@ export default function Wallet() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+      {/* key: another account signed in on this phone starts from its own (empty) timetable. */}
+      {TIMETABLE_ENABLED && <TimetableSection key={`timetable-${userId}`} userId={userId} />}
+      <UniLinks />
       <SectionTitle title={s.libraryCard} info={libraryCardInfo} />
       {/* key: another account signed in on this phone starts from its own (empty) wallet. */}
       <LibraryCardSection key={userId} userId={userId} />

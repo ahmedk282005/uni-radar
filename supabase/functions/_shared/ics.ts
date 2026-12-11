@@ -108,9 +108,44 @@ function unescapeText(value: string): string {
 
 // Some calendars put HTML into descriptions: keep the words, lose the tags. The app shows the
 // result as plain text (never as HTML), but tags are still removed until none are left, so a
-// nested one like "<scr<b>ipt>" can't survive, and entities are decoded in one pass, so
+// nested one like "<scr<b>ipt>" can't survive. Entities ("&amp;", "&hellip;", "&#8211;") are
+// decoded in plain text too, since TUHH's calendar writes them there, and in one pass, so
 // "&amp;lt;" stays "&lt;" instead of turning into "<".
-const ENTITIES: Record<string, string> = { nbsp: " ", lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" };
+const ENTITIES: Record<string, string> = {
+  nbsp: " ",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  amp: "&",
+  hellip: "\u2026",
+  ndash: "\u2013",
+  mdash: "\u2014",
+  bdquo: "\u201e",
+  ldquo: "\u201c",
+  rdquo: "\u201d",
+  lsquo: "\u2018",
+  rsquo: "\u2019",
+  euro: "\u20ac",
+  auml: "\u00e4",
+  ouml: "\u00f6",
+  uuml: "\u00fc",
+  Auml: "\u00c4",
+  Ouml: "\u00d6",
+  Uuml: "\u00dc",
+  szlig: "\u00df",
+};
+
+function decodeEntities(text: string): string {
+  return text.replace(/&(#\d{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z]{2,8});/g, (whole, name: string) => {
+    if (name.startsWith("#")) {
+      const code = /^#[xX]/.test(name) ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+      const allowed = code === 9 || code === 10 || (code >= 32 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff));
+      return allowed ? String.fromCodePoint(code) : whole;
+    }
+    return Object.prototype.hasOwnProperty.call(ENTITIES, name) ? ENTITIES[name] : whole;
+  });
+}
 
 function withoutTags(html: string): string {
   let text = html;
@@ -125,11 +160,9 @@ function withoutTags(html: string): string {
 function plainText(value: string): string {
   let text = value;
   if (/<[a-z][^>]*>/i.test(text)) {
-    text = withoutTags(
-      text.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h[1-6])>/gi, "\n"),
-    ).replace(/&(nbsp|lt|gt|quot|#39|amp);/g, (_, name: string) => ENTITIES[name]);
+    text = withoutTags(text.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h[1-6])>/gi, "\n"));
   }
-  return text
+  return decodeEntities(text)
     .split("\n")
     .map((line) => line.replace(/[ \t]+/g, " ").trim())
     .join("\n")
@@ -182,8 +215,26 @@ function formatterFor(zone: string): Intl.DateTimeFormat | null {
   }
 }
 
+// German time without Intl: CET (UTC+1), and CEST (UTC+2) from the last Sunday of March to the
+// last Sunday of October, switching at 01:00 UTC (the EU rule since 1996). The phone reads TUNE
+// timetables with this file too (#227), and Hermes (the app's JavaScript engine) only has basic
+// Intl support, so the one zone that matters here doesn't depend on it.
+function lastSundayUtc(year: number, month: number): number {
+  const lastDay = new Date(Date.UTC(year, month, 0));
+  return Date.UTC(year, month - 1, lastDay.getUTCDate() - lastDay.getUTCDay(), 1);
+}
+
+export function germanOffsetMs(utcMs: number): number {
+  const year = new Date(utcMs).getUTCFullYear();
+  const summer = utcMs >= lastSundayUtc(year, 3) && utcMs < lastSundayUtc(year, 10);
+  return (summer ? 2 : 1) * 60 * 60 * 1000;
+}
+
 // How far `zone` is ahead of UTC at the instant `utcMs`.
 function zoneOffsetMs(zone: string, utcMs: number): number {
+  if (zone === DEFAULT_ZONE) {
+    return germanOffsetMs(utcMs);
+  }
   const formatter = formatterFor(zone) ?? (formatterFor(DEFAULT_ZONE) as Intl.DateTimeFormat);
   const whole = Math.floor(utcMs / 1000) * 1000;
   const parts = formatter.formatToParts(new Date(whole));
@@ -237,7 +288,7 @@ const WEEKDAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
 
 function usableZone(tzid: string | undefined): string {
   const zone = tzid?.replace(/^\//, "").trim();
-  return zone && formatterFor(zone) ? zone : DEFAULT_ZONE;
+  return zone && zone !== DEFAULT_ZONE && formatterFor(zone) ? zone : DEFAULT_ZONE;
 }
 
 // One DTSTART/DTEND/EXDATE/RECURRENCE-ID value.
@@ -326,7 +377,9 @@ function parseRule(value: string, start: Start): Rule | null {
       : toInstant(parsed.moment, parsed.zone);
   }
   const interval = Number(parts.get("INTERVAL") ?? "1");
-  const count = parts.has("COUNT") ? Number(parts.get("COUNT")) : null;
+  // TUHH's calendar writes a fractional COUNT for days across a clock change (82.041666666667 =
+  // 82 days with one extra hour), so a COUNT is rounded instead of rejected.
+  const count = parts.has("COUNT") ? Math.round(Number(parts.get("COUNT"))) : null;
   if (!Number.isInteger(interval) || interval < 1 || (count !== null && (!Number.isInteger(count) || count < 1))) {
     return null;
   }
@@ -503,9 +556,9 @@ export function parseCalendar(text: string, window: { from: Date; to: Date }, ma
     const location = locationText === "" ? null : cut(locationText, MAX_LOCATION);
     const url = webLink(first(event, "URL")?.value) ?? firstLink(description);
 
-    const occurrence = (moment: Moment, id: string): CalendarEvent => {
+    const occurrence = (moment: Moment, id: string, days = lengthDays): CalendarEvent => {
       const startsAt = toInstant(moment, start.zone);
-      const endsAt = start.allDay ? toInstant(addDays(moment, lengthDays), start.zone) : startsAt + lengthMs;
+      const endsAt = start.allDay ? toInstant(addDays(moment, days), start.zone) : startsAt + lengthMs;
       return {
         uid: id,
         title: cut(title.replace(/\n+/g, " "), MAX_TITLE),
@@ -542,6 +595,15 @@ export function parseCalendar(text: string, window: { from: Date; to: Date }, ma
           skipped.add(toInstant(excluded.moment, excluded.zone));
         }
       }
+    }
+    // A one-day, whole-day event repeated every day without a gap is one event over all those
+    // days: TUHH writes exhibitions this way, and one row "until 1 Jan" beats a row per day.
+    const everyDay = rule.freq === "DAILY" && rule.interval === 1 && rule.byDay.length === 0 && rule.byMonthDay.length === 0;
+    const ends = rule.count !== null || rule.untilMs !== null;
+    if (start.allDay && lengthDays === 1 && everyDay && ends && skipped.size === 0) {
+      const days = repeats(rule, start, startMs, Number.POSITIVE_INFINITY).length;
+      result.push(occurrence(start.moment, uid, Math.max(1, days)));
+      continue;
     }
     for (const moment of repeats(rule, start, fromMs - lengthDays * DAY_MS - lengthMs, toMs)) {
       const ms = toInstant(moment, start.zone);

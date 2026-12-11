@@ -18,8 +18,11 @@ import { useAppUpdates } from "@/features/updates/use-app-updates";
 import { useAppOpenUpkeep } from "@/features/usage/use-app-open-upkeep";
 import { FriendLinkSheet } from "@/features/friends/FriendLinkSheet";
 import { hasSomeoneToSee } from "@/features/friends/friend-list";
+import { shouldShowStartScreen } from "@/features/groups/look-around";
+import { useLookedAround } from "@/features/groups/look-around-store";
 import { MyFriendsProvider, useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { PendingFriendLinkProvider } from "@/features/friends/PendingFriendLinkProvider";
+import { PeoplePhotosProvider } from "@/features/photos/PeoplePhotosProvider";
 import { InviteSheet } from "@/features/groups/InviteSheet";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { PendingInviteProvider } from "@/features/groups/PendingInviteProvider";
@@ -40,13 +43,16 @@ export default function RootLayout() {
               {/* Inside SessionProvider because it needs to know who is signed in. */}
               <MyGroupsProvider>
                 <MyFriendsProvider>
-                  {/* Outside the guards: an invite or friend link opened before signing up is
-                      kept until the account exists. */}
-                  <PendingInviteProvider>
-                    <PendingFriendLinkProvider>
-                      <ThemedRoot />
-                    </PendingFriendLinkProvider>
-                  </PendingInviteProvider>
+                  {/* Profile photos for every Avatar (#321); needs groups and friends above. */}
+                  <PeoplePhotosProvider>
+                    {/* Outside the guards: an invite or friend link opened before signing up is
+                        kept until the account exists. */}
+                    <PendingInviteProvider>
+                      <PendingFriendLinkProvider>
+                        <ThemedRoot />
+                      </PendingFriendLinkProvider>
+                    </PendingInviteProvider>
+                  </PeoplePhotosProvider>
                 </MyFriendsProvider>
               </MyGroupsProvider>
             </EmailConfirmationProvider>
@@ -107,6 +113,11 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
   // "group of two". The friends list only matters without a group, so a group member never
   // waits for it. If it can't be loaded, the start screen says so and offers "Try again".
   const hasPeople = hasSomeoneToSee(groups.length, friends, [...incoming, ...outgoing]);
+  // People who come alone (a flyer, a course chat) can use the app too (#268): the start screen
+  // shows until they have people or tap "Look around first" once.
+  const lookedAround = useLookedAround();
+  const showsStartScreen =
+    session !== null && shouldShowStartScreen({ hasPeople, lookedAround, userId: session.user.id });
   const isPeopleLoading = isGroupLoading || (!hasGroup && isFriendsLoading);
 
   useDetectionUpkeep(isSignedIn);
@@ -161,7 +172,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
         <Stack.Screen name="confirm-email" options={{ title: s.confirmEmail }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={!isUsingLink && isSignedIn && hasPeople}>
+      <Stack.Protected guard={!isUsingLink && isSignedIn && !showsStartScreen}>
         {/* The tabs bring their own headers. When a guard turns false, Expo Router falls back to
             the allowed screen with the shortest name, but a group like "(tabs)" always comes
             first, so signing in lands on the radar. */}
@@ -179,8 +190,8 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
           options={{ headerShown: false, animation: "fade_from_bottom", gestureEnabled: false }}
         />
       </Stack.Protected>
-      <Stack.Protected guard={!isUsingLink && isSignedIn && !hasPeople}>
-        {/* Nobody to see yet: join or create a group, or add a friend. */}
+      <Stack.Protected guard={!isUsingLink && isSignedIn && showsStartScreen}>
+        {/* Nobody to see yet: join or create a group, add a friend, or look around first. */}
         <Stack.Screen
           name="group-setup"
           options={{ title: s.getStarted, headerRight: () => <SignOutButton /> }}

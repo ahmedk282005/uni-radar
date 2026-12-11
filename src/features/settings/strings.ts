@@ -3,21 +3,22 @@ import { defineStrings } from "@/lib/i18n/strings";
 // The Settings tab and its own rows (other features' rows keep their texts with them).
 export const settingsStrings = defineStrings({
   en: {
+    // The sections, top to bottom (#297). Other texts point to "Settings → Location" and
+    // "Settings → Privacy", so those two names stay.
+    sectionProfile: "Profile",
+    sectionLocation: "Location",
     sectionPrivacy: "Privacy",
     sectionNotifications: "Notifications",
-    sectionLocation: "Location",
-    sectionLook: "Look",
-    sectionProfile: "Profile",
+    sectionAppearance: "Appearance",
+    sectionHelp: "Help & info",
     sectionAccount: "Account",
-    sectionFeedback: "Feedback",
-    sectionAbout: "About",
 
-    appearance: "Appearance",
+    appearance: "Theme",
     appearanceSystem: "System",
     appearanceLight: "Light",
     appearanceDark: "Dark",
     language: "Language",
-    languageSystem: "Phone",
+    languageSystem: "System",
 
     ghostMode: "Ghost mode",
     ghostModeInfo1:
@@ -28,12 +29,12 @@ export const settingsStrings = defineStrings({
     changeGhostModeError: "Couldn't change ghost mode. Check your connection and try again.",
 
     privacyPolicy: "Privacy policy",
-    privacyPolicyText: "What Campus Radar stores, who sees it, your rights.",
     opensInBrowser: "Opens in the browser",
     couldNotOpenPage: "Couldn't open the page",
 
-    yourName: "Your name",
-    saved: "Saved.",
+    name: "Name",
+    changeName: "Change your name",
+    nameSubtitle: "Your groups and friends see this name.",
     couldNotLoadName: "Couldn't load your name.",
     couldNotSaveName: "Couldn't save your name.",
     loadNameError: "Couldn't load your name. Check your connection and try again.",
@@ -43,12 +44,7 @@ export const settingsStrings = defineStrings({
     couldNotSignOut: "Couldn't sign out",
     pleaseTryAgain: "Please try again.",
 
-    downloadData: "Download my data",
-    downloadDataText: "A file with everything Campus Radar's server keeps about you.",
-    downloadDataInfo1:
-      "Your account, name, status, groups, friends, plans, arrival notifications, pings and feedback, as one JSON file you can open in any text editor.",
-    downloadDataInfo2:
-      "Not in it: where exactly you are and your wallet. They never leave this phone, so the server doesn't have them.",
+    downloadData: "Download your data",
     downloadDataSavedTitle: "Saved",
     downloadDataSaved: (fileName: string) => `${fileName} is in the folder you picked.`,
     couldNotDownloadData: "Couldn't download your data.",
@@ -57,35 +53,35 @@ export const settingsStrings = defineStrings({
     deleteAccount: "Delete account",
     deleteAccountTitle: "Delete your account?",
     deleteAccountMessage:
-      "Your name, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too, and so is the wallet on this phone. This can't be undone.",
+      "Your name, your photo, your status and your group memberships are deleted for good. Groups where you're the only member are deleted too, and so is the wallet on this phone. This can't be undone.",
     delete: "Delete",
     couldNotDeleteAccount: "Couldn't delete your account.",
     deleteAccountError: "Couldn't delete your account. Check your connection and try again.",
+    deleteAccountPhotoError: "Couldn't delete your photo, so your account is still there. Check your connection and try again.",
 
     whatsNew: "What's new",
     howItWorks: "How Campus Radar works",
-    version: "Version",
-    versionWeb: "web",
-    versionDevelopment: "development",
-    versionAsInstalled: "as installed",
-    versionUpdate: (date: string, id: string) => `update ${date} (${id})`,
+    versionLine: (version: string) => `Campus Radar ${version}`,
+    versionWeb: "Web",
+    versionDevelopment: "Development build",
+    versionAsInstalled: "Installed build",
+    versionUpdate: (date: string, id: string) => `Update ${date} (${id})`,
   },
   de: {
+    sectionProfile: "Profil",
+    sectionLocation: "Standort",
     sectionPrivacy: "Privatsphäre",
     sectionNotifications: "Mitteilungen",
-    sectionLocation: "Standort",
-    sectionLook: "Aussehen",
-    sectionProfile: "Profil",
+    sectionAppearance: "Darstellung",
+    sectionHelp: "Hilfe & Infos",
     sectionAccount: "Konto",
-    sectionFeedback: "Feedback",
-    sectionAbout: "Über die App",
 
     appearance: "Design",
     appearanceSystem: "System",
     appearanceLight: "Hell",
     appearanceDark: "Dunkel",
     language: "Sprache",
-    languageSystem: "Handy",
+    languageSystem: "System",
 
     ghostMode: "Geistmodus",
     ghostModeInfo1:
@@ -96,12 +92,12 @@ export const settingsStrings = defineStrings({
     changeGhostModeError: "Geistmodus konnte nicht geändert werden. Prüf deine Verbindung und versuch es noch mal.",
 
     privacyPolicy: "Datenschutzerklärung",
-    privacyPolicyText: "Was Campus Radar speichert, wer es sieht, deine Rechte.",
     opensInBrowser: "Öffnet sich im Browser",
     couldNotOpenPage: "Die Seite konnte nicht geöffnet werden",
 
-    yourName: "Dein Name",
-    saved: "Gespeichert.",
+    name: "Name",
+    changeName: "Namen ändern",
+    nameSubtitle: "Deine Gruppen und Freunde sehen diesen Namen.",
     couldNotLoadName: "Dein Name konnte nicht geladen werden.",
     couldNotSaveName: "Dein Name konnte nicht gespeichert werden.",
     loadNameError: "Dein Name konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch mal.",
@@ -111,12 +107,7 @@ export const settingsStrings = defineStrings({
     couldNotSignOut: "Abmelden hat nicht geklappt",
     pleaseTryAgain: "Bitte versuch es noch mal.",
 
-    downloadData: "Meine Daten herunterladen",
-    downloadDataText: "Eine Datei mit allem, was der Server von Campus Radar über dich speichert.",
-    downloadDataInfo1:
-      "Dein Konto, Name, Status, Gruppen, Freunde, Pläne, Ankunfts-Mitteilungen, Pings und Feedback, als eine JSON-Datei, die du mit jedem Texteditor öffnen kannst.",
-    downloadDataInfo2:
-      "Nicht drin: wo genau du bist und deine Wallet. Beides verlässt dieses Handy nie, deshalb hat der Server es nicht.",
+    downloadData: "Deine Daten herunterladen",
     downloadDataSavedTitle: "Gespeichert",
     downloadDataSaved: (fileName) => `${fileName} liegt im Ordner, den du ausgewählt hast.`,
     couldNotDownloadData: "Deine Daten konnten nicht heruntergeladen werden.",
@@ -125,17 +116,18 @@ export const settingsStrings = defineStrings({
     deleteAccount: "Konto löschen",
     deleteAccountTitle: "Konto löschen?",
     deleteAccountMessage:
-      "Dein Name, dein Status und deine Gruppenmitgliedschaften werden endgültig gelöscht. Gruppen, in denen nur du bist, ebenfalls, und auch die Wallet auf diesem Handy. Das lässt sich nicht rückgängig machen.",
+      "Dein Name, dein Foto, dein Status und deine Gruppenmitgliedschaften werden endgültig gelöscht. Gruppen, in denen nur du bist, ebenfalls, und auch die Wallet auf diesem Handy. Das lässt sich nicht rückgängig machen.",
     delete: "Löschen",
     couldNotDeleteAccount: "Dein Konto konnte nicht gelöscht werden.",
     deleteAccountError: "Dein Konto konnte nicht gelöscht werden. Prüf deine Verbindung und versuch es noch mal.",
+    deleteAccountPhotoError: "Dein Foto konnte nicht gelöscht werden, darum gibt es dein Konto noch. Prüf deine Verbindung und versuch es noch mal.",
 
     whatsNew: "Neuigkeiten",
     howItWorks: "So funktioniert Campus Radar",
-    version: "Version",
+    versionLine: (version) => `Campus Radar ${version}`,
     versionWeb: "Web",
-    versionDevelopment: "Entwicklung",
-    versionAsInstalled: "wie installiert",
+    versionDevelopment: "Entwicklungs-Build",
+    versionAsInstalled: "Installierte Version",
     versionUpdate: (date, id) => `Update ${date} (${id})`,
   },
 });

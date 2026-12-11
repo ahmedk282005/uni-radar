@@ -35,7 +35,9 @@ export const presenceStrings = defineStrings({
     nobodyAtUniYet: "Nobody at uni yet",
     friendsAtUni: (count: number) => (count === 1 ? "1 friend at uni" : `${count} friends at uni`),
     peopleAtUni: (count: number) => (count === 1 ? "1 person at uni" : `${count} people at uni`),
-    countAtUni: (count: number) => `${count} at uni`,
+    // Under the big number over the radar
+    peopleAtUniNow: (count: number) => (count === 1 ? "person at uni right now" : "people at uni right now"),
+    friendsAtUniNow: (count: number) => (count === 1 ? "friend at uni right now" : "friends at uni right now"),
 
     // The line about you under the headline
     ghostNobodySees: "Ghost mode: nobody sees you",
@@ -52,8 +54,8 @@ export const presenceStrings = defineStrings({
     // Filters
     everyone: "Everyone",
     friends: "Friends",
-    myGroups: "My groups",
-    allGroups: "All groups",
+    groups: "Groups",
+    filterLabel: "Show",
 
     // A friend's row
     friendLabel: (name: string, place: string | null, note: string | null, freeTill: string | null) =>
@@ -128,7 +130,8 @@ export const presenceStrings = defineStrings({
     nobodyAtUniYet: "Noch niemand an der Uni",
     friendsAtUni: (count) => (count === 1 ? "1 Freund an der Uni" : `${count} Freunde an der Uni`),
     peopleAtUni: (count) => (count === 1 ? "1 Person an der Uni" : `${count} Leute an der Uni`),
-    countAtUni: (count) => `${count} an der Uni`,
+    peopleAtUniNow: (count) => (count === 1 ? "Person gerade an der Uni" : "Leute gerade an der Uni"),
+    friendsAtUniNow: (count) => (count === 1 ? "Freund gerade an der Uni" : "Freunde gerade an der Uni"),
 
     ghostNobodySees: "Geistmodus: Niemand sieht dich",
     youNote: (note) => `Du: „${note}“`,
@@ -143,8 +146,8 @@ export const presenceStrings = defineStrings({
 
     everyone: "Alle",
     friends: "Freunde",
-    myGroups: "Meine Gruppen",
-    allGroups: "Alle Gruppen",
+    groups: "Gruppen",
+    filterLabel: "Zeigen",
 
     friendLabel: (name, place, note, freeTill) =>
       `${name}, an der Uni${freeTill !== null ? `, frei bis ${freeTill}` : ""}${place !== null ? `, ${place}` : ""}${note !== null ? `. Notiz: ${note}` : ""}`,

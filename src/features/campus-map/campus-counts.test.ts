@@ -1,4 +1,4 @@
-import { mapTotalText, parseCampusCounts, peopleText, somewhereText } from "./campus-counts";
+import { glowStrength, mapTotalText, parseCampusCounts, peopleText, somewhereText } from "./campus-counts";
 
 const IDS = ["A", "H", "I"];
 
@@ -50,5 +50,21 @@ describe("map texts", () => {
     expect(peopleText(0)).toBe("Nobody here right now");
     expect(peopleText(1)).toBe("1 person here right now");
     expect(peopleText(3)).toBe("3 people here right now");
+  });
+});
+
+describe("glowStrength", () => {
+  it("is 0 for an empty building", () => {
+    expect(glowStrength(0, 5)).toBe(0);
+    expect(glowStrength(0, 0)).toBe(0);
+  });
+  it("is strongest for the busiest building", () => {
+    expect(glowStrength(5, 5)).toBe(1);
+  });
+  it("still glows a little for one person", () => {
+    expect(glowStrength(1, 20)).toBeCloseTo(0.35 + 0.65 / 20);
+  });
+  it("grows with the number of people", () => {
+    expect(glowStrength(2, 10)).toBeLessThan(glowStrength(6, 10));
   });
 });

@@ -16,6 +16,11 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
+// For the few requests that don't go through the client: profile photos are loaded by the image
+// view itself (expo-image), with the same address and key plus the signed-in person's token.
+export const SUPABASE_URL: string = supabaseUrl;
+export const SUPABASE_PUBLISHABLE_KEY: string = supabasePublishableKey;
+
 // supabase-js's own default name for the stored login (sb-<project ref>-auth-token), spelled
 // out so readStoredSession below reads the same entry. Changing it would sign everyone out.
 const AUTH_STORAGE_KEY = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
@@ -29,6 +34,11 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
     persistSession: true,
     // Only websites receive a session through the URL after a login redirect.
     detectSessionInUrl: false,
+    // Email links (reset password, confirm email) carry a one-time code instead of a login. The
+    // code only works together with a secret this phone keeps from the moment it asked for the
+    // email, so another app that catches the uniradar:// link, or anyone who sees the link, can't
+    // sign in with it (#291). The screens exchange it in auth-api.ts.
+    flowType: "pkce",
   },
 });
 

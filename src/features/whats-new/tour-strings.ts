@@ -62,6 +62,37 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
     title: "Die Campuskarte",
     text: "Tipp unter dem Radar auf der Campus-Karte auf „Karte“, um zu sehen, wie viele Leute gerade in jedem TUHH-Gebäude sind. Nur Zahlen, niemand mit Namen. Du zählst in einem Gebäude mit, wenn „Mein Gebäude zeigen“ an ist (Einstellungen → Standort).",
   },
+  events: {
+    title: "Was an der TUHH los ist",
+    text: "Der Tab „Mensa“ heißt jetzt Campus: Unter „Events“ steht, was an der TUHH los ist (von AStA und TUHH), der Speiseplan ist einen Tipp entfernt. Tipp auf „Ich bin dabei“, damit Freunde es sehen. Gehen Freunde heute zu einem Event, zeigt es das Radar.",
+  },  timetable: {
+    title: "Dein Stundenplan im Wallet",
+    text: "Füge einmal deinen Stundenplan aus TUNE hinzu, dann zeigt das Wallet deine Vorlesungen und Gruppenübungen Tag für Tag, nur auf deinem Handy. Ein Tipp auf einen Kurs öffnet deine Kurse in Stud.IP mit den Dateien. Auch Stud.IP und TUNE haben dort jetzt Knöpfe.",
+  },
+  "event-sources": {
+    title: "Mehr Events",
+    text: "Unter Campus → Events gibt es jetzt auch den Kalender der TUHH (Vorträge, Workshops, Ausstellungen) und die Events der Fachschaftsräte und der Kino-AG. Tipp über der Liste auf AStA oder TUHH für nur diese, oder auf Alle.",
+  },
+  "campus-live": {
+    title: "Gerade auf dem Campus, live",
+    text: "An der Uni? Tipp auf der Campus-Karte so oft du willst auf „Bin da“: Dein Avatar schwebt auf dem Radar aller hoch. Wähl deine Stimmung, sieh, wer wann in die Mensa will, und wer zuerst da war 🌅. Volle Gebäude leuchten auf der Karte.",
+  },
+  "mensa-ratings": {
+    title: "Bewerte die Mensa",
+    text: "In der Mensa gegessen? Gib dem Gericht von heute 1 bis 5 Sterne unter Campus → Mensa. Alle sehen den Durchschnitt, niemand sieht, wer wie bewertet hat. Kommt ein Gericht wieder, steht dabei, wie es beim letzten Mal ankam.",
+  },
+  "calmer-radar": {
+    title: "Ein neues Radar",
+    text: "Ein Schalter oben: Alle, Freunde oder Gruppen. Die große Zahl sagt, wie viele da sind. Pläne wischst du unter dem Radar zur Seite, Teilen und Melden stehen hinter „⋯“. „Bin da“ ist der weiße Knopf am Radar. Tipps kommen einzeln.",
+  },
+  "things-moved": {
+    title: "Was jetzt wo ist",
+    points: [
+      "Campus: Events und Mensa in einem Schalter. Die Kalender stecken hinter „Alle ▾“.",
+      "Mensa: eine Liste. Tipp auf ein Gericht für Preis, Allergene und Sterne.",
+      "Einstellungen: eine aufgeräumte Liste mit klaren Abschnitten.",
+    ],
+  },
 };
 
 // The card in German, or as it is when a translation is missing (tours.test.ts catches that).

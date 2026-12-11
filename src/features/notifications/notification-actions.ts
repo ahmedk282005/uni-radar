@@ -3,7 +3,6 @@
 import type { Href } from "expo-router";
 
 import type { PlanAnswer } from "@/features/plans/types";
-import { LUNCH_BUTTON, MENSA_REMINDER_KIND } from "@/features/reminders/reminder-plan";
 
 // The background task that receives button presses while the app is closed (index.ts).
 export const NOTIFICATION_TASK = "notification-buttons";
@@ -72,17 +71,12 @@ export type NotificationTap = {
   // To handle each tap once: it can arrive both as the app's "last response" and through the
   // listener (use-notification-taps.ts).
   notificationId: string;
-  // The Groups tab, where friend requests wait at the top with Accept / Not now; or the radar
-  // with "+ New plan" open and "Mensa" filled in (#219).
+  // The Groups tab, where friend requests wait at the top with Accept / Not now.
   href: Href;
 };
 
-// "Who's coming to lunch?" under the 11:00 Mensa reminder: the radar reads `plan=lunch` and opens
-// "+ New plan" (index.tsx), so the person sees the plan before it goes to their group.
-export const LUNCH_PLAN_HREF: Href = { pathname: "/", params: { plan: "lunch" } };
-
 // Where tapping a notification leads, or null to just open the app where it was (plans, waves,
-// arrivals and the Mensa reminder itself for now). Friend requests have no buttons, so any
+// arrivals, happy hour). Friend requests have no buttons, so any
 // response to one is a tap on the notification itself.
 export function notificationTap(response: unknown): NotificationTap | null {
   const request = field(field(response, "notification"), "request");
@@ -94,9 +88,6 @@ export function notificationTap(response: unknown): NotificationTap | null {
   const kind = field(data, "kind");
   if (kind === FRIEND_REQUEST_KIND) {
     return { notificationId, href: "/groups" };
-  }
-  if (kind === MENSA_REMINDER_KIND && field(response, "actionIdentifier") === LUNCH_BUTTON) {
-    return { notificationId, href: LUNCH_PLAN_HREF };
   }
   return null;
 }

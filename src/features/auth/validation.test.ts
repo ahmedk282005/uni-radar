@@ -1,7 +1,7 @@
 import { setLanguageForTests } from "@/lib/i18n/strings";
 
 import { getAuthErrorMessage } from "./auth-errors";
-import { validateDisplayName, validateEmail, validatePassword } from "./validation";
+import { validateCurrentPassword, validateDisplayName, validateEmail, validatePassword } from "./validation";
 
 describe("validateEmail", () => {
   test("accepts a normal address, ignoring surrounding spaces", () => {
@@ -24,13 +24,23 @@ describe("validateEmail", () => {
 });
 
 describe("validatePassword", () => {
-  test("requires at least 6 characters", () => {
-    expect(validatePassword("12345")).toBe("Password must be at least 6 characters.");
-    expect(validatePassword("123456")).toBeNull();
+  test("requires at least 12 characters for a new password", () => {
+    expect(validatePassword("12345678901")).toBe("Password must be at least 12 characters.");
+    expect(validatePassword("123456789012")).toBeNull();
   });
 
   test("counts spaces as characters (they are allowed in passwords)", () => {
-    expect(validatePassword("ab  cd")).toBeNull();
+    expect(validatePassword("campus  radar")).toBeNull();
+  });
+});
+
+describe("validateCurrentPassword", () => {
+  test("lets older, shorter passwords sign in", () => {
+    expect(validateCurrentPassword("abc123")).toBeNull();
+  });
+
+  test("only asks for something to be typed", () => {
+    expect(validateCurrentPassword("")).toBe("Please enter your password.");
   });
 });
 
@@ -76,7 +86,8 @@ describe("messages in German", () => {
   it("uses the German texts when the app runs in German", () => {
     setLanguageForTests("de");
     expect(validateEmail("")).toBe("Bitte gib deine E-Mail-Adresse ein.");
-    expect(validatePassword("abc")).toBe("Das Passwort braucht mindestens 6 Zeichen.");
+    expect(validatePassword("abc")).toBe("Das Passwort braucht mindestens 12 Zeichen.");
+    expect(validateCurrentPassword("")).toBe("Bitte gib dein Passwort ein.");
     expect(getAuthErrorMessage("invalid_credentials")).toBe("E-Mail oder Passwort falsch.");
   });
 });

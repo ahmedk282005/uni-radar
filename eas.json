@@ -36,6 +36,14 @@
       "autoIncrement": true,
       "channel": "production"
     },
+    "play": {
+      "extends": "production",
+      "distribution": "store",
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "autoIncrement": true
+    },
     "ipad-testing": {
       "extends": "production",
       "distribution": "internal",
@@ -58,6 +66,12 @@
     },
     "production": {
       "ios": {}
+    },
+    "play": {
+      "android": {
+        "track": "alpha",
+        "releaseStatus": "draft"
+      }
     }
   }
 }

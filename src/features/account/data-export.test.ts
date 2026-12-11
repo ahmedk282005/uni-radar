@@ -1,4 +1,4 @@
-import { asDataExport, exportFileName, exportFileText, orderExport } from "./data-export";
+import { asDataExport, exportFileName, exportFileText, orderExport, withProfilePhoto } from "./data-export";
 
 describe("orderExport", () => {
   it("puts the known sections in reading order", () => {
@@ -44,5 +44,21 @@ describe("asDataExport", () => {
     expect(asDataExport(null)).toBeNull();
     expect(asDataExport("text")).toBeNull();
     expect(asDataExport([1, 2])).toBeNull();
+  });
+});
+
+describe("withProfilePhoto", () => {
+  it("adds the photo itself, last in the file, so it doesn't hide the rest", () => {
+    const data = withProfilePhoto(
+      { format: "campus-radar-data-export", profile: { display_name: "Lena" } },
+      { updatedAt: "2026-12-11T08:00:00+00:00", dataUri: "data:image/jpeg;base64,/9j/AAAA" },
+    );
+    const ordered = orderExport({ ...data, feedback: [] });
+    expect(Object.keys(ordered).at(-1)).toBe("profile_photo");
+    expect(ordered.profile_photo).toMatchObject({ updated_at: "2026-12-11T08:00:00+00:00", image: "data:image/jpeg;base64,/9j/AAAA" });
+  });
+
+  it("says there is no photo instead of leaving it out", () => {
+    expect(withProfilePhoto({ format: "x" }, null)).toEqual({ format: "x", profile_photo: null });
   });
 });

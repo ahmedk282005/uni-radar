@@ -30,9 +30,13 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 ### F1 — Sign up and join a group
 - Sign up with email (magic link or email + password via Supabase Auth)
-- Set display name (and optional avatar later)
+- Set display name and, optionally, a profile photo (#321): friends recognise you on the radar at
+  a glance. Seen by exactly the people who see your name (your groups and friends), never by
+  strangers (Everyone keeps your animal) or across a block; no photo = your initials. Added,
+  changed or removed in Settings → Profile; the app suggests it once. The phone makes a 512 px
+  square JPEG and strips everything but the picture (EXIF with GPS, XMP, …) before upload
 - Create a group → get a short invite code; or join with a code
-- One-to-one friends (milestone 6): send a request with someone's personal friend code (link or QR, never a search by name); once they accept, you see each other like in a group of two. "Not now" looks unanswered to the sender until the request expires after 14 days; either side can remove the other at any time
+- One-to-one friends (milestone 6): send a request with someone's personal friend code (link or QR, never a search by name), or by tapping them on a group page ("Add friend", only people you share a group with); once they accept, you see each other like in a group of two. "Not now" looks unanswered to the sender until the request expires after 14 days; either side can remove the other at any time
 - **Done when:** two test accounts are in the same group and see each other
 
 ### F2 — Automatic campus detection (core feature)
@@ -42,22 +46,34 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** walking onto campus with the app closed updates my status on a friend's phone within ~2 minutes, on both an iPhone and an Android phone
 
 ### F3 — Who's at uni (main screen: the radar)
-- Who is at uni, the answer first: "10 people at uni". Three chips, from wide to close (#126):
-  **Everyone** (your groups and friends by name plus everyone else at TUHH as avatars, F8),
-  **Friends** (mutual friends only) and **My groups** (everyone from your groups; with two or more
-  groups a second row narrows it: "All groups · Lerngruppe 2 · Mathe II 1"). Each chip keeps its
-  count, all three are always there, and the app always opens on Everyone. A person in two groups,
-  or a friend who is also in one of your groups, is counted once. Friends without any friends, or
-  My groups without a group, show a card with a button to the Groups tab instead of a list
+- Who is at uni, the answer first: "10 people at uni". One switch at the top, from wide to close
+  (#126; one row since #300): **Everyone** (your groups and friends by name plus everyone else at
+  TUHH as avatars, F8), **Friends** (mutual friends only) and **Groups** (everyone from your
+  groups). No numbers in the switch (the headline has the number) and no second row: one group's
+  people are on its group page. All three are always there, and the app always opens on Everyone.
+  A person in two groups, or a friend who is also in one of your groups, is counted once. Friends
+  without any friends, or Groups without a group, show a card with a button to the Groups tab
+  instead of a list
+- **Order on the radar** (#300, calm and in this order): the switch, the big number and the round
+  radar with your line under it, all on one teal panel ("Sonar", owner's pick Dec 11), a warning if automatic detection is paused, friend requests, plans, an
+  event your people are going to today, "At uni now", the campus card, and at the end **at most
+  one prompt** (turn on detection, then notifications, then "Show my building", then feedback);
+  the next appears once that one is answered
 - "At uni now": latest arrival first, the name, a short line with the building ("Mensa (I)") only
   for people who share it, a green "just arrived" tag (first 15 minutes) beside the building, and
   their note. No "At uni" line (the heading says it, #202). No arrival time, date or group names (#127):
   since when someone is here is on the group page. Only people at uni are on the radar (on every
   chip); who is in a group is on the Groups tab
+- **The teal panel** ("Sonar", Dec 11): the switch, the number and the radar sit on deep teal that
+  glows turquoise behind the radar, edge to edge and under the status bar (white clock while it's
+  there), with rounded bottom corners; white rings, white-rimmed faces. The number comes first in
+  big ("34" over "people at uni right now"); with nobody there it says "Nobody at uni yet" instead
+  of a 0. "I'm here" is a white round button in the panel's bottom-right corner, the tap counter
+  in its top-right
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
   opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
   current chip) sit on the rings, evenly spaced by order of arrival, never by where they are; more
-  than six → "+3". Under it the headline and one line about you ("You: at uni · Mensa (I) · tap
+  than six → "+3". Under it one line about you ("You: at uni · Mensa (I) · tap
   your circle to change", or "· tap to add a note" while at uni without a note). A slow sweep while someone is here. Friends who arrive pop up, those who leave shrink away and
   the others move along the rings to their new places; rows in "At uni now", plans and a group's
   member list fade in and out while the rest slides (#66). No motion at all with Reduce Motion /
@@ -68,19 +84,49 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   anymore", or on leaving campus / going ghost. People in Everyone never see it
 - **Notes** (≤ 40 characters) only while at uni: deleted on leaving campus or going ghost, and
   hidden after midnight
-- **Plans** ("Mensa in 20 min"): right below the friends, started from "+ New plan" in the Plans
-  heading (the only plan button),
-  posted to one group (picked when posting from anywhere but one group's chip), answered with "I'm in" / "Not today",
-  gone an hour after their time. The rest of the group gets a notification ("Jonas asked: Mensa
+- **Plans** ("Mensa in 20 min"): right under the radar's panel, before "At uni now", so they're
+  seen without scrolling (#300); two or more slide sideways, the next one peeking in (Dec 11), started from "+ New plan" in the Plans heading (the only plan
+  button), posted to one group (picked when posting), one short card each: time, title, who
+  asked and who's in (and the group, with two or more), "I'm in" / "Not today"; Share, Report and
+  (your own plan) Call off are behind "⋯". With no plans, one quiet line instead of a card.
+  Plans are gone an hour after their time. The rest of the group gets a notification ("Jonas asked: Mensa
   at 12:30", phones with notifications on) with the same two buttons, which answer without
-  opening the app (#24)
-- **Campus number** (#100) right under the headline: "CAMPUS RIGHT NOW · 37 Campus Radar users at
-  TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
+  opening the app (#24). **Share** on a plan (#225, any member) sends "Mensa at 12:30, come
+  along!" with a link and the group's invite code through the phone's share menu, in the
+  sender's language. The link opens a small page with the plan's title and time (never who's in)
+  and "Open in Campus Radar"; in the app, "Join this group?" then shows the plan, or "You're
+  already in …" with "Show plan". A plan that's over makes it a plain invite
+- **Campus number** (#100) on the campus card after "At uni now" (#300): "CAMPUS RIGHT NOW · 37
+  Campus Radar users at TUHH", everyone at uni who uses the app, not just your friends, nobody named. The exact number
   (owner's pick, also when it's small), "Nobody on campus yet" for 0. Never counts ghost
   mode or a stale status; everyone else is counted unless they turn off "Show me in Everyone"
   (Settings → Privacy, on by default; "Count me on campus" before #122). The app asks once, over the
   radar: "Show you in Everyone?", recommending yes (#159). Refreshed with the radar and every 2 minutes while it's
-  open; no history. What it counts is explained behind the ⓘ next to "Campus right now"
+  open; no history. No ⓘ since #300: the line says what it counts
+- **"I'm here" floats** (#282, owner's idea): a round "🦊 I'm here" button at the radar's bottom-right
+  corner (#300: on the campus card at the bottom nobody found it); every tap floats your avatar up from
+  it on every phone watching the radar, live, like live-stream reactions. Always shown; away from uni
+  (or with "Show me in Everyone" off) it is dimmed and a tap says why. Tap as often as you like. Anyone signed in sees floats; only people at uni
+  (not ghost, "Show me in Everyone" on) can send, checked by the database. Realtime Broadcast:
+  nothing stored. A float is just an avatar and a tap count; phones bundle taps (≤ 5 per 400 ms)
+  and draw ≤ 24 at once. "Less motion" shows them without rising
+- **Tap counter** (owner, Dec 11): at the radar's top-right, where the floats rise to, how often
+  everyone has tapped "I'm here" so far ("12,345 taps"), climbing live as floats go by, with a bar
+  towards the next goal; goals get bigger (100, 250, 500, 1,000, 2,500, …) and passing one while
+  you watch shows "🎉 10,000!" with a buzz. The server keeps only the running total (no user
+  id, nothing about who tapped); the same people who may send floats may add, ≤ 5 taps per call,
+  and at most 3,000 taps a minute from everyone together count
+- **Campus mood** (#283): "Today's mood" on the campus card, six slim emoji pills (☕ 📚 😵 😴 🎉 😎)
+  with today's count next to each; tap one to pick it, tap again to take it back. One row per person, today only,
+  numbers only; only people in Everyone are counted
+- **Early bird** (#284): until noon, whoever has been at uni the longest today (not ghost, in
+  Everyone) gets a 🌅 on their radar face and "🌅 Lena was here first today" on the campus card, but only
+  for themselves and their groups and friends (strangers never learn arrival order). Worked out
+  from `status_since`, nothing stored; if they leave, the next-longest takes over
+- ~~**Mensa call** (#285)~~: removed from the app on Dec 11 (#294, owner: the Mensa page was too
+  crowded). The database part (`private.mensa_calls`) is still live until a cleanup migration
+- **Glowing buildings** (#286): busy buildings on the campus map glow, the busiest strongest,
+  following the map's own numbers (floats carry no building)
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
 - **Done when:** a status change appears on another device without restarting the app
 
@@ -99,27 +145,31 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   "☕ Jonas: Coffee?" / "Jonas saw you're at uni." No free text (not a chat). Only to friends
   who are at uni right now (so never to someone in ghost mode), at most one per friend every
   10 minutes and 10 an hour.
+- **Missed pings and plans** (#254): when notifications are off on a phone, the radar's "Turn on
+  notifications" card says what was missed instead: "You missed 3 pings", "2 plans made without
+  you" or "Missed: 3 pings, 2 plans". Pings are counted by the server when nobody could be notified
+  (a number only: no sender, no kind); plans are those of friends that you haven't answered, which
+  the radar already has. "Not now" keeps it away for two weeks, it comes back only with something
+  new, and the third "Not now" ends it. Not counted: phones that block notifications in the phone's
+  settings (the server can't tell), arrivals.
 - **Friend requests** (#99): "Jonas wants to be friends on Campus Radar" / "Nothing is shared until
   you say yes." Tapping it opens the Groups tab with the request on top; no Accept button in the
   notification (sharing your status shouldn't be one accidental tap on the lock screen). Once per
   request, and not again for a new request from the same person within 14 days (taking a request
   back and sending it again doesn't ring their phone twice); at most 10 an hour per sender
 
-- **Mensa at 11:00** (#219): opt-in in Settings → Notifications, per phone. On days the menu has
-  dishes, "🍽 Today at the Mensa: Schnitzel mit Pommes" / "Also: Linsencurry · Kürbissuppe" at
-  11:00, with a **"Who's coming to lunch?"** button that opens the app on "+ New plan" filled with
-  "Mensa" in an hour (nothing is posted without a tap). A local notification: the phone sets it
-  from the menu it already loads (OpenMensa), on every app open for the days the menu covers, so
-  no server is involved; no menu (weekend, holiday, closed) = no reminder. Not "3 friends at uni"
-  yet: that isn't known in advance (would need a server push at 11:00)
+- **Mensa at 11:00** (#219): removed on the owner's wish (Dec 11, #297), with its Settings
+  switch and its notification. On the Mensa view, today's menu has a "Who's coming to lunch?"
+  button until 15:00 (with a group), and every day shows "🥗 Happy hour at the Cafeteria from 15:15"
 
-- **Happy hour** (#220): opt-in in Settings → Notifications, with chips for the places (both
-  when turned on). "🥗 Happy hour at the Cafeteria in 15 min" / "From 15:15: salad, pasta and
+- **Happy hour** (#220): opt-in in Settings → Notifications, one switch for both places (owner,
+  Dec 11: no choice of places). "🥗 Happy hour at the Cafeteria in 15 min" / "From 15:15: salad, pasta and
   vegetable bars, desserts and soups for half the price", and Café insgrüne's snacks with
   toppings. Times per weekday and closures are data in the app (`reminders/happy-hour.ts`, from
   stwhh.de), Hamburg's public holidays are worked out; set 14 days ahead, also a local
-  notification. Cafeteria: 15:15 (Fri 14:45), 15 minutes before food ends, until the owner has
-  checked on site whether it's before 16:00 instead
+  notification. Cafeteria: 15:15 every weekday (owner: Mon–Thu on Dec 9, Friday too on
+  Dec 11; 14:45 is the Mensa's time). Café insgrüne: 17:45, Fri 16:45 (confirmed by the owner
+  on Dec 11)
 
 ### F4 — Approximate building
 - Opt-in ("Show my building" in Settings, Android). Whenever detection runs while the circles say "on campus" (arrival, app opened, background re-check every ≥ 15 min), take **one** location reading and match it to the TUHH building outlines in the app
@@ -133,18 +183,28 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Done when:** with ghost mode on, friends see "Hidden" and no updates are sent
 
 ### F6 — Mensa menu (#28)
-- Its own tab, Groups · **Mensa** · Radar · Wallet · Settings (owner's pick over a card on the radar)
-- Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745), the other
-  days of the week as chips ("Today · Tomorrow · Thu · Fri"); after 15:00 it opens on the next day
-- Main dishes as cards (counter, name, student price, Vegan/Vegetarian), the pasta and vegetable
-  bars as "Sides"; allergens, additives and the codes from the dish's name (e.g. "Mi, GlW")
-  folded away under "Allergens and labels"
+- Its own tab at first (owner's pick over a card on the radar); since #217 the **Mensa** part of the
+  Campus tab, Groups · **Campus** · Radar · Wallet · Settings
+- Today's menu at the Mensa Harburg (Denickestraße 22) from OpenMensa (canteen 1745); "‹ ›" next
+  to the day ("Today", "Tomorrow", "Monday") step through the week; after 15:00 it opens on the
+  next day. Calm on purpose (#294): no second row of chips, nothing but the menu on the page
+- The dishes as one list (counter, name, student price on the right, a Vegan/Vegetarian tag and
+  one rating "★ 4,2"), the pasta and vegetable bars as "Sides" below; the Cafeteria's happy hour
+  as a quiet line at the bottom. **Tap a dish** for its sheet: price, diet, the rating with its
+  count, on the day "How was it?" with your stars, then allergens, additives and the codes from
+  the dish's name (e.g. "Mi, GlW")
 - Fetched by the phone (or browser) itself, no server of ours involved; kept on the phone, reloaded
   when an hour old; "No menu right now" / "No menu for the next days" when there's nothing to show
 - **Done when:** the tab shows the same dishes as the Mensa's own menu on a normal weekday
+- **Dish ratings** (#245): in a dish's sheet on today's menu, "How was it?" with 1–5 stars; tapping
+  your stars again takes the rating back. The list shows one number per dish (#294): everyone's
+  stars for a dish of that name so far, today's and earlier days' together; nothing before anyone
+  rated it. One rating per person per dish per day, today only (Hamburg time, checked by the server).
+  Anonymous: nobody sees who rated what. Who rated is kept only for the day; after it, ratings
+  become anonymous totals per dish name (sum and count) within an hour
 
 ### F7 — Wallet: library card and enrollment certificate (#104, #106)
-- Its own tab, Groups · Mensa · Radar · **Wallet** · Settings (owner's pick over a row in Settings),
+- Its own tab, Groups · Campus · Radar · **Wallet** · Settings (owner's pick over a row in Settings),
   which puts the round Radar button back in the middle
 - **Library card** (#104): type in the number under the barcode on the TUB card once, the app
   draws it as a Code 128 barcode (no camera scanning since #124: it saved wrong numbers; cards
@@ -157,16 +217,29 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   account"; a new phone means adding them again
 - Limits: older laser scanners can't read phone screens; the Open Library door may need the chip
   on the plastic card
+- **Stud.IP, TUNE and SOGo** (#228, #292) at the top of the tab (owner's pick, the tab keeps its
+  name): three tiles that open Stud.IP's "My courses", TUNE's start page and SOGo (TUHH webmail,
+  `sogo.tuhh.de`) in the phone's browser, where students are already signed in; Campus Radar never
+  asks for or sees a TUHH password
+- **Timetable** (#227), above them, **parked** (owner, Dec 9: hidden in the app, code kept, see
+  `timetable-enabled.ts`): your courses and Gruppenübungen from TUNE, added once with
+  TUNE's calendar link (read again when the Wallet opens and it's over 6 hours old) or a
+  downloaded `.ics` file (a new file replaces the days it covers). One day at a time with chips like
+  the Mensa menu ("Today · Tomorrow · Fri"), opening on the next day once today's courses are over;
+  "Now" on the running course, a tag for lecture / exercise / Gruppenübung when the title doesn't
+  say it, finished ones greyed. A tap opens "My courses" in Stud.IP (or the course's own Stud.IP
+  page if the calendar names one). Phone only like the rest of the Wallet: the link has a personal
+  key in it, so only the phone reads it, straight from TUNE, never through our server
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ### F8 — Everyone on campus (milestone 7, being built)
-- The radar's filters, from wide to close: **Everyone · Friends · My groups** (#126, built). Everyone is
-  every Campus Radar user at uni at TUHH, Friends only mutual friends, My groups can be narrowed to one
-  group. Replaces "All" plus one chip per group; the round radar stays for all three, and it opens on
-  Everyone (details in F3)
+- The radar's filters, from wide to close: **Everyone · Friends · Groups** (#126, built; one row since
+  #300). Everyone is every Campus Radar user at uni at TUHH, Friends only mutual friends, Groups everyone
+  from your groups. Replaces "All" plus one chip per group; the round radar stays for all three, and it
+  opens on Everyone (details in F3)
 - In Everyone nobody is named: people you don't know appear as an **avatar**, an emoji (#122), people you
   already see (friends, your groups) as themselves. Everyone gets a random avatar and can change it in
-  Settings → Privacy → "Your avatar" (36 animals, no free text). On the radar the avatars sit on the
+  Settings → Privacy → "Anonymous avatar" (36 animals, no free text). On the radar the avatars sit on the
   rings after the people you know ("+n" over six); in "At uni now" they're one line ("🐢 🐧 🐱 +4 ·
   7 people you don't know"). Sorted by avatar, never by arrival. The headline counts both ("10 people
   at uni"). Refreshed like the campus number (not live: Realtime only sees people you know)
@@ -191,14 +264,25 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   buildings, and no stranger's name, id or arrival time ever reaches their app
 
 ### F9 — Campus events (milestone 9, being built)
-- "This week at TUHH": events for and by students (AStA, Fachschaften) from the AStA's public
-  calendar, which the server reads at most once an hour (the `import-events` Edge Function, started
-  when someone opens the events); the weekly AStA newsletter's items follow (#218)
+- "Coming up at TUHH": events from the AStA's public calendars (the AStA's own, its "all events"
+  collection, the student councils' and the Kino-AG's, all listed on asta.tuhh.de/events) and
+  TUHH's own event calendar (#249), which the server reads at most once an hour per source (the
+  `import-events` Edge Function, started when someone opens the events); the weekly AStA
+  newsletter's items follow (#218). The AStA's and councils' weekly meetings ("Sitzung") are left
+  out (owner, Dec 9), and an event two calendars both list shows once
+- A small **"All ▾"** picker next to "Coming up" picks the calendars (All calendars · AStA · TUHH,
+  remembered on the phone; #300 made it one pill instead of a chip row); the details say which
+  calendar an event is from
 - **"I'm going"** on each event: your groups and friends see your name, everyone else only a number
-  ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers. Nothing to
-  do with detection or location
-- Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events and Mensa; and one line
-  on the radar, only when friends are going to something today
+  ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers; one line
+  under the button says so. Nothing to do with detection or location
+- Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events and Mensa in one
+  switch at the top (#300; it opens on whichever you used last). Study spaces (#222) were a third
+  part until the owner removed them (Dec 11); and one line on the radar ("Lena and Jonas are going
+  to Uni-Quiz"), only when friends are going to something today. A tap on it opens the events
+- Events by day (Today, Tomorrow, then the date), each with its time ("18:00–20:00", "Now · until
+  20:00", "All day"), place, who's going and "I'm going"; a tap opens the details with the
+  AStA's text and a link to the event's page
 - No history: events and who was going are deleted a day after the event
 - **Done when:** this week's AStA events show up without anyone typing them in, and friends see
   each other's "I'm going"
@@ -261,6 +345,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | Table | Columns | Notes |
 |---|---|---|
 | `profiles` | `id` (= auth user id), `display_name`, `avatar_url`, `created_at`, `arrival_alerts_allowed`, `counted_on_campus` | One per user. `counted_on_campus` (default true) = "Show me in Everyone" ("Count me on campus" before #122); the number itself comes from `campus_count()`, which reads `presence` and returns only the total |
+| Storage bucket `avatars` | one file per person, `<user id>/photo.jpg` (JPEG ≤ 200 KB) | Profile photos (#321). Private: you write only your own file; your groups and friends may only download it (no links, no listing), not across a block; `people_photos()` says who among them has one and since when. Removed through Storage before `delete_my_account()`, which refuses otherwise |
 | `private.everyone_avatars` | `user_id` (PK), `avatar` (one of 36 animals), `updated_at` | Everyone's avatar (#122), random at sign-up. Not readable from the app: only `my_everyone_avatar()` / `set_my_everyone_avatar()` for your own, and `everyone_at_uni()`, which returns only the avatars of people at uni you don't know (no id, name or time). `campus_counts()` gives the campus map's number per building (#125) |
 | `groups` | `id`, `name`, `invite_code` (unique), `created_by`, `created_at` | |
 | `group_members` | `group_id`, `user_id`, `joined_at` | Primary key (group_id, user_id) |
@@ -273,7 +358,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `feedback` | `id`, `user_id` (nullable = anonymous), `message` (1–2000), `created_at` | Written only through `send_feedback()`; nobody can read it from the app. Named feedback is deleted with the account |
 | `private.last_active` | `user_id` (PK), `opened_on`, `at_uni_on` | Usage numbers (#175): the last German day the app was opened (`note_app_open()`) and the last day at uni (trigger on `presence`), overwritten, deleted with the account. Not readable from the app |
 | `private.usage_daily` | `day` (PK) and numbers only: `sign_ups`, `accounts_deleted`, `opened`, `at_uni`, `plans`, `plans_with_two_in` (counted as it happens), `accounts`, `opened_7d`, `opened_28d`, `at_uni_7d`, `peak_at_uni`, `week4_cohort`, `week4_opened` (hourly `pg_cron` check) | No user ids. Read in the dashboard, also by week (`private.usage_weekly`); see docs/OPERATIONS.md |
-| `events` | `id`, `source` (`asta` \| `newsletter` \| `editor`), `source_uid`, `title` (≤ 200), `description` (≤ 2000), `location`, `url` (web links only), `starts_at`, `ends_at`, `all_day`, `updated_at` | Campus events (F9, #217), public information: every signed-in person reads them, only the `import-events` Edge Function writes them (`save_events()`). Deleted a day after they end (`pg_cron`, nightly) |
+| `events` | `id`, `source` (`asta` \| `tuhh` \| `newsletter` \| `editor`), `source_uid`, `title` (≤ 200), `description` (≤ 2000), `location`, `url` (web links only), `starts_at`, `ends_at`, `all_day`, `updated_at` | Campus events (F9, #217), public information: every signed-in person reads them, only the `import-events` Edge Function writes them (`save_events()`). Deleted a day after they end (`pg_cron`, nightly) |
 | `event_going` | `event_id`, `user_id`, `created_at` | "I'm going", written only through `set_event_going()`. Readable for yourself, your groups and your friends; everyone else only gets numbers (`event_going_counts()`, without people who left Everyone). Goes with the event or the account |
 | `private.event_imports` | `source` (PK), `started_at`, `finished_at`, `event_count`, `error` | When each calendar was last read, so it's read at most once an hour (`claim_event_import()`); one row per source, overwritten |
 
@@ -297,14 +382,20 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 
 1. **Welcome / sign in**
 2. **Location permission explainer** → system permission dialogs
-3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97)
+3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97), or tap "Look around first" to use Everyone, the map, the Mensa and events alone (#268)
 4. **Who's at uni** — main list (default screen)
-5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
-6. **Mensa** — today's menu and the rest of the week (#28)
-7. **Wallet** — library card barcode to show at the desk (#104), enrollment certificate (#106)
+5. **Settings** — one list like the phone's own settings (#297): Profile (name), Location
+   (detection, building), Privacy (ghost mode, Everyone, anonymous avatar, blocked people),
+   Notifications (push, arrivals, happy hour), Appearance (theme, language), Help & info (how it
+   works, what's new, feedback, privacy policy), Account (download your data, sign out, delete
+   account), and the version small at the bottom (long press: detection log). Tappable rows all
+   look the same; ⓘ only on switches that decide who learns something about you
+6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
+   of the week (#28)
+7. **Wallet** — Stud.IP, TUNE and SOGo buttons (#228, #292) (the timetable from TUNE, #227, is parked), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
-   over the radar (not to accounts made after the update), again from Settings → About (#87)
+   over the radar (not to accounts made after the update), again from Settings → Help & info (#87)
 10. **New version ready** — a banner at the top of any screen with "Restart" when a new version
     is waiting (#114)
 11. **Home-screen widget** (Android) — "3 friends at uni" outside the app (F10, #29)

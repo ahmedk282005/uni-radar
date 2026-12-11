@@ -5,7 +5,7 @@ import { guideStrings } from "./guide-strings";
 
 export type HowItWorksSection = { title: string; text: string };
 
-// The "How Campus Radar works" page (Settings → About): everything the tips and the intro say, to
+// The "How Campus Radar works" page (Settings → Help & info): everything the tips and the intro say, to
 // read again later. The words are in guide-strings.ts.
 export function howItWorks(): HowItWorksSection[] {
   const s = strings(guideStrings);
@@ -15,6 +15,7 @@ export function howItWorks(): HowItWorksSection[] {
     { title: s.statusTitle, text: IS_WEB ? s.statusTextWeb : s.statusText },
     { title: s.notesTitle, text: s.notesText },
     { title: s.plansTitle, text: s.plansText },
+    { title: s.eventsTitle, text: s.eventsText },
     { title: s.mensaTitle, text: s.mensaText },
     { title: s.groupsTitle, text: s.groupsText },
     { title: s.privacyTitle, text: IS_WEB ? s.privacyTextWeb : s.privacyText },

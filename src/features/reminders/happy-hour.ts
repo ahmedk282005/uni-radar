@@ -20,11 +20,10 @@ type PlaceTimes = {
 export const HAPPY_HOUR_TIMES: Record<HappyHourPlace, PlaceTimes> = {
   // Cafeteria Harburg (Denickestraße 22): all self-service meals half price (salad, pasta and
   // vegetable bars, desserts, soups) "15 minutes before closing time". Open Mon–Thu until 16:00,
-  // Fri until 15:30, but food is only served until 15:30 / 15:00. Which closing time is meant
-  // isn't clear (#220, owner checks on site); we take food's end, the earlier one, so the
-  // reminder is never too late: Mon–Thu 15:15, Fri 14:45.
+  // Fri until 15:30. The owner confirmed 15:15 (Dec 9, #220) and on Dec 11 that it's 15:15 on
+  // Fridays too: the 14:45 we had worked out for Friday is the Mensa's time, not the Cafeteria's.
   cafeteria: {
-    weekly: { 1: "15:15", 2: "15:15", 3: "15:15", 4: "15:15", 5: "14:45" },
+    weekly: { 1: "15:15", 2: "15:15", 3: "15:15", 4: "15:15", 5: "15:15" },
     exceptions: [
       // Dec 18, 2026: open until 14:30 only.
       { from: "2026-12-18", to: "2026-12-18", start: "14:15" },
@@ -32,7 +31,8 @@ export const HAPPY_HOUR_TIMES: Record<HappyHourPlace, PlaceTimes> = {
     ],
   },
   // Café insgrüne Harburg (Eißendorfer Straße 38): snacks with toppings half price in the last
-  // 15 minutes. Open Mon–Thu until 18:00, Fri until 17:00.
+  // 15 minutes. Open Mon–Thu until 18:00, Fri until 17:00, so 17:45 / Fri 16:45 (owner
+  // confirmed both on Dec 11).
   insgruene: {
     weekly: { 1: "17:45", 2: "17:45", 3: "17:45", 4: "17:45", 5: "16:45" },
     exceptions: [{ from: "2026-12-18", to: "2027-01-03", start: null }],

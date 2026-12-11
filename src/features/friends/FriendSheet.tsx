@@ -5,6 +5,7 @@ import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
+import { PersonSafetyButtons } from "@/features/safety/PersonSafetyButtons";
 import { confirmAction } from "@/lib/dialogs";
 import { haptic } from "@/lib/haptics";
 import { commonStrings } from "@/lib/i18n/common-strings";
@@ -25,7 +26,7 @@ export type FriendSheetPerson =
 export function FriendSheet({ person, onClose }: { person: FriendSheetPerson | null; onClose: () => void }) {
   const s = useStrings(friendStrings);
   const common = useStrings(commonStrings);
-  const { removeFriend } = useMyFriends();
+  const { removeFriend, reload } = useMyFriends();
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -90,6 +91,15 @@ export function FriendSheet({ person, onClose }: { person: FriendSheetPerson | n
           ) : (
             <Button title={s.takeBackRequest} variant="danger" onPress={() => remove(person.id)} loading={isBusy} />
           )}
+          {/* #173: blocking also ends the friendship, so the list reloads. */}
+          <PersonSafetyButtons
+            id={person.id}
+            name={person.name}
+            onBlocked={() => {
+              reload();
+              close();
+            }}
+          />
         </View>
       )}
     </Sheet>

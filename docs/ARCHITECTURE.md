@@ -25,6 +25,7 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
  │  - Row-level security: who may read/write   │
  │  - Data API: the app's requests become SQL  │
  │  - Realtime: pushes status changes live     │
+ │  - Storage: profile photos (private bucket) │
  │  - Edge Functions: push notifications       │
  │    (via Expo push), old Shortcuts links,    │
  │    campus events import                     │
@@ -32,10 +33,13 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
 
  The Mensa tab reads the menu straight from OpenMensa (openmensa.org, a free public menu API
  fed from the Studierendenwerk Hamburg's website): phone → OpenMensa, no Supabase involved.
- The Wallet tab (library card, enrollment certificate PDF) never talks to any server: it lives in
- the phone's storage.
- Campus events come from the AStA's public calendar (an .ics file on its website): Supabase's
- `import-events` function → AStA, at most once an hour; phones only ever talk to Supabase.
+ The Wallet tab (library card, enrollment certificate PDF) lives in the phone's storage and
+ never talks to our server. The timetable (#227, parked: hidden for now) would read TUNE's own server, through
+ the student's personal calendar link (phone → TUNE), with the same calendar reader as the
+ events import (`supabase/functions/_shared/ics.ts`).
+ Campus events come from public calendars (.ics files): the AStA's and the student councils'
+ (Google Calendar, the AStA's Nextcloud) and TUHH's. Supabase's `import-events` function reads
+ them at most once an hour per source; phones only ever talk to Supabase.
 
  Behind the scenes (not involved while people use the app):
  - GitHub: the code, automatic tests (CI), the download page (Pages), APK files (Releases)
@@ -65,9 +69,12 @@ uses it) and never in the app or in Git.
 
 **Someone signs up.** The app first checks the password against known data leaks (only 5
 characters of its hash leave the phone), then sends email + password to Supabase Auth. Supabase
-stores the password hashed and emails a confirmation link; opening it brings the person back into
-the app (`uniradar://confirm-email`) with a login token (valid 1 hour, renewed automatically). A database
-trigger creates their `profiles` row (name) and their one `presence` row (status).
+stores the password hashed (bcrypt) and emails a confirmation link; opening it confirms the email and
+brings the person back into the app (`uniradar://confirm-email?code=…`) with a one-time code. The
+app turns the code into a login (valid 1 hour, renewed automatically) together with a secret it kept
+when it asked for the email (PKCE, #291), so the link is useless to anyone else, including another
+app that catches it. The "Forgot password?" link works the same way and only on the phone that asked
+for it. A database trigger creates their `profiles` row (name) and their one `presence` row (status).
 
 **Someone joins a group.** The app calls `join_group(code)`, a SQL function that checks the
 code (and the 10-wrong-codes-per-hour limit) and adds a `group_members` row.
@@ -86,7 +93,9 @@ The app keeps the lists in `MyFriendsProvider` and loads them again every minute
 when it comes back to the foreground and on pull-to-refresh: the friendship tables are private,
 so Realtime can't announce a new request. A friend link is the invite page (`/uni-radar/app/`) with
 `?friend=CODE`, kept on the phone through sign-up like a group invite (`?join=`), then a sheet
-asks before sending. Anyone with a group, a friend or an open request gets past the start screen.
+asks before sending. Anyone with a group, a friend or an open request gets past the start screen,
+and so does anyone who tapped "Look around first" there (#268, remembered per account on the phone
+in `uni-radar.looked-around`).
 
 **An Android user arrives at campus (app closed).**
 1. Android itself (Google Play services) watches two circles around the campus: 300 m and 450 m.
@@ -95,7 +104,9 @@ asks before sending. Anyone with a group, a friend or an open request gets past 
 3. It notes the event on the phone, decides "at uni", and sends just that to the `presence`
    row. If the phone is offline, it keeps the status and retries later.
 4. The database stamps the time; Realtime pushes the change to every friend whose app is
-   open, and their list updates.
+   open, and their list updates. Your own open screens don't wait for Realtime: a save made on
+   this phone tells them directly (`own-presence-events.ts`), because right after the app comes
+   back to the foreground the live connection is often still reconnecting.
 5. Leaving the outer circle does the same with "not at uni". Two circles instead of one stop
    the status flickering at the edge.
 6. "Not at uni" → "at uni" is an arrival: a trigger notes it in `private.arrivals` (one row per
@@ -133,7 +144,7 @@ with their statuses and notes, their friends (`my_friends()`), and the current p
 groups; friends who share no group with them get their status from one more request. Row-level
 security only returns people who share a group with them or are their friends, and plans of
 their own groups. The phone merges people who are in several groups or both a friend and a group
-member, counts them per group and for the Friends chip, and hides notes from before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
+member, counts each person once for the headline, and hides notes from before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
 campus).
 
 The same load asks `campus_count()` for the campus number (#100), and the radar asks again
@@ -147,12 +158,29 @@ Everyone (#122) works the same way: the same load asks `everyone_at_uni()`, whic
 per person in that count whom you can't already see (not you, not your groups, not your friends,
 via `private.my_people_ids()`), with nothing but their avatar from `private.everyone_avatars`,
 sorted by avatar rather than arrival. The radar puts those avatars after the people you know, on
-the rings and as one line in "At uni now", only on the Everyone chip. Avatars are handed out at
+the rings and as one line in "At uni now", only on Everyone. Avatars are handed out at
 random when a profile is created (a trigger), changed only through `set_my_everyone_avatar()`,
 which accepts only the 36 animals in `private.everyone_avatar_choices()`; the app's copy of that
 list (`src/features/everyone/avatars.ts`) is checked against the migration by a unit test.
 `campus_counts()` gives the campus map (#125) the same people counted per building id the app
 knows, with everyone else as "somewhere on campus".
+
+Profile photos (#321) are the one thing that isn't a database row: files in Supabase Storage, a
+private bucket `avatars`, one file per person at `<user id>/photo.jpg`. Storage keeps a row per file
+in `storage.objects` and asks that table's row-level security for every upload, download and
+delete, so the same "who sees whom" rules apply: you may write only your own file; your groups and
+friends (`private.can_see_photo_of()`: `my_people_ids()` minus blocks either way) may only
+download it (`storage.allow_only_operation('object.get_authenticated')` refuses signed links and
+listing). At sign-in, when groups or friends change and when the app comes back to the front,
+`PeoplePhotosProvider` asks `people_photos()` who among your people has a photo and since when, and
+puts a lookup into `AvatarPhotoContext`; every `<Avatar>` in the app asks it by user id and draws
+the photo with `expo-image` over the initials (the request carries the person's login token; the
+"since when" is in the address and the cache key, so a new photo is downloaded once, an old one
+comes from the phone's cache). Everyone's anonymous animals never go through `<Avatar>`, so no
+stranger ever gets a photo. Before upload the phone makes a 512 px JPEG and strips its metadata
+(`src/features/photos/jpeg-metadata.ts`). Deleting a file only works through Storage (its own
+trigger refuses SQL deletes, which would leave the file behind), so the app removes the photo
+before `delete_my_account()`, which refuses while it's still there.
 
 The campus map (#125) draws without a map library or SVG (both would need a new app install):
 `scripts/render-campus-map.mjs` turns each outline in `src/constants/campus-buildings.ts` into a
@@ -200,14 +228,30 @@ request waits with Accept / Not now. The function answers the sender the same wh
 sent, so they learn nothing about the other phone.
 
 **Someone opens the campus events.** The app calls the `import-events` Edge Function, then
-loads the events. For each calendar in `_shared/event-sources.ts`, `claim_event_import()` lets the
-function through only if that calendar wasn't read in the last hour (so the AStA's server hears
-from us hourly at most, however many phones ask); it downloads the `.ics` file, reads it with
-`_shared/ics.ts` (plain TypeScript, unit-tested: repeating events, time zones, all-day events) and
-`save_events()` stores the next four weeks: new events added, known ones updated, cancelled ones
-deleted. "I'm going" goes through `set_event_going()`. The app reads `event_going` for the names
+loads the events. For each source in `_shared/event-sources.ts` (`asta`: the AStA's 11 calendars;
+`tuhh`: TUHH's), `claim_event_import()` lets the function through only if that source wasn't read
+in the last hour (so the calendars hear from us hourly at most, however many phones ask); it
+downloads the source's `.ics` files at once, reads them with `_shared/ics.ts` (plain TypeScript,
+unit-tested: repeating events, time zones, all-day events, TUHH's multi-day events), merges them
+with `mergeCalendars()` (meetings left out, an event the "all events" collection shares with a
+council's calendar kept once) and `save_events()` stores the next four weeks: new events added,
+known ones updated, cancelled ones deleted (not when one of the calendars didn't answer, so its
+events and who's going to them survive a hiccup). "I'm going" goes through `set_event_going()`. The app reads `event_going` for the names
 of your groups and friends (row-level security hides everyone else) and `event_going_counts()` for
 the number. A nightly `pg_cron` job deletes events a day after they end, with who was going.
+
+**Someone rates a Mensa dish (#245).** On today's menu the app calls `rate_mensa_dish(dish,
+stars)` with the name it shows (OpenMensa's name without the allergen codes); the server sets the
+day itself (Europe/Berlin), so only today's dishes can be rated, and keeps one row per person,
+day and dish in `private.mensa_ratings` (0 stars deletes it, at most 30 dishes a day).
+`mensa_dish_ratings(dishes)` returns, for the dishes on screen, today's average and count, your
+own stars and the earlier days' average and count, never who. An hourly pg_cron job
+(`fold-mensa-ratings`) moves every earlier day's ratings into `private.mensa_dish_totals` (dish
+name, star sum, count; no people, no dates) and deletes them, so no one's eating history is kept.
+
+**Study spaces (#222) are gone from the app** (owner, Dec 11). Their database part
+(`report_study_space()`, `study_space_reports()`, `private.space_reports`, `private.space_report_log`)
+is still live until a cleanup migration with the owner's yes; nothing in the app calls it.
 
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.
@@ -227,7 +271,7 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, until when you're free ("I'm free", while at uni), current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
+| Supabase | email, hashed password, name, your profile photo if you added one (Storage, ≤ 200 KB, no metadata), groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, until when you're free ("I'm free", while at uni), current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
 | Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent, the widget's number and "Updated" time (Android) | names on the widget |
 | Phone | login token, detection log (times + events, no positions), unsent status | positions |
 | Expo / GitHub | app code and builds | user data |
@@ -244,7 +288,8 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
   ready · Restart" banner (#114, #143).
 - **Native change** (new library, permission): new EAS builds (`preview` for the maintainer,
   `production` for friends) → `release-android.sh` with the `production` APK → friends download
-  again from the page. The iPhone app gets a new build the same way (`eas build --platform ios
+  again from the page (the app tells them: `site/latest-version.json` lists the newest install per
+  platform, and an older install shows "New version available · Update", #264). The iPhone app gets a new build the same way (`eas build --platform ios
   --profile production --auto-submit`), which lands in TestFlight; the exact steps are in the
   `release` skill (`.claude/skills/release/SKILL.md`).
 - **Fresh APK when updates pile up**: a new install starts with the JS inside its APK. APKs with
@@ -262,5 +307,6 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 - **Download page**: a push to `master` that changes `site/` → GitHub Pages publishes it. Under
   `/app` (the web version's old address) a small page forwards links to the app: invite and
   friend QR codes and links (`?join=K7QX3M` → `uniradar://?join=K7QX3M`, `?friend=` the same,
-  with the code shown for people without the app) and the email links (`/app/reset-password`, `/app/confirm-email`, tokens passed on);
+  with the code shown for people without the app; a shared plan adds `#plan=Mensa&at=…Z` after
+  the `#`, which browsers never send to a server, and the page passes it on to the app) and the email links (`/app/reset-password`, `/app/confirm-email`, tokens passed on);
   anything else there says "Campus Radar is an app now" with TestFlight and the APK.

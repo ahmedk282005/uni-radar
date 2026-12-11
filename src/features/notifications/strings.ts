@@ -4,11 +4,11 @@ import { defineStrings } from "@/lib/i18n/strings";
 export const notificationStrings = defineStrings({
   en: {
     notifications: "Notifications",
-    notificationsInfo1: "Hear about plans, pings, and friends you follow arriving at uni. Nothing about where you are is sent.",
-    notificationsInfo2: "The switch is for this phone only. Once it's on, you can send yourself a test.",
+    // The switch in Settings → Notifications (#297: no ⓘ, the name says it).
+    pushNotifications: "Push notifications",
     comingWithIphoneApp: "Coming with the iPhone app.",
     blockedInSettings: "Blocked in your phone's settings.",
-    sendTest: "Send a test",
+    sendTest: "Send test notification",
     openPhoneSettings: "Open phone settings",
     somethingWentWrong: "Something went wrong. Please try again.",
     serverDoesNotKnowPhone: "The server doesn't know this phone yet. Turn notifications off and on again.",
@@ -27,12 +27,21 @@ export const notificationStrings = defineStrings({
 
     // The card on the radar
     turnOnNotifications: "Turn on notifications",
-    cardInfo: "Find out when friends make a plan or want to meet up. Only about Campus Radar, and never where you are.",
     turningOn: "Turning on…",
     turnOn: "Turn on",
     notNow: "Not now",
     phoneBlocks: "Your phone blocks notifications from Campus Radar. Settings → Notifications shows how to allow them.",
     couldNotTurnOn: "Couldn't turn on notifications.",
+    // What the card says when something was missed (#254). The title stays on one line.
+    missedTitle: (pings: number, plans: number) => {
+      const ping = pings === 1 ? "1 ping" : `${pings} pings`;
+      const plan = plans === 1 ? "1 plan" : `${plans} plans`;
+      if (pings > 0 && plans > 0) {
+        return `Missed: ${ping}, ${plan}`;
+      }
+      return pings > 0 ? `You missed ${ping}` : `${plan} made without you`;
+    },
+    missedText: "Notifications are off, so pings and plans from your friends don't reach you. Turn them on to hear right away.",
 
     // Arrivals
     tellFriends: "Tell friends when I arrive",
@@ -70,12 +79,10 @@ export const notificationStrings = defineStrings({
   },
   de: {
     notifications: "Mitteilungen",
-    notificationsInfo1:
-      "Erfahre von Plänen, Pings und davon, wenn Leute, denen du folgst, an der Uni ankommen. Über deinen Standort wird nichts gesendet.",
-    notificationsInfo2: "Der Schalter gilt nur für dieses Handy. Wenn er an ist, kannst du dir eine Test-Mitteilung schicken.",
+    pushNotifications: "Push-Mitteilungen",
     comingWithIphoneApp: "Kommt mit der iPhone-App.",
     blockedInSettings: "In den Handy-Einstellungen blockiert.",
-    sendTest: "Test senden",
+    sendTest: "Test-Mitteilung senden",
     openPhoneSettings: "Handy-Einstellungen öffnen",
     somethingWentWrong: "Etwas ist schiefgelaufen. Bitte versuch es noch mal.",
     serverDoesNotKnowPhone: "Der Server kennt dieses Handy noch nicht. Schalte Mitteilungen aus und wieder an.",
@@ -92,13 +99,22 @@ export const notificationStrings = defineStrings({
     buttonNotToday: "Heute nicht",
 
     turnOnNotifications: "Mitteilungen einschalten",
-    cardInfo: "Erfahre, wenn jemand einen Plan macht oder sich treffen will. Nur über Campus Radar und nie, wo du bist.",
     turningOn: "Wird eingeschaltet …",
     turnOn: "Einschalten",
     notNow: "Nicht jetzt",
     phoneBlocks:
       "Dein Handy blockiert Mitteilungen von Campus Radar. Unter Einstellungen → Mitteilungen steht, wie du sie erlaubst.",
     couldNotTurnOn: "Mitteilungen konnten nicht eingeschaltet werden.",
+    missedTitle: (pings, plans) => {
+      const ping = pings === 1 ? "1 Ping" : `${pings} Pings`;
+      const plan = plans === 1 ? "1 Plan" : `${plans} Pläne`;
+      if (pings > 0 && plans > 0) {
+        return `Verpasst: ${ping}, ${plan}`;
+      }
+      return pings > 0 ? `${ping} verpasst` : `${plan} ohne dich`;
+    },
+    missedText:
+      "Mitteilungen sind aus, deshalb erreichen dich Pings und Pläne deiner Freunde nicht. Schalte sie ein, dann erfährst du es sofort.",
 
     tellFriends: "Freunden sagen, wenn ich ankomme",
     tellFriendsInfo1:

@@ -5,7 +5,7 @@ export const navigationStrings = defineStrings({
   en: {
     groups: "Groups",
     groupsWithRequests: (count: number) => `Groups, ${count} friend ${count === 1 ? "request" : "requests"}`,
-    mensa: "Mensa",
+    campus: "Campus",
     radar: "Radar",
     wallet: "Wallet",
     settings: "Settings",
@@ -24,7 +24,7 @@ export const navigationStrings = defineStrings({
   de: {
     groups: "Gruppen",
     groupsWithRequests: (count) => `Gruppen, ${count} ${count === 1 ? "Freundschaftsanfrage" : "Freundschaftsanfragen"}`,
-    mensa: "Mensa",
+    campus: "Campus",
     radar: "Radar",
     wallet: "Wallet",
     settings: "Einstellungen",

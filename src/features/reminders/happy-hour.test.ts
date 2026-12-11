@@ -27,7 +27,7 @@ describe("hamburgHolidays", () => {
 describe("happyHourStart", () => {
   it("follows the week", () => {
     expect(happyHourStart("cafeteria", "2027-01-11")).toEqual([15, 15]); // Monday
-    expect(happyHourStart("cafeteria", "2027-01-15")).toEqual([14, 45]); // Friday
+    expect(happyHourStart("cafeteria", "2027-01-15")).toEqual([15, 15]); // Friday too (owner, Dec 11)
     expect(happyHourStart("insgruene", "2027-01-14")).toEqual([17, 45]); // Thursday
     expect(happyHourStart("insgruene", "2027-01-16")).toBeNull(); // Saturday
   });

@@ -1,4 +1,3 @@
-import type { InfoText } from "@/components/ui/InfoButton";
 import { strings } from "@/lib/i18n/strings";
 
 import { campusStrings } from "./strings";
@@ -29,11 +28,4 @@ export function campusCountText(count: CampusCount): CampusCountText {
 export function campusCountLabel(count: CampusCount): string {
   const { amount, line } = campusCountText(count);
   return strings(campusStrings).campusRightNowLabel(amount === null ? line : `${amount} ${line}`);
-}
-
-// Behind the ⓘ on the radar card and next to the Settings switch (#117: explanations go there,
-// not under the card).
-export function campusNumberInfo(): InfoText {
-  const s = strings(campusStrings);
-  return { title: s.infoTitle, text: [s.info1, s.info2, s.info3] };
 }

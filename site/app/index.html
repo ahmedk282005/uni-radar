@@ -11,6 +11,9 @@
     This page replaced the web version of the app (retired Dec 9, 2026, see docs/DECISIONS.md).
     Old links still point here, so it sends each one on to the app:
       /uni-radar/app/?join=K7QX3M             group invite QR codes/links → uniradar://?join=K7QX3M
+      /uni-radar/app/?join=K7QX3M#plan=Mensa&at=2026-12-09T11:30Z
+                                              a shared plan (#225): the plan, then the invite
+                                              → uniradar://?join=K7QX3M#plan=…&at=…
       /uni-radar/app/?friend=R4TN8K           friend QR codes and links   → uniradar://?friend=R4TN8K
       /uni-radar/app/reset-password#tokens     "Forgot password" emails    → uniradar://reset-password#tokens
       /uni-radar/app/confirm-email#tokens      "Confirm your email" emails → uniradar://confirm-email#tokens
@@ -68,6 +71,11 @@
     .card { padding: 16px 18px; border-radius: 12px; background: var(--card); }
     .card p { margin: 0 0 8px; }
     .card p:last-child { margin-bottom: 0; }
+    .center { text-align: center; }
+    .plan { margin: 24px 0 20px; text-align: center; }
+    .plan-title { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+    .plan-when { margin: 6px 0 0; font-size: 19px; font-weight: 600; color: var(--blue); }
+    .plan-text { margin: 16px 0 0; color: var(--muted); }
     .platforms { display: flex; flex-direction: column; }
     .android-first #android { order: -1; }
     [hidden] { display: none !important; }
@@ -86,19 +94,26 @@
       </svg>
     </header>
 
-    <!-- An invite to a group or a friend request: a scanned QR code or an opened link. -->
+    <!-- An invite to a group or a friend request: a scanned QR code or an opened link. Its texts
+         are filled in by the script below, in English or German (the browser's language). -->
     <div id="join" hidden>
-      <header>
+      <!-- A shared plan (#225): only what the sender put in the link, never who's coming. -->
+      <div class="plan" id="plan" hidden>
+        <p class="plan-title" id="plan-title"></p>
+        <p class="plan-when" id="plan-when"></p>
+        <p class="plan-text" id="plan-text"></p>
+      </div>
+      <header id="join-header">
         <h1 id="join-title">Join a group on Campus Radar</h1>
-        <p class="lead" id="join-lead">Your friend's invite code:</p>
       </header>
+      <p class="lead center" id="join-lead">Your friend's invite code:</p>
       <p class="code" id="join-code"></p>
       <a class="button" id="join-open" href="uniradar://">Open in Campus Radar</a>
       <p class="small" id="join-after">Campus Radar then asks whether to join.</p>
       <section>
-        <h2>No app yet?</h2>
-        <p>Get Campus Radar for iPhone or Android, create an account and type in the code above<span id="join-where"></span>.</p>
-        <a class="button secondary" href="/uni-radar/">Get the app</a>
+        <h2 id="join-no-app">No app yet?</h2>
+        <p id="join-no-app-text">Get Campus Radar for iPhone or Android, create an account and type in the code above.</p>
+        <a class="button secondary" id="join-get-app" href="/uni-radar/">Get the app</a>
       </section>
     </div>
 
@@ -135,6 +150,7 @@
             <li>Come back here, tap <strong>Get it on TestFlight</strong>, then <strong>Accept</strong> and <strong>Install</strong>.</li>
             <li>Open Campus Radar and sign in with the same email and password.</li>
             <li>Allow location <strong>Always</strong> when the app asks: it then notices by itself when you arrive at and leave campus.</li>
+            <li>Get new versions by themselves: open <strong>TestFlight</strong>, tap <strong>Campus Radar</strong> and turn on <strong>Automatic Updates</strong>.</li>
           </ol>
         </section>
 
@@ -182,21 +198,130 @@
         return /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/.test(code) ? code : null;
       }
 
+      // The invite part speaks German to German browsers, like the app (which follows the phone).
+      var de = /^de\b/i.test(navigator.language || "");
+      var T = de
+        ? {
+            groupTitle: "Tritt einer Gruppe bei Campus Radar bei",
+            groupLead: "Dein Einladungscode:",
+            groupAfter: "Campus Radar fragt dann, ob du beitreten willst.",
+            groupNoApp: "Hol dir Campus Radar fürs iPhone oder Android, erstell ein Konto und gib den Code oben ein.",
+            friendTitle: "Freund hinzufügen bei Campus Radar",
+            friendLead: "Der Code deines Freundes:",
+            friendAfter: "Campus Radar fragt dann, ob du eine Freundschaftsanfrage schicken willst.",
+            friendNoApp: "Hol dir Campus Radar fürs iPhone oder Android, erstell ein Konto und gib den Code oben ein (Gruppen → Freund hinzufügen).",
+            planText: "Tritt der Gruppe bei Campus Radar bei, um zu sehen, wer dabei ist, und zuzusagen.",
+            planOver: "Dieser Plan ist vorbei, aber du kannst der Gruppe trotzdem beitreten.",
+            planNoApp: "Hol dir Campus Radar fürs iPhone oder Android und erstell ein Konto. Öffne dann diesen Link noch mal oder gib den Code oben ein.",
+            today: "Heute",
+            at: "um",
+            open: "In Campus Radar öffnen",
+            noApp: "Noch keine App?",
+            getApp: "App holen",
+            group: "Gruppe beitreten",
+            friend: "Freund hinzufügen",
+          }
+        : {
+            groupTitle: "Join a group on Campus Radar",
+            groupLead: "Your friend's invite code:",
+            groupAfter: "Campus Radar then asks whether to join.",
+            groupNoApp: "Get Campus Radar for iPhone or Android, create an account and type in the code above.",
+            friendTitle: "Add a friend on Campus Radar",
+            friendLead: "Your friend's code:",
+            friendAfter: "Campus Radar then asks whether to send a friend request.",
+            friendNoApp: "Get Campus Radar for iPhone or Android, create an account and type in the code above (Groups → Add a friend).",
+            planText: "Join the group on Campus Radar to see who's in and say if you're coming.",
+            planOver: "This plan is over, but you can still join the group.",
+            planNoApp: "Get Campus Radar for iPhone or Android and create an account. Then open this link again, or type in the code above.",
+            today: "Today",
+            at: "at",
+            open: "Open in Campus Radar",
+            noApp: "No app yet?",
+            getApp: "Get the app",
+            group: "Join a group",
+            friend: "Add a friend",
+          };
+
+      function setText(id, text) {
+        document.getElementById(id).textContent = text;
+      }
+
+      // A shared plan, from after the # (which the browser never sends to a server). Checked like
+      // the app does (src/features/plans/plan-invite.ts): a title of 1 to 40 characters and a real
+      // time. It's only ever shown as text.
+      function readPlan() {
+        var title = /[#&]plan=([^&#]*)/.exec(location.hash);
+        var at = /[#&]at=((\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})Z)/.exec(location.hash);
+        if (!title || !at) {
+          return null;
+        }
+        var text = "";
+        try {
+          text = decodeURIComponent(title[1]).replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+        } catch (e) {
+          return null;
+        }
+        var when = new Date(Date.UTC(+at[2], +at[3] - 1, +at[4], +at[5], +at[6]));
+        if (!text || text.length > 40 || when.toISOString().slice(0, 16) + "Z" !== at[1]) {
+          return null;
+        }
+        return { title: text, at: at[1], when: when };
+      }
+
+      // "Today at 12:30", or "Wed, 10 Dec at 12:30". Always Hamburg time: the plan is on campus,
+      // whatever time zone the phone that opens the link is in.
+      function planWhen(when) {
+        var zone = { timeZone: "Europe/Berlin" };
+        var lang = de ? "de-DE" : "en-GB";
+        var time = when.toLocaleTimeString(lang, { timeZone: zone.timeZone, hour: "2-digit", minute: "2-digit" });
+        var day = when.toLocaleDateString(lang, zone);
+        var isToday = day === new Date().toLocaleDateString(lang, zone);
+        var dayText = isToday ? T.today : when.toLocaleDateString(lang, { timeZone: zone.timeZone, weekday: "short", day: "numeric", month: "short" });
+        return dayText + " " + T.at + " " + time;
+      }
+
       // A friend link first, like the app's scanner (src/features/friends/friend-link.ts).
       var friendCode = readCode(friend);
       var joinCode = friendCode ? null : readCode(join);
       if (friendCode || joinCode) {
         show("join");
-        document.getElementById("join-code").textContent = friendCode || joinCode;
-        document.getElementById("join-open").href = APP + (friendCode ? "?friend=" + friendCode : "?join=" + joinCode);
+        document.documentElement.lang = de ? "de" : "en";
+        setText("join-code", friendCode || joinCode);
+        setText("join-open", T.open);
+        setText("join-no-app", T.noApp);
+        setText("join-get-app", T.getApp);
         if (friendCode) {
-          document.title = "Add a friend · Campus Radar";
-          document.getElementById("join-title").textContent = "Add a friend on Campus Radar";
-          document.getElementById("join-lead").textContent = "Your friend's code:";
-          document.getElementById("join-after").textContent = "Campus Radar then asks whether to send a friend request.";
-          document.getElementById("join-where").textContent = " (Groups → Add a friend)";
-        } else {
-          document.title = "Join a group · Campus Radar";
+          document.title = T.friend + " · Campus Radar";
+          document.getElementById("join-open").href = APP + "?friend=" + friendCode;
+          setText("join-title", T.friendTitle);
+          setText("join-lead", T.friendLead);
+          setText("join-after", T.friendAfter);
+          setText("join-no-app-text", T.friendNoApp);
+          return;
+        }
+        document.title = T.group + " · Campus Radar";
+        document.getElementById("join-open").href = APP + "?join=" + joinCode;
+        setText("join-title", T.groupTitle);
+        setText("join-lead", T.groupLead);
+        setText("join-after", T.groupAfter);
+        setText("join-no-app-text", T.groupNoApp);
+
+        var plan = readPlan();
+        if (plan) {
+          // Plans disappear an hour after their time, in the app too.
+          var isOver = plan.when.getTime() < Date.now() - 60 * 60 * 1000;
+          document.title = plan.title + " · Campus Radar";
+          document.getElementById("plan").hidden = false;
+          document.getElementById("join-header").hidden = true;
+          setText("plan-title", plan.title);
+          setText("plan-when", planWhen(plan.when));
+          setText("plan-text", isOver ? T.planOver : T.planText);
+          setText("join-no-app-text", T.planNoApp);
+          // The app shows the plan in its "Join this group?" question, unless it's over.
+          if (!isOver) {
+            document.getElementById("join-open").href =
+              APP + "?join=" + joinCode + "#plan=" + encodeURIComponent(plan.title) + "&at=" + plan.at;
+          }
         }
         return;
       }

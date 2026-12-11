@@ -3,15 +3,23 @@ import { strings } from "@/lib/i18n/strings";
 import { authStrings } from "./strings";
 
 // Links from Supabase's emails end up in the app as
-//   uniradar://reset-password#access_token=…&refresh_token=…&type=recovery   (Android)
+//   uniradar://reset-password?code=…   (PKCE, since #291: a one-time code, useless on its own)
+//   uniradar://reset-password#access_token=…&refresh_token=…&type=recovery   (older emails)
 //   https://…/uni-radar/app/reset-password#access_token=…                     (web)
 // (the same with confirm-email and type=signup for the "confirm your email" link),
 // or, when Supabase refused the link (expired, already used), with error parameters instead.
+// The code only turns into a login together with the secret this phone kept when it asked for
+// the email (supabase-js stores it), so an app that intercepts the link gets nothing (#291).
+// The token form stays readable for emails that older app versions asked for.
 // Parsed by hand: React Native's URL and URLSearchParams don't support everything needed here.
 
 export type EmailLink =
+  | { kind: "code"; code: string }
   | { kind: "tokens"; accessToken: string; refreshToken: string }
   | { kind: "problem"; message: string };
+
+// Supabase's PKCE codes are UUIDs; anything with other characters wasn't made by Supabase.
+const PKCE_CODE = /^[A-Za-z0-9-]{8,128}$/;
 
 // Kept for the reset code, which predates the confirmation link.
 export type RecoveryLink = EmailLink;
@@ -75,6 +83,9 @@ function parseLink(url: string, spec: LinkSpec): EmailLink | null {
   if (params.error !== undefined || params.error_code !== undefined) {
     const code = params.error_code ?? params.error;
     return { kind: "problem", message: code === "otp_expired" ? spec.expiredMessage() : spec.brokenMessage() };
+  }
+  if (params.code !== undefined) {
+    return PKCE_CODE.test(params.code) ? { kind: "code", code: params.code } : { kind: "problem", message: spec.brokenMessage() };
   }
   if (params.access_token && params.refresh_token && spec.types.includes(params.type ?? "")) {
     return { kind: "tokens", accessToken: params.access_token, refreshToken: params.refresh_token };

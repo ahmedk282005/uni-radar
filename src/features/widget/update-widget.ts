@@ -19,7 +19,7 @@ export function showFriendsOnWidget(members: RadarMember[], myId: string | null,
   if (!HAS_HOME_SCREEN_WIDGET) {
     return;
   }
-  const count = buildRadarView(members, [], "everyone", myId, now).hereCount.all;
+  const count = buildRadarView(members, "everyone", myId, now).here.length;
   showOnHomeScreenWidget(friendsAtUniContent(count, now, strings(widgetStrings)));
 }
 

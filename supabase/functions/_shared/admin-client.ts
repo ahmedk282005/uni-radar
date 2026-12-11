@@ -1,5 +1,5 @@
 // A Supabase client with the project's secret key, for Edge Functions only (never the app).
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.118.0";
 
 // New-style secret keys first, the legacy service_role key as a fallback (local stack).
 function secretKey(): string {
