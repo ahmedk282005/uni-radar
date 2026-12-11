@@ -15,7 +15,7 @@ gets **nothing beyond what a normal user may see**.
 - **No positions on the server, ever.** Phones decide "at uni / not at uni" themselves; GPS
   coordinates never leave the phone, and the server keeps no history (one status row per person,
   overwritten).
-- **Every request is checked by the database itself.** All 33 tables have row-level security;
+- **Every request is checked by the database itself.** All 34 tables have row-level security;
   signed-out visitors get nothing at all; every change is checked by the database against who
   is calling.
 - **Proven by attacks, on every change.** 718 database tests and 28 real attacks from the outside

@@ -16,6 +16,7 @@ import { AutoDetectBar } from "@/features/geofence/AutoDetectBar";
 import { ArrivalSharingRow } from "@/features/notifications/ArrivalSharingRow";
 import { NotificationsRow } from "@/features/notifications/NotificationsRow";
 import { HowItWorksRow } from "@/features/onboarding/HowItWorksRow";
+import { PhotoRow } from "@/features/photos/PhotoRow";
 import { HappyHourRow } from "@/features/reminders/ReminderRows";
 import { AppearanceRow } from "@/features/settings/AppearanceRow";
 import { LanguageRow } from "@/features/settings/LanguageRow";
@@ -52,6 +53,8 @@ export default function Settings() {
     >
       <Section title={s.sectionProfile}>
         <DisplayNameRow userId={userId} />
+        <Divider />
+        <PhotoRow userId={userId} />
       </Section>
       <Section title={s.sectionLocation}>
         {/* The web version has no geofencing; Shortcuts links instead. */}
