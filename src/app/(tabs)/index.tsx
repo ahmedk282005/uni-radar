@@ -26,7 +26,7 @@ import { namesList } from "@/features/friends/friend-list";
 import { FriendRequestCards } from "@/features/friends/FriendRequestCards";
 import { useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { friendStrings } from "@/features/friends/strings";
-import { rememberCampusPart } from "@/features/events/campus-part";
+import { openCampusOn } from "@/features/events/campus-part";
 import { FriendsGoingCard } from "@/features/events/FriendsGoingCard";
 import { useFriendsGoingToday } from "@/features/events/use-friends-going-today";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
@@ -44,6 +44,7 @@ import { PlansSection } from "@/features/plans/PlansSection";
 import type { Plan } from "@/features/plans/types";
 import { fetchRadarMembers } from "@/features/presence/fetch-members";
 import { FriendRow } from "@/features/presence/FriendRow";
+import { GroupPicker } from "@/features/presence/GroupPicker";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
 import { buildRadarView, filterHeadline, radarCount, type RadarFilter, type RadarMember } from "@/features/presence/radar";
 import { RadarCircle } from "@/features/presence/RadarCircle";
@@ -99,6 +100,8 @@ export default function Radar() {
   const [error, setError] = useState<string | null>(null);
   const [plansError, setPlansError] = useState<string | null>(null);
   const [filter, setFilter] = useState<RadarFilter>("everyone");
+  // On Groups: one group, or null for all of them (owner, Dec 11).
+  const [pickedGroupId, setPickedGroupId] = useState<number | null>(null);
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   // The friend whose ping sheet is open (#26), or null.
   const [pingFriend, setPingFriend] = useState<{ id: string; name: string } | null>(null);
@@ -232,7 +235,9 @@ export default function Radar() {
   }
 
   const hasFriends = members.some((member) => member.isFriend);
-  const view = buildRadarView(members, filter, userId, now);
+  // A group you've left since picking it counts as all groups again.
+  const groupId = filter === "groups" && groups.some((group) => group.id === pickedGroupId) ? pickedGroupId : null;
+  const view = buildRadarView(members, filter, userId, now, groupId);
   const names = new Map(members.map((member) => [member.id, member.displayName]));
 
   // "🌅 Early bird: you!" or the name of one of your people; nothing for a stranger (the database
@@ -285,6 +290,10 @@ export default function Radar() {
         <RadarHero onLayout={(event) => (heroHeight.current = event.nativeEvent.layout.height)}>
           {/* What the radar shows: one row, at the top like most apps' switches (#300). */}
           <RadarFilters filter={filter} onChange={setFilter} />
+          {/* Which group, on Groups: one small button, only when there's a choice. */}
+          {filter === "groups" && groups.length >= 2 && (
+            <GroupPicker groups={groups} groupId={groupId} onPick={setPickedGroupId} />
+          )}
 
           {/* The answer in big, then you in the middle and friends at uni on the rings (#74). */}
           <RadarCircle
@@ -354,7 +363,7 @@ export default function Radar() {
         <FriendsGoingCard
           today={eventsToday.today}
           onOpen={() => {
-            rememberCampusPart("events");
+            openCampusOn("events");
             router.navigate("/campus");
           }}
         />

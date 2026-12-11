@@ -370,7 +370,7 @@ export const TOURS: Tour[] = [
         points: [
           {
             icon: { ios: "building.columns", android: "account_balance" },
-            text: "Campus: Events and Mensa in one switch. Calendars sit behind “All ▾”.",
+            text: "Campus: Mensa and Events in one switch. Calendars sit behind “All ▾”.",
           },
           { icon: { ios: "fork.knife", android: "restaurant" }, text: "Mensa: one list. Tap a dish for price, allergens and stars." },
           { icon: { ios: "gearshape", android: "settings" }, text: "Settings: one tidy list with clear sections." },
