@@ -4,7 +4,8 @@ Expo (React Native) + TypeScript app for a private friend group at TUHH: geofenc
 is on campus, the radar shows friends at uni, plus notes and plans. Android APK + iPhone app on
 TestFlight (the web version was retired on 2026-12-09). In beta with real friends since 2026-12-04.
 Product: `docs/SPEC.md` · how it works: `docs/ARCHITECTURE.md` · why: `docs/DECISIONS.md` ·
-running it (monitoring, backups, incidents, keys): `docs/OPERATIONS.md`.
+running it (monitoring, backups, incidents, keys): `docs/OPERATIONS.md` · security evidence and
+remaining risks: `docs/SECURITY-REPORT.md` (update it when a protection or risk changes).
 
 ## How we work
 

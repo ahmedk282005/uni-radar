@@ -180,6 +180,10 @@ allowed to.
 - **Checked on every change:** schema-wide guard tests (RLS everywhere, nothing for signed-out
   users, no column that could hold a position), a lint rule against logging positions, a scan
   that keeps keys and personal emails out of this public repo, and CodeQL code scanning.
+- **Tested from the outside:** a CI job attacks a fresh copy of the backend the way someone with
+  the APK would (20 attacks, every table and database function, forged logins, stolen reset
+  links, code guessing); all must fail.
+  Full write-up with evidence and remaining risks: [docs/SECURITY-REPORT.md](docs/SECURITY-REPORT.md).
   Reporting a vulnerability: [SECURITY.md](SECURITY.md).
 
 See [`supabase/migrations/`](supabase/migrations) for the full SQL, commented line by line.
