@@ -46,9 +46,3 @@ export function everyoneInfo(): InfoText {
   const s = strings(everyoneStrings);
   return { title: s.everyoneInfoTitle, text: [s.everyoneInfo1, s.everyoneInfo2, s.everyoneInfo3] };
 }
-
-// Behind the ⓘ next to "Your avatar".
-export function avatarInfo(): InfoText {
-  const s = strings(everyoneStrings);
-  return { title: s.yourAvatar, text: [s.avatarInfo1, s.avatarInfo2] };
-}

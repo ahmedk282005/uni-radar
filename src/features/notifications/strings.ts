@@ -4,11 +4,11 @@ import { defineStrings } from "@/lib/i18n/strings";
 export const notificationStrings = defineStrings({
   en: {
     notifications: "Notifications",
-    notificationsInfo1: "Hear about plans, pings, and friends you follow arriving at uni. Nothing about where you are is sent.",
-    notificationsInfo2: "The switch is for this phone only. Once it's on, you can send yourself a test.",
+    // The switch in Settings → Notifications (#297: no ⓘ, the name says it).
+    pushNotifications: "Push notifications",
     comingWithIphoneApp: "Coming with the iPhone app.",
     blockedInSettings: "Blocked in your phone's settings.",
-    sendTest: "Send a test",
+    sendTest: "Send test notification",
     openPhoneSettings: "Open phone settings",
     somethingWentWrong: "Something went wrong. Please try again.",
     serverDoesNotKnowPhone: "The server doesn't know this phone yet. Turn notifications off and on again.",
@@ -79,12 +79,10 @@ export const notificationStrings = defineStrings({
   },
   de: {
     notifications: "Mitteilungen",
-    notificationsInfo1:
-      "Erfahre von Plänen, Pings und davon, wenn Leute, denen du folgst, an der Uni ankommen. Über deinen Standort wird nichts gesendet.",
-    notificationsInfo2: "Der Schalter gilt nur für dieses Handy. Wenn er an ist, kannst du dir eine Test-Mitteilung schicken.",
+    pushNotifications: "Push-Mitteilungen",
     comingWithIphoneApp: "Kommt mit der iPhone-App.",
     blockedInSettings: "In den Handy-Einstellungen blockiert.",
-    sendTest: "Test senden",
+    sendTest: "Test-Mitteilung senden",
     openPhoneSettings: "Handy-Einstellungen öffnen",
     somethingWentWrong: "Etwas ist schiefgelaufen. Bitte versuch es noch mal.",
     serverDoesNotKnowPhone: "Der Server kennt dieses Handy noch nicht. Schalte Mitteilungen aus und wieder an.",

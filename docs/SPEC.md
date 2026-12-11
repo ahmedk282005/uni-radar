@@ -141,14 +141,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   request, and not again for a new request from the same person within 14 days (taking a request
   back and sending it again doesn't ring their phone twice); at most 10 an hour per sender
 
-- **Mensa at 11:00** (#219): opt-in in Settings → Notifications, per phone. On days the menu has
-  dishes, "🍽 Today at the Mensa: Schnitzel mit Pommes" / "Also: Linsencurry · Kürbissuppe" at
-  11:00, with a **"Who's coming to lunch?"** button that opens the app on "+ New plan" filled with
-  "Mensa" in an hour (nothing is posted without a tap). A local notification: the phone sets it
-  from the menu it already loads (OpenMensa), on every app open for the days the menu covers, so
-  no server is involved; no menu (weekend, holiday, closed) = no reminder. Not "3 friends at uni"
-  yet: that isn't known in advance (would need a server push at 11:00). Tapping the reminder
-  itself opens the Campus tab on the Mensa; today's menu also has the "Who's coming to lunch?"
+- **Mensa at 11:00** (#219): removed on the owner's wish (Dec 11, #297), with its Settings
+  switch and its notification. On the Mensa view, today's menu has a "Who's coming to lunch?"
   button until 15:00 (with a group), and every day shows "🥗 Happy hour at the Cafeteria from 15:15"
 
 - **Happy hour** (#220): opt-in in Settings → Notifications, with chips for the places (both
@@ -227,7 +221,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   opens on Everyone (details in F3)
 - In Everyone nobody is named: people you don't know appear as an **avatar**, an emoji (#122), people you
   already see (friends, your groups) as themselves. Everyone gets a random avatar and can change it in
-  Settings → Privacy → "Your avatar" (36 animals, no free text). On the radar the avatars sit on the
+  Settings → Privacy → "Anonymous avatar" (36 animals, no free text). On the radar the avatars sit on the
   rings after the people you know ("+n" over six); in "At uni now" they're one line ("🐢 🐧 🐱 +4 ·
   7 people you don't know"). Sorted by avatar, never by arrival. The headline counts both ("10 people
   at uni"). Refreshed like the campus number (not live: Realtime only sees people you know)
@@ -353,13 +347,18 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 2. **Location permission explainer** → system permission dialogs
 3. **Get started** — join or create a group (invite code), or add a single friend (friend code); shown until you have a group, a friend or a friend request (#97), or tap "Look around first" to use Everyone, the map, the Mensa and events alone (#268)
 4. **Who's at uni** — main list (default screen)
-5. **Settings** — ghost mode, detection, appearance, display name, sign out, delete account
+5. **Settings** — one list like the phone's own settings (#297): Profile (name), Location
+   (detection, building), Privacy (ghost mode, Everyone, anonymous avatar, blocked people),
+   Notifications (push, arrivals, happy hour), Appearance (theme, language), Help & info (how it
+   works, what's new, feedback, privacy policy), Account (download your data, sign out, delete
+   account), and the version small at the bottom (long press: detection log). Tappable rows all
+   look the same; ⓘ only on switches that decide who learns something about you
 6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
    of the week (#28)
 7. **Wallet** — Stud.IP, TUNE and SOGo buttons (#228, #292) (the timetable from TUNE, #227, is parked), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
-   over the radar (not to accounts made after the update), again from Settings → About (#87)
+   over the radar (not to accounts made after the update), again from Settings → Help & info (#87)
 10. **New version ready** — a banner at the top of any screen with "Restart" when a new version
     is waiting (#114)
 

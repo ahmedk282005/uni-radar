@@ -21,7 +21,7 @@ import { useReduceMotion } from "@/lib/reduce-motion";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // "What's new" (#87): the newest features as a few cards to swipe through (or tap Next). Opens
-// by itself once after an update (use-whats-new-on-start.ts) and from Settings → About.
+// by itself once after an update (use-whats-new-on-start.ts) and from Settings → Help & info.
 export default function WhatsNew() {
   const { colors } = useTheme();
   const s = useStrings(whatsNewStrings);

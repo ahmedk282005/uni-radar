@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { SettingsRow } from "@/components/ui/SettingsRow";
 import { Sheet } from "@/components/ui/Sheet";
 import { haptic } from "@/lib/haptics";
 import { commonStrings } from "@/lib/i18n/common-strings";
@@ -11,15 +12,15 @@ import { strings, useStrings } from "@/lib/i18n/strings";
 import { fetchBlockedPeople, unblockPerson, type BlockedPerson } from "./safety-api";
 import { safetyStrings } from "./strings";
 
-// Settings → "Blocked people" (#173): who you blocked, with Unblock. Loaded when opened.
+// Settings → Privacy → "Blocked people" (#173): who you blocked, with Unblock. Loaded when opened.
 export function BlockedPeopleRow() {
   const s = useStrings(safetyStrings);
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <View style={styles.row}>
-      <Button title={s.blockedPeople} variant="secondary" onPress={() => setIsOpen(true)} style={styles.button} />
+    <>
+      <SettingsRow title={s.blockedPeople} onPress={() => setIsOpen(true)} />
       {isOpen && <BlockedPeopleSheet onClose={() => setIsOpen(false)} />}
-    </View>
+    </>
   );
 }
 
@@ -88,8 +89,6 @@ function BlockedPeopleSheet({ onClose }: { onClose: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  row: { padding: 16 },
-  button: { alignSelf: "flex-start" },
   person: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
   errorRow: { flexDirection: "row", alignItems: "center" },
   flex: { flex: 1 },

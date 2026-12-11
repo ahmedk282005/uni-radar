@@ -1,4 +1,4 @@
-import { LUNCH_PLAN_HREF, notificationTap, planButtonPress } from "./notification-actions";
+import { notificationTap, planButtonPress } from "./notification-actions";
 
 // What expo-notifications hands the app when a button is pressed (only the fields we read).
 function response(actionIdentifier: string, content: Record<string, unknown>) {
@@ -56,12 +56,9 @@ describe("notificationTap", () => {
     expect(notificationTap(null)).toBeNull();
   });
 
-  it("opens a new Mensa plan from the lunch reminder's button, the menu from a tap on it", () => {
-    const mensa = { data: { kind: "mensa" } };
-    expect(notificationTap(response("lunch-plan", mensa))).toEqual({ notificationId: "n-1", href: LUNCH_PLAN_HREF });
-    expect(notificationTap(response(TAP, mensa))).toEqual({ notificationId: "n-1", href: "/campus", campusPart: "mensa" });
+  it("just opens the app for a happy hour reminder or an old Mensa reminder", () => {
     expect(notificationTap(response(TAP, { data: { kind: "happy-hour" } }))).toBeNull();
-    expect(notificationTap(response("lunch-plan", { data: PLAN_DATA }))).toBeNull();
+    expect(notificationTap(response("lunch-plan", { data: { kind: "mensa" } }))).toBeNull();
   });
 
   it("needs the notification's id, to handle each tap once", () => {

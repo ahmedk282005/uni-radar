@@ -1,25 +1,34 @@
 import { StyleSheet, View } from "react-native";
 
 import { Button } from "@/components/ui/Button";
+import { SettingsRow } from "@/components/ui/SettingsRow";
 import { showMessage } from "@/lib/dialogs";
 
 import { signOutHere } from "./sign-out-here";
 import { settingsStrings } from "@/features/settings/strings";
-import { useStrings } from "@/lib/i18n/strings";
+import { strings, useStrings } from "@/lib/i18n/strings";
 
+async function signOut(): Promise<void> {
+  try {
+    await signOutHere();
+  } catch (e) {
+    const s = strings(settingsStrings);
+    showMessage(s.couldNotSignOut, e instanceof Error ? e.message : s.pleaseTryAgain);
+  }
+}
+
+// Settings → Account: the same, as a row of the list.
+export function SignOutRow() {
+  const s = useStrings(settingsStrings);
+  return <SettingsRow title={s.signOut} tone="primary" accessory="none" onPress={signOut} />;
+}
+
+// For screens outside Settings (group setup, the "couldn't load" screen).
 export function SignOutButton() {
   const s = useStrings(settingsStrings);
-  async function handlePress() {
-    try {
-      await signOutHere();
-    } catch (e) {
-      showMessage(s.couldNotSignOut, e instanceof Error ? e.message : s.pleaseTryAgain);
-    }
-  }
-
   return (
     <View style={styles.row}>
-      <Button title={s.signOut} variant="plain" onPress={handlePress} style={styles.button} />
+      <Button title={s.signOut} variant="plain" onPress={signOut} style={styles.button} />
     </View>
   );
 }

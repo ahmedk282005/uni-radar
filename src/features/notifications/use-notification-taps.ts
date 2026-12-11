@@ -7,7 +7,6 @@ import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 
-import { rememberCampusPart } from "@/features/events/campus-part";
 
 import { notificationTap } from "./notification-actions";
 
@@ -35,10 +34,6 @@ export function useNotificationTaps(): void {
       // dismissTo rather than navigate: from a screen on top of the tabs (a group page),
       // navigate would push a second copy of the tabs. dismissTo goes back to them and switches
       // to Groups.
-      // The Campus tab reads its part when it comes into view, so this goes first.
-      if (tap.campusPart !== undefined) {
-        rememberCampusPart(tap.campusPart);
-      }
       router.dismissTo(tap.href);
     }
 

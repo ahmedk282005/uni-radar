@@ -10,14 +10,12 @@ export const everyoneStrings = defineStrings({
     everyoneInfo2:
       "Turned off, they don't see you and you aren't counted on campus. Your groups and friends still see you as always.",
     everyoneInfo3: "Ghost mode always hides you from everyone.",
-    yourAvatar: "Your avatar",
-    avatarInfo1: "People who don't know you see this animal instead of your name in Everyone.",
-    avatarInfo2:
-      "Everyone starts with a random one. Change it whenever you like; your groups and friends always see your name.",
-    changeAvatarLabel: (avatar: string) => `Your avatar: ${avatar}. Change`,
-    change: "Change",
+    // Settings → Privacy (#297: no ⓘ; the picker's subtitle says what it's for).
+    anonymousAvatar: "Anonymous avatar",
+    changeAvatarLabel: (avatar: string) => `Anonymous avatar: ${avatar}. Change`,
     pickAvatar: "Pick your avatar",
-    pickAvatarSubtitle: "Only people who don't know you see it.",
+    pickAvatarSubtitle:
+      "People who don't know you see this animal instead of your name in Everyone. Your groups and friends always see your name.",
     couldNotLoadAvatar: "Couldn't load your avatar.",
     couldNotSave: "Couldn't save.",
     loadEveryoneError: "Couldn't load Everyone. Pull down to try again.",
@@ -43,14 +41,11 @@ export const everyoneStrings = defineStrings({
     everyoneInfo2:
       "Ausgeschaltet sieht man dich dort nicht und du wirst auf dem Campus nicht mitgezählt. Deine Gruppen und Freunde sehen dich wie immer.",
     everyoneInfo3: "Der Geistmodus versteckt dich immer vor allen.",
-    yourAvatar: "Dein Avatar",
-    avatarInfo1: "Wer dich nicht kennt, sieht bei „Alle“ dieses Tier statt deines Namens.",
-    avatarInfo2:
-      "Am Anfang bekommt jede Person ein zufälliges. Du kannst es jederzeit ändern; deine Gruppen und Freunde sehen immer deinen Namen.",
-    changeAvatarLabel: (avatar) => `Dein Avatar: ${avatar}. Ändern`,
-    change: "Ändern",
+    anonymousAvatar: "Anonymer Avatar",
+    changeAvatarLabel: (avatar) => `Anonymer Avatar: ${avatar}. Ändern`,
     pickAvatar: "Wähl deinen Avatar",
-    pickAvatarSubtitle: "Nur Leute, die dich nicht kennen, sehen ihn.",
+    pickAvatarSubtitle:
+      "Wer dich nicht kennt, sieht bei „Alle“ dieses Tier statt deines Namens. Deine Gruppen und Freunde sehen immer deinen Namen.",
     couldNotLoadAvatar: "Dein Avatar konnte nicht geladen werden.",
     couldNotSave: "Speichern hat nicht geklappt.",
     loadEveryoneError: "„Alle“ konnte nicht geladen werden. Zum Aktualisieren nach unten ziehen.",
