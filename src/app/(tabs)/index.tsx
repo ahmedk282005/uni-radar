@@ -281,6 +281,7 @@ export default function Radar() {
               avatar={floats.myAvatar}
               canSend={floats.canSend}
               blocked={floats.blocked}
+              total={floats.tapTotal}
               onTap={floats.tap}
             />
           }

@@ -25,6 +25,9 @@ export const campusStrings = defineStrings({
     imHereLabel: "I'm here: your avatar floats up on everyone's radar",
     imHereAtUniOnly: "Works when you're at uni",
     imHereEveryoneOnly: "Works when you're shown in Everyone (Settings → Privacy)",
+    // The live counter under the button (owner, Dec 11): everyone's taps together.
+    tapCount: (count: number, shown: string) => (count === 1 ? `${shown} tap` : `${shown} taps`),
+    tapCountLabel: (shown: string) => `Everyone together has tapped “I'm here” ${shown} times`,
 
     // Campus mood (#283): one emoji for your day, counts for everyone.
     todaysMood: "Today's mood",
@@ -65,6 +68,8 @@ export const campusStrings = defineStrings({
     imHereLabel: "Bin da: Dein Avatar schwebt auf dem Radar aller nach oben",
     imHereAtUniOnly: "Geht, wenn du an der Uni bist",
     imHereEveryoneOnly: "Geht, wenn du bei „Alle“ sichtbar bist (Einstellungen → Privatsphäre)",
+    tapCount: (_count: number, shown: string) => `${shown}-mal`,
+    tapCountLabel: (shown: string) => `Alle zusammen haben ${shown}-mal auf „Bin da“ getippt`,
 
     todaysMood: "Stimmung heute",
     moodCoffee: "Kaffee",
