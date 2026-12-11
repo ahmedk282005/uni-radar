@@ -74,10 +74,20 @@ export type RadarView = {
 
 // Everything the radar screen shows, worked out in one place so it can be tested without a
 // phone. `now` is a parameter for the 12 h "unknown" rule.
-export function buildRadarView(members: RadarMember[], filter: RadarFilter, myId: string | null, now: Date): RadarView {
+// On Groups, `groupId` narrows it to one group (owner, Dec 11: "the groups one cannot filter
+// certain groups"); null is all your groups.
+export function buildRadarView(
+  members: RadarMember[],
+  filter: RadarFilter,
+  myId: string | null,
+  now: Date,
+  groupId: number | null = null,
+): RadarView {
   const isHere = (member: RadarMember) => getDisplayStatus(member, now) === "at_uni";
+  const inGroups = (member: RadarMember) =>
+    groupId === null ? member.groupIds.length > 0 : member.groupIds.includes(groupId);
   const inFilter = (member: RadarMember) =>
-    filter === "everyone" ? true : filter === "friends" ? member.isFriend : member.groupIds.length > 0;
+    filter === "everyone" ? true : filter === "friends" ? member.isFriend : inGroups(member);
 
   return {
     me: members.find((member) => member.id === myId),

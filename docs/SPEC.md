@@ -49,8 +49,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Who is at uni, the answer first: "10 people at uni". One switch at the top, from wide to close
   (#126; one row since #300): **Everyone** (your groups and friends by name plus everyone else at
   TUHH as avatars, F8), **Friends** (mutual friends only) and **Groups** (everyone from your
-  groups). No numbers in the switch (the headline has the number) and no second row: one group's
-  people are on its group page. All three are always there, and the app always opens on Everyone.
+  groups). No numbers in the switch (the headline has the number) and no second row. On Groups
+  with two or more groups, one small **"All groups ▾"** button under the switch picks a single
+  group for the radar, the number and the list (owner, Dec 11). All three are always there, and the app always opens on Everyone.
   A person in two groups, or a friend who is also in one of your groups, is counted once. Friends
   without any friends, or Groups without a group, show a card with a button to the Groups tab
   instead of a list
@@ -66,9 +67,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   chip); who is in a group is on the Groups tab
 - **The teal panel** ("Sonar", Dec 11): the switch, the number and the radar sit on deep teal that
   glows turquoise behind the radar, edge to edge and under the status bar (white clock while it's
-  there), with rounded bottom corners; white rings, white-rimmed faces. The number comes first in
-  big ("34" over "people at uni right now"); with nobody there it says "Nobody at uni yet" instead
-  of a 0. "I'm here" is a white round button in the panel's bottom-right corner, the tap counter
+  there), with rounded bottom corners; white rings, white-rimmed faces. The sweep is one smooth
+  picture (a bright leading edge with a long afterglow, `assets/radar/sweep.png`), turning slowly
+  while someone is here. The number comes first in big ("34" over "people at uni right now");
+  with nobody there it says "Nobody at uni yet" instead of a 0. "I'm here" is a white round button in the panel's bottom-right corner, the tap counter
   in its top-right
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
   opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
@@ -277,7 +279,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers; one line
   under the button says so. Nothing to do with detection or location
 - Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events and Mensa in one
-  switch at the top (#300; it opens on whichever you used last). Study spaces (#222) were a third
+  switch at the top (#300; it always opens on the Mensa, owner Dec 11, except from the radar's events line). Study spaces (#222) were a third
   part until the owner removed them (Dec 11); and one line on the radar ("Lena and Jonas are going
   to Uni-Quiz"), only when friends are going to something today. A tap on it opens the events
 - Events by day (Today, Tomorrow, then the date), each with its time ("18:00–20:00", "Now · until

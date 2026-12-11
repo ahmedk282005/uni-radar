@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Animated,
+  Easing,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type ImageSourcePropType,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 // Reanimated for friends coming and going (#66); the sweep below still uses React Native's own
 // Animated, which is enough for one endless turn.
 import Reanimated, {
@@ -64,9 +76,9 @@ const STATUS_RING = 4;
 const STATUS_GAP = 3;
 // The little cup on someone who is free (#221).
 const FREE_BADGE = 18;
-// The sweep: thin slices sharing one leading edge, so it's strongest at the front and fades
-// behind (views can't draw gradients without a new library).
-const SWEEP_SLICES = Array.from({ length: 15 }, (_, i) => (i + 1) * 6);
+// The sweep: a picture of a bright leading edge with a smooth afterglow behind it, like a real
+// sonar (scripts/render-radar-sweep.mjs), white so it can take any colour, turned around.
+const SWEEP_PICTURE = require("../../../assets/radar/sweep.png") as ImageSourcePropType;
 const SWEEP_SECONDS = 4.5;
 // Friends arriving and leaving (#66): a face pops up or shrinks away, and the others move along
 // the rings to their new places. `ReduceMotion.Never` because useReduceMotion decides (live);
@@ -350,7 +362,7 @@ function RadarFace({ angle, radius, center, size, style, children }: RadarFacePr
 }
 
 // The radar's sweep: turns slowly while someone is here; stands still with Reduce Motion on.
-// Also on the radar picture in "What's new" (#87), in turquoise; white on the radar's hero.
+// Also on the radar picture in "What's new" (#87). White on the radar's teal panel.
 export function Sweep({ center, radius, isMoving, color }: { center: number; radius: number; isMoving: boolean; color?: string }) {
   const { colors } = useTheme();
   // State, not a ref: the value is created once and read while rendering.
@@ -378,32 +390,13 @@ export function Sweep({ center, radius, isMoving, color }: { center: number; rad
         { left: center - radius, top: center - radius, width: radius * 2, height: radius * 2, transform: [{ rotate }] },
       ]}
     >
-      {SWEEP_SLICES.map((sweep) => (
-        <Slice key={sweep} radius={radius} sweep={sweep} color={color ?? colors.accent} />
-      ))}
+      <Image
+        source={SWEEP_PICTURE}
+        style={{ width: radius * 2, height: radius * 2 }}
+        tintColor={color ?? colors.accent}
+        resizeMode="contain"
+      />
     </Animated.View>
-  );
-}
-
-// A slice of the circle ending at 12 o'clock and `sweep` degrees wide (≤ 90). Views can only be
-// rounded rectangles, so it's a quarter circle seen through a quarter-sized window: the window
-// shows the top-right quarter, and the quarter circle behind it is turned so only `sweep`
-// degrees of it are left in view.
-function Slice({ radius, sweep, color }: { radius: number; sweep: number; color: string }) {
-  const box = { width: radius * 2, height: radius * 2 };
-  return (
-    <View style={[styles.abs, box, { transform: [{ rotate: "-90deg" }] }]}>
-      <View style={[styles.window, { left: radius, width: radius, height: radius }]}>
-        <View style={[styles.abs, box, { left: -radius, transform: [{ rotate: `${90 - sweep}deg` }] }]}>
-          <View
-            style={[
-              styles.quarter,
-              { left: radius, width: radius, height: radius, borderTopRightRadius: radius, backgroundColor: color },
-            ]}
-          />
-        </View>
-      </View>
-    </View>
   );
 }
 
@@ -418,11 +411,8 @@ const styles = StyleSheet.create({
   stage: { alignSelf: "stretch", alignItems: "center" },
   corner: { position: "absolute", top: 0, right: 0, justifyContent: "flex-end" },
   topCorner: { position: "absolute", top: 0, right: 0 },
-  abs: { position: "absolute", left: 0, top: 0 },
   ring: { position: "absolute", borderWidth: 1.5 },
   sweep: { position: "absolute" },
-  window: { position: "absolute", top: 0, overflow: "hidden" },
-  quarter: { position: "absolute", top: 0, opacity: 0.035 },
   face: { position: "absolute", borderWidth: FACE_BORDER, alignItems: "center", justifyContent: "center" },
   more: { fontWeight: "700" },
   earlyBirdBadge: {
