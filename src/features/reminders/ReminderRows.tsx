@@ -4,7 +4,6 @@ import { Linking, StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
-import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { useStrings } from "@/lib/i18n/strings";
 
@@ -14,23 +13,10 @@ import { readReminderSettings, saveReminderSettings, useReminderSettings } from 
 import { askReminderPermission, reminderPermission, REMINDERS_SUPPORTED, type ReminderPermission } from "./reminders";
 import { reminderStrings } from "./strings";
 
-// Settings → Notifications → "Mensa at 11:00" (#219) and "Happy hour" (#220). Off until turned
-// on, for this phone only. Turning one on asks for notification permission if the phone hasn't
-// given it yet; the reminders themselves are set by useReminderUpkeep, which reacts to the saved
-// switches. The web version can't schedule notifications, so it shows neither.
-
-export function MensaReminderRow() {
-  const s = useStrings(reminderStrings);
-  const settings = useReminderSettings();
-  return (
-    <ReminderRow
-      title={s.mensaReminder}
-      info={[s.mensaReminderInfo1, s.mensaReminderInfo2]}
-      isOn={settings.mensa}
-      change={(value) => ({ mensa: value })}
-    />
-  );
-}
+// Settings → Notifications → "Happy hour reminder" (#220). Off until turned on, for this phone
+// only. (The "Mensa at 11:00" row, #219, was removed in #297.) Turning it on asks for
+// notification permission if the phone hasn't given it yet; the reminders themselves are set by
+// useReminderUpkeep, which reacts to the saved switch. The web version can't schedule notifications, so it doesn't show the row.
 
 export function HappyHourRow() {
   const s = useStrings(reminderStrings);
@@ -47,7 +33,6 @@ export function HappyHourRow() {
   return (
     <ReminderRow
       title={s.happyHour}
-      info={[s.happyHourInfo1, s.happyHourInfo2]}
       isOn={isOn}
       // Both places when turned on: one tap gets the whole feature; chips narrow it down.
       change={(value) => ({ happyHour: value ? [...HAPPY_HOUR_PLACES] : [] })}
@@ -70,14 +55,13 @@ export function HappyHourRow() {
 
 type ReminderRowProps = {
   title: string;
-  info: string[];
   isOn: boolean;
   // What the switch changes in the saved settings.
   change: (value: boolean) => Partial<ReminderSettings>;
   children?: ReactNode;
 };
 
-function ReminderRow({ title, info, isOn, change, children }: ReminderRowProps) {
+function ReminderRow({ title, isOn, change, children }: ReminderRowProps) {
   const s = useStrings(reminderStrings);
   const [permission, setPermission] = useState<ReminderPermission | null>(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -116,7 +100,7 @@ function ReminderRow({ title, info, isOn, change, children }: ReminderRowProps) 
     <View style={styles.row}>
       <View style={styles.line}>
         <View style={styles.text}>
-          <TitleWithInfo title={title} tuck info={{ title, text: info }} />
+          <AppText variant="bodyStrong">{title}</AppText>
           {isBlocked && <AppText variant="caption">{s.blockedInSettings}</AppText>}
         </View>
         <Toggle value={isOn} onValueChange={handleChange} disabled={isBusy} accessibilityLabel={title} />

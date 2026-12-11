@@ -41,7 +41,7 @@ Your phone notices when you arrive on the TUHH campus and when you leave. Your f
 • Radar: your friends and groups who are on campus right now, plus how many other students are here
 • Groups and friends: join with an invite code or QR, or add a single friend
 • Plans: "Mensa at 12:30?" with one tap, and everyone answers "I'm in" or "Not today"
-• Mensa: today's menu, ratings and a reminder at 11:00
+• Mensa: today's menu and ratings
 • Campus: AStA and TUHH events, study spaces and how full they are
 • Wallet: your library card barcode and enrollment certificate, stored only on your phone
 • Ghost mode: hide whenever you want
@@ -60,7 +60,7 @@ Dein Handy merkt, wenn du am TUHH-Campus ankommst und wenn du gehst. Deine Freun
 • Radar: deine Freunde und Gruppen, die gerade auf dem Campus sind, und wie viele andere Studierende da sind
 • Gruppen und Freunde: mit Einladungscode oder QR beitreten oder einzelne Freunde hinzufügen
 • Pläne: „Mensa um 12:30?“ mit einem Tipp, alle antworten mit „Bin dabei“ oder „Heute nicht“
-• Mensa: der Speiseplan von heute, Bewertungen und eine Erinnerung um 11:00
+• Mensa: der Speiseplan von heute und Bewertungen
 • Campus: Events von AStA und TUHH, Lernräume und wie voll sie sind
 • Wallet: Barcode deines Bibliotheksausweises und deine Immatrikulationsbescheinigung, nur auf deinem Handy gespeichert
 • Geistermodus: unsichtbar, wann immer du willst

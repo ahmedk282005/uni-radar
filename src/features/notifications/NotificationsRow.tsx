@@ -3,7 +3,6 @@ import { ActivityIndicator, Linking, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
-import { TitleWithInfo } from "@/components/ui/InfoButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { showMessage } from "@/lib/dialogs";
 import { useStrings } from "@/lib/i18n/strings";
@@ -38,7 +37,7 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
     // The web version, i.e. iPhones for now. Guidance where it's needed, not on the download page.
     return (
       <View style={styles.webRow}>
-        <AppText variant="bodyStrong">{s.notifications}</AppText>
+        <AppText variant="bodyStrong">{s.pushNotifications}</AppText>
         <AppText variant="caption">{s.comingWithIphoneApp}</AppText>
       </View>
     );
@@ -82,7 +81,7 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
     <View style={styles.row}>
       <View style={styles.line}>
         <View style={styles.text}>
-          <TitleWithInfo title={s.notifications} tuck info={{ title: s.notifications, text: [s.notificationsInfo1, s.notificationsInfo2] }} />
+          <AppText variant="bodyStrong">{s.pushNotifications}</AppText>
           {/* Only a problem gets a line; what notifications do is behind the ⓘ (#117). */}
           {state === "blocked" && <AppText variant="caption">{s.blockedInSettings}</AppText>}
         </View>
@@ -92,7 +91,7 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
           value={state === "on" || state === "blocked"}
           onValueChange={handleChange}
           disabled={state === null || isBusy}
-          accessibilityLabel={s.notifications}
+          accessibilityLabel={s.pushNotifications}
         />
       </View>
       {state === "on" && <Button title={s.sendTest} variant="plain" onPress={handleTest} disabled={isBusy} />}
@@ -110,8 +109,7 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
 
 const styles = StyleSheet.create({
   webRow: { padding: 16, gap: 2 },
-  // Less padding than other rows: the title line brings 11 pt of its own above and below, the
-  // room its ⓘ's touch area needs (TitleWithInfo `tuck`).
+  // 5 + 11 pt above and below the title: the same height as the switch rows with an ⓘ.
   row: { paddingHorizontal: 16, paddingVertical: 5, alignItems: "flex-start" },
   line: { flexDirection: "row", alignItems: "center", alignSelf: "stretch" },
   text: { flex: 1, paddingRight: 8, paddingVertical: 11, gap: 2 },
