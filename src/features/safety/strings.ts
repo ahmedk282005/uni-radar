@@ -30,7 +30,6 @@ export const safetyStrings = defineStrings({
     reportError: "Couldn't send the report. Check your connection and try again.",
     blockError: "Couldn't block. Check your connection and try again.",
     loadBlockedError: "Couldn't load the list.",
-    reportOrBlock: "Report or block",
   },
   de: {
     report: "Melden",
@@ -61,6 +60,5 @@ export const safetyStrings = defineStrings({
     reportError: "Meldung konnte nicht gesendet werden. Prüf deine Verbindung und versuch es noch mal.",
     blockError: "Blockieren hat nicht geklappt. Prüf deine Verbindung und versuch es noch mal.",
     loadBlockedError: "Liste konnte nicht geladen werden.",
-    reportOrBlock: "Melden oder blockieren",
   },
 });

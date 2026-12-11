@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { friendErrorMessage } from "./friend-errors";
 import { notifyFriendRequest } from "./notify-friend-request";
 import type { Friend, FriendRequest, SentRequest } from "./types";
+import { commonStrings } from "@/lib/i18n/common-strings";
 import { strings } from "@/lib/i18n/strings";
 import { friendStrings } from "./strings";
 
@@ -84,6 +85,25 @@ export async function sendFriendRequest(code: string): Promise<SentRequest> {
   if (data.status === "pending") {
     // A push notification for them (#99), without waiting: a missed one is no reason to fail
     // the request, and the server decides whether it goes out.
+    notifyFriendRequest(data.person_id).catch(() => {});
+  }
+  return { personId: data.person_id, displayName: data.display_name, status: data.status };
+}
+
+// Sends a request to someone you share a group with (tapped in the member list), no code needed.
+// The database refuses anyone else. Same answer as sendFriendRequest, with the same push (#99).
+export async function sendFriendRequestToMember(personId: string): Promise<SentRequest> {
+  const { data, error } = await supabase
+    .rpc("send_friend_request_to_member", { person: personId })
+    .maybeSingle()
+    .overrideTypes<SentRow | null, { merge: false }>();
+  if (error) {
+    throw new Error(friendErrorMessage(error.code));
+  }
+  if (data === null) {
+    throw new Error(strings(commonStrings).tryAgainConnection);
+  }
+  if (data.status === "pending") {
     notifyFriendRequest(data.person_id).catch(() => {});
   }
   return { personId: data.person_id, displayName: data.display_name, status: data.status };
