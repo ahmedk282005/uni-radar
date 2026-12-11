@@ -378,6 +378,21 @@ export const TOURS: Tour[] = [
       },
     ],
   },
+  {
+    // Profile photos (#321). Comes with app install 1.2.0, which brings the photo picker: an older
+    // install can't add a photo, so the card would point at nothing. When this merges with the
+    // native batch, keep this tour last and give it that day's id.
+    id: "2026-12-11b",
+    since: "2026-12-11T12:00:00Z",
+    cards: [
+      {
+        id: "profile-photo",
+        art: "friends",
+        title: "Your photo on the radar",
+        text: "Add a photo of yourself in Settings → Profile → Photo, so friends spot you at a glance. Only your friends and groups see it. In Everyone you stay an animal, and without a photo you keep your initials.",
+      },
+    ],
+  },
 ];
 
 // A card as this platform shows it: the right text, only the points that apply.

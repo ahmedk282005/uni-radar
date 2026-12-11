@@ -241,8 +241,9 @@ describe("the live campus tour (#282-#286)", () => {
 describe("the tidy-up tour (#300, #294, #297)", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-11");
 
-  it("is the newest tour: two cards on where things moved, and no repeats of older cards", () => {
-    expect(TOURS[TOURS.length - 1]).toBe(tour);
+  it("has two cards on where things moved, and no repeats of older cards", () => {
+    // As it was when it was the newest tour (the photo tour came after it).
+    const upTo = TOURS.slice(0, TOURS.findIndex((t) => t.id === "2026-12-11") + 1);
     for (const platform of PLATFORMS) {
       expect(tour && cardsFor(tour, platform, "2026-12-10").map((card) => card.id)).toEqual([
         "calmer-radar",
@@ -254,9 +255,20 @@ describe("the tidy-up tour (#300, #294, #297)", () => {
         "things-moved",
       ]);
     }
-    expect(tourToShow(TOURS, "2026-12-10", OLD_ACCOUNT, "android")?.id).toBe("2026-12-11");
-    expect(tourToShow(TOURS, "2026-12-09g", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-11");
-    expect(tourToShow(TOURS, "2026-12-11", OLD_ACCOUNT, "android")).toBeNull();
+    expect(tourToShow(upTo, "2026-12-10", OLD_ACCOUNT, "android")?.id).toBe("2026-12-11");
+    expect(tourToShow(upTo, "2026-12-09g", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-11");
+    expect(tourToShow(upTo, "2026-12-11", OLD_ACCOUNT, "android")).toBeNull();
+  });
+});
+
+describe("the profile photo tour (#321)", () => {
+  it("is the newest tour, with one card, on every platform", () => {
+    const tour = TOURS[TOURS.length - 1];
+    expect(tour.cards.map((card) => card.id)).toEqual(["profile-photo"]);
+    for (const platform of PLATFORMS) {
+      expect(tourToShow(TOURS, "2026-12-11", OLD_ACCOUNT, platform)?.id).toBe(tour.id);
+    }
+    expect(tourToShow(TOURS, tour.id, OLD_ACCOUNT, "android")).toBeNull();
   });
 });
 
