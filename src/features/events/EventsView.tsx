@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 
+import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
-import { TitleWithInfo } from "@/components/ui/InfoButton";
+import { Sheet } from "@/components/ui/Sheet";
+import { haptic } from "@/lib/haptics";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -18,8 +19,9 @@ import { eventStrings } from "./strings";
 import { useCampusEvents } from "./use-campus-events";
 
 // The Events part of the Campus tab (#217): what's on at TUHH from the AStA's and TUHH's calendars
-// (chips pick one or both, #249), by day, with "I'm going" on each event and who of your people
-// is going.
+// (#249), by day, with "I'm going" on each event and who of your people is going. Which calendars
+// is a small picker next to the heading (#300) rather than a second row of chips under the
+// Campus switch.
 export function EventsView() {
   const { colors } = useTheme();
   const s = useStrings(eventStrings);
@@ -29,13 +31,6 @@ export function EventsView() {
   const [openEventId, setOpenEventId] = useState<string | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [filter, setFilter] = useState<EventFilter>(() => readEventFilter());
-  const info = { title: s.aboutTitle, text: [s.about1, s.about2, s.about3] };
-  const filters: { value: EventFilter; label: string }[] = [
-    { value: "all", label: s.all },
-    { value: "asta", label: s.asta },
-    { value: "tuhh", label: s.tuhh },
-  ];
-  const caption = filter === "asta" ? s.fromAsta : filter === "tuhh" ? s.fromTuhh : s.fromAll;
 
   function pick(next: EventFilter) {
     rememberEventFilter(next);
@@ -86,22 +81,11 @@ export function EventsView() {
           />
         }
       >
-        <View style={styles.chips}>
-          {filters.map((choice) => (
-            <Chip
-              key={choice.value}
-              label={choice.label}
-              isSelected={filter === choice.value}
-              onPress={() => pick(choice.value)}
-            />
-          ))}
-        </View>
-
         <View style={styles.header}>
-          <AppText variant="title" accessibilityRole="header">
+          <AppText variant="title" accessibilityRole="header" style={styles.headerTitle}>
             {s.comingUp}
           </AppText>
-          <TitleWithInfo title={caption} variant="caption" tuck info={info} />
+          <SourcePicker filter={filter} onPick={pick} />
         </View>
 
         {error !== null && (
@@ -165,9 +149,73 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 16 },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 },
   centerText: { textAlign: "center" },
-  // Same as the Mensa header: room for the ⓘ's touch area under the caption.
-  header: { paddingBottom: 11, marginBottom: -11 },
+  header: { flexDirection: "row", alignItems: "center", gap: 12 },
+  headerTitle: { flex: 1 },
   empty: { paddingVertical: 32, gap: 8 },
-  chips: { flexDirection: "row", gap: 8 },
   list: { gap: 12 },
+  // The picker's 44 pt touch area around a smaller pill.
+  picker: { minHeight: 44, justifyContent: "center" },
+  pickerPill: { flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 12, paddingRight: 8, paddingVertical: 6, borderRadius: 999 },
+  pickerText: { fontWeight: "700" },
+  pressed: { opacity: 0.7 },
+  options: { gap: 4 },
+  option: { flexDirection: "row", alignItems: "center", minHeight: 48, paddingHorizontal: 4 },
+  optionText: { flex: 1 },
 });
+
+// "All ▾" next to the heading: which calendars (#249). A sheet with three choices, ticked one
+// selected; the choice is kept on the phone (event-filter.ts).
+function SourcePicker({ filter, onPick }: { filter: EventFilter; onPick: (next: EventFilter) => void }) {
+  const { colors } = useTheme();
+  const s = useStrings(eventStrings);
+  const [isOpen, setIsOpen] = useState(false);
+  const short = { all: s.all, asta: s.asta, tuhh: s.tuhh }[filter];
+  const choices: { value: EventFilter; label: string }[] = [
+    { value: "all", label: s.allCalendars },
+    { value: "asta", label: s.asta },
+    { value: "tuhh", label: s.tuhh },
+  ];
+  return (
+    <>
+      <Pressable
+        onPress={() => {
+          haptic("tap");
+          setIsOpen(true);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={s.sourcePicker(short)}
+        style={({ pressed }) => [styles.picker, pressed && styles.pressed]}
+      >
+        <View style={[styles.pickerPill, { backgroundColor: colors.surfaceMuted }]}>
+          <AppText variant="caption" tone="default" style={styles.pickerText}>
+            {short}
+          </AppText>
+          <Icon name={{ ios: "chevron.down", android: "keyboard_arrow_down" }} size={16} color={colors.text} />
+        </View>
+      </Pressable>
+      <Sheet isOpen={isOpen} onClose={() => setIsOpen(false)} title={s.showFrom}>
+        <View style={styles.options}>
+          {choices.map((choice) => (
+            <Pressable
+              key={choice.value}
+              onPress={() => {
+                onPick(choice.value);
+                setIsOpen(false);
+              }}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: filter === choice.value }}
+              style={({ pressed }) => [styles.option, pressed && styles.pressed]}
+            >
+              <AppText variant="body" style={styles.optionText}>
+                {choice.label}
+              </AppText>
+              {filter === choice.value && (
+                <Icon name={{ ios: "checkmark", android: "check" }} size={20} color={colors.primary} />
+              )}
+            </Pressable>
+          ))}
+        </View>
+      </Sheet>
+    </>
+  );
+}

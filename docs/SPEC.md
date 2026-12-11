@@ -252,13 +252,14 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   `import-events` Edge Function, started when someone opens the events); the weekly AStA
   newsletter's items follow (#218). The AStA's and councils' weekly meetings ("Sitzung") are left
   out (owner, Dec 9), and an event two calendars both list shows once
-- **All · AStA · TUHH** chips above the list pick the calendars (remembered on the phone); the
-  details say which calendar an event is from
+- A small **"All ▾"** picker next to "Coming up" picks the calendars (All calendars · AStA · TUHH,
+  remembered on the phone; #300 made it one pill instead of a chip row); the details say which
+  calendar an event is from
 - **"I'm going"** on each event: your groups and friends see your name, everyone else only a number
-  ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers. Nothing to
-  do with detection or location
-- Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events and Mensa as two
-  chips (it opens on whichever you used last); and one line on the radar ("Lena and Jonas are going
+  ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers; one line
+  under the button says so. Nothing to do with detection or location
+- Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events, Mensa and study
+  spaces in one switch at the top (#300; it opens on whichever you used last); and one line on the radar ("Lena and Jonas are going
   to Uni-Quiz"), only when friends are going to something today. A tap on it opens the events
 - Events by day (Today, Tomorrow, then the date), each with its time ("18:00–20:00", "Now · until
   20:00", "All day"), place, who's going and "I'm going"; a tap opens the details with the
