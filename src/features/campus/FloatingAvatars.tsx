@@ -13,11 +13,11 @@ import { useReduceMotion } from "@/lib/reduce-motion";
 
 import { FLOAT_MS, type FloatItem } from "./floats";
 
-// How high a float rises, in points: from the button up past the card's top, over the radar.
-const RISE = 220;
+// How high a float rises, in points: from the button in the radar's corner up past its top.
+const RISE = 250;
 
-// The avatars rising from the "I'm here" button, drawn over the card. Touches go through to the
-// card (and the button) underneath. Each float is taken away by useCampusFloats when it's done.
+// The avatars rising from the "I'm here" button, drawn over the radar. Touches go through to
+// the radar (and the button) underneath. Each float is taken away by useCampusFloats when it's done.
 export function FloatingAvatars({ floats }: { floats: FloatItem[] }) {
   return (
     <View pointerEvents="none" style={styles.area} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -68,7 +68,7 @@ function FloatingAvatar({ float }: { float: FloatItem }) {
 }
 
 const styles = StyleSheet.create({
-  // Anchored at the card's bottom edge, where the button is; floats rise from there.
+  // Anchored at the button's bottom edge; floats rise from there.
   area: { position: "absolute", left: 0, right: 0, bottom: 0, height: 0, overflow: "visible", zIndex: 2 },
   float: { position: "absolute", bottom: 8, marginLeft: -18, width: 36, alignItems: "center" },
   emoji: { fontSize: 28, lineHeight: 34 },

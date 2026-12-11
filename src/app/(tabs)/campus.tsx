@@ -7,18 +7,15 @@ import { readCampusPart, rememberCampusPart, type CampusPart } from "@/features/
 import { EventsView } from "@/features/events/EventsView";
 import { eventStrings } from "@/features/events/strings";
 import { MensaView } from "@/features/mensa/MensaView";
-import { studySpacesStrings } from "@/features/study-spaces/strings";
-import { StudySpacesView } from "@/features/study-spaces/StudySpacesView";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
 // The Campus tab (#217, owner's pick "Both"): what's on at TUHH (Events) and the Mensa menu
-// (#28, its own tab before), plus Study spaces (#222), switched with chips. Five tabs is the most a tab bar holds, so
-// campus features share this one.
+// (#28, its own tab before), switched at the top. Five tabs is the most a tab bar holds, so campus
+// features share this one. Study spaces (#222) were here too until the owner removed them (Dec 11).
 export default function Campus() {
   const { colors } = useTheme();
   const s = useStrings(eventStrings);
-  const study = useStrings(studySpacesStrings);
   const [part, setPart] = useState<CampusPart>(() => readCampusPart());
 
   // Read again whenever the tab comes into view: the radar's events line saves "events" before
@@ -42,7 +39,6 @@ export default function Campus() {
           options={[
             { value: "events", label: s.events },
             { value: "mensa", label: s.mensa },
-            { value: "study", label: study.title },
           ]}
           value={part}
           onChange={show}
@@ -50,7 +46,7 @@ export default function Campus() {
         />
       </View>
       <View style={styles.part}>
-        {part === "events" ? <EventsView /> : part === "mensa" ? <MensaView /> : <StudySpacesView />}
+        {part === "mensa" ? <MensaView /> : <EventsView />}
       </View>
     </View>
   );

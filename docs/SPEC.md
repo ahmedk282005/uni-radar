@@ -93,9 +93,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   (Settings → Privacy, on by default; "Count me on campus" before #122). The app asks once, over the
   radar: "Show you in Everyone?", recommending yes (#159). Refreshed with the radar and every 2 minutes while it's
   open; no history. No ⓘ since #300: the line says what it counts
-- **"I'm here" floats** (#282, owner's idea): at uni and in Everyone, an "🦊 I'm here" button across
-  the bottom of the campus card; every tap floats your avatar up on every phone watching the radar, live, like
-  live-stream reactions. Tap as often as you like. Anyone signed in sees floats; only people at uni
+- **"I'm here" floats** (#282, owner's idea): a round "🦊 I'm here" button at the radar's bottom-right
+  corner (#300: on the campus card at the bottom nobody found it); every tap floats your avatar up from
+  it on every phone watching the radar, live, like live-stream reactions. Always shown; away from uni
+  (or with "Show me in Everyone" off) it is dimmed and a tap says why. Tap as often as you like. Anyone signed in sees floats; only people at uni
   (not ghost, "Show me in Everyone" on) can send, checked by the database. Realtime Broadcast:
   nothing stored. A float is just an avatar and a tap count; phones bundle taps (≤ 5 per 400 ms)
   and draw ≤ 24 at once. "Less motion" shows them without rising
@@ -258,8 +259,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **"I'm going"** on each event: your groups and friends see your name, everyone else only a number
   ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers; one line
   under the button says so. Nothing to do with detection or location
-- Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events, Mensa and study
-  spaces in one switch at the top (#300; it opens on whichever you used last); and one line on the radar ("Lena and Jonas are going
+- Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events and Mensa in one
+  switch at the top (#300; it opens on whichever you used last). Study spaces (#222) were a third
+  part until the owner removed them (Dec 11); and one line on the radar ("Lena and Jonas are going
   to Uni-Quiz"), only when friends are going to something today. A tap on it opens the events
 - Events by day (Today, Tomorrow, then the date), each with its time ("18:00–20:00", "Now · until
   20:00", "All day"), place, who's going and "I'm going"; a tap opens the details with the

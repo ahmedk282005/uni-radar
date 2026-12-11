@@ -43,6 +43,8 @@ type RadarCircleProps = {
   headline: string;
   now: Date;
   onPressMe: () => void;
+  // Something at the circle's bottom-right, outside the outer ring ("I'm here", #300).
+  corner?: ReactNode;
 };
 
 // Sizes for a 280 pt circle; smaller screens scale everything down together.
@@ -72,7 +74,7 @@ const SWEEP_OUT = FadeOut.duration(400).reduceMotion(ReduceMotion.Never);
 // The top of the radar (#74): you in the middle, ringed in your status colour, friends at uni
 // on the rings around you. Tap your circle to change your status. Friends' places only follow
 // the order of arrival (radar-layout.ts): it must never look like a map.
-export function RadarCircle({ me, friends, avatars = [], earlyBirdId = null, headline, now, onPressMe }: RadarCircleProps) {
+export function RadarCircle({ me, friends, avatars = [], earlyBirdId = null, headline, now, onPressMe, corner }: RadarCircleProps) {
   function pressMe() {
     haptic("tap");
     onPressMe();
@@ -198,6 +200,11 @@ export function RadarCircle({ me, friends, avatars = [], earlyBirdId = null, hea
           </Pressable>
         )}
       </View>
+      {corner !== undefined && (
+        <View style={[styles.corner, { height: size }]} pointerEvents="box-none">
+          {corner}
+        </View>
+      )}
 
       <AppText variant="hero" accessibilityRole="header" style={styles.headline}>
         {headline}
@@ -367,6 +374,7 @@ function Slice({ radius, sweep, color }: { radius: number; sweep: number; color:
 
 const styles = StyleSheet.create({
   wrap: { alignItems: "center" },
+  corner: { position: "absolute", top: 0, right: 0, justifyContent: "flex-end" },
   abs: { position: "absolute", left: 0, top: 0 },
   ring: { position: "absolute", borderWidth: 1.5 },
   sweep: { position: "absolute" },

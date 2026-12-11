@@ -361,7 +361,7 @@ export const TOURS: Tour[] = [
         id: "calmer-radar",
         art: "radar",
         title: "A calmer radar",
-        text: "One switch at the top: Everyone, Friends or Groups. Your plans sit right under the number, with Share and Report behind “⋯”. Tips come one at a time, at the bottom.",
+        text: "One switch at the top: Everyone, Friends or Groups. Your plans sit right under the number, with Share and Report behind “⋯”. “I'm here” is the round button by the radar. Tips come one at a time.",
       },
       {
         id: "things-moved",
@@ -370,7 +370,7 @@ export const TOURS: Tour[] = [
         points: [
           {
             icon: { ios: "building.columns", android: "account_balance" },
-            text: "Campus: one switch for Events, Mensa and Study spaces. Calendars sit behind “All ▾”.",
+            text: "Campus: Events and Mensa in one switch. Calendars sit behind “All ▾”.",
           },
           { icon: { ios: "fork.knife", android: "restaurant" }, text: "Mensa: one list. Tap a dish for price, allergens and stars." },
           { icon: { ios: "gearshape", android: "settings" }, text: "Settings: one tidy list with clear sections." },

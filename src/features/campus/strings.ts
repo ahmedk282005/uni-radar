@@ -23,6 +23,8 @@ export const campusStrings = defineStrings({
     // "I'm here" floats: your avatar rises on everyone's radar.
     imHere: "I'm here",
     imHereLabel: "I'm here: your avatar floats up on everyone's radar",
+    imHereAtUniOnly: "Works when you're at uni",
+    imHereEveryoneOnly: "Works when you're shown in Everyone (Settings → Privacy)",
 
     // Campus mood (#283): one emoji for your day, counts for everyone.
     todaysMood: "Today's mood",
@@ -61,6 +63,8 @@ export const campusStrings = defineStrings({
 
     imHere: "Bin da",
     imHereLabel: "Bin da: Dein Avatar schwebt auf dem Radar aller nach oben",
+    imHereAtUniOnly: "Geht, wenn du an der Uni bist",
+    imHereEveryoneOnly: "Geht, wenn du bei „Alle“ sichtbar bist (Einstellungen → Privatsphäre)",
 
     todaysMood: "Stimmung heute",
     moodCoffee: "Kaffee",
