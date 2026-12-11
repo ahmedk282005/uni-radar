@@ -117,8 +117,9 @@ jobs:
         run: npx supabase test db
 
   # Attacks the backend the way a stranger would (#306): the same public API, key and Realtime
-  # connection the app uses, against a fresh local copy with sign-in, Data API, Realtime and
-  # Mailpit. Every attack in scripts/attack-tests must fail; the run's summary lists them.
+  # connection the app uses, against a fresh local copy with sign-in, Data API, Realtime, Storage
+  # (profile photos, #321) and Mailpit. Every attack in scripts/attack-tests must fail; the run's
+  # summary lists them.
   attacks:
     runs-on: ubuntu-latest
     # Pulling the images for sign-in, the Data API and Realtime adds a few minutes to `database`.
@@ -139,11 +140,11 @@ jobs:
       - name: Keep outgoing connections off the Supabase ports
         run: sudo sysctl -w net.ipv4.ip_local_port_range="60000 65000"
 
-      # Everything the app talks to, nothing it doesn't (no dashboard, storage or logs).
+      # Everything the app talks to, nothing it doesn't (no dashboard, image resizing or logs).
       - name: Start the backend with all migrations
         run: |
           for attempt in 1 2 3; do
-            npx supabase start -x logflare,vector,imgproxy,studio,edge-runtime,supavisor,storage-api,postgres-meta && exit 0
+            npx supabase start -x logflare,vector,imgproxy,studio,edge-runtime,supavisor,postgres-meta && exit 0
             echo "Start failed (attempt $attempt), cleaning up and retrying…"
             npx supabase stop --no-backup || true
             sleep 5

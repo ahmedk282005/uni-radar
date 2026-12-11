@@ -1,6 +1,6 @@
 // Attack tests (#306): we attack our own backend the way a stranger would, through the same public
 // API the app uses, and every attack must fail. They run in CI against a fresh local copy of the
-// backend (Postgres, sign-in, Data API, Realtime, Mailpit) on every change, next to the database
+// backend (Postgres, sign-in, Data API, Realtime, Storage, Mailpit) on every change, next to the database
 // tests in supabase/tests, which check the same rules from inside the database.
 //
 //   npx supabase start            (local backend, in Docker)
@@ -17,6 +17,7 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHmac, randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { after, before, describe, test } from "node:test";
 
@@ -279,6 +280,98 @@ describe("a signed-in stranger (Mallory) going after Alice", () => {
       assert.deepEqual(Object.keys(row), ["avatar"]);
     }
     assertNoCanary("everyone_at_uni", everyone);
+  });
+});
+
+describe("profile photos in Storage (#321)", () => {
+  const bucket = "avatars";
+  const path = () => `${alice.id}/photo.jpg`;
+  // A real JPEG (with metadata the app would strip; the server can't tell either way).
+  const photo = readFileSync(new URL("../../src/features/photos/__fixtures__/progressive.jpg", import.meta.url));
+  const jpeg = { contentType: "image/jpeg", upsert: true };
+  let dave;
+
+  before(async () => {
+    must(await alice.client.storage.from(bucket).upload(path(), photo, jpeg), "Alice's photo");
+    // Dave is in Alice's group, but she blocked him.
+    dave = await account("Dave");
+    must(await dave.client.rpc("join_group", { code: aliceGroup.invite_code }), "Dave joins");
+    must(await alice.client.rpc("block_person", { person: dave.id }), "Alice blocks Dave");
+  });
+
+  async function downloads(person) {
+    const { data, error } = await person.client.storage.from(bucket).download(path());
+    return error === null && data !== null && Buffer.from(await data.arrayBuffer()).equals(photo);
+  }
+
+  test("control: Bob, in Alice's group, can download her photo", async () => {
+    assert.ok(await downloads(bob), "Bob couldn't download Alice's photo");
+    const rows = must(await bob.client.rpc("people_photos"), "people_photos");
+    assert.ok(rows.some((r) => r.user_id === alice.id), "Bob doesn't learn that Alice has a photo");
+  });
+
+  test("Mallory can't download, list, link or find Alice's photo", async () => {
+    assert.ok(!(await downloads(mallory)), "Mallory downloaded Alice's photo");
+    const signed = await mallory.client.storage.from(bucket).createSignedUrl(path(), 3600);
+    assert.ok(signed.error, "Mallory made a link to Alice's photo");
+    for (const folder of [alice.id, ""]) {
+      const { data } = await mallory.client.storage.from(bucket).list(folder);
+      assertNoCanary(`list("${folder}")`, data);
+    }
+    assertNoCanary("people_photos", must(await mallory.client.rpc("people_photos"), "people_photos"));
+    const pub = await fetch(`${API_URL}/storage/v1/object/public/${bucket}/${path()}`);
+    assert.notEqual(pub.status, 200, "the photo is public");
+  });
+
+  test("Bob may only download: no lasting link, no list of her folder", async () => {
+    const signed = await bob.client.storage.from(bucket).createSignedUrl(path(), 60 * 60 * 24 * 365);
+    assert.ok(signed.error, "Bob made a link to Alice's photo that would outlast their friendship");
+    const { data } = await bob.client.storage.from(bucket).list(alice.id);
+    assert.deepEqual(data ?? [], []);
+  });
+
+  test("Dave, whom Alice blocked, can't see her photo although they share a group", async () => {
+    assert.ok(!(await downloads(dave)), "Dave downloaded Alice's photo");
+    assertNoCanary("people_photos for Dave", must(await dave.client.rpc("people_photos"), "people_photos"));
+  });
+
+  test("signed out, nobody gets the photo", async () => {
+    const visitor = createClient(API_URL, PUBLISHABLE_KEY, { auth: { persistSession: false } });
+    const { error } = await visitor.storage.from(bucket).download(path());
+    assert.ok(error);
+  });
+
+  test("Mallory can't replace, delete or add files in Alice's folder", async () => {
+    const fake = Buffer.concat([photo.subarray(0, photo.length - 2), Buffer.from("x"), photo.subarray(-2)]);
+    assert.ok((await mallory.client.storage.from(bucket).upload(path(), fake, jpeg)).error, "Mallory replaced Alice's photo");
+    assert.ok((await mallory.client.storage.from(bucket).upload(`${alice.id}/other.jpg`, fake, jpeg)).error);
+    await mallory.client.storage.from(bucket).remove([path()]);
+    await mallory.client.storage.from(bucket).move(path(), `${mallory.id}/photo.jpg`);
+    assert.ok(await downloads(bob), "Alice's photo changed or disappeared");
+  });
+
+  test("one small JPEG per person: other names, big files and other types are refused", async () => {
+    const own = (name) => `${mallory.id}/${name}`;
+    assert.ok((await mallory.client.storage.from(bucket).upload(own("second.jpg"), photo, jpeg)).error, "a second file");
+    assert.ok((await mallory.client.storage.from(bucket).upload(`${mallory.id}.jpg`, photo, jpeg)).error, "a file outside a folder");
+    const big = Buffer.concat([photo.subarray(0, 2), randomBytes(250 * 1024), photo.subarray(-2)]);
+    assert.ok((await mallory.client.storage.from(bucket).upload(own("photo.jpg"), big, jpeg)).error, "a 250 KB file");
+    for (const contentType of ["image/png", "text/html", "image/svg+xml", "application/octet-stream"]) {
+      const { error } = await mallory.client.storage.from(bucket).upload(own("photo.jpg"), photo, { contentType, upsert: true });
+      assert.ok(error, `${contentType} was accepted`);
+    }
+    // Control: her own photo, the right way, works (so the refusals above aren't just a broken bucket).
+    must(await mallory.client.storage.from(bucket).upload(own("photo.jpg"), photo, jpeg), "Mallory's own photo");
+    must(await mallory.client.storage.from(bucket).remove([own("photo.jpg")]), "Mallory removes her photo");
+  });
+
+  test("an account can't be deleted while its photo is stored (the file would stay behind)", async () => {
+    const carol = await account("Carol");
+    must(await carol.client.storage.from(bucket).upload(`${carol.id}/photo.jpg`, photo, jpeg), "Carol's photo");
+    const refused = await carol.client.rpc("delete_my_account");
+    assert.equal(refused.error?.code, "UR409");
+    must(await carol.client.storage.from(bucket).remove([`${carol.id}/photo.jpg`]), "Carol removes her photo");
+    must(await carol.client.rpc("delete_my_account"), "then her account goes");
   });
 });
 
