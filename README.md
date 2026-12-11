@@ -92,15 +92,14 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🔄 | Over-the-air updates (EAS Update, fingerprint runtime), switched in on the next open without a restart; a **New version ready · Restart** banner when one arrives while the app is open; a **New version available · Update** banner when a new APK / TestFlight build is out | ✅ |
 | 📝 | In-app beta feedback (radar card + Settings), with your name or anonymously | ✅ |
 | 💡 | Three short tips on the radar after joining, plus a "How Campus Radar works" page in Settings | ✅ |
-| 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → About | ✅ |
-| 📥 | **Download my data** (Settings → Account): everything the server keeps about you as one readable JSON file, saved to a folder (Android) or shared (iPhone); one database function that only ever returns your own data | 🧪 being tested |
-| 📄 | Privacy policy in English and German ([privacy.html](https://ahmedk282005.github.io/uni-radar/privacy.html), [datenschutz.html](https://ahmedk282005.github.io/uni-radar/datenschutz.html)), linked from Settings → About and sign-up; asked once before you appear in Everyone | ✅ |
+| 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → Help & info | ✅ |
+| 📥 | **Download your data** (Settings → Account): everything the server keeps about you as one readable JSON file, saved to a folder (Android) or shared (iPhone); one database function that only ever returns your own data | 🧪 being tested |
+| 📄 | Privacy policy in English and German ([privacy.html](https://ahmedk282005.github.io/uni-radar/privacy.html), [datenschutz.html](https://ahmedk282005.github.io/uni-radar/datenschutz.html)), linked from Settings → Help & info and sign-up; asked once before you appear in Everyone | ✅ |
 | 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise; a card on the radar now and then (never more than every two weeks, three times at most) asks people who keep it off to turn it on | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | ✅ |
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | ✅ |
 | 🇩🇪 | **Notifications and sign-in emails in your language**: each phone tells the server its app language, so pushes arrive in German or English ("Jonas fragt: Mensa um 12:30"); the confirm and reset emails follow the language saved in the account | 🧪 being tested |
 | 🔔 | **"Tell me when Lena arrives"**: a bell next to each friend on the group page, only for friends who turned on "Tell friends when I arrive" (they see who follows them and can keep single people out); once per arrival, never where | ✅ |
-| 🍽️ | **Mensa at 11:00** (opt-in): on weekdays a notification with today's dishes and a "Who's coming to lunch?" button that opens "+ New plan" with Mensa filled in. Set by the phone itself from the menu it already has, no server | 🧪 being tested |
 | 🥗 | **Happy hour reminder** (opt-in): 15 minutes before half-price time at the Cafeteria Harburg (salad, pasta and vegetable bars, soups) and Café insgrüne (snacks), weekdays only, skipping holidays and closures; pick the places in Settings | 🧪 being tested |
 | 🔔 | **Quick pings**: a wave button next to each friend at uni sends one notification, 👋 Wave, ☕ Coffee?, 🍽️ Mensa? or 📚 Study together? (no free text; at most one per friend every 10 minutes) | ✅ |
 | 🔔 | **Missed pings and plans**: with notifications off, the radar says "You missed 3 pings" / "2 plans made without you" and offers to turn them on (rare: "Not now" = two weeks, third = never) | 🧪 being tested |
@@ -219,7 +218,7 @@ src/
     timetable/         # course planner (parked, hidden): TUNE calendar link or .ics file, read and stored on the phone
     status-link/       # iPhone Shortcuts links (retired web version)
     notifications/     # push opt-in, token registration, buttons under notifications
-    reminders/         # reminders the phone sets for itself (Mensa at 11:00, happy hour), no server
+    reminders/         # reminders the phone sets for itself (happy hour), no server
     onboarding/ updates/
     usage/             # tells the server once a day that the app was opened (usage numbers, no tracking)
     whats-new/         # "What's new" cards after an update (tours.ts: the wording, one tour per update)
@@ -295,7 +294,7 @@ iPhone app and over-the-air updates:
 
 Every release is tagged `vX.Y.Z` on the commit it came from: merging a new number tags it
 automatically (`.github/workflows/tag-release.yml`), and since a tag can exist only once,
-parallel releases can't take the same number. Settings → About → Version shows the running
+parallel releases can't take the same number. The line at the bottom of Settings shows the running
 number.
 
 ```bash
@@ -316,7 +315,7 @@ node scripts/version.js tag <commit>  # tag a master commit by hand (the workflo
 | ✅ | Notifications (milestone 4): plans, "tell me when she arrives", quick pings |
 | ✅ | Mensa menu and Wallet tabs, campus number, QR invites, "What's new" cards |
 | ✅ | Everyone, the campus map, campus events, Mensa ratings, study spaces, "I'm free", plan invite links |
-| 🧪 | In testing: using the app before you have friends on it, friends without a group, which building, reminders (Mensa 11:00, happy hour), download my data |
+| 🧪 | In testing: using the app before you have friends on it, friends without a group, which building, happy hour reminders, download your data |
 
 Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 [issues](https://github.com/ahmedk282005/uni-radar/issues):

@@ -3,6 +3,8 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
+import { SettingsRow } from "@/components/ui/SettingsRow";
+import { Sheet } from "@/components/ui/Sheet";
 import { TextField } from "@/components/ui/TextField";
 import { MAX_DISPLAY_NAME_LENGTH, validateDisplayName } from "@/features/auth/validation";
 import { settingsStrings } from "@/features/settings/strings";
@@ -16,24 +18,24 @@ type DisplayNameRowProps = {
   userId: string;
 };
 
+// Settings → Profile → "Name": the name shows on the right like in the phone's own settings;
+// a tap opens a small sheet to change it (#297). An always-open text field with a Save button
+// made the whole tab look like a form.
 export function DisplayNameRow({ userId }: DisplayNameRowProps) {
   const { colors } = useTheme();
   const s = useStrings(settingsStrings);
   const common = useStrings(commonStrings);
   // The name as saved on the server; null until loaded.
   const [savedName, setSavedName] = useState<string | null>(null);
-  const [name, setName] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   async function load() {
-    setMessage(null);
+    setLoadError(null);
     try {
-      const loaded = await fetchMyDisplayName(userId);
-      setSavedName(loaded);
-      setName(loaded);
+      setSavedName(await fetchMyDisplayName(userId));
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : s.couldNotLoadName, isError: true });
+      setLoadError(e instanceof Error ? e.message : s.couldNotLoadName);
     }
   }
 
@@ -41,82 +43,109 @@ export function DisplayNameRow({ userId }: DisplayNameRowProps) {
     load();
   }, [userId]);
 
-  async function handleSave() {
-    const problem = validateDisplayName(name);
-    if (problem !== null) {
-      setMessage({ text: problem, isError: true });
-      return;
-    }
-    setIsSaving(true);
-    setMessage(null);
-    try {
-      await updateDisplayName(userId, name);
-      setSavedName(name.trim());
-      setName(name.trim());
-      setMessage({ text: s.saved, isError: false });
-    } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : s.couldNotSaveName, isError: true });
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
   if (savedName === null) {
     return (
-      <View style={styles.row}>
-        <AppText variant="bodyStrong">{s.yourName}</AppText>
-        {message === null ? (
-          <ActivityIndicator style={styles.loading} color={colors.primary} />
+      <View style={styles.loadingRow}>
+        <AppText variant="bodyStrong" style={styles.flex}>
+          {s.name}
+        </AppText>
+        {loadError === null ? (
+          <ActivityIndicator color={colors.primary} />
         ) : (
-          <View style={styles.errorBox}>
-            <AppText variant="caption" tone="danger">
-              {message.text}
-            </AppText>
-            <Button title={common.retry} variant="plain" onPress={load} />
-          </View>
+          <Button title={common.retry} variant="plain" onPress={load} />
+        )}
+        {loadError !== null && (
+          <AppText variant="caption" tone="danger" style={styles.fullWidth}>
+            {loadError}
+          </AppText>
         )}
       </View>
     );
   }
 
-  const hasChanged = name.trim() !== savedName;
+  return (
+    <>
+      <SettingsRow
+        title={s.name}
+        value={savedName}
+        onPress={() => setIsEditing(true)}
+        accessibilityLabel={`${s.name}: ${savedName}`}
+        accessibilityHint={s.changeName}
+      />
+      {isEditing && (
+        <NameSheet
+          userId={userId}
+          savedName={savedName}
+          onSaved={(name) => {
+            setSavedName(name);
+            setIsEditing(false);
+          }}
+          onClose={() => setIsEditing(false)}
+        />
+      )}
+    </>
+  );
+}
+
+type NameSheetProps = {
+  userId: string;
+  savedName: string;
+  onSaved: (name: string) => void;
+  onClose: () => void;
+};
+
+function NameSheet({ userId, savedName, onSaved, onClose }: NameSheetProps) {
+  const s = useStrings(settingsStrings);
+  const common = useStrings(commonStrings);
+  const [name, setName] = useState(savedName);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSave() {
+    const problem = validateDisplayName(name);
+    if (problem !== null) {
+      setError(problem);
+      return;
+    }
+    setIsSaving(true);
+    setError(null);
+    try {
+      await updateDisplayName(userId, name);
+      onSaved(name.trim());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : s.couldNotSaveName);
+      setIsSaving(false);
+    }
+  }
 
   return (
-    <View style={styles.row}>
-      <AppText variant="bodyStrong">{s.yourName}</AppText>
-      <View style={styles.line}>
-        <TextField
-          style={styles.input}
-          value={name}
-          onChangeText={(text) => {
-            setName(text);
-            setMessage(null);
-          }}
-          maxLength={MAX_DISPLAY_NAME_LENGTH}
-          autoCapitalize="words"
-          autoComplete="name"
-          returnKeyType="done"
-          onSubmitEditing={handleSave}
-          accessibilityLabel={s.yourName}
-        />
-        <Button title={common.save} variant="secondary" onPress={handleSave} loading={isSaving} disabled={!hasChanged} />
-      </View>
-      {message !== null && (
-        <AppText variant="caption" tone={message.isError ? "danger" : "here"} style={styles.message}>
-          {message.text}
+    <Sheet isOpen onClose={onClose} title={s.changeName} subtitle={s.nameSubtitle}>
+      <TextField
+        value={name}
+        onChangeText={(text) => {
+          setName(text);
+          setError(null);
+        }}
+        maxLength={MAX_DISPLAY_NAME_LENGTH}
+        autoCapitalize="words"
+        autoComplete="name"
+        autoFocus
+        returnKeyType="done"
+        onSubmitEditing={handleSave}
+        accessibilityLabel={s.name}
+      />
+      {error !== null && (
+        <AppText variant="caption" tone="danger">
+          {error}
         </AppText>
       )}
-    </View>
+      <Button title={common.save} onPress={handleSave} loading={isSaving} disabled={name.trim() === savedName} />
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { padding: 16, gap: 2 },
-  line: { marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10 },
-  // minWidth 0: on the web a text field is otherwise at least as wide as its default size and
-  // pushes "Save" out of the card.
-  input: { flex: 1, minWidth: 0 },
-  loading: { marginTop: 8, alignSelf: "flex-start" },
-  errorBox: { marginTop: 8, alignItems: "flex-start" },
-  message: { marginTop: 6 },
+  loadingRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", minHeight: 52, paddingHorizontal: 16, paddingVertical: 8 },
+  flex: { flex: 1 },
+  fullWidth: { width: "100%", marginBottom: 4 },
 });

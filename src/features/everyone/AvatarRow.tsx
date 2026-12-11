@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
-import { TitleWithInfo } from "@/components/ui/InfoButton";
+import { SettingsRow } from "@/components/ui/SettingsRow";
 import { Sheet } from "@/components/ui/Sheet";
 import { haptic } from "@/lib/haptics";
 import { commonStrings } from "@/lib/i18n/common-strings";
@@ -14,9 +14,8 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { EVERYONE_AVATARS, type EveryoneAvatar } from "./avatars";
 import { EmojiAvatar } from "./EmojiAvatar";
 import { fetchMyAvatar, setMyAvatar } from "./everyone-api";
-import { avatarInfo } from "./everyone";
 
-// Settings → Privacy → "Your avatar" (#122): the animal people who don't know you see in Everyone
+// Settings → Privacy → "Anonymous avatar" (#122): the animal people who don't know you see in Everyone
 // instead of your name. Random at first; tap to pick another from the fixed list (no free text).
 export function AvatarRow() {
   const { colors } = useTheme();
@@ -59,38 +58,33 @@ export function AvatarRow() {
   }
 
   return (
-    <View style={styles.row}>
-      <View style={styles.line}>
-        <View style={styles.text}>
-          <TitleWithInfo title={s.yourAvatar} tuck info={avatarInfo()} />
-        </View>
-        {avatar === null ? (
-          error === null && <ActivityIndicator color={colors.primary} />
-        ) : (
-          <Pressable
-            onPress={() => {
-              haptic("tap");
-              setIsPicking(true);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={s.changeAvatarLabel(avatar)}
-            hitSlop={4}
-            style={({ pressed }) => [styles.current, pressed && styles.pressed]}
-          >
-            <EmojiAvatar avatar={avatar} size={40} />
-            <AppText variant="bodyStrong" tone="primary">
-              {s.change}
-            </AppText>
-          </Pressable>
-        )}
-      </View>
-      {error !== null && !isPicking && (
-        <View style={styles.errorBox}>
-          <AppText variant="caption" tone="danger">
-            {error}
+    <View>
+      {avatar === null ? (
+        <View style={styles.loadingRow}>
+          <AppText variant="bodyStrong" style={styles.flex}>
+            {s.anonymousAvatar}
           </AppText>
-          {avatar === null && <Button title={common.retry} variant="plain" onPress={load} />}
+          {error === null ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : (
+            <Button title={common.retry} variant="plain" onPress={load} />
+          )}
         </View>
+      ) : (
+        <SettingsRow
+          title={s.anonymousAvatar}
+          value={<EmojiAvatar avatar={avatar} size={32} />}
+          onPress={() => {
+            haptic("tap");
+            setIsPicking(true);
+          }}
+          accessibilityLabel={s.changeAvatarLabel(avatar)}
+        />
+      )}
+      {error !== null && !isPicking && (
+        <AppText variant="caption" tone="danger" style={styles.error}>
+          {error}
+        </AppText>
       )}
 
       {isPicking && avatar !== null && (
@@ -133,13 +127,10 @@ export function AvatarRow() {
 }
 
 const styles = StyleSheet.create({
-  // Like the other Privacy rows: the title line brings 11 pt above and below for its ⓘ.
-  row: { paddingHorizontal: 16, paddingVertical: 5 },
-  line: { flexDirection: "row", alignItems: "center", minHeight: 50 },
-  text: { flex: 1, paddingRight: 8, paddingVertical: 11 },
-  current: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
+  loadingRow: { flexDirection: "row", alignItems: "center", minHeight: 52, paddingHorizontal: 16, paddingVertical: 8 },
+  flex: { flex: 1 },
   pressed: { opacity: 0.6 },
-  errorBox: { marginBottom: 11, alignItems: "flex-start" },
+  error: { marginHorizontal: 16, marginBottom: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6 },
   // Six to a row on a small phone: 6 × 50 + 5 × 6 fits the sheet's 335 pt.
   tile: {
