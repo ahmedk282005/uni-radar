@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 
 import { getAuthErrorMessage } from "./auth-errors";
 import { isPasswordLeaked, leakedPasswordMessage } from "./pwned-password";
+import type { EmailLink } from "./recovery-link";
 import { authStrings } from "./strings";
 
 // supabase-js returns { data, error } instead of throwing. These wrappers throw an Error
@@ -72,12 +73,41 @@ export async function resendConfirmationEmail(email: string): Promise<void> {
   }
 }
 
-// Signs in with the tokens from the confirmation link (the link itself confirmed the email).
-export async function startConfirmedSession(accessToken: string, refreshToken: string): Promise<void> {
-  const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+// A usable link from an email: a PKCE code, or the tokens of emails older app versions asked for.
+export type EmailLinkLogin = Exclude<EmailLink, { kind: "problem" }>;
+
+// Thrown when the email link was fine but this phone doesn't hold the secret that turns its code
+// into a login (#291): it was opened on another phone, or the app was reinstalled or signed out
+// in between. For a confirmation link the email is confirmed by then anyway.
+export class LinkFromOtherPhoneError extends Error {}
+
+// Turns an email link into a login on this phone. A PKCE code only works together with the code
+// verifier supabase-js stored when this phone asked for the email, so an intercepted link is
+// useless (#291).
+async function startSessionFromLink(link: EmailLinkLogin, otherPhoneMessage: string): Promise<void> {
+  if (link.kind === "code") {
+    const { error } = await supabase.auth.exchangeCodeForSession(link.code);
+    if (error) {
+      if (error.code === "pkce_code_verifier_not_found" || error.code === "bad_code_verifier") {
+        throw new LinkFromOtherPhoneError(otherPhoneMessage);
+      }
+      throw new Error(
+        error.code === "flow_state_not_found" || error.code === "flow_state_expired"
+          ? getAuthErrorMessage("otp_expired")
+          : getAuthErrorMessage(error.code),
+      );
+    }
+    return;
+  }
+  const { error } = await supabase.auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken });
   if (error) {
     throw new Error(getAuthErrorMessage(error.code));
   }
+}
+
+// Signs in with the confirmation link (opening the link itself confirmed the email).
+export async function startConfirmedSession(link: EmailLinkLogin): Promise<void> {
+  await startSessionFromLink(link, strings(authStrings).confirmedOnOtherPhone);
 }
 
 export async function signOut(): Promise<void> {
@@ -126,12 +156,9 @@ export async function requestPasswordReset(email: string): Promise<void> {
   }
 }
 
-// Signs in with the tokens from the reset link, so the new password can be saved.
-export async function startRecoverySession(accessToken: string, refreshToken: string): Promise<void> {
-  const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
-  if (error) {
-    throw new Error(getAuthErrorMessage(error.code));
-  }
+// Signs in with the reset link, so the new password can be saved.
+export async function startRecoverySession(link: EmailLinkLogin): Promise<void> {
+  await startSessionFromLink(link, strings(authStrings).resetLinkOtherPhone);
 }
 
 export async function setNewPassword(password: string): Promise<void> {

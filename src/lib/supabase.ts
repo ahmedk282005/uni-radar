@@ -29,6 +29,11 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
     persistSession: true,
     // Only websites receive a session through the URL after a login redirect.
     detectSessionInUrl: false,
+    // Email links (reset password, confirm email) carry a one-time code instead of a login. The
+    // code only works together with a secret this phone keeps from the moment it asked for the
+    // email, so another app that catches the uniradar:// link, or anyone who sees the link, can't
+    // sign in with it (#291). The screens exchange it in auth-api.ts.
+    flowType: "pkce",
   },
 });
 

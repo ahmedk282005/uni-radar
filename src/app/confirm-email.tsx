@@ -16,7 +16,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 export default function ConfirmEmail() {
   const { colors } = useTheme();
   const s = useStrings(authStrings);
-  const { isStarting, isConfirmed, problem, finish } = useEmailConfirmation();
+  const { isStarting, isConfirmed, isConfirmedElsewhere, problem, finish } = useEmailConfirmation();
 
   // Web: keep the tokens out of the address bar (see reset-password.tsx for why it's repeated).
   useEffect(() => {
@@ -31,6 +31,18 @@ export default function ConfirmEmail() {
         title={s.emailConfirmed}
         text={s.emailConfirmedText}
         button={{ label: s.letsGo, onPress: finish }}
+      />
+    );
+  }
+
+  // The email is confirmed, but this phone didn't ask for the link, so it can't sign in here.
+  if (isConfirmedElsewhere) {
+    return (
+      <StatusScreen
+        tone="done"
+        title={s.emailConfirmed}
+        text={s.confirmedOnOtherPhone}
+        button={{ label: s.goToSignIn, onPress: finish }}
       />
     );
   }
