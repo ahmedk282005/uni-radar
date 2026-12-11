@@ -5,6 +5,8 @@ import type { EveryoneAvatar } from "@/features/everyone/avatars";
 
 import { fetchCountedOnCampus } from "./campus-api";
 import { joinCampusFloats, type FloatsConnection } from "./floats-api";
+import { addSeen, NO_TOTAL, shownTotal, withServerTotal, type TapTotal } from "./tap-counter";
+import { addTaps, fetchTapTotal } from "./tap-counter-api";
 import { FLOAT_MS, makeFloats, TapBatcher, type FloatItem, type FloatMessage } from "./floats";
 
 // "I'm here" floats, rising next to the radar (#300: on the campus card at the bottom it was too
@@ -25,6 +27,8 @@ export function useCampusFloats(
   // Why you can't send right now (null: you can, or it isn't known yet).
   blocked: FloatsBlocked | null;
   myAvatar: EveryoneAvatar | null;
+  // How often everyone has tapped "I'm here" so far, climbing live (null: not known).
+  tapTotal: number | null;
   tap: () => void;
   refresh: () => Promise<void>;
 } {
@@ -33,6 +37,7 @@ export function useCampusFloats(
   const [isInEveryone, setIsInEveryone] = useState(false);
   // Whether "Show me in Everyone" was read since you arrived; until then, no reason to give.
   const [isChecked, setIsChecked] = useState(false);
+  const [tapTotal, setTapTotal] = useState<TapTotal>(NO_TOTAL);
   const canSend = userId !== null && atUni && isInEveryone && myAvatar !== null;
   const blocked: FloatsBlocked | null = !atUni ? "not-at-uni" : isChecked && !isInEveryone ? "not-in-everyone" : null;
 
@@ -85,9 +90,33 @@ export function useCampusFloats(
     }
   }, []);
 
+  const loadTotal = useCallback(async () => {
+    const server = await fetchTapTotal();
+    if (server !== null) {
+      setTapTotal((current) => withServerTotal(current, server));
+    }
+  }, []);
+
   const refresh = useCallback(async () => {
-    apply(await loadSender());
-  }, [apply, loadSender]);
+    const [sender] = await Promise.all([loadSender(), loadTotal()]);
+    apply(sender);
+  }, [apply, loadSender, loadTotal]);
+
+  // The counter, once signed in (refreshed with the radar).
+  useEffect(() => {
+    if (userId === null) {
+      return;
+    }
+    let isCurrent = true;
+    fetchTapTotal().then((server) => {
+      if (isCurrent && server !== null) {
+        setTapTotal((current) => withServerTotal(current, server));
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [userId]);
 
   // Again whenever you arrive at uni or leave.
   useEffect(() => {
@@ -108,7 +137,10 @@ export function useCampusFloats(
     if (userId === null) {
       return;
     }
-    const joined = joinCampusFloats(show);
+    const joined = joinCampusFloats((message) => {
+      setTapTotal((current) => addSeen(current, message.taps));
+      show(message);
+    });
     connection.current = joined;
     return () => {
       joined.close();
@@ -129,6 +161,12 @@ export function useCampusFloats(
       const avatar = avatarRef.current;
       if (avatar !== null) {
         connection.current?.send({ avatar, taps });
+        // The counter is separate from the floats: a lost answer just means no correction yet.
+        addTaps(taps).then((server) => {
+          if (server !== null) {
+            setTapTotal((current) => withServerTotal(current, server));
+          }
+        });
       }
     });
     batcher.current = own;
@@ -149,8 +187,9 @@ export function useCampusFloats(
     // what others see.
     if (batcher.current?.tap() === true) {
       show({ avatar: myAvatar, taps: 1 });
+      setTapTotal((current) => addSeen(current, 1));
     }
   }, [canSend, myAvatar, show]);
 
-  return { floats, canSend, blocked, myAvatar, tap, refresh };
+  return { floats, canSend, blocked, myAvatar, tapTotal: shownTotal(tapTotal), tap, refresh };
 }

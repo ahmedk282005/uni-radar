@@ -12,6 +12,7 @@ import { useSession } from "@/features/auth/SessionProvider";
 import { BuildingPromptCard } from "@/features/building/BuildingPromptCard";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
 import { ImHereCorner } from "@/features/campus/ImHereCorner";
+import { TapMeter } from "@/features/campus/TapMeter";
 import { useCampusCount } from "@/features/campus/use-campus-count";
 import { campusStrings } from "@/features/campus/strings";
 import { useCampusFloats } from "@/features/campus/use-campus-floats";
@@ -284,6 +285,7 @@ export default function Radar() {
               onTap={floats.tap}
             />
           }
+          topCorner={floats.tapTotal !== null && floats.tapTotal > 0 ? <TapMeter total={floats.tapTotal} /> : undefined}
         />
         <CoachTip id="you" visible={tipTargets} pointTo="center" />
         <CoachTip id="here" visible={tipTargets} />

@@ -25,6 +25,12 @@ export const campusStrings = defineStrings({
     imHereLabel: "I'm here: your avatar floats up on everyone's radar",
     imHereAtUniOnly: "Works when you're at uni",
     imHereEveryoneOnly: "Works when you're shown in Everyone (Settings → Privacy)",
+    // The live counter under the button (owner, Dec 11): everyone's taps together.
+    tapCount: (count: number, shown: string) => (count === 1 ? `${shown} tap` : `${shown} taps`),
+    tapCountLabel: (shown: string, goal: string) =>
+      `Everyone together has tapped “I'm here” ${shown} times. Next goal: ${goal}`,
+    tapGoal: (goal: string) => `Goal ${goal}`,
+    tapGoalReached: (goal: string) => `🎉 ${goal}!`,
 
     // Campus mood (#283): one emoji for your day, counts for everyone.
     todaysMood: "Today's mood",
@@ -42,7 +48,6 @@ export const campusStrings = defineStrings({
     // Early bird (#284), seen only by the early bird and their groups and friends.
     earlyBirdYou: "🌅 You were here first today",
     earlyBird: (name: string) => `🌅 ${name} was here first today`,
-
   },
   de: {
     showMeInEveryone: "Mich bei „Alle“ zeigen",
@@ -56,7 +61,8 @@ export const campusStrings = defineStrings({
 
     campusRightNow: "Gerade auf dem Campus",
     nobodyOnCampusYet: "Noch niemand auf dem Campus",
-    usersAtTuhh: (count) => (count === 1 ? "Person mit Campus Radar an der TUHH" : "Leute mit Campus Radar an der TUHH"),
+    usersAtTuhh: (count) =>
+      count === 1 ? "Person mit Campus Radar an der TUHH" : "Leute mit Campus Radar an der TUHH",
     campusRightNowLabel: (text) => `Gerade auf dem Campus: ${text}`,
     map: "Karte",
     openMap: "Campuskarte öffnen",
@@ -65,6 +71,11 @@ export const campusStrings = defineStrings({
     imHereLabel: "Bin da: Dein Avatar schwebt auf dem Radar aller nach oben",
     imHereAtUniOnly: "Geht, wenn du an der Uni bist",
     imHereEveryoneOnly: "Geht, wenn du bei „Alle“ sichtbar bist (Einstellungen → Privatsphäre)",
+    tapCount: (_count: number, shown: string) => `${shown}-mal`,
+    tapCountLabel: (shown: string, goal: string) =>
+      `Alle zusammen haben ${shown}-mal auf „Bin da“ getippt. Nächstes Ziel: ${goal}`,
+    tapGoal: (goal: string) => `Ziel ${goal}`,
+    tapGoalReached: (goal: string) => `🎉 ${goal}!`,
 
     todaysMood: "Stimmung heute",
     moodCoffee: "Kaffee",
