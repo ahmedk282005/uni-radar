@@ -38,6 +38,10 @@ export const presenceStrings = defineStrings({
     // Under the big number over the radar
     peopleAtUniNow: (count: number) => (count === 1 ? "person at uni right now" : "people at uni right now"),
     friendsAtUniNow: (count: number) => (count === 1 ? "friend at uni right now" : "friends at uni right now"),
+    // The group picker under the switch, on Groups
+    allGroups: "All groups",
+    groupPicker: (shown: string) => `Groups: ${shown}`,
+    showOnRadar: "Show on the radar",
 
     // The line about you under the headline
     ghostNobodySees: "Ghost mode: nobody sees you",
@@ -132,6 +136,9 @@ export const presenceStrings = defineStrings({
     peopleAtUni: (count) => (count === 1 ? "1 Person an der Uni" : `${count} Leute an der Uni`),
     peopleAtUniNow: (count) => (count === 1 ? "Person gerade an der Uni" : "Leute gerade an der Uni"),
     friendsAtUniNow: (count) => (count === 1 ? "Freund gerade an der Uni" : "Freunde gerade an der Uni"),
+    allGroups: "Alle Gruppen",
+    groupPicker: (shown) => `Gruppen: ${shown}`,
+    showOnRadar: "Auf dem Radar zeigen",
 
     ghostNobodySees: "Geistmodus: Niemand sieht dich",
     youNote: (note) => `Du: „${note}“`,

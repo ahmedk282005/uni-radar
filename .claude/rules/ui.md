@@ -13,7 +13,8 @@ paths:
   Avatar, StatusScreen). Outcomes ("done", "link broken") get a StatusScreen, not a system pop-up.
 - Calm screens (#300, owner: "professional, not overwhelming"): one level of filters (a
   `SegmentedControl` switches what a screen shows; no second row of sub-filters, no counts in
-  it), rare actions (share, report, delete) behind a "⋯" button, and prompt cards inside
+  it; a choice inside one option is one small picker button like "All groups ▾" or "All ▾" that
+  opens a list), rare actions (share, report, delete) behind a "⋯" button, and prompt cards inside
   `OneAtATime` so only one shows at a time.
 - Few words on the tabs (#117): no explanation paragraphs; only text about the state right now
   stays visible (paused, blocked, who follows you, errors). An ⓘ (`TitleWithInfo`, `SectionTitle

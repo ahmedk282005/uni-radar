@@ -88,7 +88,7 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
   "things-moved": {
     title: "Was jetzt wo ist",
     points: [
-      "Campus: Events und Mensa in einem Schalter. Die Kalender stecken hinter „Alle ▾“.",
+      "Campus: Mensa und Events in einem Schalter. Die Kalender stecken hinter „Alle ▾“.",
       "Mensa: eine Liste. Tipp auf ein Gericht für Preis, Allergene und Sterne.",
       "Einstellungen: eine aufgeräumte Liste mit klaren Abschnitten.",
     ],
