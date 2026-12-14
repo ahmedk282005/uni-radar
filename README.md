@@ -67,6 +67,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🍽️ | **Mensa** (Campus tab): today's menu at the Mensa Harburg as one calm list (student prices, vegan/vegetarian tags, one rating per dish), a tap on a dish for allergens and your own stars, the rest of the week behind ‹ ›, after 15:00 tomorrow's first. From [OpenMensa](https://openmensa.org), fetched by the phone itself, kept for offline. **Rate today's dishes** with 1–5 stars and see everyone's average (anonymous; who rated is forgotten after the day) | 🧪 being tested |
 | 💳 | **Wallet tab**: your TUB library card as a barcode for the desk and self-checkout, typed in once, shown full screen at full brightness with the screen kept on. Plus the enrollment certificate as a PDF, opened in the phone's PDF viewer. Both stay on the phone only, never uploaded | 🧪 being tested |
 | 🗓️ | **Timetable** at the top of the Wallet tab: your courses and Gruppenübungen from TUNE (calendar link or `.ics` file), one day at a time, "Now" on the running course, a tap opens your courses in Stud.IP. On the phone only | ⏸️ parked (hidden in the app) |
+| 🔔 | **TUNE messages** under the TUNE button in the Wallet: paste your private TUNE feed link once and see your messages ("new status" for an exam), with a notification when a new one arrives. The phone reads TUNE directly, also in the background (Android and iPhone decide when, so alerts can be late); the link never leaves the phone | 🧪 being tested |
 | 🔗 | **Stud.IP, TUNE and SOGo** one tap away at the top of the Wallet tab: Stud.IP opens on your courses, TUNE on its start page, SOGo on your TUHH email, all in the phone's browser where you're already signed in (Campus Radar never sees a TUHH password) | 🧪 being tested |
 | ☕ | **"I'm free"**: one tap tells friends you have time for 30 min, 1 or 2 hours ("Lena · free till 13:30"), ends by itself | 🧪 being tested |
 | 💬 | **Notes** while at uni ("library till 3"), gone when you leave campus or at midnight | ✅ |
@@ -220,6 +221,7 @@ src/
     events/            # campus events: the list by day, "I'm going", the radar's line about friends going
     wallet/            # library card (typed in, full-screen barcode) and enrollment certificate PDF, phone only
     uni-links/         # Stud.IP, TUNE and SOGo buttons (TUHH's addresses in one file)
+    tune-messages/     # your TUNE messages: feed link, RSS reading, background check, notifications (phone only)
     timetable/         # course planner (parked, hidden): TUNE calendar link or .ics file, read and stored on the phone
     status-link/       # iPhone Shortcuts links (retired web version)
     notifications/     # push opt-in, token registration, buttons under notifications
