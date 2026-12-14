@@ -119,8 +119,8 @@ export function TuneSheet(props: Props) {
   );
 }
 
-// "Notify me about new messages", what to expect from it, and a way out when the phone blocks
-// notifications.
+// "Notify me about new messages", and a way out when the phone blocks notifications. When
+// notifications come is explained behind the section's ⓘ only, not again here (owner, Dec 14).
 function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean; setNotify: (notify: boolean) => Promise<void> }) {
   const s = useStrings(tuneStrings);
   const [permission, setPermission] = useState<NoticePermission | null>(null);
@@ -151,15 +151,13 @@ function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean
         </AppText>
         <Toggle value={isOn} onValueChange={(value) => void change(value)} disabled={isBusy} accessibilityLabel={s.notify} />
       </View>
-      {isBlocked ? (
+      {isBlocked && (
         <>
           <AppText variant="caption" tone="danger">
             {s.blockedInSettings}
           </AppText>
           <Button title={s.openPhoneSettings} variant="secondary" onPress={() => void Linking.openSettings()} />
         </>
-      ) : (
-        isOn && <AppText variant="caption">{s.whenChecked}</AppText>
       )}
     </View>
   );
