@@ -121,8 +121,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **Campus mood** (#283): "Today's mood" on the campus card, six slim emoji pills (☕ 📚 😵 😴 🎉 😎)
   with today's count next to each; tap one to pick it, tap again to take it back. One row per person, today only,
   numbers only; only people in Everyone are counted
-- **Early bird** (#284): until noon, whoever has been at uni the longest today (not ghost, in
-  Everyone) gets a 🌅 on their radar face and "🌅 Lena was here first today" on the campus card, but only
+- **Early bird** (#284): until noon, whoever has been at uni the longest today, counting only
+  arrivals from 07:00 (owner, Dec 14; not ghost, in Everyone) gets a 🌅 on their radar face and "🌅 Lena was here first today" on the campus card, but only
   for themselves and their groups and friends (strangers never learn arrival order). Worked out
   from `status_since`, nothing stored; if they leave, the next-longest takes over
 - ~~**Mensa call** (#285)~~: removed from the app on Dec 11 (#294, owner: the Mensa page was too
