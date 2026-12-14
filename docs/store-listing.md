@@ -72,7 +72,7 @@ Campus Radar wird von einem TUHH-Studenten gemacht und ist kostenlos, ohne Werbu
 
 ## Google Play: Data safety form
 
-Data is encrypted in transit (HTTPS). Users can delete their account in the app (Settings → Account → Delete account) and request deletion by email. No data is shared with third parties in Play's sense (processors acting for us, such as Supabase and Expo, don't count as sharing).
+Data is encrypted in transit (HTTPS). Users can delete their account in the app (Settings → Account → Delete account) and request deletion by email. Account-deletion URL for the Data safety form: https://ahmedk282005.github.io/uni-radar/privacy.html#delete-account (German: datenschutz.html#konto-loeschen). No data is shared with third parties in Play's sense (processors acting for us, such as Supabase and Expo, don't count as sharing).
 
 | Data type (Play's names) | Collected | Why (Play's purposes) | Optional? |
 |---|---|---|---|
