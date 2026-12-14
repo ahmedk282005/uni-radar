@@ -34,6 +34,10 @@ export const tuneStrings = defineStrings({
     notify: "Notify me about new messages",
     blockedInSettings: "Notifications are blocked in your phone's settings.",
     openPhoneSettings: "Open phone settings",
+    // Asked right after switching on (or adding the feed) while the phone blocks them.
+    notificationsOffTitle: "Turn on notifications?",
+    notificationsOffText:
+      "Notifications are turned off on this phone, so you won't hear about new TUNE messages. Turn them on for Campus Radar in your phone's settings.",
     checkNow: "Check now",
     replace: "Use another link",
     remove: "Remove",
@@ -90,6 +94,9 @@ export const tuneStrings = defineStrings({
     notify: "Mitteilung bei neuen Meldungen",
     blockedInSettings: "Mitteilungen sind in den Einstellungen deines Handys blockiert.",
     openPhoneSettings: "Handy-Einstellungen öffnen",
+    notificationsOffTitle: "Mitteilungen einschalten?",
+    notificationsOffText:
+      "Mitteilungen sind auf diesem Handy ausgeschaltet, also erfährst du nichts von neuen TUNE-Meldungen. Schalte sie in den Einstellungen deines Handys für Campus Radar ein.",
     checkNow: "Jetzt nachschauen",
     replace: "Anderen Link nehmen",
     remove: "Entfernen",
