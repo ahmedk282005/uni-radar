@@ -37,3 +37,15 @@ export function rememberTermsAccepted(userId: string): void {
 export function useAcceptedTerms(): AcceptedTerms {
   return useSyncExternalStore(subscribe, read, read);
 }
+
+// Which acceptances the server has confirmed. Kept apart from the acceptance itself so a failed
+// call (offline, or the database not updated yet) is simply tried again on the next open.
+const SYNCED_KEY = "uni-radar.accepted-terms-synced";
+
+export function readSyncedTerms(): AcceptedTerms {
+  return parseAcceptedTerms(localStorage.getItem(SYNCED_KEY));
+}
+
+export function rememberTermsSynced(userId: string, version: string): void {
+  localStorage.setItem(SYNCED_KEY, JSON.stringify(withAcceptedTerms(readSyncedTerms(), userId, version)));
+}
