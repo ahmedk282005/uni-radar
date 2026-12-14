@@ -113,9 +113,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   nothing stored. A float is just an avatar and a tap count; phones bundle taps (≤ 5 per 400 ms)
   and draw ≤ 24 at once. "Less motion" shows them without rising
 - **Tap counter** (owner, Dec 11): at the radar's top-right, where the floats rise to, how often
-  everyone has tapped "I'm here" so far ("12,345 taps"), climbing live as floats go by, with a bar
+  everyone has tapped "I'm here" today ("12,345 taps"; starts again from 0 at midnight Berlin time), climbing live as floats go by, with a bar
   towards the next goal; goals get bigger (100, 250, 500, 1,000, 2,500, …) and passing one while
-  you watch shows "🎉 10,000!" with a buzz. The server keeps only the running total (no user
+  you watch shows "🎉 10,000!" with a buzz. The server keeps only today's running total (no user
   id, nothing about who tapped); the same people who may send floats may add, ≤ 5 taps per call,
   and at most 3,000 taps a minute from everyone together count
 - **Campus mood** (#283): "Today's mood" on the campus card, six slim emoji pills (☕ 📚 😵 😴 🎉 😎)
