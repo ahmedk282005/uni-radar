@@ -96,6 +96,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🆕 | **What's new** after an update: a few swipeable cards with the newest features (with a "Turn on notifications" button), once per phone and again from Settings → Help & info | ✅ |
 | 📥 | **Download your data** (Settings → Account): everything the server keeps about you as one readable JSON file, saved to a folder (Android) or shared (iPhone); one database function that only ever returns your own data | 🧪 being tested |
 | 📄 | Privacy policy in English and German ([privacy.html](https://ahmedk282005.github.io/uni-radar/privacy.html), [datenschutz.html](https://ahmedk282005.github.io/uni-radar/datenschutz.html)), linked from Settings → Help & info and sign-up; asked once before you appear in Everyone | ✅ |
+| 📜 | Short terms of use in English and German ([terms.html](https://ahmedk282005.github.io/uni-radar/terms.html), [nutzungsbedingungen.html](https://ahmedk282005.github.io/uni-radar/nutzungsbedingungen.html)): 16+, be decent, never check anyone's attendance; accepted once at sign-up (existing accounts on their next open), linked from Settings → Help & info | ✅ |
 | 🏛️ | **Which building** (opt-in, Android): "Mensa (I)" on the radar, "near the Mensa (I)" with since when on the group page, worked out on the phone from OpenStreetMap outlines, hidden when GPS is too imprecise; a card on the radar now and then (never more than every two weeks, three times at most) asks people who keep it off to turn it on | 🧪 being tested |
 | 🔔 | Push notifications (Android): opt in per phone in Settings, with a test button; sent via Expo push from Supabase Edge Functions | ✅ |
 | 🔔 | **Plan notifications**: "Jonas asked: Mensa at 12:30" to the rest of the group, answered with "I'm in" / "Not today" right in the notification | ✅ |
@@ -238,7 +239,7 @@ supabase/
   functions/           # Edge Functions: status links, push sending (_shared/expo-push.ts), plan + arrival + friend request notifications, pings, campus events import (_shared/ics.ts reads calendars)
 assets/icon-source/    # app icon as SVG (scripts/render-icons.sh renders the PNGs)
 assets/campus-map/     # building pictures for the map (scripts/render-campus-map.mjs draws them)
-site/                  # download page, privacy policy (privacy.html, datenschutz.html), and app/: forwards old web-version links (GitHub Pages)
+site/                  # download page, privacy policy (privacy.html, datenschutz.html), terms of use (terms.html, nutzungsbedingungen.html), and app/: forwards old web-version links (GitHub Pages)
 docs/                  # spec, architecture, decisions, operations (monitoring, backups, incidents), geofence lab results
 ```
 
