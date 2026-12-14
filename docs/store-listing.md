@@ -13,6 +13,7 @@ here is legal advice.
 | Category | Social (Play) · Social Networking (App Store) |
 | Contact email | the app mailbox (as in the privacy policy) |
 | Privacy policy | https://ahmedk282005.github.io/uni-radar/privacy.html (German: `datenschutz.html`) |
+| Terms of use | https://ahmedk282005.github.io/uni-radar/terms.html (German: `nutzungsbedingungen.html`); also say it in the full description ("Terms of use: …"). Apple: App Store Connect has no separate field, so put the link in the description or the EULA field (the "Custom EULA" option) |
 | Website / support URL | https://ahmedk282005.github.io/uni-radar/ |
 | Ads | none · In-app purchases: none · Price: free |
 | Languages | English (default), German |
