@@ -17,6 +17,9 @@ import { pointOnRing, radarSlots } from "@/features/presence/radar-layout";
 import { Sweep } from "@/features/presence/RadarCircle";
 import { LessonRow } from "@/features/timetable/LessonRow";
 import type { Lesson } from "@/features/timetable/timetable";
+import { summaryLine, tuneStrings } from "@/features/tune-messages/strings";
+import { summarize, type TuneMessage } from "@/features/tune-messages/tune-feed";
+import { TuneMessageRow } from "@/features/tune-messages/TuneMessageRow";
 import { useStrings } from "@/lib/i18n/strings";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { darkColors } from "@/theme/colors";
@@ -80,6 +83,15 @@ const SAMPLE_LESSONS: Lesson[] = [
   },
 ];
 
+// A made-up TUNE message for the TUNE picture (#333), in TUNE's own German wording, two minutes
+// before SAMPLE_NOW. Never a real exam or examiner.
+const SAMPLE_TUNE_MESSAGE: TuneMessage = {
+  id: "tour-tune",
+  title: "Für die Prüfung p0000 - Mathematik II, Klausur zu Semester Winter 2026/27 am 01.03.2027 liegt ein neuer Status vor.",
+  link: null,
+  at: new Date(2026, 11, 10, 11, 58).getTime(),
+};
+
 // The picture at the top of a "What's new" card: a small copy of the real thing in the app's
 // colours (light and dark), so people recognise it on the radar afterwards. Decoration only:
 // the card's text says the same for screen readers.
@@ -104,6 +116,7 @@ export function TourArt({ kind }: { kind: TourArtKind }) {
       {kind === "map" && <CampusMapPicture width={280} height={RADAR} byBuilding={SAMPLE_BUILDINGS} />}
       {kind === "events" && <EventsArt />}
       {kind === "timetable" && <TimetableArt />}
+      {kind === "tune" && <TuneArt />}
     </View>
   );
 }
@@ -381,6 +394,20 @@ function TimetableArt() {
             <LessonRow lesson={lesson} now={SAMPLE_LESSON_NOW} />
           </View>
         ))}
+      </Card>
+    </View>
+  );
+}
+
+// A TUNE message as the phone's notification and as the Wallet's list shows it: the real row
+// with a made-up exam. Not tappable here.
+function TuneArt() {
+  const tune = useStrings(tuneStrings);
+  return (
+    <View style={styles.column} pointerEvents="none">
+      <NotificationMock title={tune.noticeTitle} text={summaryLine(summarize(SAMPLE_TUNE_MESSAGE.title), tune)} />
+      <Card padded={false}>
+        <TuneMessageRow row={{ message: SAMPLE_TUNE_MESSAGE, count: 1 }} now={SAMPLE_NOW} />
       </Card>
     </View>
   );

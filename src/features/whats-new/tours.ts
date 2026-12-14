@@ -26,7 +26,8 @@ export type TourArtKind =
   | "everyone"
   | "map"
   | "events"
-  | "timetable";
+  | "timetable"
+  | "tune";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -389,7 +390,7 @@ export const TOURS: Tour[] = [
     cards: [
       {
         id: "tune-messages",
-        art: "wallet",
+        art: "tune",
         title: "Your TUNE messages",
         text: "New exam status in TUNE? Add your private TUNE feed link once in the Wallet, under TUNE, and your phone tells you. The link stays on your phone. Your phone decides when to check, so a notification can come late.",
         platforms: ["android", "ios"],
