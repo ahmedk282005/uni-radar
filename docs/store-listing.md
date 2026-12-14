@@ -115,20 +115,39 @@ section whenever a declaration changes there.
 - Internal testing track, draft release `9 (1.1.52)`: EAS build `9fa107a5-f0c7-45e0-9743-5974a9cec6a0`,
   Android fingerprint `fac99086…`, API 24+, target SDK 36, arm64-v8a only. Not rolled out yet.
 
-**App content (Policy → App content)**
-| Declaration | Answer | Status |
-|---|---|---|
-| Privacy policy | https://ahmedk282005.github.io/uni-radar/privacy.html | Saved |
-| Ads | No ads | Saved |
-| Advertising ID | No (the built app has no `AD_ID` permission) | Saved |
-| Government apps | No | Saved |
-| Financial features | None | Saved |
-| Health apps | None | Saved |
-| Data safety | As in the table above: collects data, encrypted in transit, nothing shared, account creation with username (email) and password, deletion URL `privacy.html#delete-account`; optional partial-deletion question left empty | Filled in; Play submits it once Target audience is done |
-| Content rating | Not started: needs the owner's OK to agree to IARC's terms. Planned answers: category Social, no violence/sex/drugs/gambling, users interact and share content (names, notes, plans) with report and block, location shared with friends | Open |
-| Sign-in details | Not started: needs a demo account for Google's reviewers (owner types the password) | Open (owner) |
-| Target audience | Not started (locked until Sign-in details): 16+ (16–17 and 18+), not for children | Open |
-| Sensitive permissions (background location) | Not shown yet; comes with the first release review, see below | Open (owner video) |
+**App content (Policy → App content)**, each answer with the reason and where to check it
+| Declaration | Answer | Why / proof | Status |
+|---|---|---|---|
+| Privacy policy | https://ahmedk282005.github.io/uni-radar/privacy.html | The policy already covers this app's data (`site/privacy.html`); public, HTTPS, no login, an HTML page as Play requires. | Saved |
+| Ads | No ads | No ad SDK in `package.json` (no AdMob, no Facebook Audience, no ad network); the app shows no ads anywhere. | Saved |
+| Advertising ID | No | The built bundle's manifest (build 9) has no `com.google.android.gms.permission.AD_ID` and no ads/analytics SDK that would read it; checked with `strings` on `base/manifest/AndroidManifest.xml`. | Saved |
+| Government apps | No | Private student project; not made by or for TUHH or any authority. | Saved |
+| Financial features | None | No payments, banking, loans, crypto or money features; the app is free with no in-app purchases. | Saved |
+| Health apps | None | No health, fitness or medical features; location is only used for "at uni". | Saved |
+| Data safety | See the table above and the notes below | Each row is backed by code, see "Data safety: proof per row". | Filled in; Play submits it once Target audience is done |
+| Content rating | Not started: needs the owner's OK to agree to IARC's terms. Planned: category Social, no violence/sex/drugs/gambling, users interact and share content (names, notes, plans) with report and block, location shared with friends | Friends and groups see each other's names, notes and plans (user interaction); report and block exist (`src/features/safety/`). | Open |
+| Sign-in details | Not started: needs a demo account for Google's reviewers (owner types the password) | The app can't be used without signing in (`src/features/auth/auth-api.ts`), so reviewers need a login. | Open (owner) |
+| Target audience | Not started (locked until Sign-in details): 16+ (16–17 and 18+), not for children | The terms say 16 or older (GDPR Art. 8 in Germany, DECISIONS.md "Terms of use at sign-up"); the app is for university students. | Open |
+| Sensitive permissions (background location) | Not shown yet; comes with the first release review, see below | Background location is needed for automatic campus detection, see "background location declaration". | Open (owner video) |
+
+**Other answers in the Data safety form, and why**
+- *Collects or shares required data types: Yes.* The app has accounts and a server (Supabase), see the table.
+- *Encrypted in transit: Yes.* The app only talks to Supabase and Expo over HTTPS (the Supabase project URL in `EXPO_PUBLIC_SUPABASE_URL` is `https://`; Expo push and updates are HTTPS too).
+- *Account creation: username and password.* Sign-up and sign-in are email + password (`signUp` / `signInWithPassword` in `src/features/auth/auth-api.ts`); no Google/Apple sign-in.
+- *Delete account URL:* `privacy.html#delete-account`, the section that explains deleting with and without the app (#340).
+- *Optional "delete some data without deleting the account" question:* left empty (optional). People can remove their photo, notes and plans in the app, but Play would want another web page for it.
+- *Data shared with third parties: No.* Supabase (database) and Expo (push delivery) only process data on our behalf, which Play does not count as sharing.
+
+**Data safety: proof per row**
+- Approximate location: only "at uni"/"not at uni" and the building are written to the one `presence` row (`src/features/geofence/sync-presence.ts`); GPS coordinates never leave the phone (privacy rule 1). Optional: detection can be off and ghost mode stops updates.
+- Name, user IDs: display name and account id in `profiles`, needed to show friends who is who. Required.
+- Email address: the login (`src/features/auth/auth-api.ts`). Required, account management.
+- Other in-app messages: notes, plan titles, feedback and reports (`src/features/presence`, `plans`, `feedback`, `safety`). Optional.
+- Photos: optional profile photo, shrunk and stripped of metadata before upload (`src/features/photos/`). Optional.
+- App interactions: the day the app was last opened, for anonymous daily totals (`note_app_open` in `src/features/usage/usage-api.ts`). Required (it happens on every open), analytics.
+- Other user-generated content: Mensa ratings, study space reports, "I'm going". Optional.
+- Device or other IDs: the Expo push token, only when notifications are on (`src/features/notifications/push-registration.ts`). Optional.
+- Not collected: precise location, contacts, files, health, financial info, browsing history; the Wallet's library card, enrollment certificate and TUNE link stay on the phone.
 
 Permissions in the bundle worth knowing for Play's review: `ACCESS_BACKGROUND_LOCATION` (declaration below),
 `CAMERA`, `READ/WRITE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `POST_NOTIFICATIONS`.
