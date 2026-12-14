@@ -43,6 +43,7 @@ gets **nothing beyond what a normal user may see**.
 | Invite codes, friend codes, status links | Keys that let someone join a group or set a status |
 | Profile photos (optional, #321) | A face identifies a person anywhere; a photo file can also carry where it was taken |
 | Wallet items (library card number, enrollment certificate) | Stay on the phone only, never uploaded |
+| TUNE feed link (#333) | Works like a password to a student's exam messages: phone only, never uploaded or logged |
 | The app itself and its updates | Whoever controls an update controls every phone running it |
 
 ## Who might attack, and how apps get attacked
@@ -177,6 +178,12 @@ never writes".
 ### 7. On the phone
 
 - Wallet items (library card, enrollment certificate) and GPS never leave the phone.
+- The TUNE feed link (#333) stays on the phone too: the app only accepts and reads
+  `https://tune.tuhh.de` links, never logs them, opens message links only if they point into TUNE,
+  and removes the link (plus TUNE notifications on screen) on sign-out and account deletion.
+  Remaining risk: it sits in the app's private storage like the login, so until the next app
+  install Android phone backups can include it (#313); anyone who gets the link can read that
+  student's messages until it is renewed in TUNE.
 - The login session lives in the app's private storage. Next app install: Android phone backups
   will skip it (#313).
 - Optional Face ID / fingerprint app lock is built and comes with the next app install (#241).

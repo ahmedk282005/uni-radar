@@ -256,8 +256,13 @@ export default function Radar() {
   const count = radarCount(filter, view.here.length, strangersShown.length);
 
   // Friends or Groups with nobody in them yet says how to change that (#126) instead of a list.
+  // Ghost mode works both ways: hidden people can't see who of their friends and groups is at uni
+  // (the database enforces it, this explains the empty list). Everyone still works, anonymously.
+  const isGhost = view.me !== undefined && getDisplayStatus(view.me, now) === "hidden";
   const emptyFilter =
-    filter === "friends" && !hasFriends
+    isGhost && filter !== "everyone"
+      ? { title: s.ghostHidesFriends, text: s.ghostHidesFriendsText, button: null }
+      : filter === "friends" && !hasFriends
       ? { title: s.noFriendsYet, text: s.noFriendsYetText, button: friendText.addAFriend }
       : filter === "groups" && groups.length === 0
         ? { title: s.noGroupsYet, text: s.noGroupsYetText, button: s.joinOrStartGroup }
@@ -338,7 +343,9 @@ export default function Radar() {
             <AppText variant="caption" style={styles.cardText}>
               {emptyFilter.text}
             </AppText>
-            <Button title={emptyFilter.button} style={styles.cardButton} onPress={() => router.navigate("/groups")} />
+            {emptyFilter.button !== null && (
+              <Button title={emptyFilter.button} style={styles.cardButton} onPress={() => router.navigate("/groups")} />
+            )}
           </Card>
         )}
 

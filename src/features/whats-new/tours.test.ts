@@ -242,8 +242,6 @@ describe("the tidy-up tour (#300, #294, #297)", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-11");
 
   it("has two cards on where things moved, and no repeats of older cards", () => {
-    // As it was when it was the newest tour (the photo tour came after it).
-    const upTo = TOURS.slice(0, TOURS.findIndex((t) => t.id === "2026-12-11") + 1);
     for (const platform of PLATFORMS) {
       expect(tour && cardsFor(tour, platform, "2026-12-10").map((card) => card.id)).toEqual([
         "calmer-radar",
@@ -255,9 +253,30 @@ describe("the tidy-up tour (#300, #294, #297)", () => {
         "things-moved",
       ]);
     }
-    expect(tourToShow(upTo, "2026-12-10", OLD_ACCOUNT, "android")?.id).toBe("2026-12-11");
-    expect(tourToShow(upTo, "2026-12-09g", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-11");
-    expect(tourToShow(upTo, "2026-12-11", OLD_ACCOUNT, "android")).toBeNull();
+  });
+});
+
+describe("the TUNE messages tour (#333)", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-14");
+
+  it("brings the Dec 11 cards again for phones that missed them", () => {
+    // As it was when it was the newest tour (the photo tour came after it).
+    const upTo = TOURS.slice(0, TOURS.findIndex((t) => t.id === "2026-12-14") + 1);
+    for (const platform of ["android", "ios"] as const) {
+      expect(tour && cardsFor(tour, platform, "2026-12-11").map((card) => card.id)).toEqual(["tune-messages"]);
+      expect(tour && cardsFor(tour, platform, "2026-12-10").map((card) => card.id)).toEqual([
+        "tune-messages",
+        "calmer-radar",
+        "things-moved",
+      ]);
+    }
+    expect(tourToShow(upTo, "2026-12-11", OLD_ACCOUNT, "android")?.id).toBe("2026-12-14");
+    expect(tourToShow(upTo, "2026-12-10", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-14");
+    expect(tourToShow(upTo, "2026-12-14", OLD_ACCOUNT, "android")).toBeNull();
+  });
+
+  it("has no TUNE card on the web version, which has no notifications", () => {
+    expect(tour && cardsFor(tour, "web", "2026-12-11")).toEqual([]);
   });
 });
 
@@ -266,7 +285,7 @@ describe("the profile photo tour (#321)", () => {
     const tour = TOURS[TOURS.length - 1];
     expect(tour.cards.map((card) => card.id)).toEqual(["profile-photo"]);
     for (const platform of PLATFORMS) {
-      expect(tourToShow(TOURS, "2026-12-11", OLD_ACCOUNT, platform)?.id).toBe(tour.id);
+      expect(tourToShow(TOURS, "2026-12-14", OLD_ACCOUNT, platform)?.id).toBe(tour.id);
     }
     expect(tourToShow(TOURS, tour.id, OLD_ACCOUNT, "android")).toBeNull();
   });

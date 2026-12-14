@@ -97,6 +97,10 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
       "Einstellungen: eine aufgeräumte Liste mit klaren Abschnitten.",
     ],
   },
+  "tune-messages": {
+    title: "Deine TUNE-Meldungen",
+    text: "Neuer Prüfungsstatus in TUNE? Füg einmal deinen privaten TUNE-Feed-Link in der Wallet unter TUNE hinzu, und dein Handy sagt dir Bescheid. Der Link bleibt auf deinem Handy. Wann nachgeschaut wird, entscheidet dein Handy, also kann eine Mitteilung später kommen.",
+  },
 };
 
 // The card in German, or as it is when a translation is missing (tours.test.ts catches that).
