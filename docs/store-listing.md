@@ -85,9 +85,53 @@ Data is encrypted in transit (HTTPS). Users can delete their account in the app 
 | App activity → App interactions | Yes (last day the app was opened, for anonymous daily totals) | Analytics | No |
 | App activity → Other user-generated content | Yes (Mensa star ratings, study space reports, "I'm going") | App functionality | Yes |
 | Device or other IDs | Yes (push token, only if notifications are on) | App functionality | Yes |
-| Photos, files, contacts, health, financial, browsing | No | | |
+| Photos and videos → Photos | Yes (optional profile photo, stored on the server; Settings → Remove photo deletes it) | App functionality | Yes |
+| Files, contacts, health, financial, browsing, videos | No | | |
 
 Library card and enrollment certificate stay on the phone: not collected.
+
+## Google Play Console: what was declared (Dec 14, 2026)
+
+The record of what is saved in Play Console, so it can be checked and kept in step with the app. Change this
+section whenever a declaration changes there.
+
+**Account and app**
+- Developer account: personal, declared **non-trader** (DECISIONS.md); app created as **free**, category Social.
+- Declarations accepted when creating the app: Developer Programme Policies, Play app signing Terms of
+  Service, US export laws (standard HTTPS encryption only).
+- Automatic protection (installer check): **turned off**, so the GitHub APK and the Play version can live side
+  by side without the app sending people to Play.
+
+**App signing**
+- Play signs with **the same key as the GitHub APK** (EAS default Android keystore), uploaded encrypted with
+  PEPK ("Provide a copy of your app signing key"). Upload key = the same key, so EAS builds upload as they are.
+- App signing key certificate: SHA-1 `BA:7F:77:AC:8C:60:CA:58:CA:3B:00:B1:97:E9:B6:8B:70:F0:F0:9F`,
+  SHA-256 `13:22:DC:53:15:BE:0E:5C:A3:66:97:B7:4F:93:D8:31:99:30:41:D5:A5:C3:F0:DD:05:DB:58:E5:E4:F8:D7:AE`
+  (public fingerprints; Play Console → App signing must show these). APK users can move to Play without
+  uninstalling.
+- The keystore copy and the encrypted zip stay on the owner's Mac (`~/campus-radar-keys/`), never in Git.
+
+**First release**
+- Internal testing track, draft release `9 (1.1.52)`: EAS build `9fa107a5-f0c7-45e0-9743-5974a9cec6a0`,
+  Android fingerprint `fac99086…`, API 24+, target SDK 36, arm64-v8a only. Not rolled out yet.
+
+**App content (Policy → App content)**
+| Declaration | Answer | Status |
+|---|---|---|
+| Privacy policy | https://ahmedk282005.github.io/uni-radar/privacy.html | Saved |
+| Ads | No ads | Saved |
+| Advertising ID | No (the built app has no `AD_ID` permission) | Saved |
+| Government apps | No | Saved |
+| Financial features | None | Saved |
+| Health apps | None | Saved |
+| Data safety | As in the table above: collects data, encrypted in transit, nothing shared, account creation with username (email) and password, deletion URL `privacy.html#delete-account`; optional partial-deletion question left empty | Filled in; Play submits it once Target audience is done |
+| Content rating | Not started: needs the owner's OK to agree to IARC's terms. Planned answers: category Social, no violence/sex/drugs/gambling, users interact and share content (names, notes, plans) with report and block, location shared with friends | Open |
+| Sign-in details | Not started: needs a demo account for Google's reviewers (owner types the password) | Open (owner) |
+| Target audience | Not started (locked until Sign-in details): 16+ (16–17 and 18+), not for children | Open |
+| Sensitive permissions (background location) | Not shown yet; comes with the first release review, see below | Open (owner video) |
+
+Permissions in the bundle worth knowing for Play's review: `ACCESS_BACKGROUND_LOCATION` (declaration below),
+`CAMERA`, `READ/WRITE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `POST_NOTIFICATIONS`.
 
 ## Google Play: background location declaration
 
@@ -112,4 +156,4 @@ Play asks apps with `ACCESS_BACKGROUND_LOCATION` why they need it, with a short 
 
 - Play wants an Android App Bundle: `eas build --platform android --profile play` (same `production` update channel, so OTA updates reach Play installs too).
 - Upload: `eas submit --platform android --profile play` (closed testing track first, see #178), once the Play account and its service account key exist.
-- Signing: friends' APKs are signed with the EAS key. If Play signs with a different key, a Play install can't update over an APK install (Android refuses a different signature), so friends would uninstall the APK first and add their Wallet items again. Decide on Play App Signing before the first upload (#178).
+- Signing: friends' APKs are signed with the EAS key. If Play signs with a different key, a Play install can't update over an APK install (Android refuses a different signature), so friends would uninstall the APK first and add their Wallet items again. Decided (Dec 14): Play uses the same key as the APK, see "what was declared" above.
