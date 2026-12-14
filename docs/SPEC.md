@@ -235,7 +235,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - **TUNE messages** (#333), right under the TUNE tile: your personal TUNE messages (mostly "new
   status" for an exam), shown as "Exam · New status · Klausur · 01.03.2027", several messages with
   the same text as one row ("3 updates"), three rows until "Show all". Added once with TUNE's
-  private feed link (RSS); a tap opens the message in TUNE. A notification for each new message
+  private feed link (RSS: TUNE → Service → Persönliche Einstellungen → Benachrichtigungen und
+  Kommunikation → Kommunikationskanäle anpassen → Feed → "Als Feed abonnieren"; "Feed-
+  Sicherheitsmaßnahmen erneuern" there gives a new link and stops the old one); a tap opens the
+  message in TUNE. A notification for each new message
   (switch in the section's settings, on when added), from checks when the Wallet opens, when the
   app comes back and in the background; the app says that Android and iPhone decide when
   background checks run, so alerts can be late (iPhones: hours). Phone only: the link works like a

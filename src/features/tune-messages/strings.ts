@@ -20,13 +20,14 @@ export const tuneStrings = defineStrings({
     // The sheet that adds the link
     sheetTitle: "Your messages from TUNE",
     step1: "Open TUNE and sign in.",
-    step2: "Find your personal messages (Meldungen) and the option to get them as a feed (RSS).",
-    step3: "Copy the feed link and paste it here.",
+    step2: "Go to Service → Persönliche Einstellungen → Benachrichtigungen und Kommunikation → Kommunikationskanäle anpassen, then the Feed tab.",
+    step3: "Press and hold “Als Feed abonnieren”, copy the link and paste it here.",
     openTune: "Open TUNE",
     linkLabel: "Feed link from TUNE",
     linkPlaceholder: "https://tune.tuhh.de/…",
     add: "Add",
-    linkIsPrivate: "The link works like a password: it stays on this phone, and only this phone reads your messages with it.",
+    linkIsPrivate:
+      "The link works like a password: it stays on this phone, and only this phone reads your messages with it. If it ever gets out, tap “Feed-Sicherheitsmaßnahmen erneuern” on the same TUNE page: the old link stops working.",
 
     // The sheet for an added feed
     checkedAt: (time: string) => `Checked ${time}`,
@@ -58,7 +59,7 @@ export const tuneStrings = defineStrings({
     notALink: "That isn't a TUNE link. Paste the whole feed link, starting with https://tune.tuhh.de",
     notAFeed: "That link doesn't lead to your messages. Copy the feed link from TUNE (RSS).",
     linkFailed: "Couldn't reach TUNE. Check your connection and try again.",
-    refused: "TUNE doesn't accept your feed link any more. Copy the new one from TUNE.",
+    refused: "TUNE doesn't accept your feed link any more (it was probably renewed in TUNE). Copy the new one.",
     offline: (time: string) => `Couldn't check TUNE. These are your messages from ${time}.`,
     couldNotSave: "Couldn't save that. Try again.",
   },
@@ -76,13 +77,14 @@ export const tuneStrings = defineStrings({
 
     sheetTitle: "Deine Meldungen aus TUNE",
     step1: "Öffne TUNE und melde dich an.",
-    step2: "Such deine persönlichen Meldungen und die Möglichkeit, sie als Feed (RSS) zu abonnieren.",
-    step3: "Kopier den Feed-Link und füg ihn hier ein.",
+    step2: "Geh zu Service → Persönliche Einstellungen → Benachrichtigungen und Kommunikation → Kommunikationskanäle anpassen und dann zum Tab „Feed“.",
+    step3: "Halt „Als Feed abonnieren“ gedrückt, kopier den Link und füg ihn hier ein.",
     openTune: "TUNE öffnen",
     linkLabel: "Feed-Link aus TUNE",
     linkPlaceholder: "https://tune.tuhh.de/…",
     add: "Hinzufügen",
-    linkIsPrivate: "Der Link ist wie ein Passwort: Er bleibt auf diesem Handy, und nur dieses Handy liest damit deine Meldungen.",
+    linkIsPrivate:
+      "Der Link ist wie ein Passwort: Er bleibt auf diesem Handy, und nur dieses Handy liest damit deine Meldungen. Falls er doch mal rausgeht, tipp auf derselben TUNE-Seite auf „Feed-Sicherheitsmaßnahmen erneuern“: Dann funktioniert der alte Link nicht mehr.",
 
     checkedAt: (time) => `Nachgeschaut ${time}`,
     notify: "Mitteilung bei neuen Meldungen",
@@ -110,7 +112,7 @@ export const tuneStrings = defineStrings({
     notALink: "Das ist kein TUNE-Link. Füg den ganzen Feed-Link ein, beginnend mit https://tune.tuhh.de",
     notAFeed: "Dieser Link führt nicht zu deinen Meldungen. Kopier den Feed-Link (RSS) aus TUNE.",
     linkFailed: "TUNE ist nicht erreichbar. Prüf deine Verbindung und versuch es noch mal.",
-    refused: "TUNE nimmt deinen Feed-Link nicht mehr an. Kopier den neuen aus TUNE.",
+    refused: "TUNE nimmt deinen Feed-Link nicht mehr an (er wurde wohl in TUNE erneuert). Kopier den neuen.",
     offline: (time) => `TUNE war nicht erreichbar. Das sind deine Meldungen von ${time}.`,
     couldNotSave: "Das konnte nicht gespeichert werden. Versuch es noch mal.",
   },
