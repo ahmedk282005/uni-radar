@@ -29,6 +29,7 @@ import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvide
 import { PendingInviteProvider } from "@/features/groups/PendingInviteProvider";
 import { needsToAcceptTerms } from "@/features/terms/terms";
 import { useAcceptedTerms } from "@/features/terms/terms-store";
+import { useTermsSync } from "@/features/terms/use-terms-sync";
 import { OnboardingProvider, useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { navigationStrings } from "@/lib/i18n/navigation-strings";
@@ -129,6 +130,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
   useDetectionUpkeep(isSignedIn);
   usePushUpkeep(session?.user.id ?? null);
   useAppOpenUpkeep(session?.user.id ?? null);
+  useTermsSync(session?.user.id ?? null);
   useAccountLanguage(session);
   useNotificationResponses();
   useReminderUpkeep(isSessionLoading ? null : isSignedIn);

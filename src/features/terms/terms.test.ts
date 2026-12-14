@@ -1,4 +1,4 @@
-import { needsToAcceptTerms, parseAcceptedTerms, TERMS_VERSION, termsUrl, withAcceptedTerms } from "./terms";
+import { needsTermsSync, needsToAcceptTerms, parseAcceptedTerms, TERMS_VERSION, termsUrl, withAcceptedTerms } from "./terms";
 
 describe("termsUrl", () => {
   it("opens the terms in the app's language", () => {
@@ -37,5 +37,20 @@ describe("needsToAcceptTerms", () => {
 
   it("asks again when the terms changed", () => {
     expect(needsToAcceptTerms({ a: "2020-01-01" }, "a")).toBe(true);
+  });
+});
+
+describe("needsTermsSync", () => {
+  it("tells the server about an acceptance it hasn't heard of", () => {
+    expect(needsTermsSync({ a: TERMS_VERSION }, {}, "a")).toBe(true);
+  });
+
+  it("doesn't repeat once the server knows", () => {
+    expect(needsTermsSync({ a: TERMS_VERSION }, { a: TERMS_VERSION }, "a")).toBe(false);
+  });
+
+  it("sends nothing for someone who hasn't accepted the current version", () => {
+    expect(needsTermsSync({}, {}, "a")).toBe(false);
+    expect(needsTermsSync({ a: "2020-01-01" }, {}, "a")).toBe(false);
   });
 });
