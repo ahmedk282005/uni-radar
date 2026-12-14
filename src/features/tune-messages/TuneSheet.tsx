@@ -135,6 +135,21 @@ function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean
       .catch(() => setPermission(null));
   }, [isOpen]);
 
+  // Switching off asks first; switching on happens at once (and asks to allow notifications if
+  // the phone blocks them).
+  function onToggle(value: boolean) {
+    if (value) {
+      void change(true);
+      return;
+    }
+    confirmAction({
+      title: s.turnOffTitle,
+      message: s.turnOffText,
+      confirmLabel: s.turnOff,
+      onConfirm: () => void change(false),
+    });
+  }
+
   async function change(value: boolean) {
     setIsBusy(true);
     await setNotify(value);
@@ -154,7 +169,7 @@ function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean
         <AppText variant="bodyStrong" style={styles.flex}>
           {s.notify}
         </AppText>
-        <Toggle value={isOn} onValueChange={(value) => void change(value)} disabled={isBusy} accessibilityLabel={s.notify} />
+        <Toggle value={isOn} onValueChange={onToggle} disabled={isBusy} accessibilityLabel={s.notify} />
       </View>
       {isBlocked && (
         <>
