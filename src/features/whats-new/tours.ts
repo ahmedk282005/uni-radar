@@ -392,7 +392,7 @@ export const TOURS: Tour[] = [
         id: "tune-messages",
         art: "tune",
         title: "Your TUNE messages",
-        text: "New exam status in TUNE? Add your private TUNE feed link once in the Wallet, under TUNE, and your phone tells you. The link stays on your phone. Your phone decides when to check, so a notification can come late.",
+        text: "New exam status in TUNE? Add your private TUNE feed link once in the Wallet, under TUNE, and your phone tells you. The link stays on your phone.",
         platforms: ["android", "ios"],
       },
       { ...CALMER_RADAR_CARD, firstIn: "2026-12-11" },
