@@ -56,6 +56,11 @@ describe("notificationTap", () => {
     expect(notificationTap(null)).toBeNull();
   });
 
+  it("opens the Wallet for a new TUNE message", () => {
+    expect(notificationTap(response(TAP, { data: { kind: "tune" } }))).toEqual({ notificationId: "n-1", href: "/wallet" });
+    expect(notificationTap(response(TAP, { dataString: JSON.stringify({ kind: "tune" }) }))?.href).toBe("/wallet");
+  });
+
   it("just opens the app for a happy hour reminder or an old Mensa reminder", () => {
     expect(notificationTap(response(TAP, { data: { kind: "happy-hour" } }))).toBeNull();
     expect(notificationTap(response("lunch-plan", { data: { kind: "mensa" } }))).toBeNull();

@@ -232,6 +232,17 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   say it, finished ones greyed. A tap opens "My courses" in Stud.IP (or the course's own Stud.IP
   page if the calendar names one). Phone only like the rest of the Wallet: the link has a personal
   key in it, so only the phone reads it, straight from TUNE, never through our server
+- **TUNE messages** (#333), right under the TUNE tile: your personal TUNE messages (mostly "new
+  status" for an exam), shown as "Exam · New status · Klausur · 01.03.2027", several messages with
+  the same text as one row ("3 updates"), three rows until "Show all". Added once with TUNE's
+  private feed link (RSS: TUNE → Service → Persönliche Einstellungen → Benachrichtigungen und
+  Kommunikation → Kommunikationskanäle anpassen → Feed → "Als Feed abonnieren"; "Feed-
+  Sicherheitsmaßnahmen erneuern" there gives a new link and stops the old one); a tap opens the
+  message in TUNE. A notification for each new message
+  (switch in the section's settings, on when added), from checks when the Wallet opens, when the
+  app comes back and in the background; the app says that Android and iPhone decide when
+  background checks run, so alerts can be late (iPhones: hours). Phone only: the link works like a
+  password, never reaches our server, and goes with sign-out or account deletion
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ### F8 — Everyone on campus (milestone 7, being built)
@@ -378,7 +389,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
    look the same; ⓘ only on switches that decide who learns something about you
 6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
    of the week (#28)
-7. **Wallet** — Stud.IP, TUNE and SOGo buttons (#228, #292) (the timetable from TUNE, #227, is parked), library card barcode to show at the desk (#104), enrollment certificate (#106)
+7. **Wallet** — Stud.IP, TUNE and SOGo buttons (#228, #292) (the timetable from TUNE, #227, is parked), your TUNE messages with notifications (#333), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → Help & info (#87)
