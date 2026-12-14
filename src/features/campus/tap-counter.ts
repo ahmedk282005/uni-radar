@@ -36,6 +36,24 @@ export function withServerTotal(total: TapTotal, server: number): TapTotal {
   return { base: server, seen: 0 };
 }
 
+// The counter starts again every day at midnight Berlin time (owner, Dec 14): the server does it,
+// and the phone has to notice too, or a phone left open overnight would keep showing yesterday.
+// The date in Berlin as "2026-12-14", worked out by hand with the EU summer-time rule (UTC+2 from
+// the last Sunday in March 01:00 UTC to the last Sunday in October 01:00 UTC, else UTC+1),
+// because not every phone's JavaScript engine has full time-zone support in Intl.
+function lastSundayUtc(year: number, month: number): number {
+  const last = new Date(Date.UTC(year, month + 1, 0, 1));
+  return last.getTime() - last.getUTCDay() * 86_400_000;
+}
+
+export function berlinDay(now: Date): string {
+  const year = now.getUTCFullYear();
+  const isSummer =
+    now.getTime() >= lastSundayUtc(year, 2) && now.getTime() < lastSundayUtc(year, 9);
+  const local = new Date(now.getTime() + (isSummer ? 2 : 1) * 3_600_000);
+  return local.toISOString().slice(0, 10);
+}
+
 // "12,345" in English, "12.345" in German. By hand rather than Intl, which not every phone's
 // JavaScript engine formats the same way.
 export function formatCount(count: number, language: "en" | "de"): string {

@@ -4,7 +4,7 @@
 -- e is not at uni.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(21);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', '{"display_name":"A"}'),
@@ -18,7 +18,7 @@ update public.presence set status = 'hidden' where user_id = '00000000-0000-0000
 update public.profiles set counted_on_campus = false where id = '00000000-0000-0000-0000-00000000000b';
 
 -- Start from a known total, whatever an earlier test left.
-update private.im_here_taps set total = 100, minute = date_trunc('minute', now()), minute_taps = 0;
+update private.im_here_taps set total = 100, day = (now() at time zone 'Europe/Berlin')::date, minute = date_trunc('minute', now()), minute_taps = 0;
 
 create function pg_temp.act_as(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
@@ -67,8 +67,20 @@ select is((select minute_taps from private.im_here_taps), 4, 'and its count star
 select is_empty($$
   select column_name from information_schema.columns
   where table_schema = 'private' and table_name = 'im_here_taps'
-    and column_name not in ('id', 'total', 'minute', 'minute_taps')
+    and column_name not in ('id', 'total', 'minute', 'minute_taps', 'day')
 $$, 'the counter has no column that could say who tapped');
+
+-- A new day (Europe/Berlin) starts from 0: yesterday's total reads as 0 and the first tap of the
+-- day counts from 1, not on top of yesterday.
+update private.im_here_taps
+set total = 500, day = (now() at time zone 'Europe/Berlin')::date - 1,
+    minute = date_trunc('minute', now()) - interval '1 minute', minute_taps = 0;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select is(public.im_here_tap_total(), 0::bigint, 'yesterday''s total reads as 0 today');
+select is(public.add_im_here_taps(2), 2::bigint, 'the first taps of a new day count from 0');
+select is(public.im_here_tap_total(), 2::bigint, 'and the total shows today''s taps');
+reset role;
+select is((select day from private.im_here_taps), (now() at time zone 'Europe/Berlin')::date, 'the row remembers today as its day');
 
 select * from finish();
 rollback;

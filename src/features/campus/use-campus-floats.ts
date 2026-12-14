@@ -5,7 +5,7 @@ import type { EveryoneAvatar } from "@/features/everyone/avatars";
 
 import { fetchCountedOnCampus } from "./campus-api";
 import { joinCampusFloats, type FloatsConnection } from "./floats-api";
-import { addSeen, NO_TOTAL, shownTotal, withServerTotal, type TapTotal } from "./tap-counter";
+import { addSeen, berlinDay, NO_TOTAL, shownTotal, withServerTotal, type TapTotal } from "./tap-counter";
 import { addTaps, fetchTapTotal } from "./tap-counter-api";
 import { FLOAT_MS, makeFloats, TapBatcher, type FloatItem, type FloatMessage } from "./floats";
 
@@ -117,6 +117,25 @@ export function useCampusFloats(
       isCurrent = false;
     };
   }, [userId]);
+
+  // A new day (Berlin midnight) starts the counter from 0: forget yesterday's number and ask the
+  // server, which has started over too. Checked every 30 s, which also covers a phone that was
+  // asleep overnight.
+  useEffect(() => {
+    if (userId === null) {
+      return;
+    }
+    let day = berlinDay(new Date());
+    const timer = setInterval(() => {
+      const now = berlinDay(new Date());
+      if (now !== day) {
+        day = now;
+        setTapTotal(NO_TOTAL);
+        loadTotal();
+      }
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [userId, loadTotal]);
 
   // Again whenever you arrive at uni or leave.
   useEffect(() => {
