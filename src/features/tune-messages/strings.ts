@@ -35,6 +35,10 @@ export const tuneStrings = defineStrings({
     blockedInSettings: "Notifications are blocked in your phone's settings.",
     openPhoneSettings: "Open phone settings",
     // Asked right after switching on (or adding the feed) while the phone blocks them.
+    // Under the Wallet's list whenever alerts can't reach you (owner, Dec 15).
+    notifyOffWarning: "Notifications for TUNE messages are off, so you won't hear about new ones.",
+    turnOn: "Turn on",
+    phoneOffWarning: "Notifications are turned off on this phone, so you won't hear about new TUNE messages.",
     // Asked before the switch goes off (owner, Dec 15): easy to miss an exam status otherwise.
     turnOffTitle: "Turn off TUNE notifications?",
     turnOffText: "You won't hear about new TUNE messages, like a new exam status. They still show here in the Wallet.",
@@ -98,6 +102,9 @@ export const tuneStrings = defineStrings({
     notify: "Mitteilung bei neuen Meldungen",
     blockedInSettings: "Mitteilungen sind in den Einstellungen deines Handys blockiert.",
     openPhoneSettings: "Handy-Einstellungen öffnen",
+    notifyOffWarning: "TUNE-Mitteilungen sind ausgeschaltet, also erfährst du nichts von neuen Meldungen.",
+    turnOn: "Einschalten",
+    phoneOffWarning: "Mitteilungen sind auf diesem Handy ausgeschaltet, also erfährst du nichts von neuen TUNE-Meldungen.",
     turnOffTitle: "TUNE-Mitteilungen ausschalten?",
     turnOffText:
       "Dann erfährst du nichts mehr von neuen TUNE-Meldungen, zum Beispiel einem neuen Prüfungsstatus. Hier in der Wallet siehst du sie weiterhin.",

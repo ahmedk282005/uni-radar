@@ -13,6 +13,7 @@ import { useStrings } from "@/lib/i18n/strings";
 import { formatDayTime } from "@/lib/time";
 
 import type { AddResult } from "./check-tune";
+import { askToAllow, askToAllowIfBlocked } from "./ask-to-allow";
 import { tuneStrings } from "./strings";
 import { noticePermission, TUNE_NOTICES_SUPPORTED, type NoticePermission } from "./tune-notify";
 import type { StoredTune } from "./tune-storage";
@@ -181,25 +182,6 @@ function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean
       )}
     </View>
   );
-}
-
-type AllowWords = { notificationsOffTitle: string; notificationsOffText: string; openPhoneSettings: string };
-
-// The switch is on but the phone blocks the notifications (owner, Dec 14): ask straight away to
-// allow them in the phone's settings: after a "no", the phone often won't ask again by itself.
-function askToAllow(s: AllowWords) {
-  confirmAction({
-    title: s.notificationsOffTitle,
-    message: s.notificationsOffText,
-    confirmLabel: s.openPhoneSettings,
-    onConfirm: () => void Linking.openSettings(),
-  });
-}
-
-async function askToAllowIfBlocked(s: AllowWords) {
-  if (TUNE_NOTICES_SUPPORTED && (await noticePermission().catch(() => null)) === "blocked") {
-    askToAllow(s);
-  }
 }
 
 function Step({ number, text }: { number: number; text: string }) {
