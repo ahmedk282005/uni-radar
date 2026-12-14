@@ -20,7 +20,7 @@ import { useStrings } from "@/lib/i18n/strings";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useTheme } from "@/theme/ThemeProvider";
 
-// "What's new" (#87): the newest features as a few cards to swipe through (or tap Next). Opens
+// "What's new" (#87): the newest features as a few cards to swipe through (or tap Next / Back). Opens
 // by itself once after an update (use-whats-new-on-start.ts) and from Settings → Help & info.
 export default function WhatsNew() {
   const { colors } = useTheme();
@@ -113,11 +113,18 @@ export default function WhatsNew() {
       </View>
 
       <View style={styles.buttons}>
-        {isLast ? (
-          <Button title={s.letsGo} onPress={close} />
-        ) : (
-          <Button title={s.next} onPress={() => goTo(index + 1)} />
+        {index > 0 && (
+          <View style={styles.buttonHalf}>
+            <Button title={s.back} variant="secondary" onPress={() => goTo(index - 1)} />
+          </View>
         )}
+        <View style={styles.buttonHalf}>
+          {isLast ? (
+            <Button title={s.letsGo} onPress={close} />
+          ) : (
+            <Button title={s.next} onPress={() => goTo(index + 1)} />
+          )}
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -137,5 +144,7 @@ const styles = StyleSheet.create({
   dots: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 8, marginBottom: 20 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   dotActive: { width: 24 },
-  buttons: { paddingHorizontal: 24, paddingBottom: 24 },
+  // Back appears from the second card on; both buttons then share the row equally.
+  buttons: { flexDirection: "row", gap: 12, paddingHorizontal: 24, paddingBottom: 24 },
+  buttonHalf: { flex: 1 },
 });
