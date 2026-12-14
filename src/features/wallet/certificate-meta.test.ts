@@ -25,4 +25,17 @@ describe("certificateFileLabel", () => {
   it("has a label for a file without a name", () => {
     expect(certificateFileLabel(".pdf")).toBe("PDF file");
   });
+
+  it("doesn't show an Android picker's file id as the name", () => {
+    expect(certificateFileLabel("document:178605")).toBe("PDF file");
+    expect(certificateFileLabel("msf:42")).toBe("PDF file");
+  });
+
+  it("takes the name from an Android picker's file path", () => {
+    expect(certificateFileLabel("raw:/storage/emulated/0/Download/Bescheinigung_WiSe.pdf")).toBe("Bescheinigung WiSe");
+  });
+
+  it("keeps a colon inside a real name", () => {
+    expect(certificateFileLabel("Bescheinigung 10:30.pdf")).toBe("Bescheinigung 10:30");
+  });
 });
