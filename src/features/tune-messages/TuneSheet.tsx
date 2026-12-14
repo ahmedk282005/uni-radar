@@ -32,8 +32,7 @@ type Props = {
 };
 
 // Adding the TUNE feed link (#333), or, once it's there, the switch for notifications, "Check now",
-// another link and "Remove". Says plainly that background checks can be late: Android and iPhone
-// decide when they run.
+// another link and "Remove". When background checks run is explained behind the section's ⓘ.
 export function TuneSheet(props: Props) {
   const { isOpen, startsWithAdding, onClose, stored, now, isChecking } = props;
   const s = useStrings(tuneStrings);
@@ -58,6 +57,8 @@ export function TuneSheet(props: Props) {
     if (result.ok) {
       haptic("success");
       close();
+      // Adding switches notifications on; say so at once if the phone won't show them.
+      void askToAllowIfBlocked(s);
     } else {
       haptic("error");
       setError(result.message);
@@ -119,8 +120,8 @@ export function TuneSheet(props: Props) {
   );
 }
 
-// "Notify me about new messages", what to expect from it, and a way out when the phone blocks
-// notifications.
+// "Notify me about new messages", and a way out when the phone blocks notifications. When
+// notifications come is explained behind the section's ⓘ only, not again here (owner, Dec 14).
 function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean; setNotify: (notify: boolean) => Promise<void> }) {
   const s = useStrings(tuneStrings);
   const [permission, setPermission] = useState<NoticePermission | null>(null);
@@ -137,8 +138,12 @@ function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean
   async function change(value: boolean) {
     setIsBusy(true);
     await setNotify(value);
-    setPermission(await noticePermission().catch(() => null));
+    const now = await noticePermission().catch(() => null);
+    setPermission(now);
     setIsBusy(false);
+    if (value && now === "blocked") {
+      askToAllow(s);
+    }
   }
 
   const isBlocked = isOn && permission === "blocked";
@@ -151,18 +156,35 @@ function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean
         </AppText>
         <Toggle value={isOn} onValueChange={(value) => void change(value)} disabled={isBusy} accessibilityLabel={s.notify} />
       </View>
-      {isBlocked ? (
+      {isBlocked && (
         <>
           <AppText variant="caption" tone="danger">
             {s.blockedInSettings}
           </AppText>
           <Button title={s.openPhoneSettings} variant="secondary" onPress={() => void Linking.openSettings()} />
         </>
-      ) : (
-        isOn && <AppText variant="caption">{s.whenChecked}</AppText>
       )}
     </View>
   );
+}
+
+type AllowWords = { notificationsOffTitle: string; notificationsOffText: string; openPhoneSettings: string };
+
+// The switch is on but the phone blocks the notifications (owner, Dec 14): ask straight away to
+// allow them in the phone's settings: after a "no", the phone often won't ask again by itself.
+function askToAllow(s: AllowWords) {
+  confirmAction({
+    title: s.notificationsOffTitle,
+    message: s.notificationsOffText,
+    confirmLabel: s.openPhoneSettings,
+    onConfirm: () => void Linking.openSettings(),
+  });
+}
+
+async function askToAllowIfBlocked(s: AllowWords) {
+  if (TUNE_NOTICES_SUPPORTED && (await noticePermission().catch(() => null)) === "blocked") {
+    askToAllow(s);
+  }
 }
 
 function Step({ number, text }: { number: number; text: string }) {

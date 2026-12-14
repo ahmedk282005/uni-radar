@@ -319,7 +319,7 @@ export default function Radar() {
                 onTap={floats.tap}
               />
             }
-            topCorner={floats.tapTotal !== null && floats.tapTotal > 0 ? <TapMeter total={floats.tapTotal} /> : undefined}
+            topCorner={floats.tapTotal !== null ? <TapMeter total={floats.tapTotal} /> : undefined}
           />
         </RadarHero>
         <CoachTip id="you" visible={tipTargets} pointTo="center" />
