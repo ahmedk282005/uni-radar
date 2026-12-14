@@ -3,6 +3,7 @@ import { stopCampusDetection } from "@/features/geofence/campus-detection";
 import { forgetPushTokenOnSignOut } from "@/features/notifications/push-registration";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
 import { forgetStatusLinkToken } from "@/features/status-link/status-link-api";
+import { forgetTuneFeed } from "@/features/tune-messages/check-tune";
 import { showSignedOutOnWidget } from "@/features/widget/update-widget";
 
 // Signing out of this phone, also after deleting the account. Throws only if signOut fails.
@@ -19,7 +20,10 @@ export async function signOutHere(): Promise<void> {
   // The next person on this device mustn't see this user's Shortcuts links. The links
   // themselves keep working: the automations live on the iPhone, not in this app.
   forgetStatusLinkToken();
-  // Nor this account's number on the home-screen widget (Android, #29).
+  // The TUNE feed link works like a password to this student's exam messages (#333): the next
+  // person on this phone must neither see them nor get notified about them. Never throws.
+  await forgetTuneFeed().catch(() => {});
+  // Nor should the home-screen widget (Android, #29) keep showing this account's number.
   showSignedOutOnWidget();
   // The next person on this phone mustn't get this account's notifications.
   await forgetPushTokenOnSignOut();

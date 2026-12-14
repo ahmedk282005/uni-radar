@@ -3,6 +3,7 @@
 import type { Href } from "expo-router";
 
 import type { PlanAnswer } from "@/features/plans/types";
+import { TUNE_KIND } from "@/features/tune-messages/tune-kind";
 
 // The background task that receives button presses while the app is closed (index.ts).
 export const NOTIFICATION_TASK = "notification-buttons";
@@ -76,7 +77,7 @@ export type NotificationTap = {
 };
 
 // Where tapping a notification leads, or null to just open the app where it was (plans, waves,
-// arrivals, happy hour). Friend requests have no buttons, so any
+// arrivals, happy hour). Friend requests and TUNE messages have no buttons, so any
 // response to one is a tap on the notification itself.
 export function notificationTap(response: unknown): NotificationTap | null {
   const request = field(field(response, "notification"), "request");
@@ -88,6 +89,10 @@ export function notificationTap(response: unknown): NotificationTap | null {
   const kind = field(data, "kind");
   if (kind === FRIEND_REQUEST_KIND) {
     return { notificationId, href: "/groups" };
+  }
+  // A new TUNE message (#333): the Wallet, where the messages are, right under the TUNE button.
+  if (kind === TUNE_KIND) {
+    return { notificationId, href: "/wallet" };
   }
   return null;
 }

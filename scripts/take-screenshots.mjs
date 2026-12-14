@@ -135,8 +135,6 @@ try {
       localStorage.setItem("uni-radar.whats-new-seen", ${JSON.stringify(newestTour)});
       localStorage.setItem("uni-radar.wallet.library-card", ${JSON.stringify(libraryCard)});
       localStorage.setItem("uni-radar.appearance", "${appearance}");
-      // The Campus tab opens on the part used last: the Mensa for the README picture.
-      localStorage.setItem("uni-radar.campus-part", "mensa");
     })()`);
     await send("Page.navigate", { url: `${APP}${path}` });
     await sleep(5000);

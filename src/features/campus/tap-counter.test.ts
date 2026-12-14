@@ -8,6 +8,7 @@ import {
   shownTotal,
   tapGoal,
   withServerTotal,
+  berlinDay,
 } from "./tap-counter";
 
 describe("parseTapTotal", () => {
@@ -78,5 +79,27 @@ describe("goals", () => {
     expect(goalPassed(10000, 10001)).toBeNull();
     expect(goalPassed(99, 600)).toBe(500);
     expect(goalPassed(500, 400)).toBeNull();
+  });
+});
+
+describe("berlinDay", () => {
+  it("flips at midnight Berlin time in winter (UTC+1)", () => {
+    expect(berlinDay(new Date("2026-12-14T22:59:59Z"))).toBe("2026-12-14");
+    expect(berlinDay(new Date("2026-12-14T23:00:00Z"))).toBe("2026-12-15");
+  });
+
+  it("flips at midnight Berlin time in summer (UTC+2)", () => {
+    expect(berlinDay(new Date("2026-07-14T21:59:59Z"))).toBe("2026-07-14");
+    expect(berlinDay(new Date("2026-07-14T22:00:00Z"))).toBe("2026-07-15");
+  });
+
+  it("changes offset on the last Sundays of March and October", () => {
+    // 2026: summer time starts 29 March, ends 25 October, both at 01:00 UTC.
+    expect(berlinDay(new Date("2026-03-28T22:30:00Z"))).toBe("2026-03-28");
+    expect(berlinDay(new Date("2026-03-28T23:00:00Z"))).toBe("2026-03-29");
+    expect(berlinDay(new Date("2026-10-24T21:59:00Z"))).toBe("2026-10-24");
+    expect(berlinDay(new Date("2026-10-24T22:00:00Z"))).toBe("2026-10-25");
+    expect(berlinDay(new Date("2026-10-25T22:59:00Z"))).toBe("2026-10-25");
+    expect(berlinDay(new Date("2026-10-25T23:00:00Z"))).toBe("2026-10-26");
   });
 });

@@ -49,8 +49,9 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 - Who is at uni, the answer first: "10 people at uni". One switch at the top, from wide to close
   (#126; one row since #300): **Everyone** (your groups and friends by name plus everyone else at
   TUHH as avatars, F8), **Friends** (mutual friends only) and **Groups** (everyone from your
-  groups). No numbers in the switch (the headline has the number) and no second row: one group's
-  people are on its group page. All three are always there, and the app always opens on Everyone.
+  groups). No numbers in the switch (the headline has the number) and no second row. On Groups
+  with two or more groups, one small **"All groups ▾"** button under the switch picks a single
+  group for the radar, the number and the list (owner, Dec 11). All three are always there, and the app always opens on Everyone.
   A person in two groups, or a friend who is also in one of your groups, is counted once. Friends
   without any friends, or Groups without a group, show a card with a button to the Groups tab
   instead of a list
@@ -66,9 +67,10 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   chip); who is in a group is on the Groups tab
 - **The teal panel** ("Sonar", Dec 11): the switch, the number and the radar sit on deep teal that
   glows turquoise behind the radar, edge to edge and under the status bar (white clock while it's
-  there), with rounded bottom corners; white rings, white-rimmed faces. The number comes first in
-  big ("34" over "people at uni right now"); with nobody there it says "Nobody at uni yet" instead
-  of a 0. "I'm here" is a white round button in the panel's bottom-right corner, the tap counter
+  there), with rounded bottom corners; white rings, white-rimmed faces. The sweep is one smooth
+  picture (a bright leading edge with a long afterglow, `assets/radar/sweep.png`), turning slowly
+  while someone is here. The number comes first in big ("34" over "people at uni right now");
+  with nobody there it says "Nobody at uni yet" instead of a 0. "I'm here" is a white round button in the panel's bottom-right corner, the tap counter
   in its top-right
 - At the top a round radar: you in the middle, ringed in your status colour; tapping your circle
   opens a sheet with At uni / Not at uni / Ghost mode and your note. Friends at uni (in the
@@ -111,16 +113,16 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   nothing stored. A float is just an avatar and a tap count; phones bundle taps (≤ 5 per 400 ms)
   and draw ≤ 24 at once. "Less motion" shows them without rising
 - **Tap counter** (owner, Dec 11): at the radar's top-right, where the floats rise to, how often
-  everyone has tapped "I'm here" so far ("12,345 taps"), climbing live as floats go by, with a bar
+  everyone has tapped "I'm here" today ("12,345 taps"; starts again from 0 at midnight Berlin time), climbing live as floats go by, with a bar
   towards the next goal; goals get bigger (100, 250, 500, 1,000, 2,500, …) and passing one while
-  you watch shows "🎉 10,000!" with a buzz. The server keeps only the running total (no user
+  you watch shows "🎉 10,000!" with a buzz. The server keeps only today's running total (no user
   id, nothing about who tapped); the same people who may send floats may add, ≤ 5 taps per call,
   and at most 3,000 taps a minute from everyone together count
 - **Campus mood** (#283): "Today's mood" on the campus card, six slim emoji pills (☕ 📚 😵 😴 🎉 😎)
   with today's count next to each; tap one to pick it, tap again to take it back. One row per person, today only,
   numbers only; only people in Everyone are counted
-- **Early bird** (#284): until noon, whoever has been at uni the longest today (not ghost, in
-  Everyone) gets a 🌅 on their radar face and "🌅 Lena was here first today" on the campus card, but only
+- **Early bird** (#284): until noon, whoever has been at uni the longest today, counting only
+  arrivals from 07:00 (owner, Dec 14; not ghost, in Everyone) gets a 🌅 on their radar face and "🌅 Lena was here first today" on the campus card, but only
   for themselves and their groups and friends (strangers never learn arrival order). Worked out
   from `status_since`, nothing stored; if they leave, the next-longest takes over
 - ~~**Mensa call** (#285)~~: removed from the app on Dec 11 (#294, owner: the Mensa page was too
@@ -230,6 +232,17 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   say it, finished ones greyed. A tap opens "My courses" in Stud.IP (or the course's own Stud.IP
   page if the calendar names one). Phone only like the rest of the Wallet: the link has a personal
   key in it, so only the phone reads it, straight from TUNE, never through our server
+- **TUNE messages** (#333), right under the TUNE tile: your personal TUNE messages (mostly "new
+  status" for an exam), shown as "Exam · New status · Klausur · 01.03.2027", several messages with
+  the same text as one row ("3 updates"), three rows until "Show all". Added once with TUNE's
+  private feed link (RSS: TUNE → Service → Persönliche Einstellungen → Benachrichtigungen und
+  Kommunikation → Kommunikationskanäle anpassen → Feed → "Als Feed abonnieren"; "Feed-
+  Sicherheitsmaßnahmen erneuern" there gives a new link and stops the old one); a tap opens the
+  message in TUNE. A notification for each new message
+  (switch in the section's settings, on when added), from checks when the Wallet opens, when the
+  app comes back and in the background; the app says that Android and iPhone decide when
+  background checks run, so alerts can be late (iPhones: hours). Phone only: the link works like a
+  password, never reaches our server, and goes with sign-out or account deletion
 - **Done when:** the library desk and a self-checkout machine read the card from the phone
 
 ### F8 — Everyone on campus (milestone 7, being built)
@@ -277,7 +290,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   ("Lena, Jonas + 12 going"), and people who left Everyone aren't in strangers' numbers; one line
   under the button says so. Nothing to do with detection or location
 - Where (owner's pick, Dec 9): the Mensa tab becomes **Campus**, with Events and Mensa in one
-  switch at the top (#300; it opens on whichever you used last). Study spaces (#222) were a third
+  switch at the top (#300; it always opens on the Mensa, owner Dec 11, except from the radar's events line). Study spaces (#222) were a third
   part until the owner removed them (Dec 11); and one line on the radar ("Lena and Jonas are going
   to Uni-Quiz"), only when friends are going to something today. A tap on it opens the events
 - Events by day (Today, Tomorrow, then the date), each with its time ("18:00–20:00", "Now · until
@@ -392,7 +405,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
    look the same; ⓘ only on switches that decide who learns something about you
 6. **Campus** — Events at TUHH with "I'm going" (#217), and the Mensa: today's menu and the rest
    of the week (#28)
-7. **Wallet** — Stud.IP, TUNE and SOGo buttons (#228, #292) (the timetable from TUNE, #227, is parked), library card barcode to show at the desk (#104), enrollment certificate (#106)
+7. **Wallet** — Stud.IP, TUNE and SOGo buttons (#228, #292) (the timetable from TUNE, #227, is parked), your TUNE messages with notifications (#333), library card barcode to show at the desk (#104), enrollment certificate (#106)
 8. **Groups** — Friends first (requests to answer, requests you sent, friends with their status, "+ Add a friend" with your code, QR and link; tap someone to remove them or take a request back), then your groups, each group's members with their status, invite code, rename, leave, join or create more
 9. **What's new** — after an update, a few swipeable cards with the newest features, shown once
    over the radar (not to accounts made after the update), again from Settings → Help & info (#87)

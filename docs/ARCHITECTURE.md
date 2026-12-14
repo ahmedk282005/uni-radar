@@ -34,7 +34,10 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
  The Mensa tab reads the menu straight from OpenMensa (openmensa.org, a free public menu API
  fed from the Studierendenwerk Hamburg's website): phone → OpenMensa, no Supabase involved.
  The Wallet tab (library card, enrollment certificate PDF) lives in the phone's storage and
- never talks to our server. The timetable (#227, parked: hidden for now) would read TUNE's own server, through
+ never talks to our server. TUNE messages (#333) come straight from TUNE too (phone → TUNE): the
+ student's private feed link (RSS) is read on the phone, in the app and in a background task
+ (`tune-messages/tune-task.ts`, sharing expo-background-task's 15-minute run with the campus
+ re-check), and new messages become local notifications. The link never reaches our server. The timetable (#227, parked: hidden for now) would read TUNE's own server, through
  the student's personal calendar link (phone → TUNE), with the same calendar reader as the
  events import (`supabase/functions/_shared/ics.ts`).
  Campus events come from public calendars (.ics files): the AStA's and the student councils'

@@ -3,7 +3,7 @@
 -- a and b share a group; c is a stranger to both. d has "Show me in Everyone" off.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(39);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', '{"display_name":"A"}'),
@@ -122,6 +122,16 @@ select is(pg_temp.bird(), case when pg_temp.morning() then '00000000-0000-0000-0
   'the early bird (in the morning) learns they are it; d, out of Everyone, is skipped');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select is(pg_temp.bird(), null, 'a stranger never learns who the early bird is');
+
+-- Arrivals before 07:00 don't count (owner, Dec 14): d, at uni since 06:00, joins Everyone and is
+-- still not the early bird; c (07:00 sharp) stays it.
+reset role;
+update public.profiles set counted_on_campus = true where right(id::text, 1) = 'd';
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select is(pg_temp.bird(), case when pg_temp.morning() then '00000000-0000-0000-0000-00000000000c'::uuid end,
+  'someone at uni since before 07:00 is never the early bird');
+reset role;
+update public.profiles set counted_on_campus = false where right(id::text, 1) = 'd';
 
 -- c goes into ghost mode: a is now the longest at uni.
 reset role;

@@ -154,6 +154,13 @@ describe("buildRadarView with friends", () => {
     expect(view.here.map((m) => m.displayName)).toEqual(["Mia", "Ali", "Lena"]);
   });
 
+  it("narrows Groups to one group when one is picked", () => {
+    expect(buildRadarView(members, "groups", "me", NOW, 1).here.map((m) => m.displayName)).toEqual(["Mia", "Lena"]);
+    expect(buildRadarView(members, "groups", "me", NOW, 2).here.map((m) => m.displayName)).toEqual(["Mia", "Ali"]);
+    // Only Groups looks at the picked group.
+    expect(buildRadarView(members, "friends", "me", NOW, 1).here.map((m) => m.displayName)).toEqual(["Jonas", "Mia"]);
+  });
+
   it("works with friends and no group at all", () => {
     const me = person("me", "Ahmed", "not_at_uni", "2026-12-04T07:00:00Z");
     const view = buildRadarView(addFriends([], friendIds, [me, jonas]), "everyone", "me", NOW);
