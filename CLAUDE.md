@@ -5,7 +5,8 @@ is on campus, the radar shows friends at uni, plus notes and plans. Android APK 
 TestFlight (the web version was retired on 2026-12-09). In beta with real friends since 2026-12-04.
 Product: `docs/SPEC.md` · how it works: `docs/ARCHITECTURE.md` · why: `docs/DECISIONS.md` ·
 running it (monitoring, backups, incidents, keys): `docs/OPERATIONS.md` · security evidence and
-remaining risks: `docs/SECURITY-REPORT.md` (update it when a protection or risk changes).
+remaining risks: `docs/SECURITY-REPORT.md` (update it when a protection or risk changes) · what
+happens to personal data (GDPR record + DPIA draft): `docs/DATA-PROTECTION.md`.
 
 ## How we work
 
@@ -54,7 +55,8 @@ coordinator with its task. A thread starts work as soon as its instructions say 
 
 1. Never send or store raw coordinates on the server; about location, the server only gets
    `status`, `building` and timestamps. Any new kind of stored data goes into the privacy policy
-   (`site/privacy.html` + `site/datenschutz.html`) and `docs/SPEC.md` §8 in the same PR.
+   (`site/privacy.html` + `site/datenschutz.html`), `docs/SPEC.md` §8 and the record in
+   `docs/DATA-PROTECTION.md` in the same PR.
 2. No location history: one `presence` row per user, overwritten.
 3. Never log coordinates, not even in debug code.
 4. Ghost mode wins: no presence updates from any code path while hidden.
