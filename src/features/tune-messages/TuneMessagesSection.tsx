@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
 
 import { Icon } from "@/components/Icon";
 import { AppText } from "@/components/ui/AppText";
@@ -10,11 +10,13 @@ import { useStrings } from "@/lib/i18n/strings";
 import { formatDayTime } from "@/lib/time";
 import { useTheme } from "@/theme/ThemeProvider";
 
+import { askToAllowIfBlocked } from "./ask-to-allow";
 import { tuneStrings } from "./strings";
 import { messageRows } from "./tune-feed";
 import { TuneMessageRow } from "./TuneMessageRow";
 import { TuneSheet } from "./TuneSheet";
 import { TUNE_NOTICES_SUPPORTED } from "./tune-notify";
+import { useNoticePermission } from "./use-notice-permission";
 import { useTuneMessages } from "./use-tune-messages";
 
 // How many rows show before "Show all": enough to see what's new, little enough that the library
@@ -30,6 +32,7 @@ export function TuneMessagesSection({ userId }: { userId: string }) {
   // new link after TUNE stopped accepting the old one).
   const [sheet, setSheet] = useState<"settings" | "add" | null>(null);
   const [isUnfolded, setIsUnfolded] = useState(false);
+  const { permission, recheck } = useNoticePermission();
   // Only for "updated at" and "today"; a new check redraws this anyway.
   const now = new Date();
 
@@ -94,12 +97,40 @@ export function TuneMessagesSection({ userId }: { userId: string }) {
               {s.offline(formatDayTime(new Date(stored.checkedAt), now))}
             </AppText>
           )}
+          {TUNE_NOTICES_SUPPORTED && !stored.notify && (
+            <View style={styles.problem}>
+              <AppText variant="caption" tone="danger">
+                {s.notifyOffWarning}
+              </AppText>
+              <Button
+                title={s.turnOn}
+                variant="secondary"
+                onPress={async () => {
+                  await setNotify(true);
+                  recheck();
+                  await askToAllowIfBlocked(s);
+                }}
+              />
+            </View>
+          )}
+          {stored.notify && permission === "blocked" && (
+            <View style={styles.problem}>
+              <AppText variant="caption" tone="danger">
+                {s.phoneOffWarning}
+              </AppText>
+              <Button title={s.openPhoneSettings} variant="secondary" onPress={() => void Linking.openSettings()} />
+            </View>
+          )}
         </>
       )}
       <TuneSheet
         isOpen={sheet !== null}
         startsWithAdding={sheet === "add"}
-        onClose={() => setSheet(null)}
+        onClose={() => {
+          setSheet(null);
+          // The switch in the sheet may have changed what the warning under the list says.
+          recheck();
+        }}
         stored={stored}
         now={now}
         isChecking={isChecking}
