@@ -14,7 +14,7 @@ coordinator with its task. A thread starts work as soon as its instructions say 
 
 - **All work lives in GitHub Issues**, grouped into milestones (1 Beta-ready, 2 Easy to use,
   3 iPhone app, 4 Notifications, 5 Campus app, 6 One-to-one friends, 7 Everyone on campus,
-  8 Official university app, 9 Daily campus life) and labelled `area: …`, type, `priority: …`.
+  8 Official university app, 9 Daily campus life, 10 Public launch) and labelled `area: …`, type, `priority: …`.
   New feedback or ideas → create an issue (`triage` skill), never a loose list in a file.
   Issues are public: no testers' names, quotes or contact details in them.
 - **Who's next** — every open issue has one of these labels:
@@ -52,8 +52,9 @@ coordinator with its task. A thread starts work as soon as its instructions say 
 
 ## Privacy rules — never break these
 
-1. Never send or store raw coordinates on the server; the server only gets `status`,
-   `building`, timestamps, notes and plans.
+1. Never send or store raw coordinates on the server; about location, the server only gets
+   `status`, `building` and timestamps. Any new kind of stored data goes into the privacy policy
+   (`site/privacy.html` + `site/datenschutz.html`) and `docs/SPEC.md` §8 in the same PR.
 2. No location history: one `presence` row per user, overwritten.
 3. Never log coordinates, not even in debug code.
 4. Ghost mode wins: no presence updates from any code path while hidden.
