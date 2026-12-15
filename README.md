@@ -10,7 +10,8 @@
 
 Campus Radar is a privacy-first app for private friend groups at
 [TUHH](https://www.tuhh.de) (Hamburg University of Technology). It detects when a friend
-arrives on or leaves campus and shows the group who's at uni right now.
+arrives on or leaves campus and shows the group who's at uni right now. It's an independent student
+project, not an official TUHH app.
 
 **Try it:** [ahmedk282005.github.io/uni-radar](https://ahmedk282005.github.io/uni-radar/):
 Android APK, or the iPhone app on TestFlight.

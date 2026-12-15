@@ -29,7 +29,7 @@ here is legal advice.
 
 - EN subtitle: `Who's at uni right now` · DE: `Wer ist gerade an der Uni`
 - EN keywords: `TUHH,campus,uni,friends,Mensa,study,Hamburg,Harburg,students,plans,lecture,library,meet`
-- DE keywords: `TUHH,Campus,Uni,Freunde,Mensa,Lernraum,Hamburg,Harburg,Studenten,Pläne,Vorlesung,Bibliothek`
+- DE keywords: `TUHH,Campus,Uni,Freunde,Mensa,Karte,Hamburg,Harburg,Studenten,Pläne,Vorlesung,Bibliothek`
 
 ## Full description
 
@@ -43,14 +43,14 @@ Your phone notices when you arrive on the TUHH campus and when you leave. Your f
 • Groups and friends: join with an invite code or QR, or add a single friend
 • Plans: "Mensa at 12:30?" with one tap, and everyone answers "I'm in" or "Not today"
 • Mensa: today's menu and ratings
-• Campus: AStA and TUHH events, study spaces and how full they are
+• Campus: AStA and TUHH events, the Mensa, a map with how many people are in each building
 • Wallet: your library card barcode and enrollment certificate, stored only on your phone
 • Ghost mode: hide whenever you want
 • German and English
 
 Privacy first: your GPS position never leaves your phone. The server only learns "at uni" or "not at uni", and the building if you choose to share it. One status per person, overwritten each time, no history.
 
-Campus Radar is made by a TUHH student and is free, with no ads.
+Campus Radar is an independent student project, not an official TUHH app. It is free, with no ads.
 
 ### Deutsch
 
@@ -62,14 +62,14 @@ Dein Handy merkt, wenn du am TUHH-Campus ankommst und wenn du gehst. Deine Freun
 • Gruppen und Freunde: mit Einladungscode oder QR beitreten oder einzelne Freunde hinzufügen
 • Pläne: „Mensa um 12:30?“ mit einem Tipp, alle antworten mit „Bin dabei“ oder „Heute nicht“
 • Mensa: der Speiseplan von heute und Bewertungen
-• Campus: Events von AStA und TUHH, Lernräume und wie voll sie sind
+• Campus: Events von AStA und TUHH, die Mensa, eine Karte mit der Zahl der Leute pro Gebäude
 • Wallet: Barcode deines Bibliotheksausweises und deine Immatrikulationsbescheinigung, nur auf deinem Handy gespeichert
 • Geistermodus: unsichtbar, wann immer du willst
 • Deutsch und Englisch
 
 Datenschutz zuerst: Deine GPS-Position verlässt nie dein Handy. Der Server erfährt nur „an der Uni“ oder „nicht an der Uni“, und das Gebäude, wenn du es teilen willst. Ein Status pro Person, jedes Mal überschrieben, kein Verlauf.
 
-Campus Radar wird von einem TUHH-Studenten gemacht und ist kostenlos, ohne Werbung.
+Campus Radar ist ein unabhängiges Projekt eines TUHH-Studenten, keine offizielle App der TUHH. Kostenlos und ohne Werbung.
 
 ## Google Play: Data safety form
 
@@ -83,7 +83,7 @@ Data is encrypted in transit (HTTPS). Users can delete their account in the app 
 | Personal info → User IDs | Yes (account id) | App functionality, account management | No |
 | Messages → Other in-app messages | Yes (notes, plan titles, feedback, reports) | App functionality | Yes |
 | App activity → App interactions | Yes (last day the app was opened, for anonymous daily totals) | Analytics | No |
-| App activity → Other user-generated content | Yes (Mensa star ratings, study space reports, "I'm going") | App functionality | Yes |
+| App activity → Other user-generated content | Yes (Mensa star ratings, campus mood, "I'm going") | App functionality | Yes |
 | Device or other IDs | Yes (push token, only if notifications are on) | App functionality | Yes |
 | Photos and videos → Photos | Yes (optional profile photo, stored on the server; Settings → Remove photo deletes it) | App functionality | Yes |
 | Files, contacts, health, financial, browsing, videos | No | | |
@@ -145,7 +145,7 @@ section whenever a declaration changes there.
 - Other in-app messages: notes, plan titles, feedback and reports (`src/features/presence`, `plans`, `feedback`, `safety`). Optional.
 - Photos: optional profile photo, shrunk and stripped of metadata before upload (`src/features/photos/`). Optional.
 - App interactions: the day the app was last opened, for anonymous daily totals (`note_app_open` in `src/features/usage/usage-api.ts`). Required (it happens on every open), analytics.
-- Other user-generated content: Mensa ratings, study space reports, "I'm going". Optional.
+- Other user-generated content: Mensa ratings, study space reports, "I'm going". Optional. (Study spaces left the app on Dec 11 and campus mood is missing here: next time the form is edited, say "Mensa ratings, campus mood, I'm going".)
 - Device or other IDs: the Expo push token, only when notifications are on (`src/features/notifications/push-registration.ts`). Optional.
 - Not collected: precise location, contacts, files, health, financial info, browsing history; the Wallet's library card, enrollment certificate and TUNE link stay on the phone.
 

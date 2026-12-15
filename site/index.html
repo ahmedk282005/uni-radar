@@ -52,11 +52,16 @@
     .privacy p { margin: 0 0 8px; }
     /* Shown first on the visitor's own platform; the other one moves below. */
     .platforms { display: flex; flex-direction: column; }
-    .ios-first #ios { order: -1; }
+    .ios-first .ios { order: -1; }
+    .lang-switch { margin: 0 0 8px; text-align: right; font-size: 15px; }
+    .lang-switch a[hidden] { display: none; }
+    .lang-switch a + a { margin-left: 12px; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <main>
+    <p class="lang-switch"><a href="?lang=de" data-lang="de" lang="de">Deutsch</a><a href="?lang=en" data-lang="en" lang="en">English</a></p>
     <header>
       <svg class="logo" viewBox="0 0 88 88" aria-hidden="true">
         <!-- Same mark as the app icon: assets/icon-source/icon-rounded.svg -->
@@ -67,11 +72,14 @@
         <circle cx="62" cy="30" r="5.5" fill="#5AFFC5" stroke="#005E73" stroke-width="2" />
       </svg>
       <h1>Campus Radar</h1>
-      <p class="tagline">See which of your friends are at TUHH right now.</p>
+      <p class="tagline" id="tagline">See which of your friends are at TUHH right now.</p>
     </header>
 
-    <div class="platforms" id="platforms">
-      <section id="android">
+    <!-- Two languages on one page (the sticker and shared links point here): German for phones set to
+         German, English otherwise, and a link to switch. Without JavaScript both show, English first. -->
+    <div lang="en" id="content-en">
+    <div class="platforms">
+      <section class="android">
         <h2>Android</h2>
         <ol>
           <li>Tap <strong>Download for Android</strong> below and open the downloaded file.</li>
@@ -86,7 +94,7 @@
         <p class="small"><strong>New version?</strong> When the app says one is available, download it here again and install it over the old one. Your account and groups stay.</p>
       </section>
 
-      <section id="ios">
+      <section class="ios">
         <h2>iPhone</h2>
         <ol>
           <li>Install <a href="https://apps.apple.com/app/testflight/id899247664"><strong>TestFlight</strong></a> from the App Store.</li>
@@ -101,17 +109,72 @@
 
     <div class="privacy">
       <p><strong>Your position stays on your phone.</strong> Friends only see "At uni", "Not at uni" or "Hidden". No location history, and ghost mode hides you whenever you like.</p>
+      <p>An independent student project, not an official TUHH app.</p>
       <p>Open source: <a href="https://github.com/ahmedk282005/uni-radar">github.com/ahmedk282005/uni-radar</a></p>
-      <p><a href="privacy.html">Privacy policy</a> · <a href="datenschutz.html" lang="de">Datenschutzerklärung</a> · <a href="terms.html">Terms of use</a> · <a href="nutzungsbedingungen.html" lang="de">Nutzungsbedingungen</a></p>
+      <p><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+    </div>
+    </div>
+
+    <div lang="de" id="content-de">
+    <div class="platforms">
+      <section class="android">
+        <h2>Android</h2>
+        <ol>
+          <li>Tippe unten auf <strong>Für Android herunterladen</strong> und öffne die heruntergeladene Datei.</li>
+          <li>Wenn dein Handy fragt, erlaube deinem Browser, <strong>unbekannte Apps zu installieren</strong>, und geh dann zurück.</li>
+          <li>Wenn Play Protect warnt, dass die App unbekannt ist, tippe auf die Details und dann auf <strong>Trotzdem installieren</strong>. Das liegt daran, dass sie nicht aus dem Play Store kommt.</li>
+          <li>Öffne Campus Radar, erstelle ein Konto und gib den <strong>Gruppencode</strong> ein, den du von deinen Freunden bekommst.</li>
+        </ol>
+        <a class="button" href="https://github.com/ahmedk282005/uni-radar/releases/latest/download/uni-radar.apk">
+          Für Android herunterladen
+        </a>
+        <p class="small">Testversion · noch nicht im Play Store</p>
+        <p class="small"><strong>Neue Version?</strong> Wenn die App sagt, dass eine da ist, lade sie hier noch einmal herunter und installiere sie über die alte. Dein Konto und deine Gruppen bleiben.</p>
+      </section>
+
+      <section class="ios">
+        <h2>iPhone</h2>
+        <ol>
+          <li>Installiere <a href="https://apps.apple.com/de/app/testflight/id899247664"><strong>TestFlight</strong></a> aus dem App Store.</li>
+          <li>Komm hierher zurück, tippe unten auf <strong>Über TestFlight installieren</strong>, dann auf <strong>Akzeptieren</strong> und <strong>Installieren</strong>.</li>
+          <li>Öffne Campus Radar, erstelle ein Konto und gib den <strong>Gruppencode</strong> ein, den du von deinen Freunden bekommst.</li>
+          <li>Neue Versionen kommen von selbst: Öffne <strong>TestFlight</strong>, tippe auf <strong>Campus Radar</strong> und schalte <strong>Automatische Updates</strong> ein.</li>
+        </ol>
+        <a class="button" href="https://testflight.apple.com/join/fPuPrEjT">Über TestFlight installieren</a>
+        <p class="small">TestFlight ist Apples App für Testversionen · noch nicht im App Store</p>
+      </section>
+    </div>
+
+    <div class="privacy">
+      <p><strong>Dein Standort bleibt auf deinem Handy.</strong> Freunde sehen nur „An der Uni“, „Nicht an der Uni“ oder „Versteckt“. Kein Standortverlauf, und der Geistmodus versteckt dich, wann immer du willst.</p>
+      <p>Ein unabhängiges Projekt von Studierenden, keine offizielle App der TUHH.</p>
+      <p>Open Source: <a href="https://github.com/ahmedk282005/uni-radar">github.com/ahmedk282005/uni-radar</a></p>
+      <p><a href="datenschutz.html">Datenschutzerklärung</a> · <a href="nutzungsbedingungen.html">Nutzungsbedingungen</a></p>
+    </div>
     </div>
   </main>
 
   <script>
+    // German for phones set to German (or ?lang=de), English otherwise (or ?lang=en).
+    var wanted = (location.search.match(/[?&]lang=(de|en)/) || [])[1];
+    var lang = wanted || ((navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+    document.documentElement.lang = lang;
+    document.getElementById(lang === "de" ? "content-en" : "content-de").hidden = true;
+    var tagline = document.getElementById("tagline");
+    if (lang === "de") {
+      tagline.textContent = "Sieh, welche deiner Freunde gerade an der TUHH sind.";
+      document.title = "Campus Radar – herunterladen";
+    }
+    document.querySelector('.lang-switch [data-lang="' + lang + '"]').hidden = true;
+
     // iPhones and iPads (iPadOS reports itself as a Mac with touch) see their section first.
     var ua = navigator.userAgent;
     var isApple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     if (isApple) {
-      document.getElementById("platforms").classList.add("ios-first");
+      var lists = document.querySelectorAll(".platforms");
+      for (var i = 0; i < lists.length; i++) {
+        lists[i].classList.add("ios-first");
+      }
     }
   </script>
 </body>
