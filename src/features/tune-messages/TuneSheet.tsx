@@ -15,8 +15,9 @@ import { formatDayTime } from "@/lib/time";
 import type { AddResult } from "./check-tune";
 import { askToAllow, askToAllowIfBlocked } from "./ask-to-allow";
 import { tuneStrings } from "./strings";
-import { noticePermission, TUNE_NOTICES_SUPPORTED, type NoticePermission } from "./tune-notify";
+import { noticePermission, TUNE_NOTICES_SUPPORTED } from "./tune-notify";
 import type { StoredTune } from "./tune-storage";
+import { useNoticePermission } from "./use-notice-permission";
 
 type Props = {
   isOpen: boolean;
@@ -125,16 +126,15 @@ export function TuneSheet(props: Props) {
 // notifications come is explained behind the section's ⓘ only, not again here (owner, Dec 14).
 function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean; setNotify: (notify: boolean) => Promise<void> }) {
   const s = useStrings(tuneStrings);
-  const [permission, setPermission] = useState<NoticePermission | null>(null);
+  // Also looked at again when the app comes back with the sheet still open, e.g. from the phone's
+  // settings after "Open phone settings" (owner, Dec 15: the red line stayed until a restart).
+  const { permission, recheck } = useNoticePermission();
   const [isBusy, setIsBusy] = useState(false);
 
-  // Looked at each time the sheet opens: it may have been allowed in the phone's settings since.
+  // And each time the sheet opens: it may have been allowed in the phone's settings since.
   useEffect(() => {
-    if (!isOpen) return;
-    noticePermission()
-      .then(setPermission)
-      .catch(() => setPermission(null));
-  }, [isOpen]);
+    if (isOpen) recheck();
+  }, [isOpen, recheck]);
 
   // Switching off asks first; switching on happens at once (and asks to allow notifications if
   // the phone blocks them).
@@ -155,7 +155,7 @@ function NotifyRow({ isOn, isOpen, setNotify }: { isOn: boolean; isOpen: boolean
     setIsBusy(true);
     await setNotify(value);
     const now = await noticePermission().catch(() => null);
-    setPermission(now);
+    recheck();
     setIsBusy(false);
     if (value && now === "blocked") {
       askToAllow(s);
