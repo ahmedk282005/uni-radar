@@ -194,6 +194,15 @@ campus) and finds where each number goes (the point deepest inside the outline);
 holds the pinch, drag and double-tap maths as plain functions with tests, run on the UI thread by
 Reanimated. A unit test checks that the pictures still match the outlines.
 
+**The home-screen widget shows a number (Android).** The widget can't run code or load data by
+itself: Android draws it from the last content the app gave it (`expo-widgets`, which keeps it in
+the app's own phone storage, and draws it in a small separate JavaScript engine). The app hands it
+"3 friends at uni" plus the time whenever the radar loads, and the background re-check (only with
+automatic detection on) loads the same members to refresh it. Only the number and the time are
+stored, never a name; signing out replaces it with "Open Campus Radar". Its words are in the app's
+language (English or German) as of the last refresh. A tap on it opens the app (a small provider
+class from `plugins/with-home-screen-widget.js`).
+
 **Someone posts a plan.** `create_plan()` checks they're in the group and that the time is
 today, stores the plan and marks them as "in". The app then asks the `plan-notify` Edge
 Function to tell the group; `claim_plan_notification()` lets each plan notify once, only when
@@ -271,7 +280,7 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 | Supabase: activity | current plans and answers, "I'm going" (until a day after the event), today's Mensa ratings (then anonymous totals), today's campus mood, reports (90 days) | old plans, who rated what on earlier days |
 | Supabase: running the service | push tokens with their language, short-lived notification records (an hour to 14 days), the number of missed pings, wrong-code attempts, the last day the app was opened and the last day at uni, daily usage totals (numbers only), today's "I'm here" tap total (no names) | who did what on which day |
 | Supabase: campus | campus events from public calendars, when each calendar was last read | |
-| Phone | login token, appearance and language choice, "Show my building" choice, last building sent, unsent status, detection log (times and events, no positions), the Wallet (library card number, enrollment certificate PDF), the TUNE feed link and messages | positions |
+| Phone | login token, appearance and language choice, "Show my building" choice, last building sent, unsent status, detection log (times and events, no positions), the Wallet (library card number, enrollment certificate PDF), the TUNE feed link and messages, the home-screen widget's number and "Updated" time (Android) | positions, names on the widget |
 | Expo / GitHub | app code and builds | user data |
 | Expo, Google, Apple (in transit) | push messages on their way to the phone ("Lena is at uni") | positions |
 

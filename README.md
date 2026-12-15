@@ -61,6 +61,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | | Feature | Status |
 |---|---|---|
 | 📡 | **Radar**: the answer first in big ("34 people at uni right now"), then you in the middle of a round radar with people at uni on its rings, all on a glowing teal panel; everyone counted once; one switch on top: **Everyone · Friends · Groups** (on Groups, "All groups ▾" picks one group); plans slide sideways right under it, then who's at uni, the campus card and at most one prompt | ✅ |
+| 🏠 | **Home-screen widget** (Android): "3 friends at uni" with when it was last checked, counted like the radar (people you know, never strangers), no names, in English or German; refreshed whenever the app runs (also every 15 minutes in the background with automatic detection on), a tap opens the app. Comes with app 1.2.0 | 🛠️ in progress |
 | 📍 | Automatic campus detection via background geofencing, even with the app closed, offline-safe with retries | ✅ |
 | ⚡ | Manual at-uni toggle with live updates on friends' phones (Supabase Realtime) | ✅ |
 | 👻 | **Ghost mode**: hide from everyone, groups and friends; nothing is sent while it's on, from any code path | ✅ |
@@ -261,6 +262,7 @@ src/
     tune-messages/     # your TUNE messages: feed link, RSS reading, background check, notifications (phone only)
     timetable/         # course planner (parked, hidden): TUNE calendar link or .ics file, read and stored on the phone
     status-link/       # iPhone Shortcuts links (retired web version)
+    widget/            # Android home-screen widget: what it shows, drawn by expo-widgets (FriendsWidget.tsx)
     notifications/     # push opt-in, token registration, buttons under notifications
     reminders/         # reminders the phone sets for itself (happy hour), no server
     photos/            # profile photos: shrink, strip hidden data, upload; who has one

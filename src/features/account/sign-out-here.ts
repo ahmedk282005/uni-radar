@@ -4,6 +4,7 @@ import { forgetPushTokenOnSignOut } from "@/features/notifications/push-registra
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
 import { forgetStatusLinkToken } from "@/features/status-link/status-link-api";
 import { forgetTuneFeed } from "@/features/tune-messages/check-tune";
+import { showSignedOutOnWidget } from "@/features/widget/update-widget";
 
 // Signing out of this phone, also after deleting the account. Throws only if signOut fails.
 export async function signOutHere(): Promise<void> {
@@ -22,6 +23,8 @@ export async function signOutHere(): Promise<void> {
   // The TUNE feed link works like a password to this student's exam messages (#333): the next
   // person on this phone must neither see them nor get notified about them. Never throws.
   await forgetTuneFeed().catch(() => {});
+  // Nor should the home-screen widget (Android, #29) keep showing this account's number.
+  showSignedOutOnWidget();
   // The next person on this phone mustn't get this account's notifications.
   await forgetPushTokenOnSignOut();
   await signOut();
