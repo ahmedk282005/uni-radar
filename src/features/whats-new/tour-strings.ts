@@ -95,7 +95,7 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
   },
   "tune-messages": {
     title: "Deine TUNE-Meldungen",
-    text: "Neuer Prüfungsstatus in TUNE? Füg einmal deinen privaten TUNE-Feed-Link in der Wallet unter TUNE hinzu, und dein Handy sagt dir Bescheid. Der Link bleibt auf deinem Handy. Wann nachgeschaut wird, entscheidet dein Handy, also kann eine Mitteilung später kommen.",
+    text: "Neuer Prüfungsstatus in TUNE? Füg einmal deinen privaten TUNE-Feed-Link in der Wallet unter TUNE hinzu, und dein Handy sagt dir Bescheid. Der Link bleibt auf deinem Handy.",
   },
 };
 

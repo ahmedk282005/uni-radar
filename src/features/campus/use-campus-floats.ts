@@ -130,7 +130,8 @@ export function useCampusFloats(
       const now = berlinDay(new Date());
       if (now !== day) {
         day = now;
-        setTapTotal(NO_TOTAL);
+        // Today starts at 0 (the meter stays visible, showing the first goal), then the server's answer.
+        setTapTotal({ base: 0, seen: 0 });
         loadTotal();
       }
     }, 30_000);

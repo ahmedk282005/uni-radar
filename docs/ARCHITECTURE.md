@@ -20,8 +20,8 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
  │  Supabase  (company hosting the backend,    │
  │  servers in Frankfurt, AWS eu-central-1)    │
  │  - Auth: accounts, passwords, login tokens  │
- │  - Postgres database: profiles, presence,   │
- │    groups, group_members, plans             │
+ │  - Postgres database: 35 tables (profiles,  │
+ │    presence, groups, friends, plans, …)     │
  │  - Row-level security: who may read/write   │
  │  - Data API: the app's requests become SQL  │
  │  - Realtime: pushes status changes live     │
@@ -274,10 +274,17 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, your profile photo if you added one (Storage, ≤ 200 KB, no metadata), groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, until when you're free ("I'm free", while at uni), current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
-| Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent, the widget's number and "Updated" time (Android) | names on the widget |
-| Phone | login token, detection log (times + events, no positions), unsent status | positions |
+| Supabase: account | email, hashed password (bcrypt), name, app language, profile photo if you added one (Storage, ≤ 200 KB, no metadata), which terms version you accepted | |
+| Supabase: status | current status (+ when it started), the building letter if shared, today's note, until when you're free | positions, location history, old notes |
+| Supabase: people | groups, friends, open friend requests (14 days at most), friend code, whom you blocked, whom you follow for arrivals and whom you keep out | |
+| Supabase: activity | current plans and answers, "I'm going" (until a day after the event), today's Mensa ratings (then anonymous totals), today's campus mood, reports (90 days) | old plans, who rated what on earlier days |
+| Supabase: running the service | push tokens with their language, short-lived notification records (an hour to 14 days), the number of missed pings, wrong-code attempts, the last day the app was opened and the last day at uni, daily usage totals (numbers only), today's "I'm here" tap total (no names) | who did what on which day |
+| Supabase: campus | campus events from public calendars, when each calendar was last read | |
+| Phone | login token, appearance and language choice, "Show my building" choice, last building sent, unsent status, detection log (times and events, no positions), the Wallet (library card number, enrollment certificate PDF), the TUNE feed link and messages, the home-screen widget's number and "Updated" time (Android) | positions, names on the widget |
 | Expo / GitHub | app code and builds | user data |
+| Expo, Google, Apple (in transit) | push messages on their way to the phone ("Lena is at uni") | positions |
+
+The complete list of tables with their columns is in `docs/SPEC.md` (section 8).
 
 ## Shipping changes
 

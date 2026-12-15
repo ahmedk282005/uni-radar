@@ -9,6 +9,7 @@ export const whatsNewStrings = defineStrings({
     cardOf: (card: number, total: number) => `Card ${card} of ${total}`,
     letsGo: "Let's go",
     next: "Next",
+    back: "Back",
     notificationsOn: "Notifications are on",
     phoneBlocks: "Your phone blocks notifications from Campus Radar. Allow them in the phone's settings.",
 
@@ -36,6 +37,7 @@ export const whatsNewStrings = defineStrings({
     cardOf: (card, total) => `Karte ${card} von ${total}`,
     letsGo: "Los geht's",
     next: "Weiter",
+    back: "Zurück",
     notificationsOn: "Mitteilungen sind an",
     phoneBlocks: "Dein Handy blockiert Mitteilungen von Campus Radar. Erlaube sie in den Handy-Einstellungen.",
 

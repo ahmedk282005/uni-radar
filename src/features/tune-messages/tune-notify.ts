@@ -28,8 +28,15 @@ async function prepare(): Promise<void> {
 
 export type NoticePermission = "granted" | "blocked";
 
+// "blocked" also when only the TUNE messages channel is switched off in Android's settings: then
+// the phone drops exactly these notifications, and the switch in the app shouldn't pretend.
 export async function noticePermission(): Promise<NoticePermission> {
-  return (await Notifications.getPermissionsAsync()).granted ? "granted" : "blocked";
+  if (!(await Notifications.getPermissionsAsync()).granted) return "blocked";
+  if (Platform.OS === "android") {
+    const channel = await Notifications.getNotificationChannelAsync(CHANNEL_ID);
+    if (channel !== null && channel.importance === AndroidImportance.NONE) return "blocked";
+  }
+  return "granted";
 }
 
 // Asks once (after a "no" only the phone's settings can allow it). On Android 13+ the channel

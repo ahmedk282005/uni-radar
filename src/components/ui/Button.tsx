@@ -59,7 +59,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={look.text} />
       ) : (
-        <AppText variant="bodyStrong" style={{ color: look.text }}>
+        <AppText variant="bodyStrong" style={[styles.label, { color: look.text }]}>
           {title}
         </AppText>
       )}
@@ -77,6 +77,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   compact: { paddingHorizontal: 8 },
+  // The label gets the button's whole width, not just the width measured for the text. On the
+  // owner's Android phone the bold label came out a little wider than measured, and the last
+  // word dropped to a hidden second line: "Show at the" instead of "Show at the desk" (Dec 14).
+  label: { alignSelf: "stretch", textAlign: "center" },
   pressed: { opacity: 0.75 },
   disabled: { opacity: 0.45 },
 });

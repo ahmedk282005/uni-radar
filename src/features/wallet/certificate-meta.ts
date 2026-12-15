@@ -62,9 +62,15 @@ export function looksLikePdf(firstBytes: Uint8Array): boolean {
   return signature.every((byte, index) => firstBytes[index] === byte);
 }
 
+// Some Android file pickers (e.g. "Recent" or "Downloads" on Samsung phones) give the file's
+// id instead of its name: "document:178605", "msf:42", or "raw:" with the file's path.
+const ANDROID_DOCUMENT_ID = /^[a-z]+:/i;
+
 // The file name as a readable line under the card's title: without ".pdf", underscores as
-// spaces, so a long name can wrap between words instead of in the middle of one.
+// spaces, so a long name can wrap between words instead of in the middle of one. "PDF file"
+// when there's no real name to show.
 export function certificateFileLabel(fileName: string): string {
-  const label = fileName.replace(/\.pdf$/i, "").replace(/[_]+/g, " ").trim();
+  const name = ANDROID_DOCUMENT_ID.test(fileName) ? (fileName.split("/").pop() ?? "") : fileName;
+  const label = ANDROID_DOCUMENT_ID.test(name) ? "" : name.replace(/\.pdf$/i, "").replace(/[_]+/g, " ").trim();
   return label.length > 0 ? label : strings(walletStrings).pdfFile;
 }

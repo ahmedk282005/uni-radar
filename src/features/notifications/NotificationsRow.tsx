@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, AppState, Linking, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
-import { showMessage } from "@/lib/dialogs";
+import { confirmAction, showMessage } from "@/lib/dialogs";
 import { useStrings } from "@/lib/i18n/strings";
 import { notificationStrings } from "./strings";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -27,11 +27,21 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const reload = useCallback(() => {
     readNotificationsState(userId)
       .then(setState)
       .catch(() => setState("off"));
   }, [userId]);
+
+  // On opening, and again when the app comes back, e.g. from the phone's settings after "Open
+  // phone settings": otherwise "Blocked" stayed until a restart (owner, Dec 15).
+  useEffect(() => {
+    reload();
+    const subscription = AppState.addEventListener("change", (appState) => {
+      if (appState === "active") reload();
+    });
+    return () => subscription.remove();
+  }, [reload]);
 
   if (!PUSH_SUPPORTED) {
     // The web version, i.e. iPhones for now. Guidance where it's needed, not on the download page.
@@ -41,6 +51,21 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
         <AppText variant="caption">{s.comingWithIphoneApp}</AppText>
       </View>
     );
+  }
+
+  // Turning off asks first, like the TUNE switch (owner, Dec 15): it's easy to miss plans and
+  // pings otherwise. Turning on happens at once.
+  function onToggle(value: boolean) {
+    if (value) {
+      void handleChange(true);
+      return;
+    }
+    confirmAction({
+      title: s.turnOffTitle,
+      message: s.turnOffText,
+      confirmLabel: s.turnOff,
+      onConfirm: () => void handleChange(false),
+    });
   }
 
   async function handleChange(value: boolean) {
@@ -89,7 +114,7 @@ export function NotificationsRow({ userId }: NotificationsRowProps) {
         <Toggle
           // "Blocked" counts as on: it was turned on here, only the phone stops it.
           value={state === "on" || state === "blocked"}
-          onValueChange={handleChange}
+          onValueChange={onToggle}
           disabled={state === null || isBusy}
           accessibilityLabel={s.pushNotifications}
         />

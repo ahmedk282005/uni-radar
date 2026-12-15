@@ -11,6 +11,10 @@ export const notificationStrings = defineStrings({
     sendTest: "Send test notification",
     openPhoneSettings: "Open phone settings",
     somethingWentWrong: "Something went wrong. Please try again.",
+    // Asked before the switch goes off (owner, Dec 15).
+    turnOffTitle: "Turn off push notifications?",
+    turnOffText: "You won't hear about plans, pings, friend requests or friends arriving. TUNE messages have their own switch in the Wallet.",
+    turnOff: "Turn off",
     serverDoesNotKnowPhone: "The server doesn't know this phone yet. Turn notifications off and on again.",
     testSent: "Test sent",
     testSentText: "It should arrive in a few seconds.",
@@ -85,6 +89,10 @@ export const notificationStrings = defineStrings({
     sendTest: "Test-Mitteilung senden",
     openPhoneSettings: "Handy-Einstellungen öffnen",
     somethingWentWrong: "Etwas ist schiefgelaufen. Bitte versuch es noch mal.",
+    turnOffTitle: "Push-Mitteilungen ausschalten?",
+    turnOffText:
+      "Dann erfährst du nichts mehr von Plänen, Pings, Freundschaftsanfragen oder Freunden, die ankommen. TUNE-Meldungen haben ihren eigenen Schalter in der Wallet.",
+    turnOff: "Ausschalten",
     serverDoesNotKnowPhone: "Der Server kennt dieses Handy noch nicht. Schalte Mitteilungen aus und wieder an.",
     testSent: "Test gesendet",
     testSentText: "Er sollte in ein paar Sekunden ankommen.",

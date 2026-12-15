@@ -56,6 +56,10 @@ owner's OK in the conversation, as before.
      Once the user has checked it on their phone (one app start; phones without #81 yet need two) and says OK, promote that
      exact update to friends (it keeps its number, so friends may jump from 1.1.0 to 1.1.2):
      `npx eas-cli@latest update:republish --channel preview --destination-channel production --platform all -m "X.Y.Z: <what changed>"`.
+     Without someone at the keyboard (Remote Control), that one-step form didn't run (Dec 15), so
+     check `update:list --branch preview` first and copy each platform's group by its id:
+     `npx eas-cli@latest update:republish --group <android group id> --destination-channel production -m "X.Y.Z: …"`,
+     then the same with the iOS group id (Dec 15).
    - Different → new APKs, with the next minor number (above), so both APKs and the iPhone
      build come from the same tagged commit. The build number (`versionCode`/`buildNumber`)
      counts itself. Then maintainer first:
