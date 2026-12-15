@@ -396,6 +396,7 @@ Next, as [milestones](https://github.com/ahmedk282005/uni-radar/milestones) with
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Why things are the way they are, one dated line per decision |
 | [`docs/SECURITY-REPORT.md`](docs/SECURITY-REPORT.md) | Every protection with its evidence, the OWASP checklists, the risks that remain |
 | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | How it's run: monitoring, usage numbers, backups, incidents, keys |
+| [`docs/DATA-PROTECTION.md`](docs/DATA-PROTECTION.md) | Draft GDPR record of processing and impact assessment (DPIA), for review |
 | [`docs/store-listing.md`](docs/store-listing.md) | Google Play and App Store texts and forms |
 | [`docs/geofence-lab.md`](docs/geofence-lab.md) | Emulator test results for detection |
 
