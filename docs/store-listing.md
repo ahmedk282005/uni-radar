@@ -29,7 +29,7 @@ here is legal advice.
 
 - EN subtitle: `Who's at uni right now` · DE: `Wer ist gerade an der Uni`
 - EN keywords: `TUHH,campus,uni,friends,Mensa,study,Hamburg,Harburg,students,plans,lecture,library,meet`
-- DE keywords: `TUHH,Campus,Uni,Freunde,Mensa,Lernraum,Hamburg,Harburg,Studenten,Pläne,Vorlesung,Bibliothek`
+- DE keywords: `TUHH,Campus,Uni,Freunde,Mensa,Karte,Hamburg,Harburg,Studenten,Pläne,Vorlesung,Bibliothek`
 
 ## Full description
 
@@ -43,14 +43,14 @@ Your phone notices when you arrive on the TUHH campus and when you leave. Your f
 • Groups and friends: join with an invite code or QR, or add a single friend
 • Plans: "Mensa at 12:30?" with one tap, and everyone answers "I'm in" or "Not today"
 • Mensa: today's menu and ratings
-• Campus: AStA and TUHH events, study spaces and how full they are
+• Campus: AStA and TUHH events, the Mensa, a map with how many people are in each building
 • Wallet: your library card barcode and enrollment certificate, stored only on your phone
 • Ghost mode: hide whenever you want
 • German and English
 
 Privacy first: your GPS position never leaves your phone. The server only learns "at uni" or "not at uni", and the building if you choose to share it. One status per person, overwritten each time, no history.
 
-Campus Radar is made by a TUHH student and is free, with no ads.
+Campus Radar is an independent student project, not an official TUHH app. It is free, with no ads.
 
 ### Deutsch
 
@@ -62,14 +62,14 @@ Dein Handy merkt, wenn du am TUHH-Campus ankommst und wenn du gehst. Deine Freun
 • Gruppen und Freunde: mit Einladungscode oder QR beitreten oder einzelne Freunde hinzufügen
 • Pläne: „Mensa um 12:30?“ mit einem Tipp, alle antworten mit „Bin dabei“ oder „Heute nicht“
 • Mensa: der Speiseplan von heute und Bewertungen
-• Campus: Events von AStA und TUHH, Lernräume und wie voll sie sind
+• Campus: Events von AStA und TUHH, die Mensa, eine Karte mit der Zahl der Leute pro Gebäude
 • Wallet: Barcode deines Bibliotheksausweises und deine Immatrikulationsbescheinigung, nur auf deinem Handy gespeichert
 • Geistermodus: unsichtbar, wann immer du willst
 • Deutsch und Englisch
 
 Datenschutz zuerst: Deine GPS-Position verlässt nie dein Handy. Der Server erfährt nur „an der Uni“ oder „nicht an der Uni“, und das Gebäude, wenn du es teilen willst. Ein Status pro Person, jedes Mal überschrieben, kein Verlauf.
 
-Campus Radar wird von einem TUHH-Studenten gemacht und ist kostenlos, ohne Werbung.
+Campus Radar ist ein unabhängiges Projekt eines TUHH-Studenten, keine offizielle App der TUHH. Kostenlos und ohne Werbung.
 
 ## Google Play: Data safety form
 
@@ -83,7 +83,7 @@ Data is encrypted in transit (HTTPS). Users can delete their account in the app 
 | Personal info → User IDs | Yes (account id) | App functionality, account management | No |
 | Messages → Other in-app messages | Yes (notes, plan titles, feedback, reports) | App functionality | Yes |
 | App activity → App interactions | Yes (last day the app was opened, for anonymous daily totals) | Analytics | No |
-| App activity → Other user-generated content | Yes (Mensa star ratings, study space reports, "I'm going") | App functionality | Yes |
+| App activity → Other user-generated content | Yes (Mensa star ratings, campus mood, "I'm going") | App functionality | Yes |
 | Device or other IDs | Yes (push token, only if notifications are on) | App functionality | Yes |
 | Photos and videos → Photos | Yes (optional profile photo, stored on the server; Settings → Remove photo deletes it) | App functionality | Yes |
 | Files, contacts, health, financial, browsing, videos | No | | |
@@ -125,7 +125,7 @@ section whenever a declaration changes there.
 | Financial features | None | No payments, banking, loans, crypto or money features; the app is free with no in-app purchases. | Saved |
 | Health apps | None | No health, fitness or medical features; location is only used for "at uni". | Saved |
 | Data safety | See the table above and the notes below | Each row is backed by code, see "Data safety: proof per row". | Filled in; Play submits it once Target audience is done |
-| Content rating | Not started: needs the owner's OK to agree to IARC's terms. Planned: category Social, no violence/sex/drugs/gambling, users interact and share content (names, notes, plans) with report and block, location shared with friends | Friends and groups see each other's names, notes and plans (user interaction); report and block exist (`src/features/safety/`). | Open |
+| Content rating (IARC) | Done Dec 15 (owner OK'd the IARC terms). Contact: the app mailbox. Category: Social or communication → **Communication** (people already known, small groups). Shares precise location with others: **No**. Digital purchases: **No**. Block users/content: **Yes**. Report users/content: **Yes**. Chat moderation: **No**. Interactions limited to invited friends: **Yes**. Resulting ratings: USK all ages (Germany), PEGI Parental guidance (Europe), ESRB Everyone, ClassInd all ages, IARC generic 12+; all with "Users interact" | Communication: friends and groups join by invite link/code, and Everyone only shows anonymous numbers. Location: only "at uni" and the campus building leave the phone, never coordinates (privacy rule 1), so not "current and precise". Block and report: `src/features/safety/`. No moderation team or automatic filter, so "chat moderation" is No; reports go to the developer. Invited only: there is no public profile, search or messaging with strangers. | Saved |
 | Sign-in details | Not started: needs a demo account for Google's reviewers (owner types the password) | The app can't be used without signing in (`src/features/auth/auth-api.ts`), so reviewers need a login. | Open (owner) |
 | Target audience | Not started (locked until Sign-in details): 16+ (16–17 and 18+), not for children | The terms say 16 or older (GDPR Art. 8 in Germany, DECISIONS.md "Terms of use at sign-up"); the app is for university students. | Open |
 | Sensitive permissions (background location) | Not shown yet; comes with the first release review, see below | Background location is needed for automatic campus detection, see "background location declaration". | Open (owner video) |
@@ -145,7 +145,7 @@ section whenever a declaration changes there.
 - Other in-app messages: notes, plan titles, feedback and reports (`src/features/presence`, `plans`, `feedback`, `safety`). Optional.
 - Photos: optional profile photo, shrunk and stripped of metadata before upload (`src/features/photos/`). Optional.
 - App interactions: the day the app was last opened, for anonymous daily totals (`note_app_open` in `src/features/usage/usage-api.ts`). Required (it happens on every open), analytics.
-- Other user-generated content: Mensa ratings, study space reports, "I'm going". Optional.
+- Other user-generated content: Mensa ratings, study space reports, "I'm going". Optional. (Study spaces left the app on Dec 11 and campus mood is missing here: next time the form is edited, say "Mensa ratings, campus mood, I'm going".)
 - Device or other IDs: the Expo push token, only when notifications are on (`src/features/notifications/push-registration.ts`). Optional.
 - Not collected: precise location, contacts, files, health, financial info, browsing history; the Wallet's library card, enrollment certificate and TUNE link stay on the phone.
 

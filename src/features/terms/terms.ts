@@ -46,3 +46,9 @@ export function withAcceptedTerms(accepted: AcceptedTerms, userId: string, versi
 export function needsToAcceptTerms(accepted: AcceptedTerms, userId: string): boolean {
   return accepted[userId] !== TERMS_VERSION;
 }
+
+// The server keeps a record too (accept_terms, #174). Phones that agreed before that existed, or
+// while offline, tell it on a later open: this says whether the server still has to be told.
+export function needsTermsSync(accepted: AcceptedTerms, synced: AcceptedTerms, userId: string): boolean {
+  return accepted[userId] === TERMS_VERSION && synced[userId] !== TERMS_VERSION;
+}
