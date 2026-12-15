@@ -23,6 +23,7 @@ import { LanguageRow } from "@/features/settings/LanguageRow";
 import { GhostModeRow } from "@/features/settings/GhostModeRow";
 import { BlockedPeopleRow } from "@/features/safety/BlockedPeopleRow";
 import { PrivacyPolicyRow } from "@/features/settings/PrivacyPolicyRow";
+import { TermsRow } from "@/features/settings/TermsRow";
 import { StatusLinkRow } from "@/features/status-link/StatusLinkRow";
 import { VersionFooter } from "@/features/updates/VersionFooter";
 import { WhatsNewRow } from "@/features/whats-new/WhatsNewRow";
@@ -101,6 +102,8 @@ export default function Settings() {
         <FeedbackRow />
         <Divider />
         <PrivacyPolicyRow />
+        <Divider />
+        <TermsRow />
       </Section>
       <Section title={s.sectionAccount}>
         <DownloadDataRow />

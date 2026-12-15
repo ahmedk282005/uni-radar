@@ -17,14 +17,19 @@ in Docker (`npm run db:start`, see the README), with the same rules as the live 
 - **No positions on the server.** Phones work out "at uni" / "not at uni" (and, if someone turns it
   on, a building letter) themselves; coordinates never leave the phone, and no history is kept
   (one status row per person, overwritten). See the privacy rules in [CLAUDE.md](CLAUDE.md).
-- **Row-level security on every table**, nothing for signed-out visitors, and every write goes
-  through a database function that checks who is calling. These rules are tested on every change
+- **Row-level security on every table**, nothing for signed-out visitors, and every write is
+  checked against who is calling: a few columns of your own rows directly, everything else
+  through database functions. These rules are tested on every change
   (`supabase/tests/`, including schema-wide guards in `15_schema_guards.test.sql`).
 - **Only the publishable key is in the app.** The secret key and the database password are never in
   the app, this repo or CI logs; CI fails if a key, the project's address or a personal email
   shows up in the repo (`scripts/check-public-repo.js`).
-- **Automatic checks:** GitHub secret scanning with push protection, CodeQL code scanning, and
-  Dependabot updates for CI actions.
+- **Automatic checks:** GitHub secret scanning with push protection, CodeQL code scanning,
+  Dependabot updates for CI actions (pinned to exact commits), npm signature checks, and attack
+  tests that try to break in from the outside (`scripts/attack-tests/`).
+
+The full picture (threats, every protection with its evidence, the OWASP checklists and the risks
+that remain): [docs/SECURITY-REPORT.md](docs/SECURITY-REPORT.md).
 
 How it all fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Why it was built this way:
 [docs/DECISIONS.md](docs/DECISIONS.md).

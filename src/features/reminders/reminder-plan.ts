@@ -21,11 +21,12 @@ export const HAPPY_HOUR_REMINDER_KIND = "happy-hour";
 const HAPPY_HOUR_DAYS_AHEAD = 14;
 
 export type ReminderSettings = {
-  // The places to remind about; none = happy hour reminders off (#220).
-  happyHour: HappyHourPlace[];
+  // Happy hour reminders on or off, always for both places (#220). The owner dropped the choice
+  // of places on Dec 11: whoever wants happy hour wants it wherever it is.
+  happyHour: boolean;
 };
 
-export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = { happyHour: [] };
+export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = { happyHour: false };
 
 export type Reminder = {
   id: string;
@@ -46,7 +47,7 @@ function clock(hour: number, minute: number): string {
 }
 
 // One reminder 15 minutes before happy hour, per chosen place and open day, from today on.
-export function happyHourReminders(places: HappyHourPlace[], now: Date): Reminder[] {
+export function happyHourReminders(places: readonly HappyHourPlace[], now: Date): Reminder[] {
   const s = strings(reminderStrings);
   const reminders: Reminder[] = [];
   for (let ahead = 0; ahead < HAPPY_HOUR_DAYS_AHEAD; ahead++) {
@@ -71,7 +72,7 @@ export function happyHourReminders(places: HappyHourPlace[], now: Date): Reminde
 // Everything that should be waiting on the phone right now: only what's still ahead (a minute's
 // margin, so one isn't scheduled for a moment that passes while scheduling), soonest first.
 export function planReminders(settings: ReminderSettings, now: Date): Reminder[] {
-  return happyHourReminders(settings.happyHour, now)
+  return (settings.happyHour ? happyHourReminders(HAPPY_HOUR_PLACES, now) : [])
     .filter((reminder) => reminder.at.getTime() > now.getTime() + 60 * 1000)
     .sort((a, b) => a.at.getTime() - b.at.getTime())
     .slice(0, MAX_REMINDERS);
@@ -84,11 +85,12 @@ export function parseReminderSettings(stored: string | null): ReminderSettings {
   try {
     const value: unknown = JSON.parse(stored);
     if (typeof value !== "object" || value === null) return DEFAULT_REMINDER_SETTINGS;
-    const places = "happyHour" in value && Array.isArray(value.happyHour) ? value.happyHour : [];
-    // A saved `mensa` switch from before #297 is simply ignored.
-    return {
-      happyHour: HAPPY_HOUR_PLACES.filter((place) => places.includes(place)),
-    };
+    const saved = "happyHour" in value ? value.happyHour : false;
+    // Before Dec 11 this was a list of places: any place in it means the reminder was on. A saved
+    // `mensa` switch from before #297 is simply ignored.
+    const isOn =
+      saved === true || (Array.isArray(saved) && HAPPY_HOUR_PLACES.some((place) => saved.includes(place)));
+    return { happyHour: isOn };
   } catch {
     return DEFAULT_REMINDER_SETTINGS;
   }

@@ -5,8 +5,11 @@ import { authStrings } from "./strings";
 // Checked on the phone before anything is sent: instant feedback for typos.
 // The server still enforces its own rules — these are a convenience, not security.
 
-// Supabase Auth's default minimum.
-export const MIN_PASSWORD_LENGTH = 6;
+// For new and changed passwords only (owner, Dec 11; NIST SP 800-63B-4 asks for 15 when the
+// password is the only factor, so 12 plus the leaked-password check is a middle ground that
+// phones can still type). Must match minimum_password_length in supabase/config.jsonc and the
+// dashboard. Signing in never checks the length, so older, shorter passwords keep working.
+export const MIN_PASSWORD_LENGTH = 12;
 // Same limit as the check constraint on profiles.display_name in the database.
 export const MAX_DISPLAY_NAME_LENGTH = 40;
 
@@ -24,10 +27,19 @@ export function validateEmail(email: string): string | null {
   return null;
 }
 
+// For a new password (sign-up, reset).
 export function validatePassword(password: string): string | null {
   // Not trimmed: spaces are allowed in passwords.
   if (password.length < MIN_PASSWORD_LENGTH) {
     return strings(authStrings).passwordTooShort(MIN_PASSWORD_LENGTH);
+  }
+  return null;
+}
+
+// For signing in: any existing password, however short, as long as something was typed.
+export function validateCurrentPassword(password: string): string | null {
+  if (password === "") {
+    return strings(authStrings).enterPassword;
   }
   return null;
 }

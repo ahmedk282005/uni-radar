@@ -15,6 +15,7 @@ import { useNotificationResponses } from "@/features/notifications/notification-
 import { useAccountLanguage } from "@/features/auth/use-account-language";
 import { usePushUpkeep } from "@/features/notifications/use-push-upkeep";
 import { useReminderUpkeep } from "@/features/reminders/use-reminder-upkeep";
+import { useTuneUpkeep } from "@/features/tune-messages/use-tune-upkeep";
 import { UpdateBanner } from "@/features/updates/UpdateBanner";
 import { useAppUpdates } from "@/features/updates/use-app-updates";
 import { useAppOpenUpkeep } from "@/features/usage/use-app-open-upkeep";
@@ -24,9 +25,13 @@ import { shouldShowStartScreen } from "@/features/groups/look-around";
 import { useLookedAround } from "@/features/groups/look-around-store";
 import { MyFriendsProvider, useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { PendingFriendLinkProvider } from "@/features/friends/PendingFriendLinkProvider";
+import { PeoplePhotosProvider } from "@/features/photos/PeoplePhotosProvider";
 import { InviteSheet } from "@/features/groups/InviteSheet";
 import { MyGroupsProvider, useMyGroups } from "@/features/groups/MyGroupsProvider";
 import { PendingInviteProvider } from "@/features/groups/PendingInviteProvider";
+import { needsToAcceptTerms } from "@/features/terms/terms";
+import { useAcceptedTerms } from "@/features/terms/terms-store";
+import { useTermsSync } from "@/features/terms/use-terms-sync";
 import { OnboardingProvider, useOnboarding } from "@/features/onboarding/OnboardingProvider";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { navigationStrings } from "@/lib/i18n/navigation-strings";
@@ -44,13 +49,16 @@ export default function RootLayout() {
               {/* Inside SessionProvider because it needs to know who is signed in. */}
               <MyGroupsProvider>
                 <MyFriendsProvider>
-                  {/* Outside the guards: an invite or friend link opened before signing up is
-                      kept until the account exists. */}
-                  <PendingInviteProvider>
-                    <PendingFriendLinkProvider>
-                      <ThemedRoot />
-                    </PendingFriendLinkProvider>
-                  </PendingInviteProvider>
+                  {/* Profile photos for every Avatar (#321); needs groups and friends above. */}
+                  <PeoplePhotosProvider>
+                    {/* Outside the guards: an invite or friend link opened before signing up is
+                        kept until the account exists. */}
+                    <PendingInviteProvider>
+                      <PendingFriendLinkProvider>
+                        <ThemedRoot />
+                      </PendingFriendLinkProvider>
+                    </PendingInviteProvider>
+                  </PeoplePhotosProvider>
                 </MyFriendsProvider>
               </MyGroupsProvider>
             </EmailConfirmationProvider>
@@ -133,14 +141,19 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
   const lookedAround = useLookedAround();
   const showsStartScreen =
     session !== null && shouldShowStartScreen({ hasPeople, lookedAround, userId: session.user.id });
+  // Terms of use (#174): until they're accepted on this phone, nothing else is reachable.
+  const acceptedTerms = useAcceptedTerms();
+  const needsTerms = session !== null && needsToAcceptTerms(acceptedTerms, session.user.id);
   const isPeopleLoading = isGroupLoading || (!hasGroup && isFriendsLoading);
 
   useDetectionUpkeep(isSignedIn);
   usePushUpkeep(session?.user.id ?? null);
   useAppOpenUpkeep(session?.user.id ?? null);
+  useTermsSync(session?.user.id ?? null);
   useAccountLanguage(session);
   useNotificationResponses();
   useReminderUpkeep(isSessionLoading ? null : isSignedIn);
+  useTuneUpkeep(isSessionLoading ? undefined : (session?.user.id ?? null));
 
   // Until we know who is signed in and whether they have a group (or friends), we don't know
   // which screens to allow — so show a spinner instead of guessing.
@@ -187,7 +200,10 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
         <Stack.Screen name="confirm-email" options={{ title: s.confirmEmail }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={!isUsingLink && isSignedIn && !showsStartScreen}>
+      <Stack.Protected guard={!isUsingLink && isSignedIn && needsTerms}>
+        <Stack.Screen name="terms" options={{ headerShown: false, gestureEnabled: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!isUsingLink && isSignedIn && !needsTerms && !showsStartScreen}>
         {/* The tabs bring their own headers. When a guard turns false, Expo Router falls back to
             the allowed screen with the shortest name, but a group like "(tabs)" always comes
             first, so signing in lands on the radar. */}
@@ -205,7 +221,7 @@ function RootNavigator({ isLookingForUpdate }: { isLookingForUpdate: boolean }) 
           options={{ headerShown: false, animation: "fade_from_bottom", gestureEnabled: false }}
         />
       </Stack.Protected>
-      <Stack.Protected guard={!isUsingLink && isSignedIn && showsStartScreen}>
+      <Stack.Protected guard={!isUsingLink && isSignedIn && !needsTerms && showsStartScreen}>
         {/* Nobody to see yet: join or create a group, add a friend, or look around first. */}
         <Stack.Screen
           name="group-setup"

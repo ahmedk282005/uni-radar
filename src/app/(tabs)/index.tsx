@@ -1,4 +1,5 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,9 +8,12 @@ import { AnimatedList, AnimatedListItem } from "@/components/ui/AnimatedList";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card, Divider, SectionTitle } from "@/components/ui/Card";
+import { OneAtATime } from "@/components/ui/OneAtATime";
 import { useSession } from "@/features/auth/SessionProvider";
 import { BuildingPromptCard } from "@/features/building/BuildingPromptCard";
 import { CampusCountCard } from "@/features/campus/CampusCountCard";
+import { ImHereCorner } from "@/features/campus/ImHereCorner";
+import { TapMeter } from "@/features/campus/TapMeter";
 import { useCampusCount } from "@/features/campus/use-campus-count";
 import { campusStrings } from "@/features/campus/strings";
 import { useCampusFloats } from "@/features/campus/use-campus-floats";
@@ -22,13 +26,11 @@ import { namesList } from "@/features/friends/friend-list";
 import { FriendRequestCards } from "@/features/friends/FriendRequestCards";
 import { useMyFriends } from "@/features/friends/MyFriendsProvider";
 import { friendStrings } from "@/features/friends/strings";
-import { rememberCampusPart } from "@/features/events/campus-part";
+import { openCampusOn } from "@/features/events/campus-part";
 import { FriendsGoingCard } from "@/features/events/FriendsGoingCard";
 import { useFriendsGoingToday } from "@/features/events/use-friends-going-today";
 import { DetectionCard } from "@/features/geofence/DetectionCard";
 import { useMyGroups } from "@/features/groups/MyGroupsProvider";
-import { busiestSlot } from "@/features/mensa/mensa-call";
-import { useMensaCall } from "@/features/mensa/use-mensa-call";
 import { shareInvite } from "@/features/groups/share-invite";
 import { openPlansWithoutYou } from "@/features/notifications/missed-nudge";
 import { NotificationsCard } from "@/features/notifications/NotificationsCard";
@@ -41,17 +43,12 @@ import { PlansSection } from "@/features/plans/PlansSection";
 import type { Plan } from "@/features/plans/types";
 import { fetchRadarMembers } from "@/features/presence/fetch-members";
 import { FriendRow } from "@/features/presence/FriendRow";
+import { GroupPicker } from "@/features/presence/GroupPicker";
 import { rememberGhostMode } from "@/features/presence/ghost-mode";
-import {
-  buildRadarView,
-  filterHeadline,
-  mainFilter,
-  validFilter,
-  type RadarFilter,
-  type RadarMember,
-} from "@/features/presence/radar";
+import { buildRadarView, filterHeadline, radarCount, type RadarFilter, type RadarMember } from "@/features/presence/radar";
 import { RadarCircle } from "@/features/presence/RadarCircle";
 import { RadarFilters } from "@/features/presence/RadarFilters";
+import { RadarHero } from "@/features/presence/RadarHero";
 import { getDisplayStatus } from "@/features/presence/status-display";
 import { StatusSheet } from "@/features/presence/StatusSheet";
 import { presenceStrings } from "@/features/presence/strings";
@@ -64,14 +61,18 @@ import { useTheme } from "@/theme/ThemeProvider";
 
 // The radar: who is at uni, the answer first, and nobody else (#72: who is in a group is on the
 // Groups tab). It opens on Everyone (#122): your groups and friends by name, everyone else at TUHH
-// as an avatar. The chips narrow it to your friends or your groups (#126); the app always opens
-// on Everyone, so a filter can never hide friends unnoticed.
+// as an avatar. The switch on top narrows it to your friends or your groups (#126); the app always
+// opens on Everyone, so a filter can never hide friends unnoticed.
+//
+// Top to bottom (#300, the owner found it crowded): the switch, the answer and the radar on one
+// teal panel (design "Sonar", the owner's pick on Dec 11), a warning if detection is paused, friend
+// requests, plans (seen without scrolling), who's at uni, the campus card, and at most one prompt
+// ("Turn on notifications", …) at the very end.
 export default function Radar() {
   const router = useRouter();
-  // `plan=lunch`: opened from "Who's coming to lunch?" under the Mensa reminder (#219).
-  const { plan: planParam } = useLocalSearchParams<{ plan?: string }>();
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const isFocused = useIsFocused();
   const s = useStrings(presenceStrings);
   const common = useStrings(commonStrings);
   const friendText = useStrings(friendStrings);
@@ -87,10 +88,9 @@ export default function Radar() {
   const strangers = useStrangersAtUni();
   // One line when some of your people are going to an event today (#217). Loads with the radar.
   const eventsToday = useFriendsGoingToday();
-  // On the campus card too: today's moods (#283), the early bird (#284), Mensa calls (#285).
+  // On the campus card too: today's moods (#283) and the early bird (#284).
   const mood = useCampusMood();
   const earlyBird = useEarlyBird();
-  const mensaCall = useMensaCall();
 
   const [members, setMembers] = useState<RadarMember[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -99,6 +99,8 @@ export default function Radar() {
   const [error, setError] = useState<string | null>(null);
   const [plansError, setPlansError] = useState<string | null>(null);
   const [filter, setFilter] = useState<RadarFilter>("everyone");
+  // On Groups: one group, or null for all of them (owner, Dec 11).
+  const [pickedGroupId, setPickedGroupId] = useState<number | null>(null);
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   // The friend whose ping sheet is open (#26), or null.
   const [pingFriend, setPingFriend] = useState<{ id: string; name: string } | null>(null);
@@ -109,8 +111,11 @@ export default function Radar() {
   const scrollRef = useRef<ScrollViewInstance>(null);
   // Where the Plans section starts in the scroll content, for the "New plan" tip.
   const plansY = useRef(0);
+  // The status bar's clock sits on the teal panel: white, until the panel has scrolled away.
+  const heroHeight = useRef(0);
+  const [isPastHero, setIsPastHero] = useState(false);
 
-  // "I'm here" floats on the campus card: you can send while your own row says at uni.
+  // "I'm here" floats next to the radar: you can send while your own row says at uni.
   // (Fresh within 12 hours and not hidden, like the database checks.)
   const meOnRadar = members.find((member) => member.id === userId);
   const floats = useCampusFloats(userId, meOnRadar !== undefined && getDisplayStatus(meOnRadar, now) === "at_uni");
@@ -139,7 +144,6 @@ export default function Radar() {
       floats.refresh(),
       mood.refresh(),
       earlyBird.refresh(),
-      mensaCall.refresh(),
       strangers.refresh(),
       eventsToday.refresh(),
     ]);
@@ -230,8 +234,9 @@ export default function Radar() {
   }
 
   const hasFriends = members.some((member) => member.isFriend);
-  const shownFilter = validFilter(filter, groups);
-  const view = buildRadarView(members, groups, shownFilter, userId, now);
+  // A group you've left since picking it counts as all groups again.
+  const groupId = filter === "groups" && groups.some((group) => group.id === pickedGroupId) ? pickedGroupId : null;
+  const view = buildRadarView(members, filter, userId, now, groupId);
   const names = new Map(members.map((member) => [member.id, member.displayName]));
 
   // "🌅 Early bird: you!" or the name of one of your people; nothing for a stranger (the database
@@ -243,99 +248,87 @@ export default function Radar() {
       : birdName !== undefined
         ? campusText.earlyBird(birdName)
         : null;
-  const topMensaCall = mensaCall.counts === null ? null : busiestSlot(mensaCall.counts);
 
   // People you don't know only ever show on Everyone (#122), as avatars after your friends.
-  const strangersShown = shownFilter === "everyone" ? strangers.avatars : [];
-  const headline = filterHeadline(shownFilter, view.here.length, strangersShown.length);
+  const strangersShown = filter === "everyone" ? strangers.avatars : [];
+  const headline = filterHeadline(filter, view.here.length, strangersShown.length);
+  const count = radarCount(filter, view.here.length, strangersShown.length);
 
-  // Friends or My groups with nobody in them yet says how to change that (#126) instead of a list.
+  // Friends or Groups with nobody in them yet says how to change that (#126) instead of a list.
+  // Ghost mode works both ways: hidden people can't see who of their friends and groups is at uni
+  // (the database enforces it, this explains the empty list). Everyone still works, anonymously.
+  const isGhost = view.me !== undefined && getDisplayStatus(view.me, now) === "hidden";
   const emptyFilter =
-    mainFilter(shownFilter) === "friends" && !hasFriends
+    isGhost && filter !== "everyone"
+      ? { title: s.ghostHidesFriends, text: s.ghostHidesFriendsText, button: null }
+      : filter === "friends" && !hasFriends
       ? { title: s.noFriendsYet, text: s.noFriendsYetText, button: friendText.addAFriend }
-      : mainFilter(shownFilter) === "groups" && groups.length === 0
+      : filter === "groups" && groups.length === 0
         ? { title: s.noGroupsYet, text: s.noGroupsYetText, button: s.joinOrStartGroup }
         : null;
 
   return (
     <>
+      {/* Only while this tab shows and the panel is under the clock; dark mode is white anyway. */}
+      {isFocused && scheme === "light" && !isPastHero && <StatusBar style="light" />}
       <ScrollView
         ref={scrollRef}
         style={{ backgroundColor: colors.background }}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
+        contentContainerStyle={styles.content}
+        onScroll={(event) => {
+          const isPast = event.nativeEvent.contentOffset.y > heroHeight.current - insets.top;
+          if (isPast !== isPastHero) {
+            setIsPastHero(isPast);
+          }
+        }}
+        scrollEventThrottle={32}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            tintColor={colors.primary}
+            tintColor={colors.onHero}
             colors={[colors.primary]}
           />
         }
       >
-        {/* You in the middle, friends at uni on the rings, the answer underneath (#74). */}
-        <RadarCircle
-          me={view.me}
-          friends={view.here}
-          avatars={strangersShown}
-          earlyBirdId={earlyBird.earlyBirdId}
-          headline={headline}
-          now={now}
-          onPressMe={() => setIsStatusOpen(true)}
-        />
+        <RadarHero onLayout={(event) => (heroHeight.current = event.nativeEvent.layout.height)}>
+          {/* What the radar shows: one row, at the top like most apps' switches (#300). */}
+          <RadarFilters filter={filter} onChange={setFilter} />
+          {/* Which group, on Groups: one small button, only when there's a choice. */}
+          {filter === "groups" && groups.length >= 2 && (
+            <GroupPicker groups={groups} groupId={groupId} onPick={setPickedGroupId} />
+          )}
+
+          {/* The answer in big, then you in the middle and friends at uni on the rings (#74). */}
+          <RadarCircle
+            me={view.me}
+            friends={view.here}
+            avatars={strangersShown}
+            earlyBirdId={earlyBird.earlyBirdId}
+            headline={headline}
+            count={count}
+            now={now}
+            onPressMe={() => setIsStatusOpen(true)}
+            corner={
+              <ImHereCorner
+                floats={floats.floats}
+                avatar={floats.myAvatar}
+                canSend={floats.canSend}
+                blocked={floats.blocked}
+                onTap={floats.tap}
+              />
+            }
+            topCorner={floats.tapTotal !== null ? <TapMeter total={floats.tapTotal} /> : undefined}
+          />
+        </RadarHero>
         <CoachTip id="you" visible={tipTargets} pointTo="center" />
-
-        <RadarFilters
-          groups={groups}
-          filter={shownFilter}
-          onChange={setFilter}
-          counts={{
-            everyone: view.hereCount.all + strangers.avatars.length,
-            friends: view.hereCount.friends,
-            groups: view.hereCount.groups,
-            byGroup: view.hereCount.byGroup,
-          }}
-        />
-
         <CoachTip id="here" visible={tipTargets} />
 
-        <CampusCountCard
-          count={campus.count}
-          error={campus.error}
-          onOpenMap={() => router.push("/campus-map")}
-          floats={{ items: floats.floats, myAvatar: floats.canSend ? floats.myAvatar : null, onTap: floats.tap }}
-          mood={{ counts: mood.counts, error: mood.error, onPick: mood.pick }}
-          earlyBirdLine={earlyBirdLine}
-          mensaCall={
-            topMensaCall === null
-              ? null
-              : {
-                  line: campusText.mensaCallLine(topMensaCall.people, topMensaCall.choice),
-                  onPress: () => {
-                    rememberCampusPart("mensa");
-                    router.navigate("/campus");
-                  },
-                }
-          }
-        />
-
-        <FriendsGoingCard
-          today={eventsToday.today}
-          onOpen={() => {
-            rememberCampusPart("events");
-            router.navigate("/campus");
-          }}
-        />
+        {/* Your status silently stopped updating: that comes before everything else. */}
+        {!IS_WEB && <DetectionCard show="warning" />}
 
         {/* "Jonas wants to be friends", answered right here (#97). */}
         <FriendRequestCards />
-
-        {IS_WEB ? <IphoneSetupCard /> : <DetectionCard />}
-        {/* Now and then, for people who keep "Show my building" off (#202). */}
-        {!IS_WEB && userId !== null && <BuildingPromptCard userId={userId} />}
-        {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
-        {!IS_WEB && !hasNoFriends && userId !== null && (
-          <NotificationsCard userId={userId} plansWithoutYou={openPlansWithoutYou(plans, userId, now)} />
-        )}
 
         {error !== null && (
           <AppText variant="caption" tone="danger">
@@ -349,9 +342,37 @@ export default function Radar() {
             <AppText variant="caption" style={styles.cardText}>
               {emptyFilter.text}
             </AppText>
-            <Button title={emptyFilter.button} style={styles.cardButton} onPress={() => router.navigate("/groups")} />
+            {emptyFilter.button !== null && (
+              <Button title={emptyFilter.button} style={styles.cardButton} onPress={() => router.navigate("/groups")} />
+            )}
           </Card>
         )}
+
+        {/* Right under the answer, "+ New plan" in its heading (#73): seen without scrolling (#300).
+            Plans need someone to see them, and a group. */}
+        {showsPlans && (
+          <View onLayout={(event) => (plansY.current = event.nativeEvent.layout.y)}>
+            <PlansSection
+              plans={plans}
+              groups={groups}
+              now={now}
+              myId={userId}
+              names={names}
+              error={plansError}
+              onChanged={load}
+              tip={<CoachTip id="plan" visible={tipTargets} pointTo="right" />}
+            />
+          </View>
+        )}
+
+        {/* An event your people are going to today (#217) is a plan of sorts: it sits with them. */}
+        <FriendsGoingCard
+          today={eventsToday.today}
+          onOpen={() => {
+            openCampusOn("events");
+            router.navigate("/campus");
+          }}
+        />
 
         {emptyFilter === null && (!hasNoFriends || strangersShown.length > 0) && (
           <View>
@@ -399,9 +420,7 @@ export default function Radar() {
                   : s.quietInHere}
             </AppText>
             <AppText variant="caption" style={styles.cardText}>
-              {outgoing.length > 0
-                ? s.onceTheyAccept
-                : s.inviteToSee}
+              {outgoing.length > 0 ? s.onceTheyAccept : s.inviteToSee}
             </AppText>
             <Button
               title={s.inviteFriends}
@@ -411,27 +430,28 @@ export default function Radar() {
           </Card>
         )}
 
-        {/* Right below the friends, "+ New plan" in its heading (#73). Plans need someone to see them, and a group. */}
-        {showsPlans && (
-          <View onLayout={(event) => (plansY.current = event.nativeEvent.layout.y)}>
-            <PlansSection
-              plans={plans}
-              groups={groups}
-              filter={shownFilter}
-              now={now}
-              myId={userId}
-              names={names}
-              error={plansError}
-              onChanged={load}
-              tip={<CoachTip id="plan" visible={tipTargets} pointTo="right" />}
-              startWith={planParam === "lunch" ? "lunch" : null}
-              onStartHandled={() => router.setParams({ plan: undefined })}
-            />
-          </View>
-        )}
+        {/* Everyone at TUHH, the map and today's mood: after your own people. */}
+        <View style={styles.campus}>
+          <CampusCountCard
+            count={campus.count}
+            error={campus.error}
+            onOpenMap={() => router.push("/campus-map")}
+            mood={{ counts: mood.counts, error: mood.error, onPick: mood.pick }}
+            earlyBirdLine={earlyBirdLine}
+          />
+        </View>
 
-        {/* After the answer and the plans, so it never pushes friends down the screen. */}
-        <FeedbackCard />
+        {/* At most one prompt, in this order; the next one appears once it's answered (#300). */}
+        <OneAtATime order={PROMPTS}>
+          {IS_WEB ? <IphoneSetupCard /> : <DetectionCard show="invitation" />}
+          {/* Now and then, for people who keep "Show my building" off (#202). */}
+          {!IS_WEB && userId !== null && <BuildingPromptCard userId={userId} />}
+          {/* Only with friends: until then there's nobody to hear from. Not on the web (no push). */}
+          {!IS_WEB && !hasNoFriends && userId !== null && (
+            <NotificationsCard userId={userId} plansWithoutYou={openPlansWithoutYou(plans, userId, now)} />
+          )}
+          <FeedbackCard />
+        </OneAtATime>
       </ScrollView>
 
       <PingSheet friend={pingFriend} onClose={() => setPingFriend(null)} />
@@ -450,8 +470,15 @@ export default function Radar() {
   );
 }
 
+// The radar's prompts, most important first: only the first that wants to show does (#300).
+// Notifications before the building: missing pings matters more than a building name.
+const PROMPTS = ["detection", "notifications", "building", "feedback"] as const;
+
 const styles = StyleSheet.create({
+  // No top padding: the radar's panel runs under the status bar and pads itself.
   content: { paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
+  // A little more room above the campus card: it's a new topic after your own people.
+  campus: { marginTop: 8 },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
   centerText: { textAlign: "center" },
   cardText: { marginTop: 4 },

@@ -227,8 +227,7 @@ describe("the more-events tour (#249)", () => {
 describe("the live campus tour (#282-#286)", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-10");
 
-  it("is the newest tour and brings the more-events card to phones that missed it", () => {
-    expect(TOURS[TOURS.length - 1]).toBe(tour);
+  it("brings the more-events card to phones that missed it", () => {
     for (const platform of PLATFORMS) {
       expect(tour && cardsFor(tour, platform, "2026-12-09f").map((card) => card.id)).toEqual([
         "event-sources",
@@ -236,9 +235,47 @@ describe("the live campus tour (#282-#286)", () => {
       ]);
       expect(tour && cardsFor(tour, platform, "2026-12-09g").map((card) => card.id)).toEqual(["campus-live"]);
     }
-    expect(tourToShow(TOURS, "2026-12-09c", OLD_ACCOUNT, "android")?.id).toBe("2026-12-10");
-    expect(tourToShow(TOURS, "2026-12-09g", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-10");
-    expect(tourToShow(TOURS, "2026-12-10", OLD_ACCOUNT, "android")).toBeNull();
+  });
+});
+
+describe("the tidy-up tour (#300, #294, #297)", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-11");
+
+  it("has two cards on where things moved, and no repeats of older cards", () => {
+    for (const platform of PLATFORMS) {
+      expect(tour && cardsFor(tour, platform, "2026-12-10").map((card) => card.id)).toEqual([
+        "calmer-radar",
+        "things-moved",
+      ]);
+      // Older cards talk about things that are gone (Mensa call, calendar chips).
+      expect(tour && cardsFor(tour, platform, "2026-12-09c").map((card) => card.id)).toEqual([
+        "calmer-radar",
+        "things-moved",
+      ]);
+    }
+  });
+});
+
+describe("the TUNE messages tour (#333)", () => {
+  const tour = TOURS.find((t) => t.id === "2026-12-14");
+
+  it("is the newest tour, with the Dec 11 cards again for phones that missed them", () => {
+    expect(TOURS[TOURS.length - 1]).toBe(tour);
+    for (const platform of ["android", "ios"] as const) {
+      expect(tour && cardsFor(tour, platform, "2026-12-11").map((card) => card.id)).toEqual(["tune-messages"]);
+      expect(tour && cardsFor(tour, platform, "2026-12-10").map((card) => card.id)).toEqual([
+        "tune-messages",
+        "calmer-radar",
+        "things-moved",
+      ]);
+    }
+    expect(tourToShow(TOURS, "2026-12-11", OLD_ACCOUNT, "android")?.id).toBe("2026-12-14");
+    expect(tourToShow(TOURS, "2026-12-10", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-14");
+    expect(tourToShow(TOURS, "2026-12-14", OLD_ACCOUNT, "android")).toBeNull();
+  });
+
+  it("has no TUNE card on the web version, which has no notifications", () => {
+    expect(tour && cardsFor(tour, "web", "2026-12-11")).toEqual([]);
   });
 });
 

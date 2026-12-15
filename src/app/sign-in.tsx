@@ -16,10 +16,13 @@ import {
   MIN_PASSWORD_LENGTH,
   validateDisplayName,
   validateEmail,
+  validateCurrentPassword,
   validatePassword,
 } from "@/features/auth/validation";
 import { useOnboarding, type AuthMode } from "@/features/onboarding/OnboardingProvider";
 import { privacyPolicyUrl } from "@/features/settings/privacy-policy";
+import { termsStrings } from "@/features/terms/strings";
+import { termsUrl } from "@/features/terms/terms";
 import { commonStrings } from "@/lib/i18n/common-strings";
 import { useLanguage, useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -27,6 +30,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 export default function SignIn() {
   const { colors } = useTheme();
   const s = useStrings(authStrings);
+  const termsText = useStrings(termsStrings);
   const common = useStrings(commonStrings);
   const router = useRouter();
   const language = useLanguage();
@@ -53,10 +57,10 @@ export default function SignIn() {
 
   async function handleSubmit() {
     // `??` picks the first message that isn't null, i.e. the first problem found.
-    const inputError =
-      validateEmail(email) ??
-      validatePassword(password) ??
-      (isSignUp ? validateDisplayName(displayName) : null);
+    // Only a new password needs the minimum length: older accounts may have shorter ones.
+    const inputError = isSignUp
+      ? (validateEmail(email) ?? validatePassword(password) ?? validateDisplayName(displayName))
+      : (validateEmail(email) ?? validateCurrentPassword(password));
     if (inputError !== null) {
       setError(inputError);
       return;
@@ -164,12 +168,25 @@ export default function SignIn() {
       />
       {/* Before an account exists: what happens to the data (#156). Opens in the browser. */}
       {isSignUp && (
-        <Button
-          title={s.privacyPolicy}
-          variant="plain"
-          onPress={() => void Linking.openURL(privacyPolicyUrl(language)).catch(() => undefined)}
-          disabled={isSubmitting}
-        />
+        <>
+          {/* The terms (#174) are accepted by creating the account; the app shows them in short
+              once more after the first sign-in. */}
+          <AppText variant="caption" style={styles.center}>
+            {termsText.signUpNote}
+          </AppText>
+          <Button
+            title={termsText.title}
+            variant="plain"
+            onPress={() => void Linking.openURL(termsUrl(language)).catch(() => undefined)}
+            disabled={isSubmitting}
+          />
+          <Button
+            title={s.privacyPolicy}
+            variant="plain"
+            onPress={() => void Linking.openURL(privacyPolicyUrl(language)).catch(() => undefined)}
+            disabled={isSubmitting}
+          />
+        </>
       )}
     </KeyboardScrollView>
   );

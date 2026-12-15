@@ -11,6 +11,7 @@ import {
   removeFriend as removeFriendOnServer,
   renewFriendCode,
   sendFriendRequest,
+  sendFriendRequestToMember,
 } from "./friends-api";
 import { incomingRequests, outgoingRequests, withFriend, withoutRequest } from "./friend-list";
 import type { Friend, FriendRequest, SentRequest } from "./types";
@@ -37,6 +38,8 @@ type MyFriendsState = {
   // The actions below update the lists at once, then load them again from the server. They
   // throw an Error with a message to show.
   sendRequest: (code: string) => Promise<SentRequest>;
+  // Same, to someone from one of your groups (tapped in the member list): no code needed.
+  sendRequestToMember: (personId: string) => Promise<SentRequest>;
   answerRequest: (personId: string, accept: boolean) => Promise<void>;
   removeFriend: (personId: string) => Promise<void>;
   // Your own friend code, once something asked for it (it's made on first use).
@@ -127,8 +130,8 @@ export function MyFriendsProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  async function sendRequest(code: string): Promise<SentRequest> {
-    const result = await sendFriendRequest(code);
+  // Shows the answer of a "send request" call at once, then loads the lists again.
+  function applySent(result: SentRequest): SentRequest {
     if (result.status === "accepted") {
       change((state) => ({
         friends: withFriend(state.friends, { id: result.personId, displayName: result.displayName, since: new Date() }),
@@ -146,6 +149,14 @@ export function MyFriendsProvider({ children }: { children: ReactNode }) {
     }
     reload();
     return result;
+  }
+
+  async function sendRequest(code: string): Promise<SentRequest> {
+    return applySent(await sendFriendRequest(code));
+  }
+
+  async function sendRequestToMember(personId: string): Promise<SentRequest> {
+    return applySent(await sendFriendRequestToMember(personId));
   }
 
   async function answerRequest(personId: string, accept: boolean): Promise<void> {
@@ -196,6 +207,7 @@ export function MyFriendsProvider({ children }: { children: ReactNode }) {
     error: current?.error ?? null,
     reload,
     sendRequest,
+    sendRequestToMember,
     answerRequest,
     removeFriend,
     myCode: loadedCode !== null && loadedCode.forUserId === userId ? loadedCode.code : null,

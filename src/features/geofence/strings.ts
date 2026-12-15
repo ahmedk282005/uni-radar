@@ -20,8 +20,6 @@ export const detectionStrings = defineStrings({
     chooseAlways: (alwaysAllow: string) => `Choose "${alwaysAllow}" for Campus Radar in the settings, then try again.`,
 
     cardTitle: "Turn on automatic detection",
-    cardInfo1: "Your status changes by itself when you arrive at campus and when you leave, even with the app closed.",
-    cardInfo2: "Your phone only works out whether you're on campus. No position ever leaves your phone.",
     turnOn: "Turn on",
     notNow: "Not now",
     pausedTitle: "Automatic detection is paused",
@@ -60,9 +58,6 @@ export const detectionStrings = defineStrings({
       `Wähl „${alwaysAllow}“ für Campus Radar in den Einstellungen und versuch es dann noch mal.`,
 
     cardTitle: "Automatische Erkennung einschalten",
-    cardInfo1:
-      "Dein Status ändert sich von selbst, wenn du am Campus ankommst und wenn du gehst, auch wenn die App geschlossen ist.",
-    cardInfo2: "Dein Handy prüft nur, ob du auf dem Campus bist. Kein Standort verlässt dein Handy.",
     turnOn: "Einschalten",
     notNow: "Nicht jetzt",
     pausedTitle: "Automatische Erkennung pausiert",

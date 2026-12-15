@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { SettingsRow } from "@/components/ui/SettingsRow";
+import { useSession } from "@/features/auth/SessionProvider";
 import { removeTimetable } from "@/features/timetable/timetable-storage";
 import { removeCertificate } from "@/features/wallet/certificate-file";
 import { removeLibraryCard } from "@/features/wallet/library-card-storage";
@@ -15,6 +16,7 @@ import { useStrings } from "@/lib/i18n/strings";
 
 export function DeleteAccountButton() {
   const s = useStrings(settingsStrings);
+  const { session } = useSession();
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,10 +31,13 @@ export function DeleteAccountButton() {
   }
 
   async function handleDelete() {
+    if (session === null) {
+      return;
+    }
     setIsDeleting(true);
     setError(null);
     try {
-      await deleteMyAccount();
+      await deleteMyAccount(session.user.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : s.couldNotDeleteAccount);
       setIsDeleting(false);

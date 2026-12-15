@@ -31,6 +31,9 @@ export function friendErrorMessage(code: string | undefined): string {
       return strings(friendStrings).tooManyRequests;
     case "UR422":
       return strings(friendStrings).ownCode;
+    // send_friend_request_to_member: not someone from one of your groups.
+    case "UR423":
+      return strings(friendStrings).notInYourGroup;
     // answer_friend_request: the request was taken back or has expired.
     case "P0002":
       return strings(friendStrings).requestNotOpen;

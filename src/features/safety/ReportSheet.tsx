@@ -26,7 +26,8 @@ export function ReportSheet({ target, onClose, onBlocked }: { target: ReportTarg
   const [isSent, setIsSent] = useState(false);
 
   const labels: Record<ReportReason, string> = {
-    offensive: s.reasonOffensive,
+    // A person also has a photo (#321); a plan only a title.
+    offensive: target.kind === "person" ? s.reasonOffensivePerson : s.reasonOffensive,
     harassment: s.reasonHarassment,
     spam: s.reasonSpam,
     other: s.reasonOther,

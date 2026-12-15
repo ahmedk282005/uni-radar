@@ -1,5 +1,6 @@
 import {
   dayText,
+  friendRelation,
   hasSomeoneToSee,
   incomingRequests,
   namesList,
@@ -76,5 +77,18 @@ describe("dayText", () => {
   it("says today, or the day and month", () => {
     expect(dayText(new Date(2026, 11, 9, 0, 5), now)).toBe("today");
     expect(dayText(new Date(2026, 11, 8, 23, 50), now)).toBe("8.12.");
+  });
+});
+
+describe("friendRelation", () => {
+  it("says how you stand with someone", () => {
+    expect(friendRelation("lena", [lena], [])).toBe("friend");
+    expect(friendRelation("jonas", [lena], [fromJonas, toMia])).toBe("incoming");
+    expect(friendRelation("mia", [lena], [fromJonas, toMia])).toBe("outgoing");
+    expect(friendRelation("sara", [lena], [fromJonas, toMia])).toBe("none");
+  });
+
+  it("counts a friend before any leftover request", () => {
+    expect(friendRelation("lena", [lena], [{ ...toMia, personId: "lena" }])).toBe("friend");
   });
 });

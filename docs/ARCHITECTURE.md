@@ -20,11 +20,12 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
  │  Supabase  (company hosting the backend,    │
  │  servers in Frankfurt, AWS eu-central-1)    │
  │  - Auth: accounts, passwords, login tokens  │
- │  - Postgres database: profiles, presence,   │
- │    groups, group_members, plans             │
+ │  - Postgres database: 35 tables (profiles,  │
+ │    presence, groups, friends, plans, …)     │
  │  - Row-level security: who may read/write   │
  │  - Data API: the app's requests become SQL  │
  │  - Realtime: pushes status changes live     │
+ │  - Storage: profile photos (private bucket) │
  │  - Edge Functions: push notifications       │
  │    (via Expo push), old Shortcuts links,    │
  │    campus events import                     │
@@ -33,7 +34,10 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
  The Mensa tab reads the menu straight from OpenMensa (openmensa.org, a free public menu API
  fed from the Studierendenwerk Hamburg's website): phone → OpenMensa, no Supabase involved.
  The Wallet tab (library card, enrollment certificate PDF) lives in the phone's storage and
- never talks to our server. The timetable (#227, parked: hidden for now) would read TUNE's own server, through
+ never talks to our server. TUNE messages (#333) come straight from TUNE too (phone → TUNE): the
+ student's private feed link (RSS) is read on the phone, in the app and in a background task
+ (`tune-messages/tune-task.ts`, sharing expo-background-task's 15-minute run with the campus
+ re-check), and new messages become local notifications. The link never reaches our server. The timetable (#227, parked: hidden for now) would read TUNE's own server, through
  the student's personal calendar link (phone → TUNE), with the same calendar reader as the
  events import (`supabase/functions/_shared/ics.ts`).
  Campus events come from public calendars (.ics files): the AStA's and the student councils'
@@ -143,7 +147,7 @@ with their statuses and notes, their friends (`my_friends()`), and the current p
 groups; friends who share no group with them get their status from one more request. Row-level
 security only returns people who share a group with them or are their friends, and plans of
 their own groups. The phone merges people who are in several groups or both a friend and a group
-member, counts them per group and for the Friends chip, and hides notes from before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
+member, counts each person once for the headline, and hides notes from before today. A status older than 12 h shows as "Unknown" instead of "At uni" (phone died on
 campus).
 
 The same load asks `campus_count()` for the campus number (#100), and the radar asks again
@@ -157,12 +161,29 @@ Everyone (#122) works the same way: the same load asks `everyone_at_uni()`, whic
 per person in that count whom you can't already see (not you, not your groups, not your friends,
 via `private.my_people_ids()`), with nothing but their avatar from `private.everyone_avatars`,
 sorted by avatar rather than arrival. The radar puts those avatars after the people you know, on
-the rings and as one line in "At uni now", only on the Everyone chip. Avatars are handed out at
+the rings and as one line in "At uni now", only on Everyone. Avatars are handed out at
 random when a profile is created (a trigger), changed only through `set_my_everyone_avatar()`,
 which accepts only the 36 animals in `private.everyone_avatar_choices()`; the app's copy of that
 list (`src/features/everyone/avatars.ts`) is checked against the migration by a unit test.
 `campus_counts()` gives the campus map (#125) the same people counted per building id the app
 knows, with everyone else as "somewhere on campus".
+
+Profile photos (#321) are the one thing that isn't a database row: files in Supabase Storage, a
+private bucket `avatars`, one file per person at `<user id>/photo.jpg`. Storage keeps a row per file
+in `storage.objects` and asks that table's row-level security for every upload, download and
+delete, so the same "who sees whom" rules apply: you may write only your own file; your groups and
+friends (`private.can_see_photo_of()`: `my_people_ids()` minus blocks either way) may only
+download it (`storage.allow_only_operation('object.get_authenticated')` refuses signed links and
+listing). At sign-in, when groups or friends change and when the app comes back to the front,
+`PeoplePhotosProvider` asks `people_photos()` who among your people has a photo and since when, and
+puts a lookup into `AvatarPhotoContext`; every `<Avatar>` in the app asks it by user id and draws
+the photo with `expo-image` over the initials (the request carries the person's login token; the
+"since when" is in the address and the cache key, so a new photo is downloaded once, an old one
+comes from the phone's cache). Everyone's anonymous animals never go through `<Avatar>`, so no
+stranger ever gets a photo. Before upload the phone makes a 512 px JPEG and strips its metadata
+(`src/features/photos/jpeg-metadata.ts`). Deleting a file only works through Storage (its own
+trigger refuses SQL deletes, which would leave the file behind), so the app removes the photo
+before `delete_my_account()`, which refuses while it's still there.
 
 The campus map (#125) draws without a map library or SVG (both would need a new app install):
 `scripts/render-campus-map.mjs` turns each outline in `src/constants/campus-buildings.ts` into a
@@ -222,14 +243,9 @@ own stars and the earlier days' average and count, never who. An hourly pg_cron 
 (`fold-mensa-ratings`) moves every earlier day's ratings into `private.mensa_dish_totals` (dish
 name, star sum, count; no people, no dates) and deletes them, so no one's eating history is kept.
 
-**Someone reports a study space (#222).** "Study spaces" on the Campus tab (or the pill on the
-campus map, which opens it) lists the learning rooms (`src/features/study-spaces/rooms.ts`, from the AStA's list). Tapping one and picking "Lots
-of space / A few seats / Full" calls `report_study_space()`, which only accepts people at uni
-(not ghost mode), one report per room every 10 minutes and 6 an hour, kept apart in
-`private.space_report_log` (deleted after an hour). The report itself goes to
-`private.space_reports` with no user id; `study_space_reports()` hands everyone signed in the last
-45 minutes with the time rounded to the minute, and the phone shows each room's newest answer next
-to the campus map's number of people in that building. `pg_cron` deletes reports after 45 minutes.
+**Study spaces (#222) are gone from the app** (owner, Dec 11). Their database part
+(`report_study_space()`, `study_space_reports()`, `private.space_reports`, `private.space_report_log`)
+is still live until a cleanup migration with the owner's yes; nothing in the app calls it.
 
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.
@@ -256,10 +272,17 @@ fills the day's 7- and 28-day numbers, the most people at uni at once and four-w
 
 | Where | What | Not stored |
 |---|---|---|
-| Supabase | email, hashed password, name, groups, friends and open friend requests (14 days at most), friend code, current status (+ when it started), the campus building if shared (a letter like "K"), today's note, until when you're free ("I'm free", while at uni), current plans and answers, the last day the app was opened and the last day at uni, daily usage totals (numbers only), campus events and who said "I'm going" (until a day after the event) | positions, location history, old notes or plans, who did what on which day, past events |
-| Phone | appearance choice (light/dark/system), "Show my building" choice, last building sent | |
-| Phone | login token, detection log (times + events, no positions), unsent status | positions |
+| Supabase: account | email, hashed password (bcrypt), name, app language, profile photo if you added one (Storage, ≤ 200 KB, no metadata), which terms version you accepted | |
+| Supabase: status | current status (+ when it started), the building letter if shared, today's note, until when you're free | positions, location history, old notes |
+| Supabase: people | groups, friends, open friend requests (14 days at most), friend code, whom you blocked, whom you follow for arrivals and whom you keep out | |
+| Supabase: activity | current plans and answers, "I'm going" (until a day after the event), today's Mensa ratings (then anonymous totals), today's campus mood, reports (90 days) | old plans, who rated what on earlier days |
+| Supabase: running the service | push tokens with their language, short-lived notification records (an hour to 14 days), the number of missed pings, wrong-code attempts, the last day the app was opened and the last day at uni, daily usage totals (numbers only), today's "I'm here" tap total (no names) | who did what on which day |
+| Supabase: campus | campus events from public calendars, when each calendar was last read | |
+| Phone | login token, appearance and language choice, "Show my building" choice, last building sent, unsent status, detection log (times and events, no positions), the Wallet (library card number, enrollment certificate PDF), the TUNE feed link and messages | positions |
 | Expo / GitHub | app code and builds | user data |
+| Expo, Google, Apple (in transit) | push messages on their way to the phone ("Lena is at uni") | positions |
+
+The complete list of tables with their columns is in `docs/SPEC.md` (section 8).
 
 ## Shipping changes
 

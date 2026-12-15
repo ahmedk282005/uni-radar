@@ -1,14 +1,13 @@
 import { StyleSheet, View } from "react-native";
 
-import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Sheet } from "@/components/ui/Sheet";
-import { useStrings } from "@/lib/i18n/strings";
+import { MemberFriendAction } from "@/features/friends/MemberFriendAction";
 
 import { PersonSafetyButtons } from "./PersonSafetyButtons";
-import { safetyStrings } from "./strings";
 
-// Tapping someone on a group page (#173): who it is, with Report and Block.
+// Tapping someone on a group page: who it is, with Add friend (or where you stand already) and,
+// smaller, Report and Block (#173).
 export function PersonSheet({
   person,
   onClose,
@@ -18,15 +17,12 @@ export function PersonSheet({
   onClose: () => void;
   onBlocked: () => void;
 }) {
-  const s = useStrings(safetyStrings);
   return (
     <Sheet isOpen={person !== null} onClose={onClose} title={person?.name ?? ""}>
       {person !== null && (
         <View style={styles.body}>
           <Avatar userId={person.id} name={person.name} size={56} />
-          <AppText variant="caption" tone="muted">
-            {s.reportOrBlock}
-          </AppText>
+          <MemberFriendAction id={person.id} name={person.name} />
           <PersonSafetyButtons
             id={person.id}
             name={person.name}

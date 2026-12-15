@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { AppState } from "react-native";
 
 import { InfoCard } from "@/components/ui/InfoCard";
+import { useOneAtATime } from "@/components/ui/OneAtATime";
 import { ALWAYS_ALLOW } from "@/lib/platform";
 
 import { checkDetection } from "./campus-detection";
@@ -15,9 +16,10 @@ import { detectionStrings } from "./strings";
 // "Not now" hides the invitation on this phone for good; it stays one tap away in Settings.
 const DISMISSED_KEY = "uni-radar.detection-card-dismissed";
 
-// On the radar: invites people to turn on automatic detection, and says so when it's paused
-// (e.g. the location permission was taken back), since then their status silently stops updating.
-export function DetectionCard() {
+// On the radar: invites people to turn on automatic detection ("invitation", one prompt among
+// others, #300), and says so when it's paused ("warning", e.g. the location permission was taken
+// back), since then their status silently stops updating. The warning sits higher on the radar.
+export function DetectionCard({ show }: { show: "invitation" | "warning" }) {
   const s = useStrings(detectionStrings);
   const router = useRouter();
   const [state, setState] = useState<DetectionState | null>(null);
@@ -45,17 +47,18 @@ export function DetectionCard() {
     }, []),
   );
 
-  if (state === "off" && !isDismissed) {
+  const isPaused = state === "needs-permission" || state === "location-off";
+  const wantsToShow = show === "invitation" ? state === "off" && !isDismissed : isPaused;
+  const mayShow = useOneAtATime(show === "invitation" ? "detection" : "detection-paused", wantsToShow);
+  if (!mayShow) {
+    return null;
+  }
+
+  // No ⓘ (#300): "Set up" opens the screen that explains it.
+  if (show === "invitation") {
     return (
       <InfoCard
         title={s.cardTitle}
-        info={{
-          title: s.automaticDetection,
-          text: [
-            s.cardInfo1,
-            s.cardInfo2,
-          ],
-        }}
         primary={{ label: s.turnOn, onPress: () => router.push("/location-permission") }}
         secondary={{
           label: s.notNow,
@@ -68,20 +71,12 @@ export function DetectionCard() {
     );
   }
 
-  if (state === "needs-permission" || state === "location-off") {
-    return (
-      <InfoCard
-        tone="warning"
-        title={s.pausedTitle}
-        text={
-          state === "location-off"
-            ? s.locationOff
-            : s.noLongerAlways(ALWAYS_ALLOW)
-        }
-        primary={{ label: s.fixInSettings, onPress: () => router.navigate("/settings") }}
-      />
-    );
-  }
-
-  return null;
+  return (
+    <InfoCard
+      tone="warning"
+      title={s.pausedTitle}
+      text={state === "location-off" ? s.locationOff : s.noLongerAlways(ALWAYS_ALLOW)}
+      primary={{ label: s.fixInSettings, onPress: () => router.navigate("/settings") }}
+    />
+  );
 }

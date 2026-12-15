@@ -25,6 +25,7 @@ export const authStrings = defineStrings({
     enterEmail: "Please enter your email.",
     notAnEmail: "That doesn't look like an email address.",
     passwordTooShort: (min: number) => `Password must be at least ${min} characters.`,
+    enterPassword: "Please enter your password.",
     enterName: "Please enter a name your friends will recognise.",
     nameTooLong: (max: number) => `Name can be at most ${max} characters.`,
     passwordPwned:
@@ -110,6 +111,7 @@ export const authStrings = defineStrings({
     enterEmail: "Bitte gib deine E-Mail-Adresse ein.",
     notAnEmail: "Das sieht nicht nach einer E-Mail-Adresse aus.",
     passwordTooShort: (min) => `Das Passwort braucht mindestens ${min} Zeichen.`,
+    enterPassword: "Bitte gib dein Passwort ein.",
     enterName: "Bitte gib einen Namen ein, den deine Freunde erkennen.",
     nameTooLong: (max) => `Der Name darf höchstens ${max} Zeichen haben.`,
     passwordPwned:

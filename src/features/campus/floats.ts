@@ -91,8 +91,11 @@ export class TapBatcher {
   constructor(
     private readonly send: (taps: number) => void,
     private readonly now: () => number = Date.now,
-    private readonly schedule: (run: () => void, ms: number) => ReturnType<typeof setTimeout> = setTimeout,
-    private readonly cancel: (timer: ReturnType<typeof setTimeout>) => void = clearTimeout,
+    // Wrapped, not passed as is: a browser's setTimeout called as `this.schedule(...)` throws
+    // "Illegal invocation" (it must be called on window).
+    private readonly schedule: (run: () => void, ms: number) => ReturnType<typeof setTimeout> = (run, ms) =>
+      setTimeout(run, ms),
+    private readonly cancel: (timer: ReturnType<typeof setTimeout>) => void = (timer) => clearTimeout(timer),
   ) {}
 
   // Returns whether this tap will be sent (false = dropped, the bundle was full).

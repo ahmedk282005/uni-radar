@@ -93,4 +93,10 @@ describe.each([
   it("the off switch thumb on its track", () => {
     expect(contrastRatio(colors.controlOffThumb, colors.controlOff)).toBeGreaterThanOrEqual(3);
   });
+
+  // The radar's hero: white text on it, and its colour as the text of the white selected switch part.
+  it("text on the radar's hero", () => {
+    expect(contrastRatio(colors.onHero, colors.hero)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.hero, colors.onHero)).toBeGreaterThanOrEqual(4.5);
+  });
 });

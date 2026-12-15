@@ -2,47 +2,46 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { Chip } from "@/components/ui/Chip";
-import { readCampusPart, rememberCampusPart, type CampusPart } from "@/features/events/campus-part";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { peekCampusPart, takeCampusPart, type CampusPart } from "@/features/events/campus-part";
 import { EventsView } from "@/features/events/EventsView";
 import { eventStrings } from "@/features/events/strings";
 import { MensaView } from "@/features/mensa/MensaView";
-import { studySpacesStrings } from "@/features/study-spaces/strings";
-import { StudySpacesView } from "@/features/study-spaces/StudySpacesView";
 import { useStrings } from "@/lib/i18n/strings";
 import { useTheme } from "@/theme/ThemeProvider";
 
-// The Campus tab (#217, owner's pick "Both"): what's on at TUHH (Events) and the Mensa menu
-// (#28, its own tab before), plus Study spaces (#222), switched with chips. Five tabs is the most a tab bar holds, so
-// campus features share this one.
+// The Campus tab (#217, owner's pick "Both"): the Mensa menu (#28, its own tab before) and what's
+// on at TUHH (Events), switched at the top. It opens on the Mensa (owner, Dec 11). Five tabs is the most a tab bar holds, so campus
+// features share this one. Study spaces (#222) were here too until the owner removed them (Dec 11).
 export default function Campus() {
   const { colors } = useTheme();
   const s = useStrings(eventStrings);
-  const study = useStrings(studySpacesStrings);
-  const [part, setPart] = useState<CampusPart>(() => readCampusPart());
+  const [part, setPart] = useState<CampusPart>(() => peekCampusPart());
 
-  // Read again whenever the tab comes into view: the radar's events line saves "events" before
-  // it opens this tab, so it lands on the events even if the tab was left on the Mensa.
+  // Back to the Mensa whenever the tab comes into view, unless the radar's events line just asked
+  // for the events (it does so right before it opens this tab).
   useFocusEffect(
     useCallback(() => {
-      setPart(readCampusPart());
+      setPart(takeCampusPart());
     }, []),
   );
 
-  function show(next: CampusPart) {
-    rememberCampusPart(next);
-    setPart(next);
-  }
-
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      {/* One switch, like the radar's (#300): the parts are places, not filters. */}
       <View style={styles.switcher}>
-        <Chip label={s.events} isSelected={part === "events"} onPress={() => show("events")} />
-        <Chip label={s.mensa} isSelected={part === "mensa"} onPress={() => show("mensa")} />
-        <Chip label={study.title} isSelected={part === "study"} onPress={() => show("study")} />
+        <SegmentedControl
+          options={[
+            { value: "mensa", label: s.mensa },
+            { value: "events", label: s.events },
+          ]}
+          value={part}
+          onChange={setPart}
+          accessibilityLabel={s.campusParts}
+        />
       </View>
       <View style={styles.part}>
-        {part === "events" ? <EventsView /> : part === "mensa" ? <MensaView /> : <StudySpacesView />}
+        {part === "mensa" ? <MensaView /> : <EventsView />}
       </View>
     </View>
   );
@@ -50,6 +49,6 @@ export default function Campus() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  switcher: { flexDirection: "row", gap: 8, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 },
+  switcher: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 },
   part: { flex: 1 },
 });

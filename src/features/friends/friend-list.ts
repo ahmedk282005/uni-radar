@@ -19,6 +19,17 @@ export function outgoingRequests(requests: FriendRequest[]): FriendRequest[] {
   return requests.filter((request) => request.direction === "outgoing");
 }
 
+// How you and someone else stand, for the "Add friend" button on a group member (#97).
+export type FriendRelation = "friend" | "incoming" | "outgoing" | "none";
+
+export function friendRelation(personId: string, friends: Friend[], requests: FriendRequest[]): FriendRelation {
+  if (friends.some((friend) => friend.id === personId)) {
+    return "friend";
+  }
+  const request = requests.find((r) => r.personId === personId);
+  return request === undefined ? "none" : request.direction;
+}
+
 // "Lena", "Lena and Tom", "Lena, Tom and 2 more": who you sent a request to, for the radar.
 export function namesList(names: string[]): string {
   if (names.length <= 1) {

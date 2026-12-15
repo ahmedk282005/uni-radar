@@ -1,5 +1,7 @@
 # Dependabot keeps the GitHub Actions in .github/workflows up to date (#170): once a month, one
 # pull request with every new action version together. Any thread may merge it once CI is green.
+# Actions are pinned to a commit SHA with the version as a comment (#311), because a tag like
+# `v7` can be moved to other code; Dependabot updates the SHA and the comment together.
 #
 # Not npm: the app's packages must match the Expo SDK, so they're updated with
 # `npx expo install --fix` during an SDK upgrade, never one by one (and most updates change the

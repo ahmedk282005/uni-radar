@@ -69,6 +69,14 @@ export const friendStrings = defineStrings({
     removeFriend: "Remove friend",
     takeBackRequest: "Take back request",
 
+    // Tapping someone in a group's member list
+    addFriend: "Add friend",
+    addFriendLabel: (name: string) => `Send ${name} a friend request`,
+    acceptRequestLabel: (name: string) => `Accept ${name}'s friend request`,
+    youAreFriends: "You're friends",
+    waitingForAnswer: (name: string) => `Request sent. ${name} decides; nothing is shared until they say yes.`,
+    asksYou: (name: string) => `${name} sent you a friend request`,
+
     // Lists of names
     twoNames: (a: string, b: string) => `${a} and ${b}`,
     namesAndMore: (a: string, b: string, more: number) => `${a}, ${b} and ${more} more`,
@@ -87,6 +95,7 @@ export const friendStrings = defineStrings({
     ownCode: "That's your own friend code. Send it to your friend instead.",
     requestNotOpen: "This request isn't open any more.",
     signInAgain: "Please sign in again.",
+    notInYourGroup: "You can only add people from your groups.",
   },
   de: {
     friends: "Freunde",
@@ -153,6 +162,13 @@ export const friendStrings = defineStrings({
     removeFriend: "Freund entfernen",
     takeBackRequest: "Anfrage zurückziehen",
 
+    addFriend: "Freund hinzufügen",
+    addFriendLabel: (name) => `${name} eine Freundschaftsanfrage senden`,
+    acceptRequestLabel: (name) => `Freundschaftsanfrage von ${name} annehmen`,
+    youAreFriends: "Ihr seid befreundet",
+    waitingForAnswer: (name) => `Anfrage gesendet. ${name} entscheidet; nichts wird geteilt, bis die Person Ja sagt.`,
+    asksYou: (name) => `${name} hat dir eine Freundschaftsanfrage geschickt`,
+
     twoNames: (a, b) => `${a} und ${b}`,
     namesAndMore: (a, b, more) => `${a}, ${b} und ${more} weitere`,
 
@@ -168,5 +184,6 @@ export const friendStrings = defineStrings({
     ownCode: "Das ist dein eigener Freundescode. Schick ihn lieber der anderen Person.",
     requestNotOpen: "Diese Anfrage ist nicht mehr offen.",
     signInAgain: "Bitte melde dich noch mal an.",
+    notInYourGroup: "Du kannst nur Leute aus deinen Gruppen hinzufügen.",
   },
 });

@@ -81,6 +81,22 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
     title: "Bewerte die Mensa",
     text: "In der Mensa gegessen? Gib dem Gericht von heute 1 bis 5 Sterne unter Campus → Mensa. Alle sehen den Durchschnitt, niemand sieht, wer wie bewertet hat. Kommt ein Gericht wieder, steht dabei, wie es beim letzten Mal ankam.",
   },
+  "calmer-radar": {
+    title: "Ein neues Radar",
+    text: "Ein Schalter oben: Alle, Freunde oder Gruppen. Die große Zahl sagt, wie viele da sind. Pläne wischst du unter dem Radar zur Seite, Teilen und Melden stehen hinter „⋯“. „Bin da“ ist der weiße Knopf am Radar. Tipps kommen einzeln.",
+  },
+  "things-moved": {
+    title: "Was jetzt wo ist",
+    points: [
+      "Campus: Mensa und Events in einem Schalter. Die Kalender stecken hinter „Alle ▾“.",
+      "Mensa: eine Liste. Tipp auf ein Gericht für Preis, Allergene und Sterne.",
+      "Einstellungen: eine aufgeräumte Liste mit klaren Abschnitten.",
+    ],
+  },
+  "tune-messages": {
+    title: "Deine TUNE-Meldungen",
+    text: "Neuer Prüfungsstatus in TUNE? Füg einmal deinen privaten TUNE-Feed-Link in der Wallet unter TUNE hinzu, und dein Handy sagt dir Bescheid. Der Link bleibt auf deinem Handy.",
+  },
 };
 
 // The card in German, or as it is when a translation is missing (tours.test.ts catches that).

@@ -100,7 +100,7 @@ export function defaultDayKey(days: MenuDay[], now: Date): string | null {
 
 // The big line above the dishes (#294): "Today", "Tomorrow", or the weekday ("Friday"). The
 // arrows next to it step through the days, so the tab needs no second row of chips under
-// Events / Mensa / Study spaces.
+// Events / Mensa.
 export function dayHeadline(key: string, now: Date): string {
   const s = strings(mensaStrings);
   const ahead = daysAhead(key, now);

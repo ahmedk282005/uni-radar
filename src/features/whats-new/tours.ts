@@ -26,7 +26,8 @@ export type TourArtKind =
   | "everyone"
   | "map"
   | "events"
-  | "timetable";
+  | "timetable"
+  | "tune";
 
 export type TourPoint = {
   icon: SymbolViewProps["name"];
@@ -127,6 +128,28 @@ const MENSA_RATINGS_CARD: TourCard = {
 };
 
 // One-to-one friends (#97), in the friends tour and again in the Everyone tour after it.
+// The Dec 11 tidy-up (#300, #294, #297).
+const CALMER_RADAR_CARD: TourCard = {
+  id: "calmer-radar",
+  art: "radar",
+  title: "A new radar",
+  text: "One switch at the top: Everyone, Friends or Groups. The big number says how many are here. Plans slide sideways under the radar, with Share and Report behind “⋯”. “I'm here” is the white button by the radar. Tips come one at a time.",
+};
+
+const THINGS_MOVED_CARD: TourCard = {
+  id: "things-moved",
+  art: "extras",
+  title: "Where things moved",
+  points: [
+    {
+      icon: { ios: "building.columns", android: "account_balance" },
+      text: "Campus: Mensa and Events in one switch. Calendars sit behind “All ▾”.",
+    },
+    { icon: { ios: "fork.knife", android: "restaurant" }, text: "Mensa: one list. Tap a dish for price, allergens and stars." },
+    { icon: { ios: "gearshape", android: "settings" }, text: "Settings: one tidy list with clear sections." },
+  ],
+};
+
 const FRIENDS_CARD: TourCard = {
   id: "friends",
   art: "friends",
@@ -347,6 +370,33 @@ export const TOURS: Tour[] = [
         title: "Campus right now, live",
         text: "At uni? Tap “I'm here” on the campus card as often as you like: your avatar floats up on everyone's radar. Pick today's mood, see who wants Mensa when, spot the early bird 🌅. Busy buildings glow on the map.",
       },
+    ],
+  },
+  {
+    // The Dec 11 tidy-up (#300 radar + Campus, #294 Mensa, #297 Settings): things moved, so say
+    // where. Only the two new cards: older ones mention things that are gone now (Mensa call,
+    // calendar chips), so phones that missed them don't get them again.
+    id: "2026-12-11",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-11T06:00:00Z",
+    cards: [CALMER_RADAR_CARD, THINGS_MOVED_CARD],
+  },
+  {
+    // TUNE messages in the Wallet (#333), with a notification for new ones. Brings the Dec 11
+    // cards again for phones that missed them. No web card: the web version has no notifications.
+    id: "2026-12-14",
+    // About when this tour was written; move it to the shipping time if that's much later.
+    since: "2026-12-14T23:00:00Z",
+    cards: [
+      {
+        id: "tune-messages",
+        art: "tune",
+        title: "Your TUNE messages",
+        text: "New exam status in TUNE? Add your private TUNE feed link once in the Wallet, under TUNE, and your phone tells you. The link stays on your phone.",
+        platforms: ["android", "ios"],
+      },
+      { ...CALMER_RADAR_CARD, firstIn: "2026-12-11" },
+      { ...THINGS_MOVED_CARD, firstIn: "2026-12-11" },
     ],
   },
 ];

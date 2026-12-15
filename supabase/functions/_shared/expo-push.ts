@@ -6,7 +6,7 @@
 // live in one place: only people who turned notifications on have tokens, and tokens Expo
 // reports as dead are removed. Callers decide *who* may be notified (ghost mode, opt-ins).
 // Never put a location into a message.
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.118.0";
 
 import { messageLanguage, type MessageLanguage } from "./messages.ts";
 
