@@ -15,10 +15,10 @@ gets **nothing beyond what a normal user may see**.
 - **No positions on the server, ever.** Phones decide "at uni / not at uni" themselves; GPS
   coordinates never leave the phone, and the server keeps no history (one status row per person,
   overwritten).
-- **Every request is checked by the database itself.** All 35 tables have row-level security;
+- **Every request is checked by the database itself.** All 32 tables have row-level security;
   signed-out visitors get nothing at all; every change is checked by the database against who
   is calling.
-- **Proven by attacks, on every change.** 742 database tests and 28 real attacks from the outside
+- **Proven by attacks, on every change.** 727 database tests and 28 real attacks from the outside
   run automatically before any change can reach the app. One of those attacks found a real
   (small) leak during this review; it was fixed the same day.
 - **Honest limits.** The [remaining risks](#remaining-risks) section lists what is not solved yet
@@ -26,10 +26,10 @@ gets **nothing beyond what a normal user may see**.
 
 | Evidence | Number | Where |
 |---|---|---|
-| Database tests (pgTAP), run on every change | 742 tests in 31 files | [`supabase/tests/`](../supabase/tests) |
+| Database tests (pgTAP), run on every change | 727 tests in 31 files | [`supabase/tests/`](../supabase/tests) |
 | Attacks from the outside, run on every change | 28, all blocked | [`scripts/attack-tests/`](../scripts/attack-tests) |
-| Tables with row-level security | 35 of 35 | guard in [`15_schema_guards.test.sql`](../supabase/tests/15_schema_guards.test.sql) |
-| Database functions a signed-out visitor can call | 0 of 100 (all of ours) | same guard + attack tests |
+| Tables with row-level security | 32 of 32 | guard in [`15_schema_guards.test.sql`](../supabase/tests/15_schema_guards.test.sql) |
+| Database functions a signed-out visitor can call | 0 of 96 (all of ours) | same guard + attack tests |
 | Automatic code scanning | CodeQL (security-extended), secret scanning, leak check | [`.github/workflows/`](../.github/workflows) |
 
 ## What we protect
@@ -147,7 +147,7 @@ Evidence: attack test "a stolen password-reset link can't sign anyone in";
   visitors get nothing. An account can't be deleted while its photo is stored, because a file
   deleted by the database would stay behind.
 
-Evidence: [`supabase/tests/`](../supabase/tests) (742 tests), especially
+Evidence: [`supabase/tests/`](../supabase/tests) (727 tests), especially
 `15_schema_guards`, `24_abuse_limits`, `27_profile_photos`; attack tests "reads every table and finds nothing of Alice",
 "calls every database function with Alice's ids and learns nothing", "can't write columns the app
 never writes".
@@ -262,7 +262,7 @@ until they pass. CodeQL reports its findings on the pull request and in the Secu
 | CI job | What it proves |
 |---|---|
 | `check` | Type-check, lint, 858 unit tests, Edge Function type-check, leak check, package signatures |
-| `database` | A fresh database with every migration; 742 pgTAP tests of the access rules and schema guards |
+| `database` | A fresh database with every migration; 727 pgTAP tests of the access rules and schema guards |
 | `attacks` | A fresh backend (with Storage) attacked from the outside (28 attacks); the run's summary lists each one |
 | `CodeQL` | Static analysis for security bugs in the app, scripts, functions and workflows |
 
@@ -307,12 +307,13 @@ To run everything locally: see the README's Testing section.
 ## What Supabase's security advisor shows, and why
 
 Supabase's dashboard has a security advisor that flags patterns worth a second look. On 15 December
-2026 it listed three kinds of findings for the live project. All three are deliberate:
+2026 it listed three kinds of findings for the live project (counts after the clean-up in #358). All
+three are deliberate:
 
 | Advisor finding | Count | Why it stays |
 |---|---|---|
-| "Signed-in users can execute a SECURITY DEFINER function" | 55 | These functions *are* the app's API: `create_group()`, `send_friend_request()`, `rate_mensa_dish()` and so on. Each runs with the database owner's rights so it can check and write tables that apps can't touch directly, and each acts only for `auth.uid()`, the caller. Every one has an empty `search_path`, signed-out visitors can't call any of them (guard in `15_schema_guards.test.sql`), and the attack tests call each with someone else's ids. The other 45 of our 100 functions can't be called by apps at all |
-| "RLS enabled, no policy" | 25 | Tables nobody may read or write directly (24 in the `private` schema, which the Data API doesn't expose, plus `feedback`). Row-level security without a policy means "deny everyone": a second lock behind the missing grants. Only the functions above reach them |
+| "Signed-in users can execute a SECURITY DEFINER function" | 51 | These functions *are* the app's API: `create_group()`, `send_friend_request()`, `rate_mensa_dish()` and so on. Each runs with the database owner's rights so it can check and write tables that apps can't touch directly, and each acts only for `auth.uid()`, the caller. Every one has an empty `search_path`, signed-out visitors can't call any of them (guard in `15_schema_guards.test.sql`), and the attack tests call each with someone else's ids. The other 45 of our 96 functions can't be called by apps at all |
+| "RLS enabled, no policy" | 22 | Tables nobody may read or write directly (21 in the `private` schema, which the Data API doesn't expose, plus `feedback`). Row-level security without a policy means "deny everyone": a second lock behind the missing grants. Only the functions above reach them |
 | "Leaked password protection disabled" | 1 | Supabase's own check needs the Pro plan. The app checks every new password against Pwned Passwords itself (only 5 hash characters leave the phone); a script that skips the app could still set a leaked password (see the remaining risks) |
 
 ## Found and fixed during this review (11 December 2026)
@@ -350,7 +351,7 @@ Nothing is perfectly secure. These are known and tracked, in rough order of impo
 | **Exact numbers can single someone out**: one person in a building on the map, a mood picked by one person | Exact counts were the owner's choice for the friends beta | A minimum of 3 before a number shows, for an official version (#159) |
 | **Sign-in and report emails go through a free Gmail account**, which can't sign a processing contract (GDPR Art. 28) | Set up before the beta, at no cost | An email service with a processing contract, ideally with an app domain (#269) |
 | **Tests run against the live database**: the maintainer's `preview` app and friends' `production` app share one Supabase project | No second project set up yet | A separate test project (#177) |
-| **Retired features still answer on the server**: study spaces, the Mensa call and the old Shortcuts status links | Removing them is a live database change | Drop them (#358, #137) |
+| **The old Shortcuts status links still answer on the server** for the few people who set one up for the retired web version | iPhone users without the app may still use them | Switch them off for everyone (#137); study spaces and the Mensa call were dropped (#358) |
 | **Photos stay in friends' phone caches** after a friendship ends or a photo is removed, until the cache is cleared | Images are cached so the radar doesn't download them on every start | Accepted: they could have saved it while they were friends anyway |
 
 ## Glossary

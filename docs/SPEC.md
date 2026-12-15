@@ -127,7 +127,7 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
   for themselves and their groups and friends (strangers never learn arrival order). Worked out
   from `status_since`, nothing stored; if they leave, the next-longest takes over
 - ~~**Mensa call** (#285)~~: removed from the app on Dec 11 (#294, owner: the Mensa page was too
-  crowded). The database part (`private.mensa_calls`) is still live until a cleanup migration
+  crowded); its database part was dropped later too (#358)
 - **Glowing buildings** (#286): busy buildings on the campus map glow, the busiest strongest,
   following the map's own numbers (floats carry no building)
 - Updates live (Supabase Realtime), pull-to-refresh as fallback
@@ -371,9 +371,8 @@ A mobile app (iOS + Android) that **automatically** detects when a friend arrive
 | `private.day_moods` | `user_id` (PK), `mood`, `day`, `set_at` | Campus mood (#283): today's emoji per person, counts only for everyone else |
 | `private.im_here_taps` | one row: `total`, `day`, `minute`, `minute_taps` | Today's total of everyone's "I'm here" taps (#282), no user ids; the floats themselves are Realtime Broadcast and never stored |
 | `private.terms_acceptances` | `user_id` (PK), `version`, `first_accepted_at`, `accepted_at` | Which version of the terms of use someone accepted and when (#174) |
-| `private.invite_code_failures` | `id`, `user_id`, `failed_at` | Wrong group or friend codes, for the limit of 10 an hour |
+| `private.invite_code_failures` | `id`, `user_id`, `failed_at` | Wrong group or friend codes, for the limit of 10 an hour; deleted after a day by a nightly job (`delete-overdue-records`, which also deletes earlier days' moods) |
 | `private.status_links` | `user_id` (PK), `token_hash`, `created_at` | The retired web version's Shortcuts links (#137), stored only as a hash; to be removed |
-| `private.space_reports` / `private.space_report_log` / `private.mensa_calls` | | Study spaces (#222) and the Mensa call (#285), both removed from the app on Dec 11; tables to be dropped (#358) |
 
 **Row-level security (required on every table):**
 - A user can read `profiles` and `presence` rows only of users who share a group with them or are their accepted friends (`private.my_people_ids()`)
