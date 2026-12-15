@@ -20,7 +20,7 @@ For the reasons behind each choice, see the decisions log in `docs/DECISIONS.md`
  │  Supabase  (company hosting the backend,    │
  │  servers in Frankfurt, AWS eu-central-1)    │
  │  - Auth: accounts, passwords, login tokens  │
- │  - Postgres database: 35 tables (profiles,  │
+ │  - Postgres database: 32 tables (profiles,  │
  │    presence, groups, friends, plans, …)     │
  │  - Row-level security: who may read/write   │
  │  - Data API: the app's requests become SQL  │
@@ -243,9 +243,8 @@ own stars and the earlier days' average and count, never who. An hourly pg_cron 
 (`fold-mensa-ratings`) moves every earlier day's ratings into `private.mensa_dish_totals` (dish
 name, star sum, count; no people, no dates) and deletes them, so no one's eating history is kept.
 
-**Study spaces (#222) are gone from the app** (owner, Dec 11). Their database part
-(`report_study_space()`, `study_space_reports()`, `private.space_reports`, `private.space_report_log`)
-is still live until a cleanup migration with the owner's yes; nothing in the app calls it.
+**Study spaces (#222) and the Mensa call (#285) are gone** (owner, Dec 11): from the app first,
+then from the database (#358), so nothing retired still answers on the server.
 
 **Ghost mode.** Sets the status to `hidden` on the server and a flag on the phone. Every
 code path that sends a status skips hidden rows, so nothing can switch it back by accident.

@@ -37,7 +37,7 @@ the row says otherwise.
 | 7 | Profile photos | Recognise friends on the radar | One JPEG (≤ 200 KB, metadata stripped on the phone), when it changed | Art. 6(1)(a) | Your groups and friends, not across a block | Until removed or the account is deleted |
 | 8 | Campus life | Campus mood, Mensa ratings, "I'm here" taps | Today's mood with the day; today's dish ratings; taps only as one daily total (no user) | Art. 6(1)(b) | Everyone else sees counts and averages only | Mood: today only. Ratings: folded into anonymous totals per dish within about an hour after the day ends |
 | 9 | Reports and feedback | Keep the app safe; improve it | Reporter, reported person or plan, reason, optional words, a copy of what was shown; feedback text with or without the account | Art. 6(1)(f) | The developer; each report is also emailed to the app's mailbox (Gmail) | Reports 90 days; named feedback until the account is deleted |
-| 10 | Security limits | Stop code guessing and spam | Wrong group and friend codes with time; counts of feedback, groups and plans per account | Art. 6(1)(f) | Nobody | One day (a nightly clean-up is waiting for #358) |
+| 10 | Security limits | Stop code guessing and spam | Wrong group and friend codes with time; counts of feedback, groups and plans per account | Art. 6(1)(f) | Nobody | One day (deleted nightly) |
 | 11 | Usage numbers | Know whether the app is useful | Last day the app was opened, last day at uni; daily totals without ids | Art. 6(1)(f) | The totals may be shown to others, such as TUHH | Dates overwritten; totals anonymous, kept |
 | 12 | Old Shortcuts links | Set a status from an iPhone automation (retired web version) | A hash of the person's link, when it was made | Art. 6(1)(b) | Nobody | Until switched off for everyone (#137) |
 | 13 | Backups | Undo a mistake | A full copy of the database | Art. 6(1)(f) | The developer's own computer | 30 days |
@@ -96,8 +96,8 @@ let only the person's groups and accepted friends read it. Details: `docs/ARCHIT
   anonymised after the day; strangers get counts and animals only.
 - **Accuracy:** a status older than 12 hours is shown as "Unknown", and the terms say a status is a
   hint, not a fact.
-- **Storage limitation:** every kind of data has a deletion rule (section 2). Gaps: wrong-code records
-  and old moods are deleted only when someone saves again; a nightly job is ready but not live (#358).
+- **Storage limitation:** every kind of data has a deletion rule (section 2), carried out by scheduled
+  jobs in the database (nightly or more often), not only when someone happens to save again (#358).
 - **People's rights in the app:** access and portability ("Download my data", one JSON file), erasure
   ("Delete account", immediate), rectification (name, photo), withdrawal of consent (switches for
   Everyone, notifications, building, photo), objection (by email). Ghost mode stops all sharing at once.
@@ -126,7 +126,8 @@ Likelihood and severity: low / medium / high, judged for the current friends bet
 
 - [ ] Decide whether a DPIA and a data protection officer are required (section 4.1), or hand the controller role to the university.
 - [ ] Sign-in and report emails through a service with a processing contract (#269).
-- [ ] Nightly clean-up of overdue records and removal of retired features (#358); retire the Shortcuts links (#137).
+- [x] Nightly clean-up of overdue records and removal of retired features (#358).
+- [ ] Retire the Shortcuts links (#137).
 - [ ] Everyone off until the person's answer reaches the server; a minimum count of 3 (#159).
 - [ ] Only TUHH members in Everyone (#158).
 - [ ] A separate test database (#177).
