@@ -71,12 +71,20 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Uni Radar uses the camera only to scan a friend's group invite QR code or the barcode on your library card. The picture stays on your phone.",
+          "cameraPermission": "Campus Radar uses the camera to scan a friend's QR code and, if you want, to take your profile photo. Nothing is uploaded unless you save a photo as your profile photo.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
       ],
       "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Campus Radar opens your photos only when you choose a profile photo. Only the picture you pick is used.",
+          "cameraPermission": "Campus Radar uses the camera to scan a friend's QR code and, if you want, to take your profile photo. Nothing is uploaded unless you save a photo as your profile photo.",
+          "microphonePermission": false
+        }
+      ],
       "expo-status-bar",
       "expo-web-browser",
       [

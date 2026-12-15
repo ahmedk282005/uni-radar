@@ -85,6 +85,10 @@ export const GERMAN_TOUR_CARDS: Record<string, GermanCard> = {
     title: "Ein neues Radar",
     text: "Ein Schalter oben: Alle, Freunde oder Gruppen. Die große Zahl sagt, wie viele da sind. Pläne wischst du unter dem Radar zur Seite, Teilen und Melden stehen hinter „⋯“. „Bin da“ ist der weiße Knopf am Radar. Tipps kommen einzeln.",
   },
+  "profile-photo": {
+    title: "Dein Foto auf dem Radar",
+    text: "Füg unter Einstellungen → Profil → Foto ein Foto von dir hinzu, damit Freunde dich sofort erkennen. Nur deine Freunde und Gruppen sehen es. Bei Alle bleibst du ein Tier, und ohne Foto bleiben deine Initialen.",
+  },
   "things-moved": {
     title: "Was jetzt wo ist",
     points: [

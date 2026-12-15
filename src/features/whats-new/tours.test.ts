@@ -259,8 +259,9 @@ describe("the tidy-up tour (#300, #294, #297)", () => {
 describe("the TUNE messages tour (#333)", () => {
   const tour = TOURS.find((t) => t.id === "2026-12-14");
 
-  it("is the newest tour, with the Dec 11 cards again for phones that missed them", () => {
-    expect(TOURS[TOURS.length - 1]).toBe(tour);
+  it("brings the Dec 11 cards again for phones that missed them", () => {
+    // As it was when it was the newest tour (the photo tour came after it).
+    const upTo = TOURS.slice(0, TOURS.findIndex((t) => t.id === "2026-12-14") + 1);
     for (const platform of ["android", "ios"] as const) {
       expect(tour && cardsFor(tour, platform, "2026-12-11").map((card) => card.id)).toEqual(["tune-messages"]);
       expect(tour && cardsFor(tour, platform, "2026-12-10").map((card) => card.id)).toEqual([
@@ -269,13 +270,24 @@ describe("the TUNE messages tour (#333)", () => {
         "things-moved",
       ]);
     }
-    expect(tourToShow(TOURS, "2026-12-11", OLD_ACCOUNT, "android")?.id).toBe("2026-12-14");
-    expect(tourToShow(TOURS, "2026-12-10", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-14");
-    expect(tourToShow(TOURS, "2026-12-14", OLD_ACCOUNT, "android")).toBeNull();
+    expect(tourToShow(upTo, "2026-12-11", OLD_ACCOUNT, "android")?.id).toBe("2026-12-14");
+    expect(tourToShow(upTo, "2026-12-10", OLD_ACCOUNT, "ios")?.id).toBe("2026-12-14");
+    expect(tourToShow(upTo, "2026-12-14", OLD_ACCOUNT, "android")).toBeNull();
   });
 
   it("has no TUNE card on the web version, which has no notifications", () => {
     expect(tour && cardsFor(tour, "web", "2026-12-11")).toEqual([]);
+  });
+});
+
+describe("the profile photo tour (#321)", () => {
+  it("is the newest tour, with one card, on every platform", () => {
+    const tour = TOURS[TOURS.length - 1];
+    expect(tour.cards.map((card) => card.id)).toEqual(["profile-photo"]);
+    for (const platform of PLATFORMS) {
+      expect(tourToShow(TOURS, "2026-12-14", OLD_ACCOUNT, platform)?.id).toBe(tour.id);
+    }
+    expect(tourToShow(TOURS, tour.id, OLD_ACCOUNT, "android")).toBeNull();
   });
 });
 
