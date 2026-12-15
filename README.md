@@ -125,6 +125,7 @@ nobody answers. Campus Radar replaces that question with a list that keeps itsel
 | 🎨 | Branded confirm / reset emails and in-app "Password changed" / "Email confirmed" screens | ✅ |
 | 🛡️ | Leaked-password check on sign-up and new passwords ([Pwned Passwords](https://haveibeenpwned.com/Passwords), only 5 hash characters leave the phone) | ✅ |
 | 🔒 | Database-enforced privacy: you only ever see people who share a group with you, or friends you accepted | ✅ |
+| 🔐 | **App lock** (optional): Face ID or fingerprint when the app opens and after a minute away; the phone checks, nothing is sent, and detection keeps running while locked | 🚧 next app version |
 | 🚩 | **Report and block**: report a person or a plan (emailed to the team, deleted after 90 days); blocking ends a friendship and stops requests, pings and arrival alerts, without telling the other person | 🧪 being tested |
 | 📥 | **Download your data** (Settings → Account): everything the server keeps about you as one readable JSON file, saved to a folder (Android) or shared (iPhone); one database function that only ever returns your own data | 🧪 being tested |
 | 📄 | Privacy policy in English and German ([privacy.html](https://ahmedk282005.github.io/uni-radar/privacy.html), [datenschutz.html](https://ahmedk282005.github.io/uni-radar/datenschutz.html)), linked from Settings → Help & info and sign-up; asked once before you appear in Everyone | ✅ |
@@ -266,6 +267,7 @@ src/
     photos/            # profile photos: shrink, strip hidden data, upload; who has one
     pings/             # quick pings (wave, coffee, Mensa, study) to a friend at uni
     safety/            # report a person or a plan, block people
+    app-lock/          # optional Face ID / fingerprint lock over the whole app, on the phone only
     terms/             # terms of use: asked once, the server notes which version you accepted
     feedback/ onboarding/ updates/
     usage/             # tells the server once a day that the app was opened (usage numbers, no tracking)
